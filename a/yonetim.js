@@ -690,7 +690,7 @@ ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map(
       const F = S.tf, q = sade(F.q.trim());
       const l = R().iller.filter((i) => (!F.durum || i.durum === F.durum) && (!q || sade(i.ad).includes(q)));
       const pil = R().iller.filter((i) => i.durum === "pilot");
-      y.innerHTML = `<div class="yan-baslik"><h2>Türkiye</h2><p class="ince">Sitede şimdilik yalnızca İstanbul yayında. ${pil.length} pilot ilin mekânları ve tarihî rotaları burada hazırlanıyor; diğer iller sonra eklenecek. Haritada ya da listede bir ile dokun.</p></div>
+      y.innerHTML = `<div class="yan-baslik"><h2>Türkiye</h2><p class="ince">Sitede şimdilik yalnızca İstanbul yayında. ${pil.length} ilin mekânları ve tarihî rotaları burada hazırlanıyor. Haritada ya da listede bir ile dokun.</p></div>
 <div class="r-suz"><div class="iki"><label>Ara<input data-tf="q" value="${esc(F.q)}" placeholder="il adı" autocomplete="off"></label>
 <label>Durum<select data-tf="durum"><option value="">Hepsi (81)</option>${Object.entries(IL_DURUM).map(([k, v]) => `<option value="${k}"${k === F.durum ? " selected" : ""}>${esc(v[0])} (${R().iller.filter((i) => i.durum === k).length})</option>`).join("")}</select></label></div>
 <p class="tr-lejant">${Object.values(IL_DURUM).map(([a, r]) => `<span><i style="background:${r}"></i>${esc(a)}</span>`).join("")}</p></div>
