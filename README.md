@@ -175,6 +175,12 @@ saklanır (AES-GCM; anahtar şifreden PBKDF2-SHA-256, 600.000 turla türetilir),
 GitHub anahtarıdır; yönetici adı ve şifre o cihazdaki anahtarı korur. Şifre unutulursa giriş ekranındaki "Bu cihazdaki kaydı sil"
 ile kayıt silinip kurulum yeniden yapılır. Anahtar GitHub'dan silinirse panel hiçbir cihazda yazamaz.
 
+Mekân rehberi ve Türkiye: `veri/rehber.json` panelin "Mekân rehberi", "Kategoriler", "Padişahlar", "Tarihî hikâyeler" ve
+"Türkiye" bölümlerinin verisidir; sitenin ziyaretçi sayfaları bu dosyayı okumaz. Her mekânın bir ili (`il`) vardır. `iller` alanı
+81 ilin durumunu (`yayinda`, `pilot`, `sonra`), il notunu ve ilin tarihî rotalarını (mekân kimliklerinin sırası) tutar.
+Sitede şimdilik yalnızca İstanbul yayındadır; diğer illerin mekânları ve rotaları yalnızca panelde hazırlanır. İl sınırları
+`veri/turkiye.json` dosyasındadır (OpenStreetMap katkıda bulunanlar, ODbL; github.com/cihadturhan/tr-geojson üzerinden alınıp sadeleştirildi).
+
 Panelde henüz olmayanlar: yeni rota açmak ya da rota silmek (altı rota renklere, konseptlere, görsellere ve metinlere bağlıdır),
 Ulaşım, Ücretler ve Saatler ve Ziyaret Âdâbı metinleri (`site/icerik.js`), görseller.
 

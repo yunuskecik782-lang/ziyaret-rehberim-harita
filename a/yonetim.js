@@ -58,14 +58,18 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
   const M = { rotalar: [], kavram: [], durak: [], metin: {}, rehber: null };
   /* Mekân rehberi: veri/rehber.json. Kategoriler, mekânlar (notlarıyla), padişahlar ve tarihî hikâyeler. Panel bu dosyayı da aynı kayıtla depoya yazar. */
   const REHBER_DOSYA = "veri/rehber.json";
+  /* Türkiye: rehber.json içindeki "iller" (81 il; durum, il notu ve ilin tarihî rotaları). İl sınırları ayrı dosyada: veri/turkiye.json. */
+  const IL_DURUM = { yayinda: ["Sitede yayında", "#2F8A73"], pilot: ["Pilot, hazırlanıyor", "#2E5AAC"], sonra: ["Sonra yapılacak", "#B9C0CC"] };
+  const BOLGELER = ["Marmara", "Ege", "Akdeniz", "İç Anadolu", "Karadeniz", "Doğu Anadolu", "Güneydoğu Anadolu"];
   const rehberHazirla = (r) => {
     r = r && typeof r === "object" ? r : {};
     const dizi = (x) => Array.isArray(x) ? x : [];
     return { surum: 1, guncelleme: r.guncelleme || "", aciklama: r.aciklama || "Ziyaret Rehberim mekân rehberi. Yönetim panelinden düzenlenir.",
       kategoriler: dizi(r.kategoriler).map((k) => ({ id: String(k.id), ad: String(k.ad || ""), aciklama: String(k.aciklama || ""), renk: /^#[0-9a-f]{6}$/i.test(k.renk) ? k.renk : "#5B6FB8" })),
-      mekanlar: dizi(r.mekanlar).map((m) => ({ ...m, kat: dizi(m.kat).map(String), not: m.not || "", semt: m.semt || "", ilce: m.ilce || "", donem: m.donem || "", yapan: m.yapan || "", saat: m.saat || "", kaynak: m.kaynak || "", kontrol: !!m.kontrol, yak: !!m.yak, dk: m.dk || "", hon: m.hon || "" })),
+      mekanlar: dizi(r.mekanlar).map((m) => ({ ...m, kat: dizi(m.kat).map(String), not: m.not || "", semt: m.semt || "", ilce: m.ilce || "", donem: m.donem || "", yapan: m.yapan || "", saat: m.saat || "", kaynak: m.kaynak || "", kontrol: !!m.kontrol, yak: !!m.yak, dk: m.dk || "", hon: m.hon || "", il: m.il || "İstanbul" })),
       padisahlar: dizi(r.padisahlar).map((p) => ({ ...p, mekanlar: dizi(p.mekanlar), kontrol: !!p.kontrol })),
-      hikayeler: dizi(r.hikayeler).map((h) => ({ ...h, mekanlar: dizi(h.mekanlar), padisahlar: dizi(h.padisahlar), kontrol: !!h.kontrol })) };
+      hikayeler: dizi(r.hikayeler).map((h) => ({ ...h, mekanlar: dizi(h.mekanlar), padisahlar: dizi(h.padisahlar), kontrol: !!h.kontrol })),
+      iller: dizi(r.iller).map((i) => ({ ...i, not: i.not || "", durum: IL_DURUM[i.durum] ? i.durum : "sonra", rotalar: dizi(i.rotalar).map((x) => ({ ...x, ad: x.ad || "", sure: x.sure || "", aciklama: x.aciklama || "", mekanlar: dizi(x.mekanlar) })) })) };
   };
   const rehberYaz = (r) => JSON.stringify(r).replace(/\},\{"/g, '},\n{"') + "\n";
   let ILK = "", ILKV = null;
@@ -116,7 +120,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
   }
   function rehberFark() {
     const f = [], e = ILKV.rehber, y = M.rehber;
-    const tur = [["kategoriler", "kategori", (x) => x.ad], ["mekanlar", "mekân", (x) => x.ad], ["padisahlar", "padişah", (x) => x.ad], ["hikayeler", "hikâye", (x) => x.baslik]];
+    const tur = [["kategoriler", "kategori", (x) => x.ad], ["mekanlar", "mekân", (x) => x.ad], ["padisahlar", "padişah", (x) => x.ad], ["hikayeler", "hikâye", (x) => x.baslik], ["iller", "il", (x) => x.ad]];
     for (const [alan, ad, isim] of tur) {
       const em = new Map(e[alan].map((x) => [x.id, x])), ym = new Map(y[alan].map((x) => [x.id, x])), g = [];
       for (const x of y[alan]) { const o = em.get(x.id); if (!o) g.push(`Yeni ${ad}: ${isim(x)}`); else if (JSON.stringify(o) !== JSON.stringify(x)) g.push(`${isim(x)} (${ad}) düzenlendi`); }
@@ -144,7 +148,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     R.kategoriler.forEach((k, i) => { if (!k.ad.trim()) h.push(`${i + 1}. kategorinin adı boş.`); });
     for (const m of R.mekanlar) {
       if (!String(m.ad).trim()) h.push("Rehberde adı boş bir mekân var.");
-      if (!(+m.lat > 40.7 && +m.lat < 41.6 && +m.lng > 27.9 && +m.lng < 30)) h.push(`${m.ad || "Adsız mekân"}: konum İstanbul dışında görünüyor (${m.lat}, ${m.lng}).`);
+      if (!(+m.lat > 35.7 && +m.lat < 42.2 && +m.lng > 25.6 && +m.lng < 44.9)) h.push(`${m.ad || "Adsız mekân"}: konum Türkiye dışında görünüyor (${m.lat}, ${m.lng}).`);
     }
     for (const p of R.padisahlar) if (!String(p.ad).trim()) h.push("Padişahlar listesinde adı boş bir kayıt var.");
     for (const x of R.hikayeler) if (!String(x.baslik).trim()) h.push("Başlığı boş bir hikâye var.");
@@ -247,7 +251,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
 
   /* ——— Panel ——— */
   const S = { gor: "rota", rota: 0, sec: null, form: null, ekle: false, uydu: true, hv: null, hvSec: -1, hvF: { q: "", ilce: "Fatih", tur: "", gizle: false }, hvN: 150,
-    rf: { q: "", kat: "", ilce: "", durum: "" }, rsec: null, rsecim: new Set(), rN: 200, rekle: false, psec: null, hsec: null, hf: { q: "", tur: "" }, pq: "" };
+    rf: { q: "", kat: "", ilce: "", durum: "", il: "İstanbul" }, tsec: null, trota: null, tf: { q: "", durum: "" }, rsec: null, rsecim: new Set(), rN: 200, rekle: false, psec: null, hsec: null, hf: { q: "", tur: "" }, pq: "" };
   let map, katmanlar, isaretler = [], hvKatman = null;
   const bildir = (t) => { const b = $("#bildirim"); if (!b) return; b.textContent = t; b.classList.add("acik"); clearTimeout(bildir.t); bildir.t = setTimeout(() => b.classList.remove("acik"), 3200); };
   async function panelAc() {
@@ -259,11 +263,11 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
 ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yayınlama kapalı; önce bunun düzeltilmesi gerekir.</p>' : ""}
 <div class="govde"><aside class="yan"><div id="yan-rota"><div class="yan-baslik"><h2>Rotalar</h2><p class="ince">Sitedeki altı rota ve durakları. Bir durağa dokunup düzenle.</p></div><div class="rotalar" id="rotalar" role="tablist" aria-label="Rota"></div>
 <div class="arac"><button class="btn kucuk koyu" type="button" id="ekle">+ Haritadan yeni durak</button><button class="btn kucuk" type="button" id="havuz-ac">Yer havuzundan ekle</button><button class="btn kucuk" type="button" id="rbilgi">Rota bilgileri ve metinleri</button></div>
-<ol class="liste" id="liste"></ol></div><div id="yan-rehber" hidden></div></aside>
+<ol class="liste" id="liste"></ol></div><div id="yan-rehber" hidden></div><div id="yan-turkiye" hidden></div></aside>
 <section class="orta"><div id="harita"></div><p class="ipucu" id="ipucu" hidden></p><button class="btn kucuk katman" type="button" id="katman">Sokak haritası</button><p class="kaynak" id="kaynak"></p></section>
 <aside class="form" id="form" hidden></aside></div><section class="sayfa" id="sayfa" hidden></section>
 <div class="perde" id="perde" hidden><div class="kutu" id="kutu" role="dialog" aria-modal="true"></div></div><div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>`;
-    haritaKur(); olaylar(); rehberOlaylar(); sekmeCiz(); ciz(); sigdir();
+    haritaKur(); olaylar(); rehberOlaylar(); trOlaylar(); sekmeCiz(); ciz(); sigdir();
   }
   function haritaKur() {
     map = L.map("harita", { zoomControl: true, attributionControl: false }).setView([41.02, 28.95], 13);
@@ -284,6 +288,8 @@ ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yay
   const secili = () => M.durak.find((d) => d.k === S.sec) || null;
   function isaretCiz() {
     isaretler.forEach((m) => m.remove()); isaretler = [];
+    if (S.gor === "turkiye") { if (rKatman) { rKatman.remove(); rKatman = null; } if (rTasi) { rTasi.remove(); rTasi = null; } return trIsaret(); }
+    trTemizle();
     if (S.gor === "rehber") return rehberIsaret();
     if (rKatman) { rKatman.remove(); rKatman = null; } if (rTasi) { rTasi.remove(); rTasi = null; }
     const sira = {};
@@ -308,9 +314,9 @@ ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yay
     $("#liste").innerHTML = d.map((x, i) => `<li class="${x.k === S.sec ? "sec" : ""}"><button type="button" class="satir" data-sec="${esc(x.k)}"><i>${i + 1}</i><span><b>${esc(x.ad || "Adsız durak")}${x.hon ? ` <small>${esc(x.hon)}</small>` : ""}</b><small>${esc(x.yer)}</small></span></button>
 <span class="ok"><button type="button" data-yukari="${esc(x.k)}" aria-label="Yukarı taşı"${i ? "" : " disabled"}>↑</button><button type="button" data-asagi="${esc(x.k)}" aria-label="Aşağı taşı"${i < d.length - 1 ? "" : " disabled"}>↓</button></span></li>`).join("") || '<li class="bos">Bu rotada durak yok.</li>';
   }
-  const ciz = () => { if (S.gor === "rehber") rehberYanCiz(); else listeCiz(); isaretCiz(); durumCiz(); sekmeCiz(); };
+  const ciz = () => { if (S.gor === "rehber") rehberYanCiz(); else if (S.gor === "turkiye") trYanCiz(); else listeCiz(); isaretCiz(); durumCiz(); sekmeCiz(); };
   const alan = (ad, etiket, deger, o = {}) => `<label class="${o.sinif || ""}">${etiket}${o.not ? ` <small>${o.not}</small>` : ""}${o.cok ? `<textarea data-alan="${ad}" rows="${o.cok}">${esc(deger)}</textarea>` : `<input data-alan="${ad}" value="${esc(deger)}"${o.tip ? ` type="${o.tip}" step="0.00001" inputmode="decimal"` : ""}>`}</label>`;
-  function formAc(tur) { S.form = tur; const f = $("#form"); f.hidden = !tur; $(".govde").classList.toggle("formlu", !!tur); if (tur !== "havuz") hvTemizle(); if (tur === "durak") durakForm(); else if (tur === "rota") rotaForm(); else if (tur === "havuz") havuzForm(); else if (tur === "mekan") mekanForm(); setTimeout(() => map.invalidateSize(), 60); if (tur && matchMedia("(max-width: 860px)").matches) f.scrollIntoView({ block: "start" }); }
+  function formAc(tur) { S.form = tur; const f = $("#form"); f.hidden = !tur; $(".govde").classList.toggle("formlu", !!tur); if (tur !== "havuz") hvTemizle(); if (tur === "durak") durakForm(); else if (tur === "rota") rotaForm(); else if (tur === "havuz") havuzForm(); else if (tur === "mekan") mekanForm(); else if (tur === "trota") trotaForm(); setTimeout(() => map.invalidateSize(), 60); if (tur && matchMedia("(max-width: 860px)").matches) f.scrollIntoView({ block: "start" }); }
   function durakForm() {
     const d = secili(); if (!d) return formAc(null);
     $("#form").innerHTML = `<header><h2>Durak</h2><span class="bosluk"></span>${S.hv ? '<button class="btn kucuk" type="button" data-hv-don>Yer havuzu</button>' : ""}<button class="btn kucuk" type="button" data-kapat>Kapat</button></header>
@@ -429,12 +435,13 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     $("#havuz-ac").addEventListener("click", () => { S.sec = null; S.ekle = false; ekleCiz(); ciz(); formAc("havuz"); });
     $("#katman").addEventListener("click", () => { S.uydu = !S.uydu; katmanAyarla(); });
     $("#cikis").addEventListener("click", () => { if (degisti() && !$("#cikis").dataset.emin) { $("#cikis").dataset.emin = "1"; $("#cikis").textContent = "Kaydedilmedi. Yine de çık"; return; } JETON = null; girisCiz(); });
-    $("#geri-al").addEventListener("click", (e) => { const b = e.currentTarget; if (!b.dataset.emin) { b.dataset.emin = "1"; b.textContent = "Emin misin? Hepsi geri alınır"; return; } delete b.dataset.emin; b.textContent = "Değişiklikleri geri al"; const v = JSON.parse(ILK); M.rotalar = v.rotalar; M.durak = v.durak; M.metin = v.metin; M.rehber = v.rehber; S.sec = null; S.rsec = null; S.psec = null; S.hsec = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber") sayfaCiz(); sigdir(); });
+    $("#geri-al").addEventListener("click", (e) => { const b = e.currentTarget; if (!b.dataset.emin) { b.dataset.emin = "1"; b.textContent = "Emin misin? Hepsi geri alınır"; return; } delete b.dataset.emin; b.textContent = "Değişiklikleri geri al"; const v = JSON.parse(ILK); M.rotalar = v.rotalar; M.durak = v.durak; M.metin = v.metin; M.rehber = v.rehber; S.sec = null; S.rsec = null; S.psec = null; S.hsec = null; S.trota = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber" && S.gor !== "turkiye") sayfaCiz(); sigdir(); });
     $("#yayin").addEventListener("click", yayinSor);
     const f = $("#form");
     f.addEventListener("input", (e) => {
       const hf = e.target.dataset.hvf; if (hf) { S.hvF[hf] = e.target.type === "checkbox" ? e.target.checked : e.target.value; S.hvN = 150; S.hvSec = -1; hvListe(); return; }
       if (S.form === "mekan") { mekanGirdi(e); return; }
+      if (S.form === "trota") { trotaGirdi(e); return; }
       const a = e.target.dataset.alan; if (!a) return; const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
       if (S.form === "durak") {
         const d = secili(); if (!d) return;
@@ -450,13 +457,14 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
       }
     });
     f.addEventListener("click", (e) => {
-      if (e.target.closest("[data-kapat]")) { S.sec = null; S.rsec = null; formAc(null); ciz(); return; }
+      if (e.target.closest("[data-kapat]")) { S.sec = null; S.rsec = null; S.trota = null; formAc(null); ciz(); return; }
       if (e.target.closest("[data-hv-don]")) { S.sec = null; ciz(); formAc("havuz"); return; }
       const he = e.target.closest("[data-hv-ekle]"); if (he) { hvEkle(+he.dataset.hvEkle); return; }
       const hs = e.target.closest("[data-hv]"); if (hs) { hvSec(+hs.dataset.hv, true); return; }
       if (e.target.closest("[data-hv-daha]")) { S.hvN += 150; hvListe(); return; }
       const hr = e.target.closest("[data-hv-rehber]"); if (hr) { hvRehbereAl(+hr.dataset.hvRehber); return; }
       if (S.form === "mekan" && mekanTik(e)) return;
+      if (S.form === "trota") { trotaTik(e); return; }
       const s = e.target.closest("[data-sil]"); if (!s) return;
       if (!s.dataset.emin) { s.dataset.emin = "1"; s.textContent = "Emin misin? Silmek için yeniden dokun"; return; }
       if (S.form === "mekan") { mekanSil(); return; }
@@ -465,7 +473,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     addEventListener("beforeunload", (e) => { if (JETON && degisti()) { e.preventDefault(); e.returnValue = ""; } });
   }
   /* ——— Mekân rehberi, kategoriler, padişahlar, hikâyeler ——— */
-  const SEKME = [["rota", "Rotalar ve harita"], ["rehber", "Mekân rehberi"], ["kategori", "Kategoriler"], ["padisah", "Padişahlar"], ["hikaye", "Tarihî hikâyeler"]];
+  const SEKME = [["rota", "Rotalar ve harita"], ["turkiye", "Türkiye"], ["rehber", "Mekân rehberi"], ["kategori", "Kategoriler"], ["padisah", "Padişahlar"], ["hikaye", "Tarihî hikâyeler"]];
   const HIKAYE_TUR = { tarih: "Tarihî olay", rivayet: "Rivayet", efsane: "Efsane" };
   const TEKIL = { cami: "Cami", sahabe: "Kabir", turbe: "Türbe", saray: "Saray", muze: "Müze", konak: "Konak", kutuphane: "Kütüphane", medrese: "Medrese", tekke: "Dergâh", kilise: "İbadethane", sur: "Sur ve kule", su: "Su yapısı", hamam: "Hamam", carsi: "Çarşı", yapi: "Tarihî yapı", mezarlik: "Mezarlık", meydan: "Meydan", dogal: "Seyir yeri", semt: "Semt" };
   const HV_KAT = { cami: "cami", mescit: "cami", turbe: "turbe", mezarlik: "mezarlik", muze: "muze", saray: "saray", kilise: "kilise", sinagog: "kilise", cemevi: "tekke", medrese: "medrese", kutuphane: "kutuphane", hamam: "hamam", cesme: "su", sarnic: "su", sukemeri: "su", sur: "sur", kule: "sur", carsi: "carsi", anit: "meydan", park: "dogal", seyir: "dogal", tarihi: "yapi", gezi: "yapi" };
@@ -480,16 +488,16 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
   const katSay = () => { const s = new Map(); for (const m of R().mekanlar) { if (!m.kat.length) s.set("_yok", (s.get("_yok") || 0) + 1); for (const k of m.kat) s.set(k, (s.get(k) || 0) + 1); } return s; };
 
   function sekmeCiz() {
-    const n = { rehber: R().mekanlar.length, kategori: R().kategoriler.length, padisah: R().padisahlar.length, hikaye: R().hikayeler.length, rota: M.durak.length };
+    const n = { rehber: R().mekanlar.length, kategori: R().kategoriler.length, padisah: R().padisahlar.length, hikaye: R().hikayeler.length, rota: M.durak.length, turkiye: R().iller.filter((i) => i.durum !== "sonra").length };
     $("#sekmeler").innerHTML = SEKME.map(([k, ad]) => `<button type="button" data-gor="${k}" aria-current="${S.gor === k ? "page" : "false"}">${esc(ad)}<small>${n[k]}</small></button>`).join("");
   }
   function gorunum(g) {
     if (S.gor === g) return; S.gor = g; S.ekle = false; S.rekle = false; ekleCiz(); hvTemizle();
-    const harita = g === "rota" || g === "rehber";
+    const harita = g === "rota" || g === "rehber" || g === "turkiye";
     $(".govde").hidden = !harita; $("#sayfa").hidden = harita;
-    $("#yan-rota").hidden = g !== "rota"; $("#yan-rehber").hidden = g !== "rehber";
+    $("#yan-rota").hidden = g !== "rota"; $("#yan-rehber").hidden = g !== "rehber"; $("#yan-turkiye").hidden = g !== "turkiye";
     S.sec = null; S.rsec = null; formAc(null);
-    if (harita) { if (g === "rehber") rehberYanKur(); ciz(); setTimeout(() => { map.invalidateSize(); g === "rehber" ? rehberSigdir() : sigdir(); }, 30); }
+    if (harita) { if (g === "rehber") rehberYanKur(); ciz(); setTimeout(() => { map.invalidateSize(); g === "rehber" ? rehberSigdir() : g === "turkiye" ? trSigdir() : sigdir(); }, 30); if (g === "turkiye" && !TR) trYukle().then(() => { if (S.gor === "turkiye") { isaretCiz(); trSigdir(); } }).catch(() => bildir("İl sınırları yüklenemedi. Sayfayı yenileyip tekrar dene.")); }
     else { sayfaCiz(); durumCiz(); sekmeCiz(); }
     scrollTo(0, 0);
   }
@@ -499,8 +507,9 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     const F = S.rf, q = sade(F.q.trim());
     return R().mekanlar.filter((m) => {
       if (F.kat === "_yok" ? m.kat.length : F.kat && !m.kat.includes(F.kat)) return false;
+      if (F.il && m.il !== F.il) return false;
       if (F.ilce && m.ilce !== F.ilce) return false;
-      if (q && !sade(`${m.ad} ${m.semt} ${m.ilce} ${m.not} ${m.yapan} ${m.donem}`).includes(q)) return false;
+      if (q && !sade(`${m.ad} ${m.semt} ${m.ilce} ${m.il} ${m.not} ${m.yapan} ${m.donem}`).includes(q)) return false;
       if (F.durum === "kontrol" && !m.kontrol) return false;
       if (F.durum === "notsuz" && m.not.trim()) return false;
       if (F.durum === "yak" && !m.yak) return false;
@@ -510,10 +519,12 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     });
   }
   function rehberYanKur() {
-    const ilce = [...new Set(R().mekanlar.map((m) => m.ilce).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
-    $("#yan-rehber").innerHTML = `<div class="yan-baslik"><h2>Mekân rehberi</h2><p class="ince">İstanbul’u tanımak için gezilecek yerler, kategorilere ayrılmış. Bir mekâna dokun, notunu düzenle, istersen bir rotaya durak olarak ekle.</p></div>
+    const ilce = [...new Set(R().mekanlar.filter((m) => !S.rf.il || m.il === S.rf.il).map((m) => m.ilce).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+    const ilSay2 = ilSay(), ilListe = R().iller.filter((i) => ilSay2.get(i.ad)).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+    $("#yan-rehber").innerHTML = `<div class="yan-baslik"><h2>Mekân rehberi</h2><p class="ince">Gezilecek yerler, il ve kategorilere ayrılmış. Bir mekâna dokun, notunu düzenle; İstanbul’daki mekânları sitedeki rotalara durak olarak ekleyebilirsin.</p></div>
 <div class="r-suz"><label>Ara<input data-rf="q" value="${esc(S.rf.q)}" placeholder="ad, semt ya da notta geçen bir kelime" autocomplete="off"></label>
-<div class="iki"><label>İlçe<select data-rf="ilce"><option value="">Tüm İstanbul</option>${ilce.map((k) => `<option value="${esc(k)}"${k === S.rf.ilce ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
+<label>İl<select data-rf="il"><option value="">Tüm iller (${R().mekanlar.length})</option>${ilListe.map((i) => `<option value="${esc(i.ad)}"${i.ad === S.rf.il ? " selected" : ""}>${esc(i.ad)} (${ilSay2.get(i.ad)})</option>`).join("")}</select></label>
+<div class="iki"><label>İlçe<select data-rf="ilce"><option value="">${S.rf.il ? "Tüm " + esc(S.rf.il) : "Tüm ilçeler"}</option>${ilce.map((k) => `<option value="${esc(k)}"${k === S.rf.ilce ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
 <label>Durum<select data-rf="durum">${[["", "Hepsi"], ["kontrol", "Doğrulanacak notlar"], ["notsuz", "Notu olmayanlar"], ["yak", "Konumu yaklaşık"], ["rotada", "Rotalarda olanlar"], ["rotasiz", "Rotalarda olmayanlar"]].map(([k, a]) => `<option value="${k}"${k === S.rf.durum ? " selected" : ""}>${a}</option>`).join("")}</select></label></div></div>
 <div class="katlar" id="katlar" role="tablist" aria-label="Kategori"></div>
 <div class="arac"><button class="btn kucuk koyu" type="button" id="r-ekle">+ Haritadan yeni mekân</button><button class="btn kucuk" type="button" id="r-havuz">Yer havuzundan al</button><button class="btn kucuk" type="button" data-git="kategori">Kategorileri düzenle</button></div>
@@ -526,10 +537,10 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
       + R().kategoriler.map((k) => `<button type="button" data-rkat="${esc(k.id)}" aria-selected="${S.rf.kat === k.id}"><span class="nokta" style="background:${k.renk}"></span><span>${esc(k.ad)}</span><small>${say.get(k.id) || 0}</small></button>`).join("")
       + (say.get("_yok") ? `<button type="button" data-rkat="_yok" aria-selected="${S.rf.kat === "_yok"}"><span class="nokta" style="background:#C9CED8"></span><span>Kategorisiz</span><small>${say.get("_yok")}</small></button>` : "");
     const l = rehberSuz(), g = l.slice(0, S.rN);
-    $("#r-say").textContent = `${l.length} mekân${S.rf.kat || S.rf.q || S.rf.ilce || S.rf.durum ? " (süzgeçli)" : ""}`;
+    $("#r-say").textContent = `${l.length} mekân${S.rf.kat || S.rf.q || S.rf.ilce || S.rf.durum || S.rf.il ? " (süzgeçli)" : ""}`;
     $("#rliste").innerHTML = g.map((m) => {
       const d = mekanDurak(m), k = m.kat.map((x) => katBul(x)).filter(Boolean).map((x) => x.ad.split(/[ ,]/)[0]).join(", ");
-      return `<li class="${m.id === S.rsec ? "sec" : ""}"><label class="secim" title="Toplu işlem için seç"><input type="checkbox" data-rsecim="${esc(m.id)}"${S.rsecim.has(m.id) ? " checked" : ""}></label><button type="button" class="satir" data-rsec="${esc(m.id)}"><i class="renkli" style="background:${renk(m)}"></i><span><b>${esc(m.ad)}</b><small>${esc([k, m.ilce].filter(Boolean).join(" · "))}${d ? ` · <em>${esc(M.rotalar[d.r].no)}. rotada</em>` : ""}${m.kontrol ? ' · <u>doğrulanacak</u>' : ""}${m.not.trim() ? "" : ' · <u>not yok</u>'}</small></span></button></li>`;
+      return `<li class="${m.id === S.rsec ? "sec" : ""}"><label class="secim" title="Toplu işlem için seç"><input type="checkbox" data-rsecim="${esc(m.id)}"${S.rsecim.has(m.id) ? " checked" : ""}></label><button type="button" class="satir" data-rsec="${esc(m.id)}"><i class="renkli" style="background:${renk(m)}"></i><span><b>${esc(m.ad)}</b><small>${esc([k, m.ilce, S.rf.il ? "" : m.il].filter(Boolean).join(" · "))}${d ? ` · <em>${esc(M.rotalar[d.r].no)}. rotada</em>` : ""}${m.kontrol ? ' · <u>doğrulanacak</u>' : ""}${m.not.trim() ? "" : ' · <u>not yok</u>'}</small></span></button></li>`;
     }).join("") + (l.length > g.length ? `<li class="daha"><button class="btn kucuk genis" type="button" data-rdaha>${l.length - g.length} mekân daha göster</button></li>` : "") || '<li class="bos">Bu süzgeçte mekân yok.</li>';
     topluCiz();
   }
@@ -560,14 +571,14 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
   const rEkleCiz = () => { const i = $("#ipucu"), b = $("#r-ekle"); if (S.gor !== "rehber") return; i.hidden = !S.rekle; i.textContent = S.rekle ? "Haritada yeni mekânın yerine dokun. Vazgeçmek için düğmeye yeniden bas." : ""; if (b) b.textContent = S.rekle ? "Vazgeç" : "+ Haritadan yeni mekân"; $(".orta").classList.toggle("ekle", S.rekle); };
   function mekanYeni(lat, lng) {
     const id = yeniKimlik("m-", R().mekanlar), kat = S.rf.kat && S.rf.kat !== "_yok" ? [S.rf.kat] : [];
-    R().mekanlar.unshift({ id, ad: "Yeni mekân", kat, ilce: "", semt: "", donem: "", yapan: "", not: "", saat: "", kaynak: "", kontrol: false, lat: +lat.toFixed(5), lng: +lng.toFixed(5), yak: false, dk: "", hon: "" });
+    R().mekanlar.unshift({ id, ad: "Yeni mekân", kat, il: konumIli(lat, lng) || S.rf.il || "", ilce: "", semt: "", donem: "", yapan: "", not: "", saat: "", kaynak: "", kontrol: false, lat: +lat.toFixed(5), lng: +lng.toFixed(5), yak: false, dk: "", hon: "" });
     S.rf.q = ""; const q = $('[data-rf="q"]'); if (q) q.value = "";
     mekanSec(id, false); const a = $('[data-m="ad"]'); if (a) { a.focus(); a.select(); } bildir("Yeni mekân eklendi. Adını, kategorisini ve notunu yaz.");
   }
   function hvRehbereAl(i) {
     const p = S.hv.yerler[i]; if (hvRehberde(p)) return;
     const id = yeniKimlik("m-", R().mekanlar), k = HV_KAT[p[1]];
-    R().mekanlar.unshift({ id, ad: p[0], kat: k && katBul(k) ? [k] : [], ilce: p[2], semt: "", donem: "", yapan: "", not: "", saat: "", kaynak: "Konum: OpenStreetMap", kontrol: true, lat: +(+p[3]).toFixed(5), lng: +(+p[4]).toFixed(5), yak: false, dk: "", hon: "", osm: p[5] });
+    R().mekanlar.unshift({ id, ad: p[0], kat: k && katBul(k) ? [k] : [], il: "İstanbul", ilce: p[2], semt: "", donem: "", yapan: "", not: "", saat: "", kaynak: "Konum: OpenStreetMap", kontrol: true, lat: +(+p[3]).toFixed(5), lng: +(+p[4]).toFixed(5), yak: false, dk: "", hon: "", osm: p[5] });
     bildir(`${p[0]} rehbere eklendi. Notunu yazmayı unutma.`); hvListe(false); rehberYanCiz(); durumCiz(); sekmeCiz();
   }
   function rotayaEkle(m, ri) {
@@ -585,6 +596,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     $("#form").innerHTML = `<header><h2>Mekân</h2><span class="bosluk"></span>${S.hv ? '<button class="btn kucuk" type="button" data-m-havuz>Yer havuzu</button>' : ""}<button class="btn kucuk" type="button" data-kapat>Kapat</button></header>
 ${mAlan("ad", "Ad", m.ad)}
 <fieldset class="kat-sec"><legend>Kategoriler <small>bir mekân birden çok kategoride olabilir</small></legend>${R().kategoriler.map((k) => `<label class="cip"><input type="checkbox" data-mkat="${esc(k.id)}"${m.kat.includes(k.id) ? " checked" : ""}><span class="nokta" style="background:${k.renk}"></span>${esc(k.ad)}</label>`).join("")}</fieldset>
+<label>İl<select data-m="il"><option value="">İl seç</option>${R().iller.map((i) => `<option value="${esc(i.ad)}"${i.ad === m.il ? " selected" : ""}>${esc(i.ad)}</option>`).join("")}</select></label>
 <div class="iki">${mAlan("ilce", "İlçe", m.ilce)}${mAlan("semt", "Semt / yer", m.semt)}</div>
 <div class="iki">${mAlan("donem", "Dönem", m.donem, { ph: "ör. 1550–1557" })}${mAlan("yapan", "Yaptıran / mimar", m.yapan)}</div>
 ${mAlan("not", "Not", m.not, { cok: 7, not: "ziyaretçiye anlatılacak kısa bilgi" })}
@@ -593,8 +605,8 @@ ${mAlan("kaynak", "Kaynak", m.kaynak, { not: "bilginin nereden geldiği" })}
 <label class="tik"><input type="checkbox" data-m="kontrol"${m.kontrol ? " checked" : ""}> Bu not doğrulanmalı (emin olunmayan bilgi var)</label>
 <div class="iki">${mAlan("lat", "Enlem", m.lat, { tip: 1 })}${mAlan("lng", "Boylam", m.lng, { tip: 1 })}</div>
 <label class="tik"><input type="checkbox" data-m="yak"${m.yak ? " checked" : ""}> Konum yaklaşık (haritada sürükleyip düzelt)</label>
-<div class="kutucuk"><h3>Haritaya ekle</h3>${d ? `<p class="ince"><b>${esc(M.rotalar[d.r].no)} · ${esc(M.rotalar[d.r].name)}</b> rotasında durak olarak var: ${esc(d.ad)}.</p><button class="btn kucuk" type="button" data-m-durak="${esc(d.k)}">Durağı aç</button>`
-      : `<p class="ince">Bu mekânı bir rotaya durak olarak ekle. Ad, konum ve not durağa kopyalanır; yayınlayınca sitede görünür.</p><div class="iki"><select data-m-rota aria-label="Rota">${M.rotalar.map((r, i) => `<option value="${i}"${i === S.rota ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-m-ekle>Rotaya ekle</button></div>`}</div>
+${m.il && m.il !== "İstanbul" ? `<div class="kutucuk"><h3>${esc(m.il)} rotaları</h3>${trRotalari(m).length ? `<p class="ince">Bu mekân şu tarihî rotalarda: ${trRotalari(m).map((r) => `<b>${esc(r.ad)}</b>`).join(", ")}.</p>` : '<p class="ince">Henüz ilin hiçbir tarihî rotasında değil.</p>'}<p class="ince">Sitedeki rotalar şimdilik yalnızca İstanbul için. Bu mekânı ilin tarihî rotalarına “Türkiye” bölümünden ekleyebilirsin.</p><button class="btn kucuk" type="button" data-m-il>${esc(m.il)} sayfasını aç</button></div>` : `<div class="kutucuk"><h3>Haritaya ekle</h3>${d ? `<p class="ince"><b>${esc(M.rotalar[d.r].no)} · ${esc(M.rotalar[d.r].name)}</b> rotasında durak olarak var: ${esc(d.ad)}.</p><button class="btn kucuk" type="button" data-m-durak="${esc(d.k)}">Durağı aç</button>`
+      : `<p class="ince">Bu mekânı bir rotaya durak olarak ekle. Ad, konum ve not durağa kopyalanır; yayınlayınca sitede görünür.</p><div class="iki"><select data-m-rota aria-label="Rota">${M.rotalar.map((r, i) => `<option value="${i}"${i === S.rota ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-m-ekle>Rotaya ekle</button></div>`}</div>`}
 ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map((p) => `<button class="cip-btn" type="button" data-git-p="${esc(p.id)}">${esc(p.ad)}</button>`).join("")}${hk.map((h) => `<button class="cip-btn" type="button" data-git-h="${esc(h.id)}">${esc(h.baslik)}</button>`).join("")}</div>` : ""}
 <div class="form-alt"><button class="btn kucuk tehlike" type="button" data-sil>Mekânı rehberden sil</button></div>`;
   }
@@ -603,12 +615,13 @@ ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map(
     const kk = e.target.dataset.mkat; if (kk) { m.kat = e.target.checked ? [...m.kat, kk].filter((x, i, a) => a.indexOf(x) === i) : m.kat.filter((x) => x !== kk); m.kat.sort((a, b) => R().kategoriler.findIndex((k) => k.id === a) - R().kategoriler.findIndex((k) => k.id === b)); rehberYanCiz(); isaretCiz(); durumCiz(); return; }
     const a = e.target.dataset.m; if (!a) return; const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     if (a === "lat" || a === "lng") { const n = parseFloat(String(v).replace(",", ".")); if (!isFinite(n)) return; m[a] = +n.toFixed(5); isaretCiz(); durumCiz(); return; }
-    m[a] = v; if (a === "ad" || a === "ilce") rehberYanCiz(); durumCiz();
+    m[a] = v; if (a === "il") { rehberYanKur(); mekanForm(); } if (a === "ad" || a === "ilce" || a === "il") rehberYanCiz(); durumCiz();
   }
   function mekanTik(e) {
     const m = mekanBul(S.rsec); if (!m) return false;
     if (e.target.closest("[data-m-ekle]")) { const ri = +$("[data-m-rota]").value; rotayaEkle(m, ri); S.rota = ri; bildir(`${m.ad}, ${M.rotalar[ri].no}. rotaya eklendi. Sırasını “Rotalar ve harita” bölümünden değiştirebilirsin.`); mekanForm(); rehberYanCiz(); durumCiz(); sekmeCiz(); return true; }
     const dk = e.target.closest("[data-m-durak]"); if (dk) { const d = M.durak.find((x) => x.k === dk.dataset.mDurak); if (d) { gorunum("rota"); S.rota = d.r; durakSec(d.k); } return true; }
+    if (e.target.closest("[data-m-il]")) { const il = ilBul(m.il); if (il) { gorunum("turkiye"); ilSec(il.id); } return true; }
     if (e.target.closest("[data-m-havuz]")) { S.rsec = null; formAc("havuz"); rehberYanCiz(); isaretCiz(); return true; }
     const gp = e.target.closest("[data-git-p]"); if (gp) { gorunum("padisah"); S.psec = gp.dataset.gitP; sayfaCiz(); return true; }
     const gh2 = e.target.closest("[data-git-h]"); if (gh2) { gorunum("hikaye"); S.hsec = gh2.dataset.gitH; sayfaCiz(); return true; }
@@ -617,8 +630,126 @@ ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map(
   function mekanSil() {
     const m = mekanBul(S.rsec); if (!m) return;
     R().mekanlar.splice(R().mekanlar.indexOf(m), 1); S.rsecim.delete(m.id);
-    for (const x of [...R().padisahlar, ...R().hikayeler]) x.mekanlar = x.mekanlar.filter((i) => i !== m.id);
+    for (const x of [...R().padisahlar, ...R().hikayeler, ...R().iller.flatMap((i) => i.rotalar)]) x.mekanlar = x.mekanlar.filter((i) => i !== m.id);
     S.rsec = null; formAc(null); ciz(); bildir("Mekân rehberden silindi. Rotalardaki duraklar olduğu gibi kalır.");
+  }
+
+  /* ——— Türkiye: 81 il, pilot iller, il notları ve ilin tarihî rotaları ——— */
+  const ilBul = (ad) => R().iller.find((i) => i.ad === ad) || null;
+  const ilIdBul = (id) => R().iller.find((i) => i.id === id) || null;
+  const ilSay = () => { const s = new Map(); for (const m of R().mekanlar) s.set(m.il, (s.get(m.il) || 0) + 1); return s; };
+  const trRotalari = (m) => { const il = ilBul(m.il); return il ? il.rotalar.filter((r) => r.mekanlar.includes(m.id)) : []; };
+  let TR = null, trKatman = null;
+  async function trYukle() {
+    if (TR) return TR;
+    const r = await fetch("/veri/turkiye.json", { cache: "no-cache" }); if (!r.ok) throw new Error("turkiye " + r.status);
+    TR = await r.json(); return TR;
+  }
+  trYukle().catch(() => {});
+  /* Bir noktanın hangi ilde olduğunu il sınırlarından bulur (sınırlar sadeleştirildiği için kıyıda ve sınırda yanılabilir). */
+  const icinde = (lat, lng, h) => { let ic = false; for (let i = 0, j = h.length - 1; i < h.length; j = i++) { const [xi, yi] = h[i], [xj, yj] = h[j]; if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) ic = !ic; } return ic; };
+  const konumIli = (lat, lng) => { if (!TR) return ""; const t = TR.iller.find((i) => i.s.some((h) => icinde(lat, lng, h))); return t ? t.ad : ""; };
+  const trSinir = (ad) => { const t = TR && TR.iller.find((i) => i.ad === ad); return t ? L.latLngBounds(t.s.flat().map(([x, y]) => [y, x])) : null; };
+  function trSigdir() {
+    const il = ilIdBul(S.tsec), r = il && il.rotalar.find((x) => x.id === S.trota);
+    const n = r ? r.mekanlar.map(mekanBul).filter(Boolean) : [];
+    if (n.length) return map.fitBounds(L.latLngBounds(n.map((m) => [+m.lat, +m.lng])).pad(0.2), { maxZoom: 16 });
+    const b = il && (trSinir(il.ad) || L.latLngBounds([il.merkez]));
+    if (b) return map.fitBounds(b.pad(0.05), { maxZoom: 12 });
+    map.fitBounds([[35.8, 25.7], [42.1, 44.8]]);
+  }
+  function trTemizle() { if (trKatman) { trKatman.remove(); trKatman = null; } }
+  function trIsaret() {
+    trTemizle(); const g = [], il = ilIdBul(S.tsec), say = ilSay();
+    if (TR) for (const t of TR.iller) {
+      const k = ilBul(t.ad), d = k ? k.durum : "sonra", sec = !!il && il.ad === t.ad;
+      const p = L.polygon(t.s.map((h) => h.map(([x, y]) => [y, x])), { color: sec ? "#12223F" : "#FFFFFF", weight: sec ? 2.5 : 1, fillColor: IL_DURUM[d][1], fillOpacity: il ? (sec ? .08 : .3) : .55 });
+      p.bindTooltip(`<b>${esc(t.ad)}</b><br>${esc(IL_DURUM[d][0])} · ${say.get(t.ad) || 0} mekân`, { sticky: true });
+      p.on("click", () => { if (k) ilSec(k.id); });
+      g.push(p);
+    }
+    if (il) {
+      const r = il.rotalar.find((x) => x.id === S.trota), rend = L.canvas({ padding: 0.3 });
+      for (const m of R().mekanlar) if (m.il === il.ad && !(r && r.mekanlar.includes(m.id)))
+        g.push(L.circleMarker([+m.lat, +m.lng], { renderer: rend, radius: 6, weight: 1.5, color: "#fff", fillColor: renk(m), fillOpacity: .95 }).bindTooltip(esc(m.ad), { direction: "top", offset: [0, -6] }).on("click", () => trMekanAc(m.id)));
+      if (r) {
+        const n = r.mekanlar.map(mekanBul).filter(Boolean);
+        if (n.length > 1) g.push(L.polyline(n.map((m) => [+m.lat, +m.lng]), { color: "#12223F", weight: 3, opacity: .85, dashArray: "6 6" }));
+        n.forEach((m, i) => g.push(L.marker([+m.lat, +m.lng], { keyboard: false, zIndexOffset: 800, title: m.ad, icon: L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: `<span class="ymk">${i + 1}</span>` }) }).on("click", () => trMekanAc(m.id))));
+      }
+    }
+    trKatman = L.layerGroup(g).addTo(map);
+  }
+  function trMekanAc(id) { const m = mekanBul(id); if (!m) return; S.rf = { q: "", kat: "", ilce: "", durum: "", il: m.il }; gorunum("rehber"); mekanSec(id, true); }
+  function ilSec(id) { S.tsec = id; S.trota = null; formAc(null); trYanCiz(); isaretCiz(); trSigdir(); $("#yan-turkiye").scrollTop = 0; }
+  function trRotaSec(id) { S.trota = id; trYanCiz(); isaretCiz(); formAc("trota"); trSigdir(); }
+  function trYanCiz() {
+    const y = $("#yan-turkiye"); if (!y) return;
+    const il = ilIdBul(S.tsec), say = ilSay();
+    if (!il) {
+      const F = S.tf, q = sade(F.q.trim());
+      const l = R().iller.filter((i) => (!F.durum || i.durum === F.durum) && (!q || sade(i.ad).includes(q)));
+      const pil = R().iller.filter((i) => i.durum === "pilot");
+      y.innerHTML = `<div class="yan-baslik"><h2>Türkiye</h2><p class="ince">Sitede şimdilik yalnızca İstanbul yayında. ${pil.length} pilot ilin mekânları ve tarihî rotaları burada hazırlanıyor; diğer iller sonra eklenecek. Haritada ya da listede bir ile dokun.</p></div>
+<div class="r-suz"><div class="iki"><label>Ara<input data-tf="q" value="${esc(F.q)}" placeholder="il adı" autocomplete="off"></label>
+<label>Durum<select data-tf="durum"><option value="">Hepsi (81)</option>${Object.entries(IL_DURUM).map(([k, v]) => `<option value="${k}"${k === F.durum ? " selected" : ""}>${esc(v[0])} (${R().iller.filter((i) => i.durum === k).length})</option>`).join("")}</select></label></div>
+<p class="tr-lejant">${Object.values(IL_DURUM).map(([a, r]) => `<span><i style="background:${r}"></i>${esc(a)}</span>`).join("")}</p></div>
+${BOLGELER.map((b) => [b, l.filter((i) => i.bolge === b)]).filter(([, x]) => x.length).map(([b, x]) => `<h3 class="tr-bolge">${esc(b)}<small>${x.length} il</small></h3><ol class="liste trliste">${x.map((i) => `<li><button type="button" class="satir" data-til="${esc(i.id)}"><i class="renkli" style="background:${IL_DURUM[i.durum][1]}">${i.plaka}</i><span><b>${esc(i.ad)}</b><small>${say.get(i.ad) || 0} mekân · ${i.rotalar.length} tarihî rota</small></span></button></li>`).join("")}</ol>`).join("") || '<p class="ince tr-bos">Bu süzgeçte il yok.</p>'}`;
+      return;
+    }
+    const ms = R().mekanlar.filter((m) => m.il === il.ad), dg = ms.filter((m) => m.kontrol).length, yk = ms.filter((m) => m.yak).length;
+    y.innerHTML = `<div class="yan-baslik"><button class="btn kucuk" type="button" data-tgeri>← Tüm iller</button><h2 class="tr-ad"><span>${il.plaka}</span>${esc(il.ad)}</h2><p class="ince">${esc(il.bolge)} Bölgesi · ${ms.length} mekân · ${il.rotalar.length} tarihî rota${dg ? ` · ${dg} not doğrulanacak` : ""}${yk ? ` · ${yk} konum yaklaşık` : ""}</p></div>
+<div class="r-suz"><label>Durum<select data-til-alan="durum">${Object.entries(IL_DURUM).map(([k, v]) => `<option value="${k}"${k === il.durum ? " selected" : ""}>${esc(v[0])}</option>`).join("")}</select></label>
+<label>İl notu <small>ilin kısa tanıtımı</small><textarea data-til-alan="not" rows="4">${esc(il.not)}</textarea></label></div>
+<div class="arac"><button class="btn kucuk koyu" type="button" data-tmekan>Mekânlarını rehberde aç</button><button class="btn kucuk" type="button" data-trota-yeni>+ Yeni tarihî rota</button></div>
+<h3 class="tr-bolge">Tarihî rotalar<small>bir rotaya dokun, haritada çizilsin</small></h3>
+<ol class="liste trliste">${il.rotalar.map((r, i) => `<li class="${S.trota === r.id ? "sec" : ""}"><button type="button" class="satir" data-trota="${esc(r.id)}"><i>${i + 1}</i><span><b>${esc(r.ad || "Adsız rota")}</b><small>${esc([r.sure, r.mekanlar.length + " durak"].filter(Boolean).join(" · "))}</small></span></button></li>`).join("") || '<li class="bos">Henüz tarihî rota yok.</li>'}</ol>`;
+  }
+  function trotaForm() {
+    const il = ilIdBul(S.tsec), r = il && il.rotalar.find((x) => x.id === S.trota); if (!r) return formAc(null);
+    const ek = R().mekanlar.filter((m) => m.il === il.ad && !r.mekanlar.includes(m.id)).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+    $("#form").innerHTML = `<header><h2>Tarihî rota</h2><span class="bosluk"></span><button class="btn kucuk" type="button" data-kapat>Kapat</button></header>
+<p class="ince">${esc(il.ad)} · ilin tarihî rotası. Şimdilik yalnızca panelde; sitede görünmez.</p>
+<label>Rota adı<input data-tr="ad" value="${esc(r.ad)}"></label>
+<label>Süre ve ulaşım<input data-tr="sure" value="${esc(r.sure)}" placeholder="ör. Yarım gün, yürüyüş"></label>
+<label>Açıklama<textarea data-tr="aciklama" rows="3">${esc(r.aciklama)}</textarea></label>
+<div class="kutucuk"><h3>Duraklar <small>sırasıyla</small></h3><ol class="tr-duraklar">${r.mekanlar.map((id, i) => { const m = mekanBul(id); return `<li><span class="no">${i + 1}</span><button type="button" class="ad" data-tr-mekan="${esc(id)}" title="Mekânı rehberde aç">${esc(m ? m.ad : "(silinmiş mekân)")}${m && m.kontrol ? " <u>doğrulanacak</u>" : ""}</button><span class="ok"><button type="button" data-tr-tasi="${i}:-1" aria-label="Yukarı"${i ? "" : " disabled"}>↑</button><button type="button" data-tr-tasi="${i}:1" aria-label="Aşağı"${i < r.mekanlar.length - 1 ? "" : " disabled"}>↓</button><button type="button" data-tr-cikar="${i}" aria-label="Rotadan çıkar">×</button></span></li>`; }).join("") || '<li class="bos">Henüz durak yok.</li>'}</ol>
+${ek.length ? `<div class="iki"><select data-tr-sec aria-label="Eklenecek mekân">${ek.map((m) => `<option value="${esc(m.id)}">${esc(m.ad)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-tr-ekle>Durak ekle</button></div>` : ""}
+<p class="ince">Yalnızca ${esc(il.ad)} ilindeki rehber mekânları eklenebilir. Yeni bir yer için önce “Mekân rehberi”nden mekân ekle.</p></div>
+<div class="form-alt"><button class="btn kucuk tehlike" type="button" data-tr-sil>Rotayı sil</button></div>`;
+  }
+  const trSecili = () => { const il = ilIdBul(S.tsec); return { il, r: il && il.rotalar.find((x) => x.id === S.trota) }; };
+  function trotaGirdi(e) {
+    const { r } = trSecili(), a = e.target.dataset.tr; if (!r || !a) return;
+    r[a] = e.target.value; if (a === "ad" || a === "sure") trYanCiz(); durumCiz();
+  }
+  function trotaTik(e) {
+    const { il, r } = trSecili(); if (!r) return;
+    const yen = () => { trotaForm(); trYanCiz(); isaretCiz(); durumCiz(); };
+    const t = e.target.closest("[data-tr-tasi]"); if (t) { const [i, y] = t.dataset.trTasi.split(":").map(Number), j = i + y; if (j < 0 || j >= r.mekanlar.length) return; [r.mekanlar[i], r.mekanlar[j]] = [r.mekanlar[j], r.mekanlar[i]]; yen(); return; }
+    const c = e.target.closest("[data-tr-cikar]"); if (c) { r.mekanlar.splice(+c.dataset.trCikar, 1); yen(); return; }
+    if (e.target.closest("[data-tr-ekle]")) { const v = $("[data-tr-sec]").value; if (v && !r.mekanlar.includes(v)) r.mekanlar.push(v); yen(); trSigdir(); return; }
+    const mk = e.target.closest("[data-tr-mekan]"); if (mk) { trMekanAc(mk.dataset.trMekan); return; }
+    const s = e.target.closest("[data-tr-sil]"); if (s) {
+      if (!s.dataset.emin) { s.dataset.emin = "1"; s.textContent = "Emin misin? Silmek için yeniden dokun"; return; }
+      il.rotalar.splice(il.rotalar.indexOf(r), 1); S.trota = null; formAc(null); trYanCiz(); isaretCiz(); durumCiz(); bildir("Tarihî rota silindi. Mekânlar rehberde kalır.");
+    }
+  }
+  function trOlaylar() {
+    const y = $("#yan-turkiye");
+    y.addEventListener("input", (e) => {
+      const f = e.target.dataset.tf; if (f) { S.tf[f] = e.target.value; if (f === "q") { const p = e.target.selectionStart; trYanCiz(); const n = $('[data-tf="q"]'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } } else trYanCiz(); return; }
+      const a = e.target.dataset.tilAlan, il = ilIdBul(S.tsec); if (!a || !il) return;
+      il[a] = e.target.value; if (a === "durum") { isaretCiz(); sekmeCiz(); } durumCiz();
+    });
+    y.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-til]"); if (b) { ilSec(b.dataset.til); return; }
+      if (e.target.closest("[data-tgeri]")) { ilSec(null); return; }
+      const il = ilIdBul(S.tsec); if (!il) return;
+      if (e.target.closest("[data-tmekan]")) { S.rf = { q: "", kat: "", ilce: "", durum: "", il: il.ad }; gorunum("rehber"); return; }
+      const r = e.target.closest("[data-trota]"); if (r) { trRotaSec(r.dataset.trota); return; }
+      if (e.target.closest("[data-trota-yeni]")) { const id = yeniKimlik(il.id + "-r", il.rotalar); il.rotalar.push({ id, ad: "Yeni tarihî rota", sure: "", aciklama: "", mekanlar: [] }); trRotaSec(id); durumCiz(); const a = $('[data-tr="ad"]'); if (a) { a.focus(); a.select(); } }
+    });
   }
 
   /* Kategoriler, padişahlar ve hikâyeler: tam sayfa düzenleyiciler */
@@ -671,7 +802,7 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
     $("#sekmeler").addEventListener("click", (e) => { const b = e.target.closest("[data-gor]"); if (b) gorunum(b.dataset.gor); });
     const yan = $("#yan-rehber");
     yan.addEventListener("input", (e) => {
-      const f = e.target.dataset.rf; if (f) { S.rf[f] = e.target.value; S.rN = 200; rehberYanCiz(); isaretCiz(); if (f !== "q") rehberSigdir(); return; }
+      const f = e.target.dataset.rf; if (f) { S.rf[f] = e.target.value; S.rN = 200; if (f === "il") { S.rf.ilce = ""; rehberYanKur(); } rehberYanCiz(); isaretCiz(); if (f !== "q") rehberSigdir(); return; }
       const sc = e.target.dataset.rsecim; if (sc) { e.target.checked ? S.rsecim.add(sc) : S.rsecim.delete(sc); topluCiz(); }
     });
     yan.addEventListener("change", (e) => { if (e.target.dataset.rf === "q") rehberSigdir(); });
@@ -685,7 +816,7 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
       const t = e.target.closest("[data-toplu]"); if (!t) return;
       const secili2 = [...S.rsecim].map(mekanBul).filter(Boolean), is = t.dataset.toplu;
       if (is === "temizle") { S.rsecim.clear(); rehberYanCiz(); return; }
-      if (is === "rota") { const ri = +$("#t-rota").value; let n = 0, v = 0; for (const m of secili2) { if (mekanDurak(m)) { v++; continue; } rotayaEkle(m, ri); n++; } S.rota = ri; S.rsecim.clear(); bildir(`${n} mekân ${M.rotalar[ri].no}. rotaya eklendi${v ? `, ${v} tanesi zaten rotalardaydı` : ""}.`); }
+      if (is === "rota") { const ri = +$("#t-rota").value; let n = 0, v = 0; let dis = 0; for (const m of secili2) { if (m.il !== "İstanbul") { dis++; continue; } if (mekanDurak(m)) { v++; continue; } rotayaEkle(m, ri); n++; } S.rota = ri; S.rsecim.clear(); bildir(`${n} mekân ${M.rotalar[ri].no}. rotaya eklendi${v ? `, ${v} tanesi zaten rotalardaydı` : ""}${dis ? `, ${dis} tanesi İstanbul dışında olduğu için eklenmedi` : ""}.`); }
       else { const kid = $("#t-kat").value; for (const m of secili2) m.kat = is === "katekle" ? [...new Set([...m.kat, kid])] : m.kat.filter((x) => x !== kid); bildir(is === "katekle" ? "Kategori eklendi." : "Kategoriden çıkarıldı."); }
       ciz(); if (S.form === "mekan") mekanForm();
     });
@@ -718,7 +849,7 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
         const li = t.closest("[data-kid]"); if (!li) return; const K = R().kategoriler, i = K.findIndex((k) => k.id === li.dataset.kid); if (i < 0) return;
         if (t.closest("[data-k-yukari]") && i > 0) { [K[i - 1], K[i]] = [K[i], K[i - 1]]; sayfaCiz(); durumCiz(); return; }
         if (t.closest("[data-k-asagi]") && i < K.length - 1) { [K[i + 1], K[i]] = [K[i], K[i + 1]]; sayfaCiz(); durumCiz(); return; }
-        if (t.closest("[data-k-goster]")) { S.rf = { q: "", kat: K[i].id, ilce: "", durum: "" }; gorunum("rehber"); return; }
+        if (t.closest("[data-k-goster]")) { S.rf = { q: "", kat: K[i].id, ilce: "", durum: "", il: "" }; gorunum("rehber"); return; }
         const sil = t.closest("[data-k-sil]"); if (sil) {
           const n = katSay().get(K[i].id) || 0;
           if (!sil.dataset.emin) { sil.dataset.emin = "1"; sil.textContent = n ? `${n} mekân bu kategoriden çıkar. Emin misin?` : "Emin misin?"; return; }
@@ -754,7 +885,7 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
       try {
         const ozet = f.length === 1 ? f[0] : `${f.length} değişiklik`;
         const s = await yayinla("Yönetim paneli: " + ozet + (f.length > 1 ? "\n\n" + f.map((x) => "- " + x).join("\n") : ""), (t) => { dg.textContent = t; });
-        dg.textContent = "Bilgiler yenileniyor…"; await yukle(); S.sec = null; S.rsec = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber") sayfaCiz();
+        dg.textContent = "Bilgiler yenileniyor…"; await yukle(); S.sec = null; S.rsec = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber" && S.gor !== "turkiye") sayfaCiz();
         k.innerHTML = `<h2>Yayınlandı</h2><p class="ince">${s.degisen ? `${s.degisen} dosya güncellendi. ` : ""}Değişiklikler bir iki dakika içinde sitede görünür. Eski hâlini görürsen sayfayı yenile.</p><div class="dugmeler"><button class="btn koyu" type="button" data-vazgec>Tamam</button></div>`;
       } catch (x) { const y = $("#yhata"); if (y) { y.hidden = false; y.textContent = hataMetni(x); } dg.disabled = false; dg.textContent = "Yeniden dene"; const v = $("[data-vazgec]", k); if (v) v.disabled = false; }
     };
