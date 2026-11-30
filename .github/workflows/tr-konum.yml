@@ -1,0 +1,35 @@
+name: tr-konum
+on:
+  push:
+    branches: [claude/tr-konum]
+    paths: [".github/workflows/tr-konum.yml", "arac/tr-konum/konum.mjs"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  konum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Birinci parti
+        working-directory: arac/tr-konum
+        run: node konum.mjs && mv sonuc.json sonuc1.json
+      - name: İkinci parti
+        working-directory: arac/tr-konum
+        run: cp mekanlar2.json mekanlar.json && node konum.mjs && mv sonuc.json sonuc2.json && git checkout -- mekanlar.json
+      - name: Sonuçları kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add arac/tr-konum/sonuc1.json arac/tr-konum/sonuc2.json
+          git commit -m "Konum adayları (Overpass) [skip ci]"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tr-konum
+          path: arac/tr-konum/
