@@ -640,6 +640,9 @@ ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map(
   const ilSay = () => { const s = new Map(); for (const m of R().mekanlar) s.set(m.il, (s.get(m.il) || 0) + 1); return s; };
   const trRotalari = (m) => { const il = ilBul(m.il); return il ? il.rotalar.filter((r) => r.mekanlar.includes(m.id)) : []; };
   let TR = null, trKatman = null;
+  const trPoligon = new Map();
+  /* Haritadaki ille listedeki satırı birbirine bağlar: biri vurgulanınca öteki de. */
+  const trListeVurgu = (id, acik) => { const b = id && $(`#yan-turkiye [data-til="${CSS.escape(id)}"]`); if (b) b.closest("li").classList.toggle("vurgu", acik); };
   async function trYukle() {
     if (TR) return TR;
     const r = await fetch("/veri/turkiye.json", { cache: "no-cache" }); if (!r.ok) throw new Error("turkiye " + r.status);
@@ -660,12 +663,16 @@ ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map(
   }
   function trTemizle() { if (trKatman) { trKatman.remove(); trKatman = null; } }
   function trIsaret() {
-    trTemizle(); const g = [], il = ilIdBul(S.tsec), say = ilSay();
+    trTemizle(); trPoligon.clear(); const g = [], il = ilIdBul(S.tsec), say = ilSay();
     if (TR) for (const t of TR.iller) {
       const k = ilBul(t.ad), d = k ? k.durum : "sonra", sec = !!il && il.ad === t.ad;
-      const p = L.polygon(t.s.map((h) => h.map(([x, y]) => [y, x])), { color: sec ? "#12223F" : "#FFFFFF", weight: sec ? 2.5 : 1, fillColor: IL_DURUM[d][1], fillOpacity: il ? (sec ? .08 : .3) : .55 });
-      p.bindTooltip(`<b>${esc(t.ad)}</b><br>${esc(IL_DURUM[d][0])} · ${say.get(t.ad) || 0} mekân`, { sticky: true });
+      const stil = { color: sec ? "#12223F" : "#FFFFFF", weight: sec ? 2.5 : 1, fillColor: IL_DURUM[d][1], fillOpacity: il ? (sec ? .08 : .3) : .55 };
+      const p = L.polygon(t.s.map((h) => h.map(([x, y]) => [y, x])), { ...stil, className: "tr-il" });
+      p.bindTooltip(`<b>${esc(t.ad)}</b><br>${esc(IL_DURUM[d][0])} · ${say.get(t.ad) || 0} mekân${k && k.rotalar.length ? ` · ${k.rotalar.length} rota` : ""}`, { sticky: true, className: "tr-ipucu", direction: "top", offset: [0, -10] });
+      p.on("mouseover", () => { p.setStyle({ color: "#12223F", weight: 3, fillOpacity: sec ? .14 : .85 }); if (!sec) p.bringToFront(); trListeVurgu(k && k.id, true); });
+      p.on("mouseout", () => { p.setStyle(stil); trListeVurgu(k && k.id, false); });
       p.on("click", () => { if (k) ilSec(k.id); });
+      trPoligon.set(k ? k.id : t.ad, p);
       g.push(p);
     }
     if (il) {
@@ -742,6 +749,9 @@ ${ek.length ? `<div class="iki"><select data-tr-sec aria-label="Eklenecek mekân
       const a = e.target.dataset.tilAlan, il = ilIdBul(S.tsec); if (!a || !il) return;
       il[a] = e.target.value; if (a === "durum") { isaretCiz(); sekmeCiz(); } durumCiz();
     });
+    const uzerinde = (e, acik) => { const b = e.target.closest("[data-til]"); if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return; const p = trPoligon.get(b.dataset.til); if (p) p.fire(acik ? "mouseover" : "mouseout"); };
+    y.addEventListener("mouseover", (e) => uzerinde(e, true));
+    y.addEventListener("mouseout", (e) => uzerinde(e, false));
     y.addEventListener("click", (e) => {
       const b = e.target.closest("[data-til]"); if (b) { ilSec(b.dataset.til); return; }
       if (e.target.closest("[data-tgeri]")) { ilSec(null); return; }
