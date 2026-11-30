@@ -1,0 +1,29 @@
+name: tr-konum2
+on:
+  push:
+    branches: [claude/tr-konum]
+    paths: [".github/workflows/tr-konum2.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  konum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: İkinci parti
+        working-directory: arac/tr-konum
+        timeout-minutes: 320
+        run: |
+          sed -i 's|^  console.log("");$|  console.log(""); fs.writeFileSync(new URL("./sonuc.json", import.meta.url), JSON.stringify(sonuc));|' konum.mjs
+          grep -c 'writeFileSync(new URL("./sonuc.json"' konum.mjs
+          cp mekanlar2.json mekanlar.json && node konum.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tr-konum2
+          path: arac/tr-konum/
