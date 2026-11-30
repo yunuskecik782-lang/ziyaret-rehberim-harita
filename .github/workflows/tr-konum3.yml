@@ -1,0 +1,41 @@
+name: tr-konum3
+on:
+  push:
+    branches: [claude/tr-konum]
+    paths: [".github/workflows/tr-konum3.yml", "arac/tr-konum/esle.mjs"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  konum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: osmium kur, Türkiye OSM özetini indir
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -fsSL -o /tmp/tr.pbf https://download.geofabrik.de/europe/turkey-latest.osm.pbf
+          ls -lh /tmp/tr.pbf
+      - name: Süz ve dışa aktar
+        run: |
+          osmium tags-filter /tmp/tr.pbf \
+            nwr/historic nwr/tourism nwr/amenity=place_of_worship nwr/natural nwr/boundary=protected_area \
+            nwr/leisure=park,nature_reserve nwr/place nwr/building=mosque,church,castle,synagogue,chapel,cathedral,monastery,tower \
+            nwr/memorial nwr/man_made=tower,bridge nwr/bridge nwr/ruins nwr/heritage nwr/waterway=waterfall nwr/castle_type nwr/wikidata \
+            -o /tmp/f.pbf
+          osmium export /tmp/f.pbf -f geojsonseq -a type,id -o /tmp/yerler.geojsonseq
+          wc -l /tmp/yerler.geojsonseq
+      - name: Eşleştir
+        working-directory: arac/tr-konum
+        run: node esle.mjs /tmp/yerler.geojsonseq mekanlar.json mekanlar2.json
+      - name: Sonucu kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add arac/tr-konum/sonuc.json
+          git commit -m "Konum adayları (Geofabrik OSM) [skip ci]"
+          git push
