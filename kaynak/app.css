@@ -649,3 +649,25 @@ a.btn { text-decoration: none; }
 .fab.yon[aria-pressed="true"] { background: var(--glass-strong); color: var(--heading); border: 1px solid var(--edge); }
 .fab.yon[aria-pressed="false"] { background: var(--heading); color: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .navda #lmap[style*="--dd"], .navda #lmap .leaflet-marker-icon .mk, .navda #lmap .nmk-k .nmk { transition: none; } }
+
+/* ——— Aydınlık tema (20 Aralık 2026) ———
+   Sitenin yeni görünümüyle aynı: açık lacivert, altın rozet, cam paneller. Harita uygulaması telefonun karanlık kipinde de açık renkte kalır
+   (sayfanın <html> etiketindeki data-theme="light" karanlık paleti kapatır). Geri almak için bu bölümü silmek yeterlidir. */
+:root, :root[data-theme="light"] {
+  --bg: #F7FAFF; --heading: #12305E;
+  --accent: #2459B8; --gold-1: #3470D6; --gold-2: #2F68CC; --gold-3: #2459B8; --on-gold: #FFFFFF;
+  --brand-bg: rgba(255,255,255,.9); --brand-fg: #12305E; --brand-sub: rgba(18,48,94,.62);
+  --glass: rgba(255,255,255,.76); --glass-strong: rgba(255,255,255,.94); --glass-soft: rgba(255,255,255,.58);
+  --line: rgba(36,89,184,.15); --seg: rgba(36,89,184,.08);
+  --shadow: 0 22px 46px -26px rgba(36,72,140,.42), 0 6px 16px -10px rgba(36,72,140,.16);
+  --shadow-up: 0 -22px 60px -28px rgba(36,72,140,.42);
+  --altin-gr: linear-gradient(150deg, #C9972B 0%, #E3BB55 32%, #F4DC95 66%, #FFF6D8 100%); --altin-yazi: #12305E; --rozet-k: rgba(150,110,20,.42); --rozet-g: rgba(150,110,20,.5); --rozet-ys: rgba(255,255,255,.5);
+}
+[data-rozet="altin"] { --altin-gr: linear-gradient(150deg, #C9972B 0%, #E3BB55 32%, #F4DC95 66%, #FFF6D8 100%); --altin-yazi: #12305E; --rozet-k: rgba(150,110,20,.42); --rozet-g: rgba(150,110,20,.5); --rozet-ys: rgba(255,255,255,.5); }
+.top { box-shadow: 0 1px 0 var(--line), 0 14px 34px -24px rgba(36,72,140,.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+.top-btn { background: var(--seg); border-color: var(--line); }
+.top-btn:hover { background: rgba(36,89,184,.14); }
+.chip[aria-pressed="true"], .pill[aria-pressed="true"], .btn.dark, .fab[aria-pressed="true"], .hz-ac, .oz-ic, .fab.yon[aria-pressed="false"], .pick { background: linear-gradient(180deg, var(--gold-1), var(--gold-3)); color: #fff; border-color: transparent; }
+.chip[aria-pressed="true"] { box-shadow: 0 12px 22px -14px rgba(36,89,184,.9); }
+.pick button { background: rgba(255,255,255,.2); color: #fff; }
+.btn.gold { box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 14px 26px -16px rgba(36,89,184,.8); }

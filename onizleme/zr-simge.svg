@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ziyaret Rehberim">
+<defs>
+<linearGradient id="z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B97F2"/><stop offset=".55" stop-color="#3470D6"/><stop offset="1" stop-color="#2459B8"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E29A"/><stop offset="1" stop-color="#D4A537"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#z)"/>
+<path d="M0 116C0 52 52 0 116 0h280c64 0 116 52 116 116v70C390 250 122 250 0 186z" fill="url(#c)"/>
+<path d="M256 66c-88 0-154 66-154 152 0 102 108 186 154 230 46-44 154-128 154-230 0-86-66-152-154-152z" fill="#FFFFFF"/>
+<circle cx="256" cy="134" r="11" fill="url(#a)"/>
+<rect x="251" y="140" width="10" height="34" rx="5" fill="url(#a)"/>
+<path d="M186 268c0-50 36-78 70-98 34 20 70 48 70 98z" fill="url(#a)"/>
+<rect x="172" y="262" width="168" height="26" rx="9" fill="#C9972B"/>
+<path d="M192 296h128v34c0 6-5 11-11 11H203c-6 0-11-5-11-11z" fill="url(#a)"/>
+<path d="M236 341v-22a20 20 0 0 1 40 0v22z" fill="#2459B8"/>
+</svg>

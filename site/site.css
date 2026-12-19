@@ -1013,3 +1013,71 @@ html:not(.js) .kisi { display: none; }
   .ust .ara-ac { font-size: 15px; }
   .ust .ara-ac, .ust .kisi { flex: none; }
 }
+
+/* ——— Aydınlık tema (20 Aralık 2026) ———
+   Site sahibinin isteği: koyu zemin yok; aydınlık görünüm, açık lacivert ve altın, yarı saydam cam yüzeyler, yumuşak geçişler.
+   Bu bölüm renk değişkenlerini ve birkaç yüzeyi değiştirir; sayfa düzeni ve üst şerit aynıdır. Geri almak için bu bölümü silmek yeterlidir.
+   Kontrast (WCAG 2.1 AA): beyaz yazı düğmenin en açık tonunda 4,7:1, metin zeminde 10:1, soluk yazı 4,8:1. Altın yine yalnızca zemin ve çizgidir. */
+:root {
+  --bg: #F7FAFF; --bg2: #EEF4FF; --ink: #12305E; --ink2: #0E2850;
+  --koyu: #2459B8; --koyu2: #1D4C9F; --koyu-ac: #3470D6; --lacivert: #2459B8;
+  --yuzey: #F5F8FE; --yuzey2: #E9F0FC; --yan-c: #E1E9F6; --yan-c2: #EDF2FA; --yan-h: #EAF1FE; --yan-h2: #F3F7FE;
+  --altin: #D4A537; --altin2: #EBCF85;
+  --altin-gr: linear-gradient(150deg, #C9972B 0%, #E3BB55 32%, #F4DC95 66%, #FFF6D8 100%); --altin-yazi: #12305E; --rozet-k: rgba(150,110,20,.42); --rozet-g: rgba(150,110,20,.5); --rozet-ys: rgba(255,255,255,.5);
+  --cizgi: rgba(36,89,184,.13); --cizgi2: rgba(36,89,184,.24);
+  --golge: 0 1px 2px rgba(36,72,140,.06), 0 10px 26px -20px rgba(36,72,140,.34);
+  --golge-ust: 0 2px 4px rgba(36,72,140,.06), 0 20px 42px -24px rgba(36,72,140,.42);
+  --cam: rgba(255,255,255,.7); --cam-kenar: rgba(255,255,255,.9); --cam-bulanik: blur(18px) saturate(1.7);
+}
+[data-rozet="altin"] { --altin-gr: linear-gradient(150deg, #C9972B 0%, #E3BB55 32%, #F4DC95 66%, #FFF6D8 100%); --altin-yazi: #12305E; --rozet-k: rgba(150,110,20,.42); --rozet-g: rgba(150,110,20,.5); --rozet-ys: rgba(255,255,255,.5); }
+/* Yüksek kontrast seçiliyse çizgiler koyu, cam yüzeyler düz beyaz kalır. */
+[data-kontrast="yuksek"] { --cizgi: rgba(16,36,66,.3); --cizgi2: rgba(16,36,66,.46); --yan-c: #B7C1CF; --yan-c2: #CBD3DE; --cam: #FFFFFF; --cam-kenar: rgba(16,36,66,.3); --cam-bulanik: none; }
+/* Sayfanın başı: gökyüzü mavisinden beyaza, sağ üstte sıcak altın bir ışık. */
+body::after { height: 920px; background: radial-gradient(58% 430px at 90% 0, rgba(246,208,118,.3), rgba(246,208,118,0) 72%), linear-gradient(180deg, rgba(118,176,255,.36) 0, rgba(150,198,255,.2) 260px, rgba(190,222,255,.08) 560px, rgba(255,255,255,0) 920px); }
+.i2 { background: radial-gradient(closest-side, rgba(244,206,120,.17), rgba(244,206,120,.06) 50%, rgba(244,206,120,0)); }
+/* Cam yüzeyler: arkası hafif görünen, parlak kenarlı kartlar. Bulanıklığı desteklemeyen tarayıcıda neredeyse beyaz kalır. */
+.kart, .kat a, .kat button, .kapak-kart, .ayar-kat a { background: var(--cam); -webkit-backdrop-filter: var(--cam-bulanik); backdrop-filter: var(--cam-bulanik); border-color: var(--cam-kenar); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px var(--cizgi), var(--golge); }
+.kapak-kart { background: rgba(255,255,255,.8); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255,255,255,.5), 0 24px 50px -26px rgba(20,50,110,.55); }
+.kat a:hover, .kat button:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px var(--cizgi2), var(--golge-ust); }
+.kat [aria-pressed="true"], .kat .secili { box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 2px rgba(36,89,184,.45), var(--golge); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .kart, .kat a, .kat button, .kapak-kart, .ayar-kat a { background: rgba(255,255,255,.95); } }
+.rkart { box-shadow: 0 0 0 1px var(--cizgi), var(--golge); border-color: var(--cam-kenar); }
+.rkart-g { background: var(--yuzey2); }
+.kapak-ic::after { background: linear-gradient(90deg, rgba(20,50,110,.16), rgba(20,50,110,0) 56%), linear-gradient(0deg, rgba(20,50,110,.12), rgba(20,50,110,0) 42%); }
+/* Ana düğmeler: açık lacivert, üstte ince ışık. */
+.btn.koyu, .btn.altin, .giris, .kapak-ara button { background: linear-gradient(180deg, var(--koyu-ac), var(--koyu)); border-color: var(--koyu); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 20px -13px rgba(36,89,184,.8); }
+.btn.koyu:hover, .btn.altin:hover, .kapak-ara button:hover { background: linear-gradient(180deg, var(--koyu), var(--koyu2)); border-color: var(--koyu2); }
+.btn.yumusak { background: rgba(255,255,255,.72); border-color: var(--cizgi2); }
+.h-dugme [aria-pressed="true"], .capa a.secili { background: var(--koyu); color: #fff; }
+.kisi-menu { box-shadow: 0 0 0 1px var(--cizgi), 0 30px 60px -30px rgba(20,50,110,.5); }
+/* Harita yüklenene kadar gri kutu yerine açık, hafif hareketli bir zemin. */
+.cerceve { background: linear-gradient(110deg, #EAF1FE 30%, #F8FBFF 50%, #EAF1FE 70%); background-size: 220% 100%; animation: cerceve-isik 2.4s linear infinite; }
+@keyframes cerceve-isik { to { background-position: -220% 0; } }
+[data-hareket="az"] .cerceve { animation: none; }
+.cerceve-on::before { background: linear-gradient(180deg, rgba(20,50,110,0) 50%, rgba(20,50,110,.5)); }
+/* Alt bilgi: koyu lacivert yerine açık cam zemin; üstünde ince altın çizgi. */
+.alt { margin-top: clamp(48px, 6vw, 88px); background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(234,242,255,.94)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--metin); border-top: 0; }
+.alt::before { z-index: 1; bottom: auto; top: 0; height: 2px; background: linear-gradient(90deg, rgba(212,165,55,0), var(--altin) 22%, var(--altin2) 50%, var(--altin) 78%, rgba(212,165,55,0)); }
+.alt .marka { color: var(--ink); }
+.alt .marka-y b { color: #5B6B82; }
+.alt .marka img { box-shadow: 0 0 0 1px rgba(36,89,184,.16); }
+.alt-marka .alt-tarih { color: #5C6880; }
+.alt-sutun h2 { color: var(--ink); }
+.alt nav a { color: var(--metin); }
+.alt nav a:hover { color: var(--koyu); }
+.alt :focus-visible { outline: 3px solid var(--koyu); }
+.alt-taban { border-top: 1px solid var(--cizgi); }
+.alt-taban p { color: #5C6880; }
+.alt-taban a { color: var(--ink); }
+/* Sayfalar arası geçiş: tarayıcının kendi yumuşak geçişi (destekleyen tarayıcılarda). Üst şerit ve telefon alt menüsü yerinde kalır. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+.ust { view-transition-name: zr-ust; }
+.sekme { view-transition-name: zr-sekme; }
+::view-transition-group(zr-ust), ::view-transition-group(zr-sekme) { animation: none; }
+::view-transition-old(zr-ust), ::view-transition-old(zr-sekme) { display: none; }
+::view-transition-new(zr-ust), ::view-transition-new(zr-sekme) { animation: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .cerceve { animation: none; } }
+[data-hareket="az"]::view-transition-group(*), [data-hareket="az"]::view-transition-old(*), [data-hareket="az"]::view-transition-new(*) { animation: none !important; }
+.marka img { border-radius: 23%; box-shadow: 0 8px 16px -10px rgba(36,89,184,.75); }
+@media (max-width: 899px) { .marka img { border-radius: 23%; box-shadow: 0 6px 12px -8px rgba(36,89,184,.7); } }

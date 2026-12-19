@@ -159,6 +159,21 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 
 Arama motorları: site sayfaları açıktır (`sitemap.xml`). Hesabım, Rotalarım, 404, yönetim paneli ve tek başına harita uygulaması (`/harita/`) kapalıdır (`noindex`).
 
+## Aydınlık tema (20 Aralık 2026)
+
+Site sahibinin isteğiyle koyu zeminler kaldırıldı. `site/site.css` ve `kaynak/app.css` dosyalarının sonundaki "Aydınlık tema" bölümleri
+renk değişkenlerini ve birkaç yüzeyi değiştirir; sayfa düzeni ve üst şerit aynıdır. Geri almak için bu iki bölümü silip iki üretim komutunu
+çalıştırmak (ya da 04a67e4 kaydına dönmek) yeterlidir.
+
+- Ana renk açık lacivert (`--koyu: #2459B8`, düğmede `#3470D6` tonundan başlar; beyaz yazıyla en az 4,7:1 kontrast). Yazı rengi koyu lacivert kalır (`--ink`).
+- Altın daha parlak (`--altin: #D4A537`); yine yalnızca çizgi ve rakam rozetinde, yazı rengi olarak kullanılmaz.
+- Kartlar yarı saydam camdır (`--cam`, `--cam-bulanik`); bulanıklığı desteklemeyen tarayıcıda ve "Yüksek kontrast" seçiliyken düz beyaz kalır.
+- Alt bilgi koyu lacivert yerine açık cam zemindir; üstünde ince altın çizgi vardır.
+- Sayfalar arası geçiş tarayıcının kendi yumuşak geçişidir (`@view-transition`); desteklemeyen tarayıcıda eskisi gibi anında değişir. "Hareketi azalt" seçiliyse kapalıdır.
+- Harita uygulaması telefonun karanlık kipinde de açık renkte kalır (`kaynak/build.js`, `<html data-theme="light">`).
+- Simge: `onizleme/zr-simge.svg` (konum işareti içinde altın kubbe) ve 180, 192, 512 piksellik PNG kopyaları. Eski çizim `onizleme/zr-logo.jpg` depoda durur.
+  `manifest.webmanifest` telefonda "Ana ekrana ekle" için ad, simge ve renkleri verir.
+
 ## Yönetim paneli
 
 Adres: https://ziyaretrehberim.com/yonetim/ (sitede bağlantısı yoktur). Durakların adı, türü, yeri, açıklaması, saati ve konumu,

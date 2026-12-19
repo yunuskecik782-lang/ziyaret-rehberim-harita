@@ -188,7 +188,7 @@ const ZEMIN_CSS = `/* ——— Zemin deseni (site/build.js üretir): Selçuklu 
 const ZEMIN = `<div class="zemin" aria-hidden="true"><i class="z-desen"></i><i class="z-sis"></i><i class="isik i1"></i><i class="isik i2"></i></div>`;
 
 /* ——— Ortak parçalar ——— */
-const marka = `<a class="marka" href="${KOK}" aria-label="Ziyaret Rehberim ana sayfa"><img src="${GORSEL}zr-logo.jpg" alt="" width="46" height="46"><span class="marka-y">Ziyaret<b>Rehberim</b></span></a>`;
+const marka = `<a class="marka" href="${KOK}" aria-label="Ziyaret Rehberim ana sayfa"><img src="${GORSEL}zr-simge.svg" alt="" width="46" height="46"><span class="marka-y">Ziyaret<b>Rehberim</b></span></a>`;
 const MENU = [
   ["ana", yol.ana, "Ana Sayfa", "ev", "Rehberin girişi"],
   ["olustur", yol.olustur, "Rota oluştur", "rota", "Haritada kendi rotanı kur"],
@@ -296,7 +296,8 @@ ${kapali ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <meta property="og:title" content="${tamBaslik}"><meta property="og:description" content="${esc(ozet)}"><meta property="og:url" content="${adres}">
 <meta property="og:image" content="${TAM}${GORSEL}${gorsel}"><meta name="twitter:card" content="summary_large_image">`}
 <meta name="theme-color" content="#FFFFFF">
-<link rel="icon" href="${GORSEL}zr-logo.jpg"><link rel="apple-touch-icon" href="${GORSEL}zr-logo.jpg">
+<link rel="icon" href="${GORSEL}zr-simge.svg" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-simge-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-simge-180.png">
+<link rel="manifest" href="${KOK}manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 ${harita ? `<link rel="stylesheet" href="${a("leaflet.css")}">\n` : ""}<link rel="stylesheet" href="${a("site.css")}">
 ${harita ? `<script defer src="${a("leaflet.js")}"></script>\n` : ""}${yolJs ? `<script defer src="${a("yol.js")}"></script>\n` : ""}<script defer src="${a("hesap.js")}"></script>
 <script defer src="${a("site.js")}"></script>
@@ -642,7 +643,7 @@ io.yaz("yonetim/index.html", `<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com https://tile.openstreetmap.org; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Yönetim · Ziyaret Rehberim</title>
 <meta name="theme-color" content="#12223F">
-<link rel="icon" href="${GORSEL}zr-logo.jpg">
+<link rel="icon" href="${GORSEL}zr-simge.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
