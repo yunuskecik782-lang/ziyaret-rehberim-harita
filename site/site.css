@@ -1081,3 +1081,5 @@ body::after { height: 920px; background: radial-gradient(58% 430px at 90% 0, rgb
 [data-hareket="az"]::view-transition-group(*), [data-hareket="az"]::view-transition-old(*), [data-hareket="az"]::view-transition-new(*) { animation: none !important; }
 .marka img { border-radius: 23%; box-shadow: 0 8px 16px -10px rgba(36,89,184,.75); }
 @media (max-width: 899px) { .marka img { border-radius: 23%; box-shadow: 0 6px 12px -8px rgba(36,89,184,.7); } }
+/* Telefonda durak kartındaki iki düğme parmakla rahat basılsın (en az 44 piksel). */
+@media (max-width: 899px) { .durak .dugmeler .btn { min-height: 44px; } }
