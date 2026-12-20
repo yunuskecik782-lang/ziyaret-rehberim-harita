@@ -202,9 +202,9 @@ Ulaşım, Ücretler ve Saatler ve Ziyaret Âdâbı metinleri (`site/icerik.js`),
 ## Harita kaynakları
 
 - Sokak haritası: © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanlar.
-- Uydu görüntüsü ve yer adları: Esri World Imagery (Esri, Maxar, Earthstar Geographics). Bütün haritalar uydu görünümüyle açılır;
-  ziyaretçi "Harita" düğmesiyle sokak haritasına geçerse seçimi o tarayıcıda hatırlanır. Sağlayıcının kullanım şartları
-  henüz netleştirilmedi; uydu artık varsayılan olduğu için netleştirilmesi gerekir.
+- Uydu görüntüsü ve yer adları: Esri World Imagery (Esri, Maxar, Earthstar Geographics). 20 Aralık 2026'dan beri bütün haritalar
+  sokak haritasıyla açılır; ziyaretçi "Uydu" düğmesiyle uydu görüntüsüne geçerse seçimi o tarayıcıda hatırlanır. Sağlayıcının
+  kullanım şartları henüz netleştirilmedi.
 
 ## Konum
 

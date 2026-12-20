@@ -323,9 +323,9 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 .rota-bas .ozet { font-size: clamp(1rem, 1.3vw, 1.15rem); max-width: 44rem; }
 .harita-kart { position: relative; isolation: isolate; margin-top: 18px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid var(--cizgi); box-shadow: var(--golge-ust); }
 .harita { position: relative; height: clamp(360px, 52vw, 600px); border-radius: 12px; overflow: hidden; background: #E6E9ED; z-index: 0; }
-/* Haritalar uydu görünümüyle açılır: görüntü gelene kadar kutu koyu kalsın ki açık renkten koyuya ani bir parlama olmasın.
-   Ziyaretçi sokak haritasını seçtiyse (h-sokak) kutu baştan açık renkte. */
-html:not(.h-sokak) .harita:not(.leaflet-container), .harita.uydu { background: #2C3530; }
+/* Haritalar sokak haritasıyla açılır ve kutu baştan açık renktedir. Ziyaretçi uyduyu seçtiyse (h-uydu) görüntü gelene kadar
+   kutu koyu kalır ki açık renkten koyuya ani bir parlama olmasın. */
+html.h-uydu .harita:not(.leaflet-container), .harita.uydu { background: #2C3530; }
 .harita-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 8px 2px; font-size: .8rem; color: var(--soluk); }
 .harita-alt a { color: inherit; }
 .harita-alt .sag { margin-left: auto; }

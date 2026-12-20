@@ -174,7 +174,7 @@
   }
 
   /* ——— Durum ——— */
-  const S = { concepts: new Set(), me: null, sel: null, route: [], tab: "kesfet", sheet: "half", picking: false, count: 6, saved: [], from: "kesfet", name: "", sat: true, warn: null, startOpen: false };
+  const S = { concepts: new Set(), me: null, sel: null, route: [], tab: "kesfet", sheet: "half", picking: false, count: 6, saved: [], from: "kesfet", name: "", sat: false, warn: null, startOpen: false };
   const V = { cx: (BB.x0 + BB.x1) / 2, cy: (BB.y0 + BB.y1) / 2, k: 0.04, w: 0, h: 0, dpr: 1 };
   const KMIN = 0.018, KMAX = 0.8;
   const RT = { pts: [], cum: [], at: [], len: 0, prog: 1, duz: true, legD: null, adim: null };
@@ -320,7 +320,7 @@
     const b = $("#layer");
     b.setAttribute("aria-pressed", sat); b.lastElementChild.textContent = sat ? "Harita" : "Uydu"; b.setAttribute("aria-label", sat ? "Sokak haritasına geç" : "Uydu görüntüsüne geç");
     tileFails = 0; capText();
-    // Harita uydu görüntüsüyle açılır; tercih yalnızca ziyaretçi düğmeye basınca saklanır (site sayfalarıyla ortak anahtar).
+    // Harita sokak haritasıyla açılır; tercih yalnızca ziyaretçi düğmeye basınca saklanır (site sayfalarıyla ortak anahtar).
     if (sakla) try { localStorage.setItem("zr.katman.2", sat ? "uydu" : "sokak"); } catch (e) {}
   }
   function initReal() {
@@ -366,13 +366,13 @@
     map.on("zoomend", zoomState);
     if (EMBED) map.scrollWheelZoom.disable(), map.on("click", () => map.scrollWheelZoom.enable()), mapEl.addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
     const lb = $("#layer"); lb.hidden = false; lb.addEventListener("click", () => setLayer(!S.sat, true));
-    let sat = true; try { sat = localStorage.getItem("zr.katman.2") !== "sokak"; } catch (e) {}
+    let sat = false; try { sat = localStorage.getItem("zr.katman.2") === "uydu"; } catch (e) {}
     setLayer(sat); zoomState();
     $("#info-btn").textContent = "Harita hakkında";
     infoEl.querySelector(".kicker").textContent = "Harita hakkında";
     infoEl.querySelector(".h2").textContent = "Gerçek harita ve uydu görüntüsü";
     const li = infoEl.querySelectorAll("li");
-    li[0].innerHTML = "Duraklar <b>gerçek uydu görüntüsü</b> (Esri) üzerinde açılır. Sağdaki düğmeyle sokak haritasına (" + (FILE ? "Esri" : "OpenStreetMap") + ") geçebilirsin.";
+    li[0].innerHTML = "Duraklar <b>sokak haritası</b> (" + (FILE ? "Esri" : "OpenStreetMap") + ") üzerinde açılır. Sağdaki düğmeyle gerçek uydu görüntüsüne (Esri) geçebilirsin.";
     li[1].innerHTML = "Harita açılınca tarayıcı izin verirse konumunu bulur ve durakları sana göre sıralar. Konumun <b>canlı izlenir</b>: mavi nokta yürüdükçe yer değiştirir, önündeki koni telefonun baktığı yönü gösterir; konum düğmesine dokununca harita seni takip eder. Konumun bizde saklanmaz. İzin verilmezse başlangıç noktasını haritadan ya da hazır noktalardan seçersin.";
     if (YOL) li[2].innerHTML = "Rotalar <b>sokakları izleyen yürüyüş yoluyla</b> çizilir; “Rotayı başlat” adım adım ve sesli tarif verir, varış saatini gösterir. Yol, OpenStreetMap verisiyle " + YOL.SERVIS.adres + " sunucusunda hesaplanır: durakların konumu, sen onaylarsan kendi konumun da bu sunucuya gönderilir. Sunucuya ulaşılamazsa çizgi kuş uçuşu çizilir ve mesafe tahmin edilir (× 1,3 · dakikada 75 m).";
   }

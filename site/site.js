@@ -263,7 +263,7 @@
   }
 
   /* ——— Ortak harita kurulumu ——— */
-  // Haritalar uydu görünümüyle açılır. Ziyaretçi düğmeyle sokak haritasına geçerse bu tercih saklanır (harita uygulamasıyla ortak anahtar).
+  // Haritalar sokak haritasıyla açılır. Ziyaretçi düğmeyle uydu görüntüsüne geçerse bu tercih saklanır (harita uygulamasıyla ortak anahtar).
   const KATMAN = "zr.katman.2", UYDU_K = "Uydu görüntüsü: Esri, Maxar, Earthstar Geographics", SOKAK_K = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar';
   function haritaKur(host, ipucuMetni, dugme, kaynak) {
     const map = L.map(host, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !dokunmatik, touchZoom: true, minZoom: 10, maxZoom: 19, zoomSnap: 0.5, maxBounds: [[40.85, 28.6], [41.25, 29.35]], maxBoundsViscosity: 0.6 });
@@ -278,7 +278,7 @@
       if (kaynak) kaynak.innerHTML = a ? UYDU_K : SOKAK_K;
       if (sakla) try { localStorage.setItem(KATMAN, a ? "uydu" : "sokak"); } catch (e) {}
     }
-    let ilk = true; try { ilk = localStorage.getItem(KATMAN) !== "sokak"; } catch (e) {}
+    let ilk = false; try { ilk = localStorage.getItem(KATMAN) === "uydu"; } catch (e) {}
     katman(ilk);
     if (dugme) dugme.addEventListener("click", () => katman(!map.hasLayer(uydu), true));
     // Bilgisayarda fare tekerleği sayfayı kaydırır; haritaya bir kez tıklanınca yakınlaştırmaya geçer.
@@ -759,10 +759,10 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       const ob = $("[data-veri-onbellek]", kok); let c = 0; try { for (let i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || "").startsWith("zr.yolc.")) c++; } catch (e) {}
       if (ob) ob.textContent = `Daha önce çizilen yürüyüş yolları 30 gün saklanır; rota sayfaları böylece daha hızlı açılır. Şu an ${c ? c + " yol kayıtlı" : "boş"}.`;
     }
-    const uygula = () => { const d = document.documentElement, y = ls.al("zr.yazi"), o = ls.al("zr.kontrast"), sk = ls.al("zr.katman.2") === "sokak";
+    const uygula = () => { const d = document.documentElement, y = ls.al("zr.yazi"), o = ls.al("zr.kontrast"), uy = ls.al("zr.katman.2") === "uydu";
       if (y === "buyuk" || y === "cokbuyuk") d.setAttribute("data-yazi", y); else d.removeAttribute("data-yazi");
       if (o === "yuksek") d.setAttribute("data-kontrast", o); else d.removeAttribute("data-kontrast");
-      d.classList.toggle("h-sokak", sk); };
+      d.classList.toggle("h-uydu", uy); };
     kok.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ayar]");
       if (b) { const k = b.dataset.ayar, v = b.dataset.v; ls.yaz(k, v === ilk(k) ? "" : v); uygula(); goster(); b.focus({ preventScroll: true }); bildir("Kaydedildi: " + $(`#${CSS.escape("a-" + k.replace(/\W/g, "-"))}`).textContent + " · " + b.textContent + "."); return; }
