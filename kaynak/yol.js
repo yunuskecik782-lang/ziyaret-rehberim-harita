@@ -6,6 +6,10 @@ globalThis.ZR_YOL = (() => {
   const TABAN = (globalThis.ZR_YOL_TABAN || "https://routing.openstreetmap.de/routed-foot/route/v1/driving/");
   const PARCA = 24, SURE = 14000, HIZ = 75; // dakikada 75 m (4,5 km/sa): sitedeki sürelerle aynı ölçü
   const mem = new Map(), bekleyen = new Map();
+  // Hesaplanan her bacak (iki nokta arası) ayrıca tutulur: durak çıkarınca ya da sıra değişince bilinen bacaklar yeniden istenmez.
+  // "İnternetsiz kullanıma hazırla" denirse duraklar arası bacaklar bu cihaza yazılır (yalnızca durak noktaları; ziyaretçinin konumu yazılmaz).
+  const DEPO = "zr.cevrimdisi.1", bacak = new Map();
+  try { for (const [k, l] of (JSON.parse(localStorage.getItem(DEPO) || "null") || {}).yol || []) bacak.set(k, l); } catch (e) {}
   const k5 = (p) => (+p[0]).toFixed(5) + "," + (+p[1]).toFixed(5);
   const anahtar = (pts) => pts.map(k5).join(";");
   const R = 6371000, rad = Math.PI / 180;
@@ -80,6 +84,7 @@ globalThis.ZR_YOL = (() => {
       const legs = [];
       for (let i = 0; i < pts.length - 1; i += PARCA) legs.push(...(await iste(pts.slice(i, i + PARCA + 1), signal)));
       const sonuc = { d: legs.reduce((s, l) => s + l.d, 0), legs };
+      legs.forEach((l, i) => bacak.set(k5(pts[i]) + ";" + k5(pts[i + 1]), l)); while (bacak.size > 400) bacak.delete(bacak.keys().next().value);
       mem.set(key, sonuc); if (mem.size > 40) mem.delete(mem.keys().next().value);
       return sonuc;
     })();
@@ -87,8 +92,24 @@ globalThis.ZR_YOL = (() => {
     is.then(() => bekleyen.delete(key), () => bekleyen.delete(key));
     return is;
   }
-  const hazir = (pts) => mem.get(anahtar(pts)) || null;
+  const parca = (a, b) => bacak.get(k5(a) + ";" + k5(b)) || null;
+  // Bütün bacakları bilinen rota sunucuya sorulmadan kurulur.
+  function hazir(pts) {
+    const m = mem.get(anahtar(pts)); if (m) return m;
+    const legs = pts.slice(1).map((b, i) => parca(pts[i], b));
+    return legs.length && legs.every(Boolean) ? { d: legs.reduce((s, l) => s + l.d, 0), legs } : null;
+  }
+  // Sunucuya ulaşılamayınca: bilinen bacaklar yol olarak, kalanı düz çizgi olarak döner. Hiçbiri bilinmiyorsa null.
+  function kismi(pts) {
+    let var_ = 0; const legs = pts.slice(1).map((b, i) => { const l = parca(pts[i], b); if (l) { var_++; return l; } return { d: olc(pts[i], b) * 1.3, pts: [[+pts[i][0], +pts[i][1]], [+b[0], +b[1]]], adim: [], duz: true }; });
+    return var_ ? { d: legs.reduce((s, l) => s + l.d, 0), legs } : null;
+  }
+  function sakla(pts, rota) {
+    const yol = []; for (let i = 0; i < pts.length - 1; i++) { const l = parca(pts[i], pts[i + 1]); if (l) yol.push([k5(pts[i]) + ";" + k5(pts[i + 1]), l]); }
+    try { localStorage.setItem(DEPO, JSON.stringify({ t: Date.now(), rota, yol })); return true; } catch (e) { return false; }
+  }
+  const saklanan = () => { try { return JSON.parse(localStorage.getItem(DEPO) || "null"); } catch (e) { return null; } };
   const dk = (m) => Math.max(1, Math.round(m / HIZ));
   const SERVIS = { ad: "OpenStreetMap yol tarifi (FOSSGIS)", adres: "routing.openstreetmap.de" };
-  return { yol, hazir, anahtar, olc, dk, SERVIS };
+  return { yol, hazir, parca, kismi, sakla, saklanan, anahtar, olc, dk, SERVIS };
 })();

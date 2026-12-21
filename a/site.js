@@ -252,7 +252,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
   function cerceveBekle(kutu, fr) {
     const y = $(".h-bekle p", kutu);
     // İnternet yokken tarayıcının hata sayfası da "load" bildirir; çerçevede gerçekten bizim harita açıldıysa bekleme ekranı kalkar.
-    const acildi = () => { try { return !!fr.contentDocument && fr.contentDocument.URL !== "about:blank"; } catch (e) { return false; } };
+    const acildi = () => { try { return !!fr.contentDocument && !!fr.contentDocument.getElementById("app"); } catch (e) { return false; } };
     fr.addEventListener("load", () => { if (fr.getAttribute("src") && acildi()) kutu.classList.add("yuklendi"); });
     const durum = () => { y.textContent = navigator.onLine === false ? "İnternet bağlantın yok. Bağlantı gelince harita açılır." : "Harita hazırlanıyor…"; };
     addEventListener("offline", durum); addEventListener("online", () => { durum(); if (!kutu.classList.contains("yuklendi") && fr.getAttribute("src")) fr.src = fr.src; }); durum();
@@ -895,13 +895,14 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1");
-      const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes]), diger = L.filter((k) => !bilinen.has(k));
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
         { id: "baska", ad: a ? "Bu hesaba ait olmayan rotalar" : "Bu cihazdaki hesapların rotaları", acik: "Aynı tarayıcıda girişsiz ya da başka hesapla kaydedilmiş. Sahibi giriş yapıp silebilir; “Hepsini sil” bunları da siler.", n: baska.reduce((t, k) => t + uzunluk(k), 0), birim: "rota", gizle: !baska.length },
         { id: "ziyaret", ad: "Ziyaret işaretlerin", acik: "“Ziyaret ettim” dediğin duraklar ve günü.", n: zn, birim: "durak", sil: () => HESAP.ziyaretYaz({}), geri: () => HESAP.ziyaretYaz(z) },
         { id: "taslak", ad: "Yarım kalan rota taslağın", acik: "Haritada kurduğun ama kaydetmediğin rota. Sekme kapanınca kendiliğinden silinir.", n: taslak.length, birim: "taslak", sil: () => sil(taslak, depo("s")) },
+        { id: "yolda", ad: "Yoldaki rotan", acik: "Yarım kalan yol tarifinde kaçıncı durakta kaldığın ve internetsiz kullanıma hazırladığın rota. Konumun yazılmaz.", n: yolda.length, birim: "kayıt", sil: () => sil(yolda, depo("l")) },
         { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast ve görünüm seçimlerin.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
         { id: "yol", ad: "Yürüyüş yolu önbelleği", acik: "Çizilen yollar 30 gün saklanır; sayfa böylece hızlı açılır. Kişisel bilgi değildir.", n: yol.length, birim: "yol", sil: () => sil(yol, depo("l")) },
         { id: "hesap", ad: "Hesap bilgin", acik: a ? `“${a.ad}” olarak giriş yaptın. Ad${a.eposta ? ", e-posta" : ""} ve oturum kaydı.` : "Bu tarayıcıda açılmış hesap kaydı. Şifre saklanmaz, yalnızca geri çevrilemeyen özeti tutulur.", n: Object.keys((() => { try { return JSON.parse(localStorage.getItem("zr.hesaplar.v1")) || {}; } catch (e) { return {}; } })()).length, birim: "hesap", bag: [ZR_YER.hesap + (a ? "#guvenlik" : ""), "Hesabım"] },
@@ -921,6 +922,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       if (h.dataset.hak === "indir") return veriIndir();
       if (!(await onayla("Bu cihazdaki her şey silinsin mi?", "Rotalar, ziyaret işaretleri, ayarlar ve bu tarayıcıdaki bütün hesap kayıtları silinir, oturumun kapanır. Geri alınamaz. Çevrimiçi hesabın varsa o kapanmaz.", "Hepsini sil"))) return;
       sil(hepsi(depo("l")), depo("l")); sil(hepsi(depo("s")), depo("s"));
+      try { for (const k of await caches.keys()) if (k.startsWith("zr-")) await caches.delete(k); } catch (e2) {}
       location.hash = "veri"; location.reload();
     });
     HESAP.dinle(ciz); addEventListener("focus", ciz); ciz();
@@ -938,9 +940,12 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   /* ——— Rotalarım ——— */
   function rotalarim() {
     const mis = $("#misafir");
-    const yaz = () => { const a = HESAP.aktif(), n = HESAP.rotalar().length; mis.innerHTML = a ? `<p class="ince" style="margin-bottom:14px"><b>${esc(a.ad)}</b> hesabına kayıtlı rotalar.</p>` : `<div class="uyari-serit"><span>${n ? "Bu rotalar giriş yapmadan kaydedilmiş. Giriş yapınca hesabına taşıyabilirsin." : "Rota kaydetmek için giriş yapman gerekir."}</span><a class="btn kucuk koyu" href="${ZR_YER.hesap}">Giriş yap ya da hesap oluştur</a></div>`; };
+    const yaz = () => { const a = HESAP.aktif(), n = HESAP.rotalar().length; mis.innerHTML = a ? `<p class="ince" style="margin-bottom:14px"><b>${esc(a.ad)}</b> hesabına kayıtlı rotalar.</p>` : `<div class="uyari-serit"><span>${n ? "Bu rotalar giriş yapmadan kaydedilmiş. Giriş yapınca hesabına taşıyabilirsin." : "Henüz kayıtlı rotan yok. Kaydetmek için giriş gerekmez; giriş yaparsan rotaların hesabında toplanır."}</span><a class="btn kucuk koyu" href="${ZR_YER.hesap}">Giriş yap ya da hesap oluştur</a></div>`; };
     HESAP.dinle(yaz); yaz(); kayitListesi($("#kayitlar"));
   }
+
+  // İnternetsiz kullanım (sw.js, kökte): sayfalar önce internetten gelir, bağlantı yoksa son kopya açılır.
+  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 
   const SAYFA = { ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }

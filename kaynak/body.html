@@ -36,6 +36,7 @@
   <section class="sheet" id="sheet" aria-label="Duraklar ve rota">
     <div class="sheet-head" id="sheet-head">
       <button class="grab" id="grab" type="button" aria-label="Paneli büyüt ya da küçült"><span></span></button>
+      <button class="sheet-x" id="sheet-x" type="button">Haritaya dön</button>
       <div class="seg" role="tablist" aria-label="Görünüm">
         <button type="button" role="tab" id="tab-hazir" data-tab="hazir" aria-selected="false">Hazır rotalar</button>
         <button type="button" role="tab" id="tab-kesfet" data-tab="kesfet" aria-selected="true">Keşfet</button>
@@ -50,11 +51,22 @@
     </div>
   </section>
 
+  <!-- Geniş ekranda Rotam bu sağ sütunda durur; durak listesi solda açık kalır. -->
+  <section class="yan" id="yan" hidden aria-label="Rotam"><div class="yan-ic" id="yan-ic"></div></section>
+
+  <div class="mini" id="mini" hidden></div>
+
   <div class="go" id="go" hidden>
     <button class="btn gold" type="button" id="go-start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg>Rotayı başlat</button>
     <a class="go-x" id="go-g" href="#" target="_blank" rel="noopener" aria-label="Rotayı Google Haritalar’da aç"><b>Google</b><small>Haritalar’da aç</small></a>
     <a class="go-x" id="go-a" href="#" target="_blank" rel="noopener" aria-label="Rotayı Apple Haritalar’da aç"><b>Apple</b><small>Haritalar’da aç</small></a>
   </div>
+
+  <div class="oynat" id="oynat" hidden>
+    <span id="oynat-t" role="status"></span><button type="button" id="oynat-x">Durdur</button>
+  </div>
+
+  <div class="kutucuk" id="kutucuk" hidden role="dialog" aria-modal="true" aria-labelledby="kutucuk-b"><div class="kutucuk-ic" id="kutucuk-ic"></div></div>
 
   <div class="sor" id="sor" hidden role="alertdialog" aria-labelledby="sor-b" aria-describedby="sor-t">
     <b id="sor-b"></b><span id="sor-t"></span>
@@ -75,7 +87,7 @@
     </div>
     <p class="nav-cap" id="nav-cap"></p>
     <div class="nav-bot">
-      <div class="nav-info"><small id="nav-k"></small><b id="nav-n"></b><span id="nav-r"></span><p id="nav-desc" hidden></p></div>
+      <div class="nav-info"><small id="nav-k"></small><b id="nav-n"></b><span id="nav-r"></span><p id="nav-desc" hidden></p><button class="btn sm ziyaret" type="button" id="nav-zy" hidden></button></div>
       <div class="nav-acts"><button class="btn sm" type="button" id="nav-x">Bitir</button><button class="btn sm dark" type="button" id="nav-s">Sonraki durak</button></div>
     </div>
   </div>

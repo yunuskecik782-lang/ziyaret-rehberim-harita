@@ -231,3 +231,15 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - Görseller: kapak, `ana-harita` ve rota kartları WebP olarak sunulur (`onizleme/*-<genişlik>.webp`). JPEG'ler paylaşım önizlemesi (og:image) ve üretim kaynağı olarak durur; JPEG değişirse WebP kopyaları da yeniden üretilir.
 - Leaflet adresi kendi sürümünü taşır (`?v=1.9.4`; `LEAFLET` sabiti iki build dosyasında da aynı olmalı).
 - Bağlantının üstüne gelince sayfa önceden indirilir (`speculationrules`; yönetim paneli dışında).
+
+## Rota düzenleme, gün planı ve yolda kullanım (21 Aralık 2026, gece)
+
+- **Rotam** (`kaynak/app.js`, "Rotam" ve sonrası): tutamaktan sürükleyerek sıralama, sola kaydırarak çıkarma, üç nokta menüsü, klavye (Alt+ok, Delete, Ctrl/Cmd+Z). Her değişiklik `degistir()` üzerinden geçer. Yeni durak `enIyiYer()` ile yolu en az uzatan yere girer.
+- **Geniş ekran** (1280 piksel ve üstü): Rotam sağda kendi sütununda (`#yan`), liste solda; listeden rotaya sürüklenebilir. Durumu `rotaAcik()` söyler.
+- **Gün planı** (`kaynak/plan.js`): durak başına varsayılan ziyaret süresi `ZIYARET` içinde (rota kartlarındaki toplam süreden çıkarıldı, tahmindir), 1,5 km üstü aralar taşıtla sayılır, saat notundan kapalı uyarısı üretilir. Notu olmayan durak için uyarı çıkmaz.
+- **Karekod** (`kaynak/qr.js`): kendi üreticimiz, dışarıya istek gitmez.
+- **Yol**: hesaplanan bacaklar tutulur (`kaynak/yol.js`, `bacak`); düzenlemede bilinen bacaklar yeniden istenmez, yalnızca değişen bacak altın renkle vurgulanır (`vurgula()`).
+- **Geri tuşu**: `geriEsle()` ve `popstate`; açık olan en üstteki şeyi kapatır. Yeni bir açılır ekran eklenirse `katman()` listesine de eklenir.
+- **İnternetsiz**: kökte `sw.js` (site/build.js yazar). Sayfalar önce internetten gelir, kopya yalnızca bağlantı yoksa açılır. Harita karoları saklanmaz: tile.openstreetmap.org çevrimdışı indirmeye izin vermiyor.
+- **Yeni kayıtlar**: `zr.devam.1` (yarım kalan tarif, konum yok) ve `zr.cevrimdisi.1` (hazırlanan rota). İkisi de Haklarım listesinde ve Gizlilik metninde.
+- Rota kaydetmek için giriş gerekmez.

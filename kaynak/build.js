@@ -34,7 +34,7 @@ ${real ? "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io
 ${real ? realBody(rd("body.html")) : rd("body.html")}
 ${real ? "<script>\n/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io.oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, "") + "</script>\n" : ""}<script>
 ${rd("data.js")}</script>
-${real ? "<script>\n" + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
+${"<script>\n" + rd("plan.js") + rd("qr.js") + "</script>\n"}${real ? "<script>\n" + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
 ${rd("app.js")}</script>
 `;
 const reset = ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
@@ -43,7 +43,7 @@ const full = (real) => `<!doctype html><html lang="tr" data-theme="light"><head>
 // sayfayı indirir. Leaflet, site sayfalarıyla ortak /a/ dosyasından gelir (site/build.js yazar). Adresteki damga, içerik değişince önbelleği kırar.
 const ozet8 = (m) => { let h = 0x811c9dc5; for (let i = 0; i < m.length; i++) { h ^= m.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); };
 const LEAFLET = "1.9.4";
-const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("data.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("data.js"), rd("plan.js"), rd("qr.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
 const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>

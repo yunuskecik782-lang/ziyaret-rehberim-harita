@@ -597,7 +597,9 @@ const gizlilikSayfa = () => metinSayfa({ dosya: "gizlilik/index.html", s: "gizli
 ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın Firebase hizmetinde tutulur (aşağıda).</li>" : ""}</ul>`],
     ["cihazda", "Cihazında tutulanlar", `<p>Aşağıdakiler yalnızca bu tarayıcıda, tarayıcının yerel hafızasında (localStorage) durur. Başka bir telefonda ya da tarayıcıda görünmezler.</p>
 <ul class="yalin-liste">
-<li>Kaydettiğin rotalar ve yarım kalan rota taslağın.</li>
+<li>Kaydettiğin rotalar (varsa ziyaret süresi ve taşıt seçimlerinle) ve yarım kalan rota taslağın.</li>
+<li>“Rotayı başlat” dediğin rotanın durakları ve kaçıncı durakta kaldığın; 18 saat sonra kullanılmaz. Konumun yazılmaz.</li>
+<li>İstersen, internetsiz kullanıma hazırladığın rotanın durakları ve yol çizgisi. Ayrıca açtığın sayfaların bir kopyası, bağlantı kesilince açılabilsin diye tarayıcının önbelleğinde durur.</li>
 <li>“Ziyaret ettim” diye işaretlediğin duraklar ve işaretlediğin gün.</li>
 <li>Bu cihazda açtığın hesap: kullanıcı adın ve şifrenin geri çevrilemeyen özeti. Şifrenin kendisi saklanmaz.</li>
 <li>Görünüm ayarların, harita ve yol tarifi ayarların (katman, harita yönü, sesli yönlendirme), yazı boyutu ve kontrast seçimin, sol menünün açık ya da kapalı olması.</li>
@@ -676,7 +678,11 @@ ${ayarSatir(AYAR.harita.find((a) => a[0] === "zr.yol.izin"))}</div></section>
 /* ——— Yardım ———  Metinler sitenin bugünkü davranışını anlatır; bir düğmenin adı değişirse burası da değişir. */
 const YARDIM = [
   ["harita", "Harita ve rota", [
-    ["Rotamı nasıl kurarım?", `<a href="${yol.olustur}">Rota oluştur</a> sayfasını aç. Üstteki kategorilerden birini seç, haritadaki işarete ya da listedeki “+” düğmesine dokunarak durak ekle. “Rotam” sekmesi durakları sıralar, yürüyüş yolunu çizer.`],
+    ["Rotamı nasıl kurarım?", `<a href="${yol.olustur}">Rota oluştur</a> sayfasını aç. Üstteki kategorilerden birini seç, haritadaki işarete ya da listedeki “+” düğmesine dokunarak durak ekle. “Rotam” durakları sıralar, yürüyüş yolunu çizer; geniş ekranda sağda hep açık durur.`],
+    ["Durakların sırasını nasıl değiştiririm?", "Satırın solundaki noktalı tutamaktan sürükle. Sürüklemek istemezsen satırın sağındaki üç noktaya dokun; yukarı, aşağı, sona al ve çıkar oradadır. Telefonda satırı sola kaydırmak da durağı çıkarır. Klavyede Alt ile ok tuşları taşır, Delete çıkarır, Ctrl+Z geri alır."],
+    ["Kaçta nerede olacağımı görebilir miyim?", "Evet. “Rotam”da “Gün ve saat seç”e dokun. Her durağın tahmini varış saati çıkar; saat notu o güne ya da saate uymayan duraklar turuncu işaretlenir. Bir durakta kalacağın süreyi üç noktadan değiştirebilirsin."],
+    ["Bazı aralar neden taşıtla görünüyor?", "1,5 kilometreden uzun aralar yürüyüş toplamına katılmaz ve toplu taşıma tarifi önerilir. Yürümek istersen o arayı aç, “Yürüyeceğim”e dokun."],
+    ["Rotayı internetsiz kullanabilir miyim?", "“Rotam”da “Yazdır, indir, başka haritada aç” bölümünden “İnternetsiz kullanıma hazırla”ya dokun. Duraklar, bilgiler ve yol çizgisi internetsiz açılır; harita resmi internet ister. Yazıcıdan tek sayfa çıktı da alabilirsin."],
     ["Haritada bir durağı nasıl bulurum?", "“Keşfet” sekmesinin başındaki arama kutusuna durağın ya da semtin adını yaz. “eyup” yazman “Eyüp” sonucunu bulur."],
     ["Haritadaki sayılı daireler ne?", "Birbirine yakın durakların toplandığı kümelerdir; sayı kaç durak olduğunu gösterir. Dokununca harita yaklaşır ve duraklar ayrılır."],
     ["Yanlışlıkla sildim, geri alabilir miyim?", "Evet. Bir durağı, rotayı ya da ziyaret işaretini sildiğinde birkaç saniye “Geri al” düğmesi görünür."],
@@ -687,9 +693,9 @@ const YARDIM = [
     ["Konumumu vermek zorunda mıyım?", "Hayır. Başlangıç noktasını haritadan ya da hazır noktalardan seçebilirsin."],
   ]],
   ["kayit", "Kaydetme ve paylaşma", [
-    ["Rotamı nasıl kaydederim?", `Rota kaydetmek için giriş yapman gerekir. Kaydettiklerin <a href="${yol.rotalarim}">Rotalarım</a> sayfasında ve bu cihazda durur.`],
-    ["Rotamı başkasına nasıl gönderirim?", "“Rotam” sekmesindeki “Paylaş” düğmesi bir bağlantı oluşturur. Bağlantıda yalnızca duraklar vardır; konumun ve adın yer almaz."],
-    ["Rotalarımı başka telefona nasıl taşırım?", `<a href="${yol.haklar}#veri">Haklarım ve verilerim</a> sayfasından dosyayı indir; öbür cihazda <a href="${yol.hesap}#veriler">Hesabım › Verilerin</a> bölümünden geri yükle. Rotaların görünmesi için orada da giriş yap.`],
+    ["Rotamı nasıl kaydederim?", `“Rotam”da rotaya bir ad verip “Kaydet”e dokun; giriş gerekmez. Kaydettiklerin <a href="${yol.rotalarim}">Rotalarım</a> sayfasında ve bu cihazda durur.`],
+    ["Rotamı başkasına nasıl gönderirim?", "“Rotam” sekmesindeki “Paylaş” düğmesi bir bağlantı oluşturur, “Telefona gönder” karekod açar. Bağlantıda yalnızca duraklar vardır; konumun ve adın yer almaz."],
+    ["Rotalarımı başka telefona nasıl taşırım?", `<a href="${yol.haklar}#veri">Haklarım ve verilerim</a> sayfasından dosyayı indir; öbür cihazda <a href="${yol.hesap}#veriler">Hesabım › Verilerin</a> bölümünden geri yükle.`],
     ["“Ziyaret ettim” ne işe yarar?", `Gittiğin durakları işaretler. Haritada ve rota sayfasında işaretli görünür; toplamı <a href="${yol.rotalarim}#defter">Ziyaret defterinde</a> izlersin.`],
   ]],
   ["bilgi-dogru", "Bilgilerin doğruluğu", [
@@ -759,6 +765,21 @@ io.yaz("yonetim/index.html", `<!doctype html>
 const boy = [anaSayfa(), olusturSayfa(), guzSayfa(), ...ROTALAR.map(rotaSayfa), ulasimSayfa(), ucretSayfa(), adabSayfa(), gizlilikSayfa(), erisimSayfa(), haklarSayfa(), yardimSayfa(), hesapSayfa(), rotalarimSayfa(), yokSayfa()];
 io.yaz("a/ara.json", JSON.stringify({ r: ROTALAR.map((r) => [r.id, r.no, r.name, r.yol, r.kicker, r.duraklar.length]), d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || ""])), s: ARA_S }));
 io.yaz("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${HARITA_SAYFALARI.map((u) => `<url><loc>${u}</loc><lastmod>${BUGUN}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+/* İnternetsiz kullanım: açılan sayfalar ve sitenin kendi betikleri tarayıcıda bir kopya bırakır. Sayfalarda her zaman önce internete bakılır,
+   kopya yalnızca bağlantı yoksa açılır; böylece panelden yapılan yayın hemen görünür. Yönetim paneli ve başka sitelerin dosyaları (harita karoları,
+   yol sunucusu) hiç ele alınmaz. Geri almak için bu dosyanın yerine kendini kaldıran boş bir sw.js yayımlanır. */
+io.yaz("sw.js", `const D="zr-1";
+self.addEventListener("install",()=>self.skipWaiting());
+self.addEventListener("activate",(e)=>e.waitUntil(caches.keys().then((l)=>Promise.all(l.filter((k)=>k.startsWith("zr-")&&k!==D).map((k)=>caches.delete(k)))).then(()=>self.clients.claim())));
+const koy=async(k,y)=>{const c=await caches.open(D),u=new URL(k,self.location.origin);if(u.search)for(const o of await c.keys()){const p=new URL(o.url);if(p.pathname===u.pathname&&p.search!==u.search)await c.delete(o)}await c.put(u.href,y)};
+const yok=()=>new Response('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>İnternet yok</title><body style="font:17px/1.5 system-ui;padding:12vh 24px;text-align:center;color:#12305E"><b>İnternet bağlantın yok</b><p>Bu sayfa daha önce açılmamış. Hazırladığın rota için <a href="/harita/">haritayı aç</a>.</p>',{status:503,headers:{"Content-Type":"text/html; charset=utf-8"}});
+self.addEventListener("fetch",(e)=>{const r=e.request,u=new URL(r.url);
+if(r.method!=="GET"||u.origin!==self.location.origin||u.pathname.startsWith("/yonetim/")||u.pathname==="/a/yonetim.js"||u.pathname==="/a/yonetim.css"||r.headers.has("range"))return;
+if(r.mode==="navigate"){e.respondWith(fetch(r).then((y)=>{if(y.ok&&!y.redirected)e.waitUntil(koy(u.pathname,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(u.origin+u.pathname))||yok()));return}
+if(!/^\\/(a|harita)\\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
+if(u.search.startsWith("?v="))e.respondWith(caches.match(r.url).then((v)=>v||fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y})));
+else e.respondWith(fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(r.url))||Response.error()))});
+`);
 io.yaz("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${TAM}${KOK}sitemap.xml\n`);
 return `${boy.length} sayfa, ${Math.round(boy.reduce((a, b) => a + b, 0) / 1024)} KB · sürüm ${SURUM} · taşıt geçişleri ${ROTALAR.map((r) => r.id + ":" + r.tasit.length).join(" ")}`;
 }
