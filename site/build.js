@@ -9,7 +9,7 @@ function ZR_DERLE_SITE(io) {
 const KOK = "/", HARITA = "/harita/", GORSEL = "/onizleme/", ALAN = "ziyaretrehberim.com", TAM = "https://" + ALAN;
 const ONIZLEME = false; // true iken bütün sayfalar arama motorlarına kapalıdır (noindex)
 // Bu dosyanın ürettiği klasörler. Her çalıştırmada yalnızca bunlar silinip baştan yazılır; depodaki başka hiçbir şeye dokunulmaz.
-const KLASOR = ["a", "rota-olustur", "guzergahlar", "ulasim", "ucretler-ve-saatler", "ziyaret-adabi", "hesabim", "rotalarim", "yonetim", "gizlilik", "erisilebilirlik", "haklarim", "yardim"];
+const KLASOR = ["a", "rota-olustur", "guzergahlar", "ulasim", "ucretler-ve-saatler", "ziyaret-adabi", "hesabim", "rotalarim", "yonetim", "gizlilik", "erisilebilirlik", "haklarim", "yardim", "iletisim"];
 // Yönetim panelinin (/yonetim/) değişiklikleri kaydettiği depo ve dallar. Panel ikisini birlikte aynı kayda taşır.
 const DEPO_AD = "yunuskecik782-lang/ziyaret-rehberim-harita", DALLAR = ["main", "gh-pages"];
 const BUGUN = new Date().toISOString().slice(0, 10);
@@ -160,7 +160,7 @@ const ROTALAR = D.ROUTES.map((r, i) => {
 });
 // Durak sayıları veriden hesaplanır; panelden durak eklenip çıkarılınca kendiliğinden güncellenir.
 const TOPLAM = ROTALAR.reduce((n, r) => n + r.duraklar.length, 0);
-const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/" };
+const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/", iletisim: KOK + "iletisim/" };
 
 /* ——— Zemin ———
    Beyaza yakın zemin, iki yumuşak ışık ve çok soluk bir desen; hiçbiri hareket etmez. Desen küçük bir karo olarak CSS içinde durur,
@@ -215,6 +215,7 @@ const MENU = [
   ["ulasim", yol.ulasim, "Ulaşım", "tram", "Buradan nasıl giderim?"],
   ["ucret", yol.ucret, "Ücretler ve Saatler", "clock", "İstanbulkart, türbe ve müze saatleri"],
   ["adab", yol.adab, "Ziyaret Âdâbı", "kalp", "Ziyaretin incelikleri"],
+  ["iletisim", yol.iletisim, "İletişim", "balon", "İstek, öneri, şikâyet ya da sorun yaz"],
 ];
 const cur = (a, b) => (a === b ? ' aria-current="page"' : "");
 function ust(s, rid) {
@@ -224,7 +225,7 @@ function ust(s, rid) {
 <div class="guz-bas"><span><b>Hazır güzergâhlar</b><small>${ROTALAR.length} rota · ${TOPLAM} durak · yürüyerek</small></span><a href="${yol.guz}">Hepsini gör${ic("fwd")}</a></div>
 <div class="guz-izgara">${ROTALAR.map((r, ri) => `<a class="guz-k ${r.id}" href="${r.yol}" style="--i:${ri}"><span class="guz-no"><b>${r.no}</b></span><span class="guz-y"><small>${esc(r.kicker)}</small><b>${esc(r.name)}</b><em>${r.duraklar.length} durak · ${r.km} · ${r.sure.replace("≈ ", "")}</em></span></a>`).join("")}</div>
 <a class="guz-alt" href="${yol.olustur}">${ic("rota")}<span><b>Kendi rotanı oluştur</b><small>Durakları seç, konumuna göre sırala</small></span>${ic("fwd")}</a></div></div>
-<a href="${yol.ulasim}"${cur(s, "ulasim")}>Ulaşım</a><a href="${yol.ucret}"${cur(s, "ucret")}>Ücretler ve Saatler</a><a href="${yol.adab}"${cur(s, "adab")}>Ziyaret Âdâbı</a></nav>
+<a href="${yol.ulasim}"${cur(s, "ulasim")}>Ulaşım</a><a href="${yol.ucret}"${cur(s, "ucret")}>Ücretler ve Saatler</a><a href="${yol.adab}"${cur(s, "adab")}>Ziyaret Âdâbı</a><a href="${yol.iletisim}"${cur(s, "iletisim")}>İletişim</a></nav>
 <button class="ara-ac" type="button" aria-haspopup="dialog" aria-controls="ara" title="Sitede ara (kısayol: /)">${ic("ara")}<span>Ara</span></button>
 <div class="kisi"><button class="giris" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="kisi-menu" title="Hesabım ve ayarlar"><span class="kisi-yuz" data-kisi-yuz>${ic("user")}</span><span class="gizli" data-hesap-ad="Giriş yap">Giriş yap</span></button>
 <div class="kisi-menu" id="kisi-menu" hidden><div class="kisi-bas"><span class="kisi-yuz buyuk" data-kisi-yuz>${ic("user")}</span><span><b data-kisi-ad>Giriş yapmadın</b><small data-kisi-alt>Rotalarını hesabında saklamak için giriş yap</small></span></div>
@@ -240,11 +241,11 @@ ${MENU.slice(0, 2).map((m, i) => `<a class="m" style="--i:${i}" href="${m[1]}"${
 ${ROTALAR.map((r) => `<a href="${r.yol}"${r.id === rid ? ' aria-current="page"' : ""}><span class="m-no">${r.no}</span>${esc(r.name)}</a>`).join("")}<a href="${yol.guz}"${s === "guz" && !rid ? ' aria-current="page"' : ""}>Tüm güzergâhlar</a></div></details>
 <p class="menu-k" style="--i:3">Bilgi</p>
 ${MENU.slice(3).map((m, i) => `<a class="m" style="--i:${4 + i}" href="${m[1]}"${cur(s, m[0])}>${m[2]}</a>`).join("")}
-<p class="menu-k" style="--i:7">Hesap</p>
-<a class="m" style="--i:8" href="${yol.rotalarim}"${cur(s, "rotalarim")}>Rotalarım</a>
-<a class="m" style="--i:9" href="${yol.hesap}"${cur(s, "hesap")}><span data-hesap-ad="Giriş yap ya da hesap oluştur">Giriş yap ya da hesap oluştur</span></a>
-<a class="m" style="--i:10" href="${yol.haklar}"${cur(s, "haklar")}>Haklarım ve verilerim</a>
-<a class="m" style="--i:11" href="${yol.yardim}"${cur(s, "yardim")}>Yardım</a>
+<p class="menu-k" style="--i:8">Hesap</p>
+<a class="m" style="--i:9" href="${yol.rotalarim}"${cur(s, "rotalarim")}>Rotalarım</a>
+<a class="m" style="--i:10" href="${yol.hesap}"${cur(s, "hesap")}><span data-hesap-ad="Giriş yap ya da hesap oluştur">Giriş yap ya da hesap oluştur</span></a>
+<a class="m" style="--i:11" href="${yol.haklar}"${cur(s, "haklar")}>Haklarım ve verilerim</a>
+<a class="m" style="--i:12" href="${yol.yardim}"${cur(s, "yardim")}>Yardım</a>
 </nav></div>`;
 }
 /* ——— Geniş ekranda sol sütun: açılır listeler (bu sayfanın bölümleri, filtreler, güzergâhlar, pratik bilgi) ve kısa bilgi metni.
@@ -277,7 +278,7 @@ const alt = `<footer class="alt"><div class="kap alt-ic">
 <div class="alt-marka">${marka("alt")}<p>İstanbul’da sahâbe kabirleri, padişah türbeleri, tarihî camiler ve kara surları için ziyaret ve gezi rehberi: ${ROTALAR.length} güzergâh, ${TOPLAM} durak.</p><p class="alt-tarih">Son güncelleme: <time datetime="${GUNCEL_ISO}">${GUNCEL}</time></p></div>
 <nav class="alt-sutun" aria-labelledby="alt-g"><h2 id="alt-g">Güzergâhlar</h2>${ROTALAR.map((r) => `<a href="${r.yol}">${esc(r.name)}</a>`).join("")}</nav>
 <nav class="alt-sutun" aria-labelledby="alt-p"><h2 id="alt-p">Pratik bilgi</h2><a href="${yol.olustur}">Rota oluştur</a><a href="${yol.ulasim}">Ulaşım</a><a href="${yol.ucret}">Ücretler ve Saatler</a><a href="${yol.adab}">Ziyaret Âdâbı</a></nav>
-<nav class="alt-sutun" aria-labelledby="alt-s"><h2 id="alt-s">Kullanıcı</h2><a href="${yol.rotalarim}">Rotalarım</a><a href="${yol.hesap}">Hesabım</a><a href="${yol.haklar}">Haklarım ve verilerim</a><a href="${yol.gizlilik}">Gizlilik ve kişisel veriler</a><a href="${yol.erisim}">Erişilebilirlik</a><a href="${yol.yardim}">Yardım ve sık sorulanlar</a></nav>
+<nav class="alt-sutun" aria-labelledby="alt-s"><h2 id="alt-s">Kullanıcı</h2><a href="${yol.rotalarim}">Rotalarım</a><a href="${yol.hesap}">Hesabım</a><a href="${yol.haklar}">Haklarım ve verilerim</a><a href="${yol.gizlilik}">Gizlilik ve kişisel veriler</a><a href="${yol.erisim}">Erişilebilirlik</a><a href="${yol.yardim}">Yardım ve sık sorulanlar</a><a href="${yol.iletisim}">İletişim</a></nav>
 </div><div class="alt-taban"><div class="kap"><p>Haritalar © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> katkıda bulunanlar · Uydu görüntüsü: Esri · Yürüyüş yolu: OpenStreetMap yol tarifi (FOSSGIS)</p><p>Saatler, ücretler ve sefer bilgileri değişebilir; yola çıkmadan önce doğrulayın.</p></div></div></footer>`;
 /* Site içi arama penceresi (site.js açar). Dizin a/ara.json dosyasındadır; aşağıda ARA_S sayfa ve bölüm adlarını toplar. */
 const ARA_KUTU = `<dialog class="ara" id="ara" aria-labelledby="ara-b"><div class="ara-ic"><form class="ara-ust" role="search"><h2 class="gizli" id="ara-b">Sitede ara</h2>${ic("ara")}<label class="gizli" for="ara-q">Durak, rota ya da sayfa ara</label><input id="ara-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Durak, cami, türbe ya da semt ara"><button class="ara-kapa" type="button" aria-label="Aramayı kapat">${ic("x")}</button></form><p class="gizli" id="ara-say" role="status" aria-live="polite"></p><div class="ara-sonuc" id="ara-sonuc"></div><p class="ara-alt"><span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></p></div></dialog>`;
@@ -594,7 +595,8 @@ const gizlilikSayfa = () => metinSayfa({ dosya: "gizlilik/index.html", s: "gizli
 <li>Sitede çerez, reklam ya da ziyaretçi sayacı (izleme) yoktur.</li>
 <li>Kaydettiğin rotalar ve ayarların bu tarayıcıda, cihazının hafızasında durur; bize gelmez.</li>
 <li>Konumun yalnızca sen izin verirsen ve yalnızca o sayfada kullanılır; saklanmaz.</li>
-${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın Firebase hizmetinde tutulur (aşağıda).</li>" : ""}</ul>`],
+${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın Firebase hizmetinde tutulur (aşağıda).</li>" : ""}
+<li>İletişim formunu gönderirsen yazdıkların bize ulaşır ve WordPress.com’da saklanır (aşağıda).</li></ul>`],
     ["cihazda", "Cihazında tutulanlar", `<p>Aşağıdakiler yalnızca bu tarayıcıda, tarayıcının yerel hafızasında (localStorage) durur. Başka bir telefonda ya da tarayıcıda görünmezler.</p>
 <ul class="yalin-liste">
 <li>Kaydettiğin rotalar (varsa ziyaret süresi ve taşıt seçimlerinle) ve yarım kalan rota taslağın.</li>
@@ -618,6 +620,11 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li><b>Yürüyüş yolu:</b> FOSSGIS’in OpenStreetMap yol tarifi sunucusunda (routing.openstreetmap.de) hesaplanır. Oraya yalnızca noktaların enlem ve boylamı gider.</li>
 <li><b>Yayın:</b> site GitHub Pages üzerinde yayınlanır. GitHub, sunucu kayıtlarında IP adresini tutabilir.</li>
 <li><b>Yazı tipleri</b> sitenin kendi adresinden gelir; başka bir yazı tipi hizmeti kullanılmaz.</li>
+</ul>`],
+    ["iletisim-formu", "İletişim formu", `<ul class="yalin-liste">
+<li><a href="${yol.iletisim}">İletişim</a> formunda yazdığın konu, mesaj ve istersen eklediğin ad, e-posta ve sayfa bilgisi “Gönder”e bastığında bize gelir. Göndermeden hiçbir şey iletilmez.</li>
+<li>Gönderiler sitenin WordPress.com hesabında (Automattic) saklanır. WordPress.com, istenmeyen iletileri ayıklamak için IP adresini ve tarayıcı bilgini de kaydeder.</li>
+<li>Bu bilgiler yalnızca mesajını değerlendirmek ve istediysen sana dönmek için kullanılır. Silinmesini yine aynı formdan isteyebilirsin.</li>
 </ul>`],
     ["giris", "Hesap ve giriş", `<ul class="yalin-liste">
 ${FB_ACIK ? "<li><b>E-postayla üyelik:</b> e-posta adresin ve şifren Google’ın Firebase Authentication hizmetinde tutulur. Doğrulama ve şifre yenileme e-postalarını bu hizmet gönderir. Şifren bize görünmez; Firebase onu özet olarak saklar.</li>" : ""}
@@ -672,7 +679,7 @@ ${ayarSatir(AYAR.harita.find((a) => a[0] === "zr.yol.izin"))}</div></section>
 <section class="bolum orta" id="hesapsiz"><div class="bolum-bas"><span class="kicker">Kullanıcı durumu</span><h2>Hesapsız ve hesapla neler yapılır?</h2><p id="durum-yazi">Çoğu özellik için hesap gerekmez.</p></div>
 <div class="kart"><table class="tablo durum-t"><thead><tr><th>Özellik</th><th>Hesapsız</th><th>Hesapla</th></tr></thead><tbody>${[["Güzergâhlar, saatler, ulaşım ve arama", 1], ["Haritada rota kurma ve yol tarifi", 1], ["Kurduğun rotayı bağlantıyla paylaşma", 1], ["“Ziyaret ettim” işaretleri", 1], ["Harita ve okuma ayarları", 1], ["Rotayı kaydetme", 0], ["Rozet rengi, desen ve çizgi seçimi", 0]].map((x) => `<tr><td>${x[0]}</td><td>${x[1] ? `<span class="var">${ic("check")}<span class="gizli">Var</span></span>` : '<span class="yok">Giriş gerekir</span>'}</td><td><span class="var">${ic("check")}<span class="gizli">Var</span></span></td></tr>`).join("")}</tbody></table></div></section>
 <section class="bolum orta" id="hesap-sil"><div class="kart"><h2>Hesabını kapatma</h2><p>${FB_ACIK ? "E-postayla açtığın hesabı silince hesabın Google Firebase’den, rotaların ve görünüm ayarların bu cihazdan silinir. " : ""}WordPress.com ile girdiysen buradaki kayıtların silinir; WordPress.com hesabın durur.</p><p class="ince">“Hepsini sil” düğmesi yalnızca bu cihazdaki kayıtları siler, çevrimiçi hesabı kapatmaz.</p><div class="dugmeler" style="margin-top:14px"><a class="btn" href="${yol.hesap}#guvenlik">${ic("kalkan")}Hesap ve güvenlik</a></div></div></section>
-<section class="bolum orta" id="basvuru"><div class="kart"><h2>Yasal haklar ve başvuru</h2><p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesi, verinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ve silinmesini isteme gibi haklar tanır.</p><p>Bu site için yazılı başvuru adresi henüz yayımlanmadı; yayımlanınca burada ve <a href="${yol.gizlilik}">Gizlilik</a> sayfasında yer alacak. Yukarıdaki düğmeler başvuru gerektirmeden çalışır.</p></div></section>
+<section class="bolum orta" id="basvuru"><div class="kart"><h2>Yasal haklar ve başvuru</h2><p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesi, verinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ve silinmesini isteme gibi haklar tanır.</p><p>Bu site için yazılı başvuru adresi henüz yayımlanmadı; yayımlanınca burada ve <a href="${yol.gizlilik}">Gizlilik</a> sayfasında yer alacak. O zamana kadar <a href="${yol.iletisim}">İletişim</a> formundan yazabilirsin. Yukarıdaki düğmeler başvuru gerektirmeden çalışır.</p></div></section>
 </div>` });
 
 /* ——— Yardım ———  Metinler sitenin bugünkü davranışını anlatır; bir düğmenin adı değişirse burası da değişir. */
@@ -708,7 +715,33 @@ const yardimSayfa = () => sayfa({ dosya: "yardim/index.html", s: "yardim", id: "
   govde: `<div class="kap"><header class="sayfa-bas orta"><span class="goz">Yardım merkezi</span><h1>Nasıl yardımcı olalım?</h1><p class="ozet">Sık sorulanların kısa cevapları. Aradığın yer ya da bilgi için sitede arama da yapabilirsin.</p>
 <div class="dugmeler" style="margin-top:16px"><button class="btn koyu ara-ac2" type="button" data-ara-ac>${ic("ara")}Sitede ara</button><a class="btn" href="${yol.olustur}">${ic("rota")}Haritayı aç</a></div></header>
 <ol class="uc-adim orta yardim-adim"><li><span><b>Seç</b>Kategori seç ya da durağı ara.</span></li><li><span><b>Kur</b>Durak ekle; yol sokaklardan çizilsin.</span></li><li><span><b>Yürü</b>“Rotayı başlat” de, sesli tarifi izle.</span></li></ol>
-<div class="metin orta">${YARDIM.map((b) => `<section id="${b[0]}" class="sss"><h2>${b[1]}</h2><div class="kart">${b[2].map((x) => `<details class="katla"><summary>${ic("fwd")}${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</div></section>`).join("\n")}</div></div>` });
+<div class="metin orta">${YARDIM.map((b) => `<section id="${b[0]}" class="sss"><h2>${b[1]}</h2><div class="kart">${b[2].map((x) => `<details class="katla"><summary>${ic("fwd")}${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</div></section>`).join("\n")}
+<section class="kart yaz-bize"><div><h2>Cevabını bulamadın mı?</h2><p>Yaşadığın sorunu ya da önerini bize yaz.</p></div><a class="btn koyu" href="${yol.iletisim}">${ic("balon")}İletişim formu</a></section></div></div>` });
+
+/* ——— İletişim ———
+   Form WordPress.com'daki "İletişim Formu" sayfasına (Jetpack formu) gönderilir; gönderiler orada Form gönderileri bölümüne düşer.
+   Gönderim görünmez bir çerçevede yapılır. WordPress kaydı kabul edince çerçeveyi /iletisim/alindi/ adresine yönlendirir, o sayfa da
+   "alındı" haberini verir; haber gelmezse ziyaretçiye gönderildi denmez, yazdıkları formda kalır (site/site.js, iletisim()).
+   Alan adları ve gizli alanlar WordPress'teki sayfanın kaynağından alınır; o sayfadaki form değişirse burası da güncellenir. */
+const FORM = IC.iletisim;
+const iletisimSayfa = () => sayfa({ dosya: "iletisim/index.html", s: "iletisim", id: "iletisim", baslik: "İletişim", ozet: "Ziyaret Rehberim’e istek, öneri ve şikâyetini yaz; yaşadığın sorunu ya da eksik bulduğun bilgiyi bildir.",
+  govde: `<div class="kap"><header class="sayfa-bas orta"><span class="goz">Bize yaz</span><h1>İletişim</h1><p class="ozet">İsteğini, önerini ya da şikâyetini yaz. Yanlış bir bilgi gördüysen veya sitede bir sorun yaşadıysan onu da buradan anlatabilirsin.</p></header>
+<section class="bolum orta" style="padding-top:clamp(18px,2.6vw,28px)"><div class="kart" id="iletisim-kutu">
+<form class="form" id="iletisim-form" method="post" action="${esc(FORM.adres)}" accept-charset="utf-8">
+${Object.entries(FORM.gizli).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join("")}
+<fieldset class="konu"><legend>Konu</legend><div class="konu-sec">${FORM.konular.map((k, i) => `<label><input type="radio" name="${FORM.alan.konu}" value="${esc(k)}"${i ? "" : " required"}><span>${esc(k)}</span></label>`).join("")}</div></fieldset>
+<div class="alan"><label for="i-mesaj">Mesajın</label><textarea id="i-mesaj" name="${FORM.alan.mesaj}" rows="7" maxlength="4000" required aria-describedby="i-mesaj-y"></textarea><small id="i-mesaj-y">Sorun bildiriyorsan ne yaptığını, ne olduğunu ve hangi telefonu ya da bilgisayarı kullandığını yazman işimizi kolaylaştırır.</small></div>
+<div class="alan"><label for="i-yer">İlgili sayfa ya da durak <i>isteğe bağlı</i></label><input id="i-yer" name="${FORM.alan.yer}" maxlength="160" autocomplete="off"></div>
+<div class="alan-iki"><div class="alan"><label for="i-ad">Adın <i>isteğe bağlı</i></label><input id="i-ad" name="${FORM.alan.ad}" maxlength="80" autocomplete="name"></div>
+<div class="alan"><label for="i-eposta">E-posta adresin <i>isteğe bağlı</i></label><input id="i-eposta" name="${FORM.alan.eposta}" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="i-eposta-y"><small id="i-eposta-y">Cevap beklersen yaz.</small></div></div>
+<div class="hata" role="alert" hidden></div>
+<div class="dugmeler"><button class="btn koyu" type="submit">Gönder</button></div>
+<p class="ince">Yazdıkların WordPress.com’daki hesabımızda saklanır. Ayrıntı: <a href="${yol.gizlilik}#iletisim-formu">Gizlilik</a>.</p>
+</form></div></section></div>` });
+const alindiSayfa = () => sayfa({ gizli: true, dosya: "iletisim/alindi/index.html", s: "iletisim", id: "alindi", baslik: "Mesajın alındı", ozet: "İletişim formu gönderildi.",
+  onBetik: `if(window.parent!==window)try{window.parent.postMessage("zr-iletisim-alindi",location.origin)}catch(e){}`,
+  govde: `<div class="kap"><header class="sayfa-bas dar"><span class="goz">İletişim</span><h1>Mesajın alındı</h1><p class="ozet">Yazdığın için teşekkürler.</p></header>
+<section class="bolum dar" style="padding-top:clamp(18px,2.6vw,28px)"><div class="dugmeler"><a class="btn koyu" href="${yol.ana}">${ic("ev")}Ana sayfa</a><a class="btn" href="${yol.iletisim}">Yeni mesaj yaz</a></div></section></div>` });
 
 /* ——— Bulunamayan adresler (GitHub Pages olmayan her adreste 404.html dosyasını gösterir) ———
    Önizleme adresleri (/yeni/…), eski WordPress "Hakkında" sayfası ve WordPress paneli adresleri doğru yere yönlenir; kalanı için kısa bir yol gösterici çıkar. */
@@ -762,7 +795,7 @@ io.yaz("yonetim/index.html", `<!doctype html>
 </body>
 </html>
 `);
-const boy = [anaSayfa(), olusturSayfa(), guzSayfa(), ...ROTALAR.map(rotaSayfa), ulasimSayfa(), ucretSayfa(), adabSayfa(), gizlilikSayfa(), erisimSayfa(), haklarSayfa(), yardimSayfa(), hesapSayfa(), rotalarimSayfa(), yokSayfa()];
+const boy = [anaSayfa(), olusturSayfa(), guzSayfa(), ...ROTALAR.map(rotaSayfa), ulasimSayfa(), ucretSayfa(), adabSayfa(), gizlilikSayfa(), erisimSayfa(), haklarSayfa(), yardimSayfa(), iletisimSayfa(), alindiSayfa(), hesapSayfa(), rotalarimSayfa(), yokSayfa()];
 io.yaz("a/ara.json", JSON.stringify({ r: ROTALAR.map((r) => [r.id, r.no, r.name, r.yol, r.kicker, r.duraklar.length]), d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || ""])), s: ARA_S }));
 io.yaz("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${HARITA_SAYFALARI.map((u) => `<url><loc>${u}</loc><lastmod>${BUGUN}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 /* İnternetsiz kullanım: açılan sayfalar ve sitenin kendi betikleri tarayıcıda bir kopya bırakır. Sayfalarda her zaman önce internete bakılır,

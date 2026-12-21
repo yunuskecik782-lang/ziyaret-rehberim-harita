@@ -1164,3 +1164,24 @@ body::after { background: radial-gradient(58% 380px at 92% 0, rgba(246,208,118,.
 body[data-sayfa="rota-olustur"]::after { height: 100%; }
 /* Telefonda durak kartının üç düğmesi: ikisi yan yana, "Ziyaret ettim" altta tam genişlikte. */
 @media (max-width: 899px) { .durak .dugmeler { flex-wrap: wrap; } .durak .dugmeler .ziyaret { order: 3; flex-basis: 100%; } }
+
+/* ——— İletişim (21 Aralık 2026) ——— */
+.alan textarea { width: 100%; min-height: 160px; padding: 13px 16px; border-radius: 10px; border: 1.5px solid var(--cizgi2); background: #fff; font: 500 1rem/1.5 var(--ft); color: var(--ink); resize: vertical; transition: border-color .25s, box-shadow .25s; }
+.alan textarea:focus { outline: none; border-color: rgba(16,36,66,.5); box-shadow: 0 0 0 4px rgba(16,36,66,.08); }
+.alan label i { font: 500 .82rem/1 var(--ft); color: var(--soluk); margin-left: 4px; }
+#iletisim-form { gap: 20px; }
+.alan-iki { display: grid; gap: 20px 14px; align-items: start; }
+@media (min-width: 640px) { .alan-iki { grid-template-columns: 1fr 1fr; } }
+.konu { margin: 0; padding: 0; border: 0; min-width: 0; }
+.konu legend { padding: 0; margin-bottom: 10px; font: 750 .86rem/1 var(--fd); color: var(--ink); }
+.konu-sec { display: flex; flex-wrap: wrap; gap: 8px; }
+.konu-sec label { position: relative; cursor: pointer; }
+.konu-sec input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.konu-sec span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--cizgi2); background: #fff; font: 650 .95rem/1.2 var(--fd); color: var(--ink); }
+.konu-sec input:hover + span { border-color: rgba(16,36,66,.45); }
+.konu-sec input:checked + span { background: var(--koyu); border-color: var(--koyu); color: #fff; }
+.konu-sec input:focus-visible + span { outline: 3px solid var(--koyu); outline-offset: 2px; }
+.alindi { display: grid; gap: 10px; justify-items: start; outline: none; }
+.alindi > .ic { width: 40px; height: 40px; padding: 8px; border-radius: 50%; background: var(--koyu); color: #fff; }
+.yaz-bize { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.yaz-bize h2 { margin: 0 0 6px; }

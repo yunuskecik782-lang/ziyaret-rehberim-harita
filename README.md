@@ -243,3 +243,10 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **İnternetsiz**: kökte `sw.js` (site/build.js yazar). Sayfalar önce internetten gelir, kopya yalnızca bağlantı yoksa açılır. Harita karoları saklanmaz: tile.openstreetmap.org çevrimdışı indirmeye izin vermiyor.
 - **Yeni kayıtlar**: `zr.devam.1` (yarım kalan tarif, konum yok) ve `zr.cevrimdisi.1` (hazırlanan rota). İkisi de Haklarım listesinde ve Gizlilik metninde.
 - Rota kaydetmek için giriş gerekmez.
+
+## İletişim formu (22 Aralık 2026)
+
+- `/iletisim/`: konu, mesaj ve isteğe bağlı alanlar (`iletisimSayfa`, `site/build.js`). Üst menüde "Ara"nın solunda, telefonda menüde, alt bilgide ve Yardım sayfasında bağlantısı vardır.
+- Gönderi, WordPress.com sitesindeki (258698533) "İletişim Formu" sayfasına (sayfa 83, Jetpack formu) gider ve panelde Form gönderileri bölümüne düşer. Adres, alan adları ve konu listesi `site/icerik.js` içindeki `iletisim` bölümündedir; WordPress'teki form değişirse burası da güncellenir.
+- Çalışması için o WordPress sitesinin herkese açık olması ve ana adresinin `ziyaretrehberim.com` olmaması gerekir (o ad GitHub Pages'e bakar).
+- Gönderim görünmez bir çerçevede yapılır. WordPress kaydı kabul edince `/iletisim/alindi/` sayfasına yönlendirir, o sayfa forma haber verir. 25 saniyede haber gelmezse ziyaretçiye "onay gelmedi" denir, yazdıkları silinmez.
