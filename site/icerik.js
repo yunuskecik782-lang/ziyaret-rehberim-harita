@@ -186,7 +186,7 @@ module.exports = {
      alan: o formdaki alanların "name" değerleri. konular: WordPress'teki seçeneklerle aynı olmalı. */
   iletisim: {
     adres: "https://ziyaretrehberim.wordpress.com/iletisim-formu/",
-    gizli: { "contact-form-id": "83", action: "grunion-contact-form" },
+    gizli: { "contact-form-id": "83", action: "grunion-contact-form", "contact-form-hash": "d50ce4ce7f7a2a49b4032d19081dff5d6c6c2211" },
     alan: { konu: "konu", mesaj: "mesaj", yer: "yer", ad: "ad", eposta: "eposta" },
     konular: ["İstek", "Öneri", "Şikâyet", "Sorun veya hata", "Geliştirme fikri"],
   },
