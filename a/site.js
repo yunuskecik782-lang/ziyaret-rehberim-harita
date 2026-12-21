@@ -1,5 +1,5 @@
 /* Ziyaret Rehberim · sayfa betiği. site/site.js dosyasından üretilir. */
-const ZR_YER = {"kok":"/","harita":"/harita/","ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/","haklar":"/haklarim/","yardim":"/yardim/"};
+const ZR_YER = {"kok":"/","harita":"/harita/","ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/","haklar":"/haklarim/","yardim":"/yardim/","iletisim":"/iletisim/"};
 const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17\" cy=\"6\" r=\"2.4\"/><circle cx=\"17\" cy=\"18\" r=\"2.4\"/><path d=\"M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7\"/>","indir":"<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>","geri2":"<path d=\"M8.5 5.5L4.5 9.5l4 4\"/><path d=\"M4.5 9.5H14a5 5 0 0 1 0 10H9\"/>","fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6 6-6\"/>","x":"<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/>","ext":"<path d=\"M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13\"/>","trash":"<path d=\"M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7\"/>","rota":"<circle cx=\"6\" cy=\"18\" r=\"2.2\"/><circle cx=\"18\" cy=\"5\" r=\"2.2\"/><path d=\"M8.2 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.8\"/>","mark":"<path d=\"M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z\"/>","user":"<circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4\"/>","loc":"<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>","pin":"<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","walk":"<circle cx=\"13\" cy=\"4.6\" r=\"1.7\"/><path d=\"M10 21l1.8-5.5-2.3-3 1-4.5 3 1 1.8 3 3 1M10.5 8L7.3 9.6 6.5 13M12.3 15.5L15 21\"/>","tram":"<rect x=\"5.5\" y=\"4.5\" width=\"13\" height=\"12.5\" rx=\"2.2\"/><path d=\"M5.5 11h13M9 17l-1.5 3M15 17l1.5 3M9.5 14h.01M14.5 14h.01M10 2.5h4\"/>","bilgi":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 7.8v.01\"/>","sag":"<path d=\"M7 20v-8a3 3 0 0 1 3-3h8M14.5 5l4 4-4 4\"/>","sol":"<path d=\"M17 20v-8a3 3 0 0 0-3-3H6M9.5 5l-4 4 4 4\"/>","duz":"<path d=\"M12 20V5M6.5 10.5L12 5l5.5 5.5\"/>","geri":"<path d=\"M8 20V9a4 4 0 0 1 8 0v3M12.5 9.5L16 13l3.5-3.5\"/>","basla":"<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/>","buyut":"<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","kucult":"<path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/>","check":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","spark":"<path d=\"M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z\"/><path d=\"M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>"};
 /* Sayfa davranışları: üst şerit, telefon menüsü, giriş animasyonları, rota haritası ve sokak tarifi,
    konuma göre ulaşım önerisi, hesap ve kayıtlı rotalar. ZR_YER ve ZR_IC değerlerini site/build.js bu dosyanın başına ekler. */
@@ -947,6 +947,37 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   // İnternetsiz kullanım (sw.js, kökte): sayfalar önce internetten gelir, bağlantı yoksa son kopya açılır.
   if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 
-  const SAYFA = { ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
+  /* ——— İletişim formu ———
+     WordPress'in cevabı başka adresten geldiği için okunamaz. Bu yüzden form görünmez çerçeveye gönderilir; WordPress gönderiyi kaydederse
+     çerçeveyi bu sitedeki /iletisim/alindi/ sayfasına yönlendirir ve o sayfa haber verir. Haber gelmeden "alındı" denmez. */
+  function iletisim() {
+    const f = $("#iletisim-form"), hata = $(".hata", f), dugme = $("button[type=submit]", f), BEKLE = 15000;
+    let cerceve = null, sure = 0, acik = false;
+    const yaz = (m) => { hata.textContent = m; hata.hidden = !m; };
+    const bitir = () => { clearTimeout(sure); if (cerceve) cerceve.remove(); cerceve = null; dugme.disabled = false; dugme.textContent = "Gönder"; };
+    f.addEventListener("submit", (e) => {
+      yaz("");
+      const m = f.querySelector("textarea");
+      if (!m.value.trim()) { e.preventDefault(); m.value = ""; yaz("Mesaj boş görünüyor. Birkaç kelime yazıp yeniden gönder."); m.focus(); return; }
+      if (navigator.onLine === false) { e.preventDefault(); yaz("İnternet bağlantın yok. Yazdıkların duruyor; bağlanınca yeniden gönder."); return; }
+      if (cerceve) { e.preventDefault(); return; }
+      if (acik) { acik = false; f.target = "_blank"; return; }
+      cerceve = document.createElement("iframe"); cerceve.name = "iletisim-cerceve"; cerceve.hidden = true; cerceve.title = "Form gönderimi"; document.body.append(cerceve);
+      f.target = cerceve.name; dugme.disabled = true; dugme.textContent = "Gönderiliyor…";
+      sure = setTimeout(() => { bitir(); yaz("Mesajının ulaştığına dair onay gelmedi. Yazdıkların duruyor. ");
+        // WordPress bazen önce tarayıcıyı denetler; bu denetim görünmez çerçevede bitmeyebilir, yeni sekmede biter.
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn kucuk"; b.textContent = "Yeni sekmede gönder"; b.addEventListener("click", () => { acik = true; f.requestSubmit(); }); hata.append(b); }, BEKLE);
+    });
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || e.data !== "zr-iletisim-alindi" || !cerceve || e.source !== cerceve.contentWindow) return;
+      bitir(); f.reset();
+      const k = $("#iletisim-kutu");
+      k.innerHTML = `<div class="alindi" tabindex="-1" role="status">${ic("check")}<h2>Mesajın alındı</h2><p>Yazdığın için teşekkürler.</p><div class="dugmeler"><button class="btn" type="button">Yeni mesaj yaz</button></div></div>`;
+      k.querySelector("button").addEventListener("click", () => { k.replaceChildren(f); $("input", f).focus(); });
+      k.firstElementChild.focus();
+    });
+  }
+
+  const SAYFA = { iletisim, ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

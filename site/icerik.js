@@ -181,4 +181,13 @@ module.exports = {
       yaya: [["Eminönü", "Eminönü (T5)", 8], ["Laleli-Üniversite", "Vezneciler", 5], ["Vatan", "Topkapı-Ulubatlı", 4], ["Taksim", "Kabataş", 6, "F1 füniküleri"], ["Şişhane", "Karaköy", 6, "F2 Tünel"], ["Eminönü", "Sirkeci", 6], ["Karaköy", "Eminönü", 9], ["Haliç", "Küçükpazar", 6]],
     },
   },
+
+  /* İletişim formu. adres ve gizli: WordPress'teki "İletişim Formu" sayfasının (sayfa 83) form etiketindeki değerler.
+     alan: o formdaki alanların "name" değerleri. konular: WordPress'teki seçeneklerle aynı olmalı. */
+  iletisim: {
+    adres: "https://ziyaretrehberim.wordpress.com/iletisim-formu/",
+    gizli: { "contact-form-id": "83", action: "grunion-contact-form", "contact-form-hash": "d50ce4ce7f7a2a49b4032d19081dff5d6c6c2211" },
+    alan: { konu: "konu", mesaj: "mesaj", yer: "yer", ad: "ad", eposta: "eposta" },
+    konular: ["İstek", "Öneri", "Şikâyet", "Sorun veya hata", "Geliştirme fikri"],
+  },
 };
