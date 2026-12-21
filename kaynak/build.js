@@ -19,7 +19,7 @@ const YAZI = '<link rel="preload" href="' + SITE_YOL + 'a/inter.woff2" as="font"
   + '<style>@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:optional;src:url("' + SITE_YOL + 'a/inter.woff2") format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:optional;src:url("' + SITE_YOL + 'a/plus-jakarta-sans.woff2") format("woff2")}</style>';
 // web sürümünde site bağlantıları aynı alan adına görelidir ve gömülü görünümde üst pencerede açılır.
 const realBody = (h, web) => h
-  .replace('<span class="brand">Ziyaret Rehberim</span>', `<a class="brand" href="${web ? SITE_YOL : SITE}"${web ? ' target="_top"' : ""} title="Ziyaret Rehberim sitesine dön">${web ? '<img src="/onizleme/zr-z.svg" alt="" width="28" height="28">' : ""}Ziyaret Rehberim</a>`)
+  .replace('<span class="brand">Ziyaret Rehberim</span>', `<a class="brand" href="${web ? SITE_YOL : SITE}"${web ? ' target="_top"' : ""} title="Ziyaret Rehberim sitesine dön">${web ? '<img src="/onizleme/zr-z.svg?s=2" alt="" width="28" height="28">' : ""}Ziyaret Rehberim</a>`)
   .replace('<button class="btn sm dark" type="button" id="info-x">Anladım</button>', `<span class="info-acts"><button class="btn sm dark" type="button" id="info-x">Anladım</button><a class="btn sm" href="${web ? SITE_YOL : SITE}"${web ? ' target="_top"' : ""}>Siteye dön</a></span>`)
   .replace("Şematik çizim · uydu ya da sokak haritası değil", "Harita yükleniyor…")
   .split("Önizleme hakkında").join("Harita hakkında")
@@ -57,7 +57,7 @@ const web = () => `<!doctype html>
 <meta name="description" content="İstanbul'da manevî ve tarihî ziyaret durakları gerçek harita ve uydu görüntüsü üzerinde: konumuna en yakın rotayı kur, kaydet, Google ya da Apple Haritalar'da aç.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F7FAFF">
-<link rel="icon" href="/onizleme/zr-z.svg" type="image/svg+xml">
+<link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml">
 ${YAZI}
 <style>${reset}</style>
 <link rel="stylesheet" href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}">

@@ -192,12 +192,20 @@ const ONYUKLE = `<script type="speculationrules">${JSON.stringify({ prefetch: [{
 const ZEMIN = `<div class="zemin" aria-hidden="true"><i class="z-desen"></i><i class="z-sis"></i><i class="isik i1"></i><i class="isik i2"></i></div>`;
 
 /* ——— Ortak parçalar ——— */
-/* Logo: bir güzergâh gibi çizilen "Z" ve varış noktasındaki altın iğne; iğnenin içinde sitenin Selçuklu yıldızı durur. Adı altında yazar.
-   Hareketi site.css yönetir: oturumun ilk sayfasında yol çizilir ve iğne yerine konar, üstüne gelince yeniden oynar; hareketi azaltan cihazda durağandır.
+/* Logo: katlanan bir şerit gibi üç parçada çizilen "Z" ve alt kolun üstünde duran altın konum iğnesi. Adı altında iki renkle yazar.
+   İğnenin çevresindeki beyaz boşluk, küçük boyutta da Z ile iğneyi ayırır. Hareketi site.css yönetir: oturumun ilk sayfasında şerit sırayla
+   çizilir ve iğne yerine konar, üstüne gelince yeniden oynar; hareketi azaltan cihazda durağandır.
    Aynı çizim onizleme/zr-z.svg ve ondan üretilen simgelerde de kullanılır. Her kopyanın renk geçişi kendi adını taşır (kod). */
-const Z_YOL = "M10.5 12.5H45L13 52.5H53.5";
-const zLogo = (kod, sinif = "") => `<svg class="zlogo${sinif ? " " + sinif : ""}" viewBox="4 5 56 54" aria-hidden="true"><defs><linearGradient id="zm-${kod}" x1="6" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4485F0"/><stop offset="1" stop-color="#143C86"/></linearGradient><linearGradient id="za-${kod}" x1="0" y1="-20" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F3DA94"/><stop offset="1" stop-color="#C8942B"/></linearGradient></defs><path class="zl-z" pathLength="1" d="${Z_YOL}" stroke="url(#zm-${kod})"/><path class="zl-i" pathLength="1" d="${Z_YOL}"/><g class="zl-p"><g transform="translate(50.5 46) scale(1.24)"><path d="M0 0C-1.6-3-7-7.4-7-13a7 7 0 0 1 14 0C7-7.4 1.6-3 0 0Z" fill="url(#za-${kod})"/><path d="${zYildiz(0, -13, 3.7)}" fill="#fff"/></g></g></svg>`;
-const marka = (kod) => `<a class="marka" href="${KOK}" aria-label="Ziyaret Rehberim ana sayfa">${zLogo(kod)}<span class="marka-y">Ziyaret Rehberim</span></a>`;
+const Z_IGNE = "M0 0C-1.6-3-7-7.4-7-13a7 7 0 0 1 14 0C7-7.4 1.6-3 0 0Z";
+const zLogo = (kod, sinif = "") => {
+  const gecis = (ad, x1, y1, x2, y2, ...renk) => `<linearGradient id="${ad}-${kod}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${renk.map((r, i) => `<stop offset="${i / (renk.length - 1)}" stop-color="${r}"/>`).join("")}</linearGradient>`;
+  const kol = (n, ad, d) => `<path class="zl-z zl-${n}" pathLength="1" d="${d}" stroke="url(#${ad}-${kod})"/>`;
+  const igne = (ic) => `<g class="zl-p"><g transform="translate(50 44.6) scale(1.5)">${ic}</g></g>`;
+  return `<svg class="zlogo${sinif ? " " + sinif : ""}" viewBox="3 6 58 52" aria-hidden="true"><defs>${gecis("zu", 8, 0, 50, 0, "#3F86FF", "#2360D8")}${gecis("zk", 46, 14, 14, 50, "#0E2C66", "#1B4CAF", "#12387F")}${gecis("zt", 10, 0, 56, 0, "#2360D8", "#3F86FF")}${gecis("za", 0, -20, 0, 0, "#FFD66B", "#D8921B")}</defs>`
+    + kol(2, "zk", "M44 13L14 51") + kol(1, "zu", "M10 13H44") + igne(`<path class="zl-b" d="${Z_IGNE}"/>`) + kol(3, "zt", "M14 51H54")
+    + `<path class="zl-i" pathLength="1" d="M10 13H44L14 51H54"/>` + igne(`<path d="${Z_IGNE}" fill="url(#za-${kod})"/><circle cy="-13" r="2.9" fill="#fff"/>`) + "</svg>";
+};
+const marka = (kod) => `<a class="marka" href="${KOK}" aria-label="Ziyaret Rehberim ana sayfa">${zLogo(kod)}<span class="marka-y"><b>Ziyaret</b> Rehberim</span></a>`;
 // Harita gelene kadar çerçevede görünen bekleme ekranı (iframe açılınca altında kalır). İnternet yoksa site.js yazıyı değiştirir.
 const haritaBekle = (kod) => `<div class="h-bekle" role="status">${zLogo(kod, "surekli")}<p>Harita hazırlanıyor…</p></div>`;
 const MENU = [
@@ -317,7 +325,7 @@ ${kapali ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <meta property="og:title" content="${tamBaslik}"><meta property="og:description" content="${esc(ozet)}"><meta property="og:url" content="${adres}">
 <meta property="og:image" content="${TAM}${GORSEL}${gorsel}"><meta name="twitter:card" content="summary_large_image">`}
 <meta name="theme-color" content="#FFFFFF">
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<link rel="icon" href="${GORSEL}zr-z.svg" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-z-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-z-180.png">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<link rel="icon" href="${GORSEL}zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-z-180.png?s=2">
 <link rel="manifest" href="${KOK}manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 ${harita ? `<link rel="stylesheet" href="${a("leaflet.css")}">\n` : ""}<link rel="stylesheet" href="${a("site.css")}">
 ${harita ? `<script defer src="${a("leaflet.js")}"></script>\n` : ""}${yolJs ? `<script defer src="${a("yol.js")}"></script>\n` : ""}<script defer src="${a("hesap.js")}"></script>
@@ -733,7 +741,7 @@ io.yaz("yonetim/index.html", `<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com https://tile.openstreetmap.org; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Yönetim · Ziyaret Rehberim</title>
 <meta name="theme-color" content="#12223F">
-<link rel="icon" href="${GORSEL}zr-z.svg" type="image/svg+xml">
+<link rel="icon" href="${GORSEL}zr-z.svg?s=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
