@@ -9,8 +9,9 @@
   "background_color": "#F7FAFF",
   "theme_color": "#FFFFFF",
   "icons": [
-    { "src": "/onizleme/zr-simge-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/onizleme/zr-simge-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/onizleme/zr-simge.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/onizleme/zr-z-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/onizleme/zr-z-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/onizleme/zr-z-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/onizleme/zr-z.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

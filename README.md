@@ -171,7 +171,7 @@ renk değişkenlerini ve birkaç yüzeyi değiştirir; sayfa düzeni ve üst şe
 - Alt bilgi koyu lacivert yerine açık cam zemindir; üstünde ince altın çizgi vardır.
 - Sayfalar arası geçiş tarayıcının kendi yumuşak geçişidir (`@view-transition`); desteklemeyen tarayıcıda eskisi gibi anında değişir. "Hareketi azalt" seçiliyse kapalıdır.
 - Harita uygulaması telefonun karanlık kipinde de açık renkte kalır (`kaynak/build.js`, `<html data-theme="light">`).
-- Simge: `onizleme/zr-simge.svg` (konum işareti içinde altın kubbe) ve 180, 192, 512 piksellik PNG kopyaları. Eski çizim `onizleme/zr-logo.jpg` depoda durur.
+- Simge: `onizleme/zr-simge.svg` (konum işareti içinde altın kubbe) ve 180, 192, 512 piksellik PNG kopyaları. Eski çizim `onizleme/zr-logo.jpg` depoda durur. 21 Aralık’ta yerini `zr-z.svg` aldı.
   `manifest.webmanifest` telefonda "Ana ekrana ekle" için ad, simge ve renkleri verir.
 
 ## Yönetim paneli
@@ -213,3 +213,12 @@ yalnızca ziyaretçi ekrandaki soruya "evet" derse yol tarifi sunucusuna gider; 
 "Rotayı başlat" da konumu yol tarifi sunucusuna göndermeden önce bir kez sorar. Kurulmakta olan rota sekme kapanana kadar
 tarayıcıda tutulur (durakların sırası; ziyaretçinin konumu tutulmaz).
 Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamazsa mesafe kuş uçuşu × 1,3 ile tahmin edilir.
+
+## Z logosu, küme, ziyaret işareti ve Haklarım (21 Aralık 2026)
+
+- **Logo:** `site/build.js` içindeki `zLogo()` (yol gibi çizilen Z, altın iğne, içinde Selçuklu yıldızı). Üst şeritte adı altında yazar. Hareketi `site/site.css` sonundaki "Z logosu" bölümündedir: oturumun ilk sayfasında çizilir, üstüne gelince yeniden oynar, hareketi azaltan cihazda ve `data-hareket="az"` seçiliyken durağandır. Simge dosyaları: `onizleme/zr-z.svg` ve `zr-z-180/192/512.png`. Eski `zr-simge*` dosyaları depoda durur, kullanılmaz.
+- **Harita:** 16. yakınlığa kadar birbirine değen işaretler sayılı kümede toplanır (`kumele()`, `kaynak/app.js`); rotadaki ve seçili durak kümeye girmez. Keşfet'te durak araması, "Tümünü göster" düğmesi, silme işlerinde "Geri al" vardır. Kategoriler yalnızca haritanın üstündeki çiplerdedir ve birlikte seçilebilir.
+- **Paylaşma:** `/rota-olustur/#durak=r1-1.r1-4` yalnızca durak anahtarlarını taşır; konum ve ad yazılmaz.
+- **Ziyaret ettim:** `zr.ziyaret.v1` (durak anahtarı ve işaretlenme anı), `ZR_HESAP.ziyaretler / ziyaretIsle / ziyaretYaz`. Hesaba bağlı değildir, cihazda durur. Toplam "Rotalarım › Ziyaret defterin" bölümündedir.
+- **`/haklarim/`:** bu tarayıcıdaki `zr.` kayıtlarını gerçek durumuyla listeler; indirme, tek tek ya da hepsini silme, izin durumu. Yeni bir `zr.` anahtarı eklenirse `site/site.js` içindeki `haklarim()` listesine ve Gizlilik metnine de eklenir. İndirilen dosyada şifre özeti ve oturum bilgisi yoktur.
+- **`/yardim/`:** sık sorulanlar (`YARDIM`, `site/build.js`). Düğme adları değişirse burası da güncellenir.

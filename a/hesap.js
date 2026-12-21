@@ -286,5 +286,12 @@ globalThis.ZR_HESAP = (() => {
   }
   const fb = { acik: fbAcik, kayit: fbKayit, giris: fbGiris, dogrulamaTekrar: fbDogrulamaTekrar, sifreYenile: fbSifreYenile, sil: fbSil };
 
-  return { aktif, rotalar, rotalariYaz, misafirRotalari, misafiriTasi, kayit, giris, cikis, sifreDegis, hesabiSil, denetle, dinle, gorunum, gorunumYaz, G_SEC, cihazHesabiVar, eskidenTasi, wp, fb };
+  /* ——— "Ziyaret ettim" işaretleri ———
+     Durağın kalıcı anahtarı ve işaretlendiği an. Hesaba bağlı değildir, bu cihazda durur; site sayfaları ve harita aynı kaydı okur. */
+  const K_Z = "zr.ziyaret.v1", ANAHTAR = /^[\w-]{1,40}$/;
+  const ziyaretler = () => { const v = oku(K_Z, {}), o = {}; for (const k in v) if (ANAHTAR.test(k) && typeof v[k] === "number") o[k] = v[k]; return o; };
+  const ziyaretYaz = (o) => { const ok = Object.keys(o).length ? ls.yaz(K_Z, JSON.stringify(o)) : (ls.sil(K_Z), true); duyur(); return ok; };
+  const ziyaretIsle = (k, var_, t) => { const o = ziyaretler(); if (var_) o[k] = t || Date.now(); else delete o[k]; return ziyaretYaz(o); };
+
+  return { ziyaretler, ziyaretYaz, ziyaretIsle, aktif, rotalar, rotalariYaz, misafirRotalari, misafiriTasi, kayit, giris, cikis, sifreDegis, hesabiSil, denetle, dinle, gorunum, gorunumYaz, G_SEC, cihazHesabiVar, eskidenTasi, wp, fb };
 })();

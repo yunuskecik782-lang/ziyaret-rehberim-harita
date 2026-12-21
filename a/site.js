@@ -1,6 +1,6 @@
 /* Ziyaret Rehberim · sayfa betiği. site/site.js dosyasından üretilir. */
-const ZR_YER = {"kok":"/","harita":"/harita/","ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/"};
-const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6 6-6\"/>","x":"<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/>","ext":"<path d=\"M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13\"/>","trash":"<path d=\"M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7\"/>","rota":"<circle cx=\"6\" cy=\"18\" r=\"2.2\"/><circle cx=\"18\" cy=\"5\" r=\"2.2\"/><path d=\"M8.2 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.8\"/>","mark":"<path d=\"M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z\"/>","user":"<circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4\"/>","loc":"<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>","pin":"<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","walk":"<circle cx=\"13\" cy=\"4.6\" r=\"1.7\"/><path d=\"M10 21l1.8-5.5-2.3-3 1-4.5 3 1 1.8 3 3 1M10.5 8L7.3 9.6 6.5 13M12.3 15.5L15 21\"/>","tram":"<rect x=\"5.5\" y=\"4.5\" width=\"13\" height=\"12.5\" rx=\"2.2\"/><path d=\"M5.5 11h13M9 17l-1.5 3M15 17l1.5 3M9.5 14h.01M14.5 14h.01M10 2.5h4\"/>","bilgi":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 7.8v.01\"/>","sag":"<path d=\"M7 20v-8a3 3 0 0 1 3-3h8M14.5 5l4 4-4 4\"/>","sol":"<path d=\"M17 20v-8a3 3 0 0 0-3-3H6M9.5 5l-4 4 4 4\"/>","duz":"<path d=\"M12 20V5M6.5 10.5L12 5l5.5 5.5\"/>","geri":"<path d=\"M8 20V9a4 4 0 0 1 8 0v3M12.5 9.5L16 13l3.5-3.5\"/>","basla":"<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/>","buyut":"<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","kucult":"<path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/>","check":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","spark":"<path d=\"M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z\"/><path d=\"M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>"};
+const ZR_YER = {"kok":"/","harita":"/harita/","ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/","haklar":"/haklarim/","yardim":"/yardim/"};
+const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17\" cy=\"6\" r=\"2.4\"/><circle cx=\"17\" cy=\"18\" r=\"2.4\"/><path d=\"M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7\"/>","indir":"<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>","geri2":"<path d=\"M8.5 5.5L4.5 9.5l4 4\"/><path d=\"M4.5 9.5H14a5 5 0 0 1 0 10H9\"/>","fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6 6-6\"/>","x":"<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/>","ext":"<path d=\"M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13\"/>","trash":"<path d=\"M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7\"/>","rota":"<circle cx=\"6\" cy=\"18\" r=\"2.2\"/><circle cx=\"18\" cy=\"5\" r=\"2.2\"/><path d=\"M8.2 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.8\"/>","mark":"<path d=\"M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z\"/>","user":"<circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4\"/>","loc":"<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>","pin":"<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","walk":"<circle cx=\"13\" cy=\"4.6\" r=\"1.7\"/><path d=\"M10 21l1.8-5.5-2.3-3 1-4.5 3 1 1.8 3 3 1M10.5 8L7.3 9.6 6.5 13M12.3 15.5L15 21\"/>","tram":"<rect x=\"5.5\" y=\"4.5\" width=\"13\" height=\"12.5\" rx=\"2.2\"/><path d=\"M5.5 11h13M9 17l-1.5 3M15 17l1.5 3M9.5 14h.01M14.5 14h.01M10 2.5h4\"/>","bilgi":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 7.8v.01\"/>","sag":"<path d=\"M7 20v-8a3 3 0 0 1 3-3h8M14.5 5l4 4-4 4\"/>","sol":"<path d=\"M17 20v-8a3 3 0 0 0-3-3H6M9.5 5l-4 4 4 4\"/>","duz":"<path d=\"M12 20V5M6.5 10.5L12 5l5.5 5.5\"/>","geri":"<path d=\"M8 20V9a4 4 0 0 1 8 0v3M12.5 9.5L16 13l3.5-3.5\"/>","basla":"<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/>","buyut":"<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","kucult":"<path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/>","check":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","spark":"<path d=\"M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z\"/><path d=\"M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>"};
 /* Sayfa davranışları: üst şerit, telefon menüsü, giriş animasyonları, rota haritası ve sokak tarifi,
    konuma göre ulaşım önerisi, hesap ve kayıtlı rotalar. ZR_YER ve ZR_IC değerlerini site/build.js bu dosyanın başına ekler. */
 (() => {
@@ -19,7 +19,22 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
 
   /* ——— Bildirim ——— */
   const bil = $(".bildirim"); let bilT;
-  const bildir = (m) => { bil.textContent = m; bil.classList.add("gor"); clearTimeout(bilT); bilT = setTimeout(() => bil.classList.remove("gor"), 3400); };
+  // geriAl verilirse bildirimde "Geri al" düğmesi çıkar ve bildirim daha uzun kalır.
+  const bildir = (m, geriAl) => {
+    bil.textContent = m; bil.classList.toggle("eylem", !!geriAl); bil.classList.add("gor"); clearTimeout(bilT);
+    const kapat = () => bil.classList.remove("gor", "eylem");
+    if (geriAl) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Geri al"; b.addEventListener("click", () => { clearTimeout(bilT); kapat(); geriAl(); }, { once: true }); bil.append(b); }
+    bilT = setTimeout(() => { kapat(); if (bil.lastElementChild) bil.lastElementChild.remove(); }, geriAl ? 7000 : 3400);
+  };
+  // Geri alınamayan işler için onay penceresi. Esc ve "Vazgeç" hayır demektir.
+  const onayla = (bas, yazi, evet) => new Promise((coz) => {
+    if (typeof HTMLDialogElement !== "function") return coz(confirm(bas));
+    const d = document.createElement("dialog"); d.className = "onay"; d.setAttribute("aria-labelledby", "onay-b");
+    d.innerHTML = `<h2 id="onay-b">${esc(bas)}</h2><p>${esc(yazi)}</p><div class="dugmeler"><button class="btn" type="button" value="" autofocus>Vazgeç</button><button class="btn tehlike dolu" type="button" value="1">${esc(evet)}</button></div>`;
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); const b = e.target.closest("button"); if (b) d.close(b.value); });
+    d.addEventListener("close", () => { d.remove(); coz(d.returnValue === "1"); });
+    document.body.append(d); d.showModal();
+  });
 
   /* ——— Üst şerit ve telefon menüsü ——— */
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
@@ -156,7 +171,7 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
       else if (i <= 0) araQ.focus();
       else l[i - 1].focus();
     });
-    $$(".ara-ac").forEach((b) => b.addEventListener("click", () => araAc()));
+    $$(".ara-ac, [data-ara-ac]").forEach((b) => b.addEventListener("click", () => araAc()));
     $$("form[data-ara]").forEach((f) => {
       const g = $("input", f);
       f.addEventListener("submit", (e) => { e.preventDefault(); araAc(g.value); g.value = ""; });
@@ -172,7 +187,7 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
     const durakVurgu = () => { const d = /^#durak-\d+$/.test(location.hash) && $(location.hash); if (d) { d.classList.add("vurgu"); setTimeout(() => d.classList.remove("vurgu"), 2600); } };
     addEventListener("hashchange", durakVurgu); durakVurgu();
   } else {
-    $$(".ara-ac").forEach((b) => (b.hidden = true));
+    $$(".ara-ac, [data-ara-ac]").forEach((b) => (b.hidden = true));
     $$("form[data-ara]").forEach((f) => (f.hidden = true));
   }
 
@@ -202,6 +217,44 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
       if (e.target.closest("[data-kisi-cikis]") && HESAP) { HESAP.cikis(); ac(false); bildir("Çıkış yapıldı."); }
     });
   })();
+
+  /* ——— "Ziyaret ettim": durak düğmeleri, rota ilerlemesi ve ziyaret defteri ———
+     İşaretler ZR_HESAP içindedir (bu cihaz); harita uygulaması aynı kaydı okur, orada işaretlenen durak burada da hemen görünür. */
+  function ziyaretCiz() {
+    const o = HESAP.ziyaretler();
+    $$("[data-ziyaret]").forEach((b) => {
+      const v = !!o[b.dataset.ziyaret], k = b.closest(".durak"); b.setAttribute("aria-pressed", v); if (k) k.classList.toggle("gidildi", v);
+      b.title = v ? "Ziyaret edildi: " + new Date(o[b.dataset.ziyaret]).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) + ". Kaldırmak için dokun." : "";
+    });
+    let top = 0;
+    $$("[data-ilerleme]").forEach((el) => {
+      const l = el.dataset.ilerleme.split(" "), n = l.filter((k) => o[k]).length; if (el.classList.contains("hep")) top += n;
+      el.hidden = !n && !el.classList.contains("hep"); el.style.setProperty("--o", n / l.length);
+      $("small", el).textContent = n + " / " + l.length + (el.classList.contains("buyuk") ? (n === l.length ? " · rotayı tamamladın" : " durak ziyaret edildi") : "");
+    });
+    const d = $("[data-defter]"); if (d) d.textContent = top;
+  }
+  if (HESAP) {
+    ziyaretCiz(); HESAP.dinle(ziyaretCiz);
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ziyaret]"); if (!b) return;
+      const k = b.dataset.ziyaret, once = HESAP.ziyaretler()[k];
+      if (!HESAP.ziyaretIsle(k, !once)) return bildir("Kaydedilemedi. Tarayıcının gizli penceresinde kayıt kapalı olabilir.");
+      if (once) bildir("Ziyaret işareti kaldırıldı.", () => HESAP.ziyaretIsle(k, true, once)); else bildir("Ziyaret ettiklerine eklendi.");
+    });
+  }
+
+  /* ——— Alt bilgideki logo: ekrana gelince bir kez çizilir ——— */
+  const altLogo = $(".alt .zlogo");
+  if (altLogo && "IntersectionObserver" in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { altLogo.classList.add("oynat"); io.disconnect(); } }, { threshold: 0.6 }); io.observe(altLogo); }
+
+  /* ——— Haritayı bekleme ekranı: çerçeve yüklenince kalkar, internet yoksa ne olduğunu söyler ——— */
+  function cerceveBekle(kutu, fr) {
+    const y = $(".h-bekle p", kutu);
+    fr.addEventListener("load", () => { if (fr.getAttribute("src")) kutu.classList.add("yuklendi"); });
+    const durum = () => { y.textContent = navigator.onLine === false ? "İnternet bağlantın yok. Bağlantı gelince harita açılır." : "Harita hazırlanıyor…"; };
+    addEventListener("offline", durum); addEventListener("online", () => { durum(); if (!kutu.classList.contains("yuklendi") && fr.getAttribute("src")) fr.src = fr.src; }); durum();
+  }
 
   /* ——— Aşağı indikçe beliren kartlar ———
      Sayfa açıldığında ekranda olan her şey olduğu gibi görünür (ikinci bir belirme, titreme olmaz). Yalnızca ekranın altında kalan kartlar
@@ -241,7 +294,7 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
 
   /* ——— Ana sayfa: kategori ve "Haritada başlat" düğmeleri aynı sayfadaki haritayı sürer ——— */
   function ana() {
-    const kutu = $(".cerceve"), fr = $("iframe", kutu); let yuklu = false;
+    const kutu = $(".cerceve"), fr = $("iframe", kutu); let yuklu = false; cerceveBekle(kutu, fr);
     const yukle = (h) => { if (!yuklu) { fr.src = fr.dataset.src + (h ? "#" + h : ""); yuklu = true; } else if (h) haritaHash(fr, h); };
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && genis.matches) { yukle(""); io.disconnect(); } }, { rootMargin: "600px" });
@@ -260,7 +313,7 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
 
   /* ——— Rota oluştur: tam sayfa harita ——— */
   function olustur() {
-    const fr = $(".tam iframe");
+    const fr = $(".tam iframe"); cerceveBekle($(".tam"), fr);
     fr.src = fr.dataset.src + location.hash;
     addEventListener("hashchange", () => haritaHash(fr, location.hash.slice(1)));
   }
@@ -339,6 +392,8 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
       m.bindPopup(`<b>${d.n}. ${esc(d.ad)}${d.hon ? " " + esc(d.hon) : ""}</b>${d.tur ? esc(d.tur) + " · " : ""}<a href="#durak-${d.n}">Açıklamayı oku</a>`, { offset: [0, -12], closeButton: false, maxWidth: 240 });
       m.on("popupopen", () => sec(d.n)); return m;
     });
+    const gidilen = () => { const o = HESAP.ziyaretler(); isaret.forEach((m, i) => { const el = m.getElement(); if (el) el.classList.toggle("gidildi", !!o[DU[i].k]); }); };
+    if (HESAP) { gidilen(); HESAP.dinle(gidilen); }
     function sec(no) { isaret.forEach((m, i) => { const el = m.getElement(); if (el) el.classList.toggle("sec", DU[i].n === no); }); }
 
     // Aralar: taşıtla geçilenler noktalı çizgi; yürünenler sokak yolu gelince dolu çizgi.
@@ -560,21 +615,28 @@ const ZR_IC = {"fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6
   }
 
   /* ——— Kayıtlı rotalar listesi (Rotalarım ve Hesabım) ——— */
+  // Rota bağlantısı yalnızca durak anahtarlarını taşır; konum ve ad yer almaz. Harita uygulaması bağlantıyı "#durak=" ile açar.
+  async function paylas(ad, keys) {
+    const url = location.origin + ZR_YER.olustur + "#durak=" + keys.join(".");
+    if (navigator.share && dokunmatik) { try { await navigator.share({ title: ad + " · Ziyaret Rehberim", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); bildir("Rota bağlantısı kopyalandı."); } catch (e) { prompt("Rota bağlantısı:", url); }
+  }
   function kayitListesi(el) {
-    let onay = -1, onayT;
     function ciz() {
       const l = HESAP.rotalar();
       if (!l.length) { el.innerHTML = `<div class="bos"><span class="menu-sim">${ic("mark")}</span><b>Henüz kayıtlı rotan yok</b><p>Haritada bir rota kur, “Kaydet”e dokun; burada görünür.</p><a class="btn altin" href="${ZR_YER.olustur}">${ic("rota")}Rota oluştur</a></div>`; return; }
       el.innerHTML = `<div class="kayitlar">${l.map((r, i) => {
         const t = r.t ? new Date(r.t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) : "";
         const parca = [r.keys.length + " durak", r.km ? String(r.km).replace(".", ",") + " km" + (r.sokak ? "" : " (tahmini)") : "", r.start && r.start.label ? "başlangıç: " + r.start.label : "", t].filter(Boolean);
-        return `<article class="kayit" style="--i:${i}"><span class="menu-sim">${ic("rota")}</span><div><b>${esc(r.name)}</b><small>${esc(parca.join(" · "))}</small></div><div class="dugmeler"><a class="btn kucuk koyu" href="${ZR_YER.olustur}#kayit=${i}">Haritada aç</a><button class="btn kucuk" type="button" data-sil="${i}">${onay === i ? "Emin misin? Sil" : ic("trash") + "Sil"}</button></div></article>`;
+        return `<article class="kayit" style="--i:${i}"><span class="menu-sim">${ic("rota")}</span><div><b>${esc(r.name)}</b><small>${esc(parca.join(" · "))}</small></div><div class="dugmeler"><a class="btn kucuk koyu" href="${ZR_YER.olustur}#kayit=${i}">Haritada aç</a><button class="btn kucuk" type="button" data-paylas="${i}">${ic("paylas")}Paylaş</button><button class="btn kucuk" type="button" data-sil="${i}">${ic("trash")}Sil</button></div></article>`;
       }).join("")}</div>`;
     }
     el.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-sil]"); if (!b) return; const i = +b.dataset.sil;
-      if (onay !== i) { onay = i; clearTimeout(onayT); onayT = setTimeout(() => { onay = -1; ciz(); }, 4000); return ciz(); }
-      const l = HESAP.rotalar(), ad = l[i] && l[i].name; l.splice(i, 1); onay = -1; clearTimeout(onayT); HESAP.rotalariYaz(l); bildir(`“${ad}” silindi.`);
+      const p = e.target.closest("[data-paylas]");
+      if (p) { const r = HESAP.rotalar()[+p.dataset.paylas]; if (r) paylas(r.name, r.keys); return; }
+      const b = e.target.closest("[data-sil]"); if (!b) return;
+      const once = HESAP.rotalar(), l = once.slice(), r = l.splice(+b.dataset.sil, 1)[0]; if (!r) return;
+      HESAP.rotalariYaz(l); bildir(`“${r.name}” silindi.`, () => HESAP.rotalariYaz(once));
     });
     HESAP.dinle(ciz); ciz();
   }
@@ -750,15 +812,26 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   /* ——— Hesabım › Ayarlar: bu cihazın ayarları ve veri araçları ———
      Düğmeler localStorage anahtarını yazar (site/build.js, AYAR). İlk seçenek varsayılandır: seçilince anahtar silinir.
      Okuma ayarları (yazı boyutu, kontrast) anında html etiketine uygulanır; harita ayarlarını harita uygulaması açılışta okur. */
-  function ayarlar() {
+  const AYAR_K = ["zr.katman.2", "zr.navkatman", "zr.navyon", "zr.ses", "zr.yol.izin", "zr.yazi", "zr.kontrast", "zr.yan", "zr.gorunum.v1"];
+  // Bütün veriler tek dosyada. Şifre özeti ve oturum bilgisi dosyaya yazılmaz.
+  function veriIndir() {
+    const l = HESAP ? HESAP.rotalar() : [], z = HESAP ? HESAP.ziyaretler() : {}, a = HESAP && HESAP.aktif(), ayar = {}; let n = 0;
+    for (const k of AYAR_K) { try { const v = localStorage.getItem(k); if (v != null) { ayar[k] = v; n++; } } catch (e) {} }
+    if (!l.length && !Object.keys(z).length && !n) return bildir("Bu cihazda indirilecek bir kayıt yok.");
+    const v = { tur: "ziyaret-rehberim-rotalar", surum: 2, tarih: new Date().toISOString(), hesap: a ? { ad: a.ad, eposta: a.eposta || undefined } : null, rotalar: l, ziyaretler: z, ayarlar: ayar };
+    const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([JSON.stringify(v, null, 2)], { type: "application/json" })); el.download = "ziyaret-rehberim-verilerim-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(el); el.click(); setTimeout(() => { URL.revokeObjectURL(el.href); el.remove(); }, 1000);
+    bildir(`Dosyaya yazıldı: ${l.length} rota, ${Object.keys(z).length} ziyaret işareti.`);
+  }
+  function ayarlar(kok = $("#hesap-kok")) {
     const ls = { al(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, yaz(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } } };
-    const kok = $("#hesap-kok"); if (!kok) return;
+    if (!kok) return;
     const anahtarlar = [...new Set($$("[data-ayar]", kok).map((b) => b.dataset.ayar))];
     const ilk = (k) => $(`[data-ayar="${k}"]`, kok).dataset.v;
     function goster() {
       for (const k of anahtarlar) { const v = ls.al(k) || ilk(k), var_ = $$(`[data-ayar="${k}"]`, kok).some((b) => b.dataset.v === v); $$(`[data-ayar="${k}"]`, kok).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === (var_ ? v : ilk(k)))); }
       const n = HESAP ? HESAP.rotalar().length : 0, sayi = $("[data-veri-sayi]", kok);
-      if (sayi) sayi.textContent = (n ? n + " kayıtlı rotanı" : "Kayıtlı rotalarını") + " bir dosya (JSON) olarak cihazına kaydeder; başka bir telefona ya da bilgisayara taşımak için kullanabilirsin.";
+      if (sayi) sayi.textContent = (n ? n + " kayıtlı rotanı" : "Rotalarını") + ", ziyaret işaretlerini ve ayarlarını bir dosya (JSON) olarak cihazına kaydeder; başka bir telefona ya da bilgisayara taşımak için kullanabilirsin.";
       const ob = $("[data-veri-onbellek]", kok); let c = 0; try { for (let i = 0; i < localStorage.length; i++) if ((localStorage.key(i) || "").startsWith("zr.yolc.")) c++; } catch (e) {}
       if (ob) ob.textContent = `Daha önce çizilen yürüyüş yolları 30 gün saklanır; rota sayfaları böylece daha hızlı açılır. Şu an ${c ? c + " yol kayıtlı" : "boş"}.`;
     }
@@ -771,10 +844,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       if (b) { const k = b.dataset.ayar, v = b.dataset.v; ls.yaz(k, v === ilk(k) ? "" : v); uygula(); goster(); b.focus({ preventScroll: true }); bildir("Kaydedildi: " + $(`#${CSS.escape("a-" + k.replace(/\W/g, "-"))}`).textContent + " · " + b.textContent + "."); return; }
       const d = e.target.closest("[data-veri]"); if (!d || d.tagName === "INPUT") return;
       if (d.dataset.veri === "indir") {
-        const l = HESAP ? HESAP.rotalar() : []; if (!l.length) { bildir("İndirilecek kayıtlı rota yok."); return; }
-        const dosya = new Blob([JSON.stringify({ tur: "ziyaret-rehberim-rotalar", surum: 1, tarih: new Date().toISOString(), rotalar: l }, null, 2)], { type: "application/json" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = "ziyaret-rehberim-rotalarim-" + new Date().toISOString().slice(0, 10) + ".json";
-        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); bildir(l.length + " rota dosyaya yazıldı."); return;
+        veriIndir(); return;
       }
       if (d.dataset.veri === "onbellek") { let c = 0; try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith("zr.yolc.")) { localStorage.removeItem(k); c++; } } } catch (e) {} goster(); bildir(c ? c + " kayıtlı yol silindi." : "Önbellek zaten boş."); return; }
       if (d.dataset.veri === "sifirla") { for (const k of anahtarlar) ls.yaz(k, ""); uygula(); goster(); bildir("Bu cihazdaki ayarlar ilk hâline döndü."); }
@@ -797,15 +867,69 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       f.text().then((m) => {
         let v; try { v = JSON.parse(m); } catch (err) { bildir("Bu dosya okunamadı. Ziyaret Rehberim’den indirdiğin rota dosyasını seç."); return; }
         const gelen = (Array.isArray(v) ? v : v && Array.isArray(v.rotalar) ? v.rotalar : []).map(temiz).filter(Boolean);
-        if (!gelen.length) { bildir("Dosyada rota bulunamadı."); return; }
+        const z = HESAP.ziyaretler(), once = Object.keys(z).length;
+        if (v && v.ziyaretler && typeof v.ziyaretler === "object") for (const k of Object.keys(v.ziyaretler).slice(0, 500)) { const t = v.ziyaretler[k]; if (/^[\w-]{1,40}$/.test(k) && k !== "__proto__" && typeof t === "number" && isFinite(t) && t > 0 && !z[k]) z[k] = t; }
+        const zn = Object.keys(z).length - once; if (zn) HESAP.ziyaretYaz(z);
+        if (!gelen.length) { bildir(zn ? zn + " ziyaret işareti eklendi." : "Dosyada eklenecek yeni bir kayıt bulunamadı."); return; }
         const l = HESAP.rotalar(), imza = (r) => r.name + "|" + r.keys.join(","), var_ = new Set(l.map(imza));
         const yeni = gelen.filter((r) => !var_.has(imza(r)) && (var_.add(imza(r)), true));
-        if (!yeni.length) { bildir("Bu dosyadaki rotalar zaten kayıtlı."); return; }
-        HESAP.rotalariYaz([...yeni, ...l].slice(0, 200)); goster(); bildir(yeni.length + " rota eklendi.");
+        if (!yeni.length) { bildir(zn ? zn + " ziyaret işareti eklendi; rotalar zaten kayıtlı." : "Bu dosyadaki rotalar zaten kayıtlı."); return; }
+        HESAP.rotalariYaz([...yeni, ...l].slice(0, 200)); goster(); bildir(yeni.length + " rota" + (zn ? " ve " + zn + " ziyaret işareti" : "") + " eklendi.");
       }, () => bildir("Dosya okunamadı."));
     });
     if (HESAP) HESAP.dinle(goster); goster();
     addEventListener("storage", (e) => { if (!e.key || e.key.startsWith("zr.")) { uygula(); goster(); } });
+  }
+
+  /* ——— Haklarım ve verilerim ———
+     Liste, bu tarayıcıdaki "zr." ile başlayan gerçek kayıtlardan çizilir. Yeni bir kayıt türü eklenirse VERI listesine de eklenmelidir;
+     listede olmayan kayıt "Diğer" satırında görünür, gizli kalmaz. */
+  function haklarim() {
+    const yer = $("#veri-liste");
+    const hepsi = (d) => { const l = []; try { for (let i = 0; i < d.length; i++) { const k = d.key(i); if (k && k.startsWith("zr.")) l.push(k); } } catch (e) {} return l; };
+    const depo = (ad) => { try { return ad === "s" ? sessionStorage : localStorage; } catch (e) { return { length: 0, removeItem() {}, getItem() { return null; } }; } };
+    const sil = (l, d) => { for (const k of l) try { d.removeItem(k); } catch (e) {} };
+    const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
+    function gruplar() {
+      const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1");
+      const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes]), diger = L.filter((k) => !bilinen.has(k));
+      return [
+        { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
+        { id: "baska", ad: a ? "Bu hesaba ait olmayan rotalar" : "Bu cihazdaki hesapların rotaları", acik: "Aynı tarayıcıda girişsiz ya da başka hesapla kaydedilmiş. Sahibi giriş yapıp silebilir; “Hepsini sil” bunları da siler.", n: baska.reduce((t, k) => t + uzunluk(k), 0), birim: "rota", gizle: !baska.length },
+        { id: "ziyaret", ad: "Ziyaret işaretlerin", acik: "“Ziyaret ettim” dediğin duraklar ve günü.", n: zn, birim: "durak", sil: () => HESAP.ziyaretYaz({}), geri: () => HESAP.ziyaretYaz(z) },
+        { id: "taslak", ad: "Yarım kalan rota taslağın", acik: "Haritada kurduğun ama kaydetmediğin rota. Sekme kapanınca kendiliğinden silinir.", n: taslak.length, birim: "taslak", sil: () => sil(taslak, depo("s")) },
+        { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast ve görünüm seçimlerin.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
+        { id: "yol", ad: "Yürüyüş yolu önbelleği", acik: "Çizilen yollar 30 gün saklanır; sayfa böylece hızlı açılır. Kişisel bilgi değildir.", n: yol.length, birim: "yol", sil: () => sil(yol, depo("l")) },
+        { id: "hesap", ad: "Hesap bilgin", acik: a ? `“${a.ad}” olarak giriş yaptın. Ad${a.eposta ? ", e-posta" : ""} ve oturum kaydı.` : "Bu tarayıcıda açılmış hesap kaydı. Şifre saklanmaz, yalnızca geri çevrilemeyen özeti tutulur.", n: Object.keys((() => { try { return JSON.parse(localStorage.getItem("zr.hesaplar.v1")) || {}; } catch (e) { return {}; } })()).length, birim: "hesap", bag: [ZR_YER.hesap + (a ? "#guvenlik" : ""), "Hesabım"] },
+        { id: "diger", ad: "Diğer", acik: "Sitenin eski sürümlerinden kalan kayıtlar.", n: diger.length, birim: "kayıt", gizle: !diger.length, sil: () => sil(diger, depo("l")) },
+      ].filter((g) => !g.gizle);
+    }
+    let G = [];
+    function ciz() {
+      G = gruplar();
+      yer.innerHTML = G.map((g) => `<div class="ayar-satir"><div class="ayar-y"><b>${esc(g.ad)} <span class="rozet notr">${g.n ? g.n + " " + g.birim : "kayıt yok"}</span></b><small>${esc(g.acik)}</small></div><div class="ayar-is">${!g.n ? "" : g.bag ? `<a class="btn kucuk" href="${g.bag[0]}">${g.bag[1]}</a>` : g.sil ? `<button class="btn kucuk" type="button" data-veri-sil="${g.id}" aria-label="${esc(g.ad)}: sil">${ic("trash")}Sil</button>` : ""}</div></div>`).join("");
+      const a = HESAP.aktif(); $("#durum-yazi").textContent = a ? `Şu an “${a.ad}” olarak giriş yapmış durumdasın.` : "Şu an giriş yapmadın. Çoğu özellik için hesap gerekmez.";
+    }
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-veri-sil]");
+      if (b) { const g = G.find((x) => x.id === b.dataset.veriSil); if (!g) return; g.sil(); ciz(); bildir(g.ad + " silindi.", g.geri && (() => { g.geri(); ciz(); })); return; }
+      const h = e.target.closest("[data-hak]"); if (!h) return;
+      if (h.dataset.hak === "indir") return veriIndir();
+      if (!(await onayla("Bu cihazdaki her şey silinsin mi?", "Rotalar, ziyaret işaretleri, ayarlar ve bu tarayıcıdaki bütün hesap kayıtları silinir, oturumun kapanır. Geri alınamaz. Çevrimiçi hesabın varsa o kapanmaz.", "Hepsini sil"))) return;
+      sil(hepsi(depo("l")), depo("l")); sil(hepsi(depo("s")), depo("s"));
+      location.hash = "veri"; location.reload();
+    });
+    HESAP.dinle(ciz); addEventListener("focus", ciz); ciz();
+    ayarlar($("#izinler"));
+    // Konum izni: yalnızca durumu okunur, izin istenmez.
+    const r = $("#izin-konum"), y = $("#izin-konum-y"), ilk = y.textContent;
+    const yaz = (d) => {
+      r.className = "rozet" + (d === "granted" ? "" : d === "denied" ? " kapali" : " notr");
+      r.textContent = { granted: "Açık", denied: "Kapalı", prompt: "Henüz sorulmadı" }[d] || "Tarayıcından bak";
+      y.textContent = ilk + (d === "granted" ? " Geri almak için adres çubuğundaki kilit ya da ayar simgesine dokun, Konum iznini kapat." : d === "denied" ? " Açmak istersen adres çubuğundaki kilit ya da ayar simgesinden izin ver." : "");
+    };
+    if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then((p) => { yaz(p.state); p.addEventListener("change", () => yaz(p.state)); }, () => yaz("")); else yaz("");
   }
 
   /* ——— Rotalarım ——— */
@@ -815,6 +939,6 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     HESAP.dinle(yaz); yaz(); kayitListesi($("#kayitlar"));
   }
 
-  const SAYFA = { ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim };
+  const SAYFA = { ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();
