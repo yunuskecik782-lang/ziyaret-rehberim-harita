@@ -2,7 +2,7 @@
 //  dist/ziyaret-rehberim-haritasi.html  → yayın parçası (şematik harita; önizleme ortamı dış harita görseli yükleyemediği için)
 //  dist/gercek-harita.html              → gerçek haritalı tam belge (Leaflet gömülü; sokak haritası + uydu görüntüsü)
 //  dist/sematik.html                    → şematik haritalı tam belge (yalnızca deneme için)
-//  dist/index.html                      → web adresinde yayınlanan sürüm (gerçek harita; başlık ve açıklama <head> içinde)
+//  dist/index.html                      → web adresinde yayınlanan sürüm (gerçek harita; betik ve stil ayrı dosyada: harita/app.js, harita/app.css)
 //  Depo düzeninde (üst klasörde .nojekyll varsa) dist/index.html ayrıca depoda harita/index.html olarak yazılır
 //  (sitede /harita/ adresi; kökteki index.html sitenin ana sayfasıdır ve site/build.js tarafından üretilir).
 //  Dosya işlemleri "io" üzerinden yapılır (Node'da site/io.js). Aynı betik yönetici panelinde tarayıcıda da çalışır.
@@ -26,19 +26,25 @@ const realBody = (h, web) => h
   .replace("Bu, yeni düzenin çalışan bir örneği", "Gerçek harita ve uydu görüntüsü")
   .replace(/<li>Harita <b>şematik bir çizimdir<\/b>;[^\n]*<\/li>/, "<li>Duraklar <b>gerçek harita</b> üzerinde gösterilir. Sağdaki düğmeyle sokak haritası ile uydu görüntüsü arasında geçersin.</li>")
   .replace(/<li>Önizleme gerçek konumunu okuyamaz\.[^\n]*<\/li>/, "<li>“Konumumu bul”, tarayıcı izin verirse gerçek konumunu gösterir. Konumun bizde saklanmaz.</li>");
-const page = (real, web) => `${web ? "" : `<title>Ziyaret Rehberim Haritası</title>
+const page = (real) => `<title>Ziyaret Rehberim Haritası</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 ${fonts}
-`}<style>
+<style>
 ${real ? "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io.oku(LF + "leaflet.css").split("\n").filter((l) => !l.includes("url(")).join("\n") + "\n" : ""}${rd("app.css")}</style>
-${real ? realBody(rd("body.html"), web) : rd("body.html")}
+${real ? realBody(rd("body.html")) : rd("body.html")}
 ${real ? "<script>\n/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io.oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, "") + "</script>\n" : ""}<script>
 ${rd("data.js")}</script>
-${real ? "<script>\n" + (web ? 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' : "") + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
+${real ? "<script>\n" + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
 ${rd("app.js")}</script>
 `;
 const reset = ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
 const full = (real) => `<!doctype html><html lang="tr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${reset}</style></head><body>${page(real)}</body></html>`;
+// Yayın sürümünün betiği ve stili ayrı dosyalardır (harita/app.js, harita/app.css). Tarayıcı bunları saklar; harita ikinci açılışta yalnızca küçük
+// sayfayı indirir. Leaflet, site sayfalarıyla ortak /a/ dosyasından gelir (site/build.js yazar). Adresteki damga, içerik değişince önbelleği kırar.
+const ozet8 = (m) => { let h = 0x811c9dc5; for (let i = 0; i < m.length; i++) { h ^= m.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); };
+const LEAFLET = "1.9.4";
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("data.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>
 <html lang="tr" data-theme="light">
@@ -54,16 +60,21 @@ const web = () => `<!doctype html>
 <link rel="icon" href="/onizleme/zr-z.svg" type="image/svg+xml">
 ${YAZI}
 <style>${reset}</style>
+<link rel="stylesheet" href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}">
+<link rel="stylesheet" href="/harita/app.css?v=${ozet8(webCss())}">
+<script defer src="${SITE_YOL}a/leaflet.js?v=${LEAFLET}"></script>
+<script defer src="/harita/app.js?v=${ozet8(webJs())}"></script>
 </head>
 <body>
-${page(true, true)}</body>
+${realBody(rd("body.html"), true)}
+</body>
 </html>
 `;
 io.yaz("kaynak/dist/ziyaret-rehberim-haritasi.html", page(false));
 io.yaz("kaynak/dist/gercek-harita.html", full(true));
 io.yaz("kaynak/dist/sematik.html", full(false));
 io.yaz("kaynak/dist/index.html", web());
-if (io.var(".nojekyll")) io.yaz("harita/index.html", web());
+if (io.var(".nojekyll")) { io.yaz("harita/index.html", web()); io.yaz("harita/app.js", webJs()); io.yaz("harita/app.css", webCss()); }
 return [page(false).length, full(true).length, web().length];
 }
 if (typeof module !== "undefined" && module.exports) {

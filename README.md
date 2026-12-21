@@ -28,7 +28,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 
 - `index.html`, `404.html`, `sitemap.xml`, `robots.txt` ve `a/`, `rota-olustur/`, `guzergahlar/`, `ulasim/`, `ucretler-ve-saatler/`,
   `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları silip baştan yazar.
-- `harita/index.html`: harita uygulaması (tek dosya). `node kaynak/build.js` üretir. Site sayfalarına `?gomulu=1` ile gömülür.
+- `harita/index.html`: harita uygulaması; betiği `harita/app.js`, stili `harita/app.css` dosyasındadır (tarayıcı saklasın diye ayrı). Üçünü `node kaynak/build.js` üretir. Leaflet ortak `/a/` dosyasından gelir. Site sayfalarına `?gomulu=1` ile gömülür.
 - `404.html`: olmayan adreslerde çıkar. Eski önizleme adreslerini (`/yeni/…`) ve eski "Hakkında" sayfasını yeni yerlerine yönlendirir.
 - `site/build.js`: sayfaları üretir. Adres sabitleri (`KOK`, `HARITA`, `ALAN`) en üsttedir. Rota ve durak sayıları veriden hesaplanır.
 - `site/io.js`: iki üretim betiğinin dosya okuma ve yazma katmanı. Betikler dosyaya doğrudan dokunmaz; böylece aynı betikler
@@ -78,12 +78,11 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Kanuni Türbesi gibi revaklı türbe, Süleymaniye gibi dört minareli cami, Galata Kulesi, kara surları, pusula. Fotoğraf değildir, dışarıdan dosya yüklenmez.
   Sayfa geçişinde bilerek efekt yoktur: tarayıcı eski sayfayı yeni sayfa çizilene kadar tutar, tek karede değiştirir (titreme olmasın diye).
   Aşağıdaki bölümler kaydırınca belirir; açılışta ekranda olan içerik hiç gizlenmez.
-  Arka plan (`.zemin`; `ZEMIN` ve `ZEMIN_CSS`, `site/build.js`): beyaza yakın zemin, çok yavaş kayan Selçuklu yıldızı deseni (`.z-desen`;
-  sekiz köşeli yıldız ve haç), ortayı açık tutan beyaz bir örtü (`.z-sis`) ve yavaşça yer değiştiren iki yumuşak ışık. Desen karosu betikte
+  Arka plan (`.zemin`; `ZEMIN` ve `ZEMIN_CSS`, `site/build.js`): beyaza yakın zemin, çok soluk, durağan Selçuklu yıldızı deseni (`.z-desen`;
+  sekiz köşeli yıldız ve haç), ortayı açık tutan beyaz bir örtü (`.z-sis`) ve iki yumuşak ışık. Desen karosu betikte
   çizilir; ikinci seçenek şemsedir (Osmanlı cilt süslemesindeki dilimli madalyon). Lale kafesi site sahibinin isteğiyle kaldırıldı; üçgen ya da
-  soyut geometrik dolgu kullanılmaz. Desen tam bir karo (şemsede yarım karo çapraz) kayınca kendi üzerine oturur, döngüde sıçrama olmaz.
-  Yalnızca `transform` ile hareket eder; işi ekran kartı yapar.
-  Hareketler sayfanın başındaki ortak saate (`--zt`) bağlıdır, sayfa değişince kaldığı yerden sürer. "Hareketi azalt" seçili cihazlarda durur.
+  soyut geometrik dolgu kullanılmaz.
+  Zemin hareket etmez (21 Aralık 2026, bkz. "Hız").
 - `kaynak/data.js`: rotalar, duraklar, koordinatlar, hazır başlangıç noktaları. Her durağın son alanı kalıcı anahtarıdır
   (`r1-4` gibi); sıra ya da rota değişse de aynı kalır, ziyaretçilerin kayıtlı rotaları bozulmaz. Elle durak eklerken yeni,
   benzersiz bir anahtar verilir ve var olan anahtarlar değiştirilmez.
@@ -167,7 +166,7 @@ renk değişkenlerini ve birkaç yüzeyi değiştirir; sayfa düzeni ve üst şe
 
 - Ana renk açık lacivert (`--koyu: #2459B8`, düğmede `#3470D6` tonundan başlar; beyaz yazıyla en az 4,7:1 kontrast). Yazı rengi koyu lacivert kalır (`--ink`).
 - Altın daha parlak (`--altin: #D4A537`); yine yalnızca çizgi ve rakam rozetinde, yazı rengi olarak kullanılmaz.
-- Kartlar yarı saydam camdır (`--cam`, `--cam-bulanik`); bulanıklığı desteklemeyen tarayıcıda ve "Yüksek kontrast" seçiliyken düz beyaz kalır.
+- Kartlar yarı saydam camdır (`--cam`), bulanıklık kullanılmaz; "Yüksek kontrast" seçiliyken düz beyaz kalır.
 - Alt bilgi koyu lacivert yerine açık cam zemindir; üstünde ince altın çizgi vardır.
 - Sayfalar arası geçiş tarayıcının kendi yumuşak geçişidir (`@view-transition`); desteklemeyen tarayıcıda eskisi gibi anında değişir. "Hareketi azalt" seçiliyse kapalıdır.
 - Harita uygulaması telefonun karanlık kipinde de açık renkte kalır (`kaynak/build.js`, `<html data-theme="light">`).
@@ -222,3 +221,13 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **Ziyaret ettim:** `zr.ziyaret.v1` (durak anahtarı ve işaretlenme anı), `ZR_HESAP.ziyaretler / ziyaretIsle / ziyaretYaz`. Hesaba bağlı değildir, cihazda durur. Toplam "Rotalarım › Ziyaret defterin" bölümündedir.
 - **`/haklarim/`:** bu tarayıcıdaki `zr.` kayıtlarını gerçek durumuyla listeler; indirme, tek tek ya da hepsini silme, izin durumu. Yeni bir `zr.` anahtarı eklenirse `site/site.js` içindeki `haklarim()` listesine ve Gizlilik metnine de eklenir. İndirilen dosyada şifre özeti ve oturum bilgisi yoktur.
 - **`/yardim/`:** sık sorulanlar (`YARDIM`, `site/build.js`). Düğme adları değişirse burası da güncellenir.
+
+## Hız (21 Aralık 2026)
+
+- **`backdrop-filter` ve sonsuz zemin hareketi kullanılmaz.** İkisi birlikte, sayfa boştayken bile her kareyi yeniden çizdiriyordu; takılmanın ana nedeni buydu. Yerine daha dolu zeminler var.
+- Rota çizgisindeki akan noktalar 20 saniye oynar, harita kaydırılırken durur (`akisOynat`). Yol çizilirken az noktayla, bitince bütün noktalarla çizilir.
+- Kaydırma, panel sürükleme ve arama işleri karede en çok bir kez çalışır (`requestAnimationFrame`).
+- Ana sayfadaki harita, sayfa yüklenip tarayıcı boşa çıkınca başlar; kategoriye basılırsa hemen açılır.
+- Görseller: kapak, `ana-harita` ve rota kartları WebP olarak sunulur (`onizleme/*-<genişlik>.webp`). JPEG'ler paylaşım önizlemesi (og:image) ve üretim kaynağı olarak durur; JPEG değişirse WebP kopyaları da yeniden üretilir.
+- Leaflet adresi kendi sürümünü taşır (`?v=1.9.4`; `LEAFLET` sabiti iki build dosyasında da aynı olmalı).
+- Bağlantının üstüne gelince sayfa önceden indirilir (`speculationrules`; yönetim paneli dışında).

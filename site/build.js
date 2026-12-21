@@ -163,13 +163,12 @@ const TOPLAM = ROTALAR.reduce((n, r) => n + r.duraklar.length, 0);
 const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/" };
 
 /* ——— Zemin ———
-   Beyaza yakın sıcak zemin, yavaşça yer değiştiren iki yumuşak ışık ve çok soluk bir desen. Desen küçük bir karo olarak CSS içinde durur,
-   tarayıcı onu bir kez çizer ve yan yana dizer; hareket yalnızca transform ile yapılır (işi ekran kartı yapar, sayfa takılmaz).
+   Beyaza yakın zemin, iki yumuşak ışık ve çok soluk bir desen; hiçbiri hareket etmez. Desen küçük bir karo olarak CSS içinde durur,
+   tarayıcı onu bir kez çizer ve yan yana dizer.
    Varsayılan desen Selçuklu çinilerindeki sekiz köşeli yıldız ve haç düzenidir (Kubadabad çinilerindeki gibi): yıldızların uçları birbirine
    değer, aradaki boşluk haç biçimini verir; karo 200×200.
    Hesabım › Görünüm’den seçilebilen ikinci desen şemsedir: Osmanlı cilt ve kapı süslemesindeki dilimli madalyon, altında ve üstünde salbek;
-   karo 240×380, yarım kaydırmalı tekrar. Üçüncü seçenek desensizdir. Lale kafesi 19 Kasım 2026'da site sahibinin isteğiyle kaldırıldı.
-   Desen bir karo boyu (şemsede yarım karo çapraz) kaydığında kendi üzerine oturur; bu yüzden hareket kesintisiz döner. */
+   karo 240×380, yarım kaydırmalı tekrar. Üçüncü seçenek desensizdir. Lale kafesi 19 Kasım 2026'da site sahibinin isteğiyle kaldırıldı. */
 const f1 = (v) => v.toFixed(1);
 const svgUrl = (s) => `url("data:image/svg+xml,${s.replace(/\s+/g, " ").replace(/"/g, "'").replace(/%/g, "%25").replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E")}")`;
 const Z_STIL = (dolgu) => `<style>*{fill:none;stroke:rgba(96,116,146,.42);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.y{fill:rgba(96,116,146,${dolgu})}.i{stroke-width:.8}</style>`;
@@ -188,6 +187,8 @@ const ZEMIN_CSS = `/* ——— Zemin deseni (site/build.js üretir): Selçuklu 
 .z-desen, .do-yildiz { background-image: ${svgUrl(Z_YILDIZ)}; }
 [data-desen="semse"] .z-desen, .g-on.do-semse { background-image: ${svgUrl(Z_SEMSE)}; }
 `;
+/* Ziyaretçi bir bağlantının üstüne geldiğinde ya da dokunduğunda sayfa arka planda indirilir; tıklama anında açılır. Desteklemeyen tarayıcı satırı yok sayar. */
+const ONYUKLE = `<script type="speculationrules">${JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/yonetim/*" } }] }, eagerness: "moderate" }] })}</script>`;
 const ZEMIN = `<div class="zemin" aria-hidden="true"><i class="z-desen"></i><i class="z-sis"></i><i class="isik i1"></i><i class="isik i2"></i></div>`;
 
 /* ——— Ortak parçalar ——— */
@@ -274,6 +275,8 @@ const alt = `<footer class="alt"><div class="kap alt-ic">
 const ARA_KUTU = `<dialog class="ara" id="ara" aria-labelledby="ara-b"><div class="ara-ic"><form class="ara-ust" role="search"><h2 class="gizli" id="ara-b">Sitede ara</h2>${ic("ara")}<label class="gizli" for="ara-q">Durak, rota ya da sayfa ara</label><input id="ara-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Durak, cami, türbe ya da semt ara"><button class="ara-kapa" type="button" aria-label="Aramayı kapat">${ic("x")}</button></form><p class="gizli" id="ara-say" role="status" aria-live="polite"></p><div class="ara-sonuc" id="ara-sonuc"></div><p class="ara-alt"><span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></p></div></dialog>`;
 const ARA_S = [];
 
+// Leaflet değişmez; kendi sürüm damgasıyla sunulur ki site güncellenince ziyaretçi 147 KB'ı yeniden indirmesin. kaynak/build.js aynı adresi kullanır.
+const LEAFLET = "1.9.4";
 let SURUM = "0";
 /* Yazı tipleri sitenin kendi adresinden gelir (Inter ve Plus Jakarta Sans; Türkçe harfleri de içeren tek parça, değişken kalınlık).
    Sayfanın en başında önceden istenir; site.css içindeki @font-face "optional" kullanır: yazı tipi hazırsa ilk çizimde kullanılır,
@@ -285,7 +288,7 @@ const HARITA_SAYFALARI = []; // sitemap.xml için: arama motorlarına açık say
    Önce https adresi denenir: güvenlik sertifikası henüz hazır değilse ziyaretçi hata sayfasına itilmez, http'de kalır. */
 const HTTPS = `(function(){var l=location;if(l.protocol==="http:"&&/(^|\\.)${ALAN.replace(/\./g, "\\.")}$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"${KOK}robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();`;
 function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, gizli, gorsel = "ana-kapak.jpg", onBetik = "", yan }) {
-  const a = (f) => `${KOK}a/${f}?v=${SURUM}`;
+  const a = (f) => `${KOK}a/${f}?v=${/^leaflet/.test(f) ? LEAFLET : SURUM}`;
   const adres = TAM + KOK + dosya.replace(/index\.html$/, ""), kapali = ONIZLEME || gizli;
   const tamBaslik = esc(baslik) + (id === "ana" ? "" : " · Ziyaret Rehberim");
   if (!kapali) HARITA_SAYFALARI.push(adres);
@@ -306,7 +309,7 @@ function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, hari
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${FONT}
-<script>${onBetik}${HTTPS}(function(){var d=document.documentElement;d.className="js";d.style.setProperty("--zt",-(Date.now()%3600000)/1000+"s");try{if(localStorage.getItem("zr.yan")==="0")d.className+=" yan-kapali";if(localStorage.getItem("zr.katman.2")==="uydu")d.className+=" h-uydu";var y=localStorage.getItem("zr.yazi"),o=localStorage.getItem("zr.kontrast");if(y==="buyuk"||y==="cokbuyuk")d.setAttribute("data-yazi",y);if(o==="yuksek")d.setAttribute("data-kontrast",o);if(localStorage.getItem("zr.oturum.v1")){var g=JSON.parse(localStorage.getItem("zr.gorunum.v1")||"{}");for(var k in g)if(/^(rozet|desen|cizgi|stil|isaret|hareket)$/.test(k)&&/^[a-z]{2,12}$/.test(g[k]))d.setAttribute("data-"+k,g[k])}}catch(e){}try{if(!sessionStorage.getItem("zr.ilk")){d.className+=" ilk";sessionStorage.setItem("zr.ilk","1")}}catch(e){}setTimeout(function(){if(!window.ZR_HAZIR)d.classList.remove("js")},3500)})();</script>
+<script>${onBetik}${HTTPS}(function(){var d=document.documentElement;d.className="js";try{if(localStorage.getItem("zr.yan")==="0")d.className+=" yan-kapali";if(localStorage.getItem("zr.katman.2")==="uydu")d.className+=" h-uydu";var y=localStorage.getItem("zr.yazi"),o=localStorage.getItem("zr.kontrast");if(y==="buyuk"||y==="cokbuyuk")d.setAttribute("data-yazi",y);if(o==="yuksek")d.setAttribute("data-kontrast",o);if(localStorage.getItem("zr.oturum.v1")){var g=JSON.parse(localStorage.getItem("zr.gorunum.v1")||"{}");for(var k in g)if(/^(rozet|desen|cizgi|stil|isaret|hareket)$/.test(k)&&/^[a-z]{2,12}$/.test(g[k]))d.setAttribute("data-"+k,g[k])}}catch(e){}try{if(!sessionStorage.getItem("zr.ilk")){d.className+=" ilk";sessionStorage.setItem("zr.ilk","1")}}catch(e){}setTimeout(function(){if(!window.ZR_HAZIR)d.classList.remove("js")},3500)})();</script>
 <title>${tamBaslik}</title>
 <meta name="description" content="${esc(ozet)}">
 ${kapali ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${adres}">
@@ -319,6 +322,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 ${harita ? `<link rel="stylesheet" href="${a("leaflet.css")}">\n` : ""}<link rel="stylesheet" href="${a("site.css")}">
 ${harita ? `<script defer src="${a("leaflet.js")}"></script>\n` : ""}${yolJs ? `<script defer src="${a("yol.js")}"></script>\n` : ""}<script defer src="${a("hesap.js")}"></script>
 <script defer src="${a("site.js")}"></script>
+${ONYUKLE}
 </head>
 <body data-sayfa="${id}">
 <a class="gizli" href="#icerik">İçeriğe geç</a>
@@ -345,7 +349,7 @@ const haplar = (r) => `<div class="haplar">${r.m.pills.map((p) => `<span class="
 // "Ziyaret ettim" ilerlemesi: hangi durakların sayılacağı data-ilerleme içinde anahtarlarıyla durur; site.js bu cihazdaki işaretlerden doldurur.
 const anahtarlar = (r) => r.duraklar.map((d) => d.k).join(" ");
 const ilerleme = (r, sinif = "") => `<div class="ilerleme${sinif ? " " + sinif : ""}" data-ilerleme="${anahtarlar(r)}" hidden><span class="il-yol"><i></i></span><small></small></div>`;
-const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 3}"><div class="rkart-g"><img src="${GORSEL}rota-${r.id}.jpg" alt="${esc(r.name)} güzergâhının harita önizlemesi" width="960" height="540" loading="lazy"><span class="no">${r.no}</span><i>© OpenStreetMap</i></div>
+const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 3}"><div class="rkart-g"><img src="${GORSEL}rota-${r.id}-960.webp" srcset="${GORSEL}rota-${r.id}-640.webp 640w, ${GORSEL}rota-${r.id}-960.webp 960w" sizes="(max-width: 781px) 92vw, 440px" decoding="async" alt="${esc(r.name)} güzergâhının harita önizlemesi" width="960" height="540" loading="lazy"><span class="no">${r.no}</span><i>© OpenStreetMap</i></div>
 <div class="rkart-y"><span class="kicker">Rota ${r.no} · ${esc(r.kicker)}</span><h3><a href="${r.yol}">${esc(r.name)}</a></h3><p>${esc(r.lede)}</p>${haplar(r)}${ilerleme(r)}
 <div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada başlat</a></div></div></article>`;
 
@@ -353,7 +357,7 @@ const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 
 const katSay = (liste) => ROTALAR.filter((r) => liste.split(",").includes(r.concept)).reduce((n, r) => n + r.duraklar.length, 0);
 const KAT = [["sahabe", "r1", "sahabe", "Sahâbe-i Kirâm"], ["padisah", "r3", "padisah", "Padişah türbeleri"], ["cami", "r4", "cami", "Tarihî camiler"], ["mekan", "r5", "mekan", "Tarihî mekânlar"], ["sur", "r6", "sur", "Suriçi ve surlar"], ["sahabe,padisah,cami,mekan,sur", "tumu", "hepsi", "Tümü"]].map((k) => [...k, katSay(k[0])]);
 function anaSayfa() {
-  const govde = `<section class="kapak kap"><div class="kapak-ic"><img src="${GORSEL}ana-kapak.jpg" srcset="${GORSEL}ana-kapak-k.jpg 1100w, ${GORSEL}ana-kapak.jpg 2000w" sizes="(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)" alt="Gün batımında Galata Kulesi, Haliç ve tarihî yarımada, havadan" width="2000" height="1125" fetchpriority="high">
+  const govde = `<section class="kapak kap"><div class="kapak-ic"><img src="${GORSEL}ana-kapak.jpg" srcset="${[800, 1200, 2000].map((g) => `${GORSEL}ana-kapak-${g}.webp ${g}w`).join(", ")}" sizes="(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)" alt="Gün batımında Galata Kulesi, Haliç ve tarihî yarımada, havadan" width="2000" height="1125" fetchpriority="high">
 <div class="kapak-kart"><span class="goz">İstanbul · ${ROTALAR.length} rota · ${TOPLAM} durak</span><h1>${["İstanbul", "Ziyaret", "Rehberi"].map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ")}</h1>
 <p>Sahâbe kabirleri, padişah türbeleri, tarihî camiler ve kara surları. Haritada seç, rotanı oluştur, yola çık.</p>
 <form class="kapak-ara" role="search" data-ara><label class="gizli" for="kapak-q">Durak, rota ya da sayfa ara</label>${ic("ara")}<input id="kapak-q" type="search" autocomplete="off" placeholder="Durak, cami, türbe ara"><button type="submit">Ara</button></form>
@@ -362,7 +366,7 @@ function anaSayfa() {
 <section class="bolum kap" id="rota-olustur"><div class="bolum-bas" data-g><span class="kicker">Harita</span><h2 class="vurgulu">Ziyaret <em>rotanı</em> oluştur</h2><p>Ne görmek istediğini seç; duraklar gerçek harita üzerinde açılır. En yakın rotayı tek dokunuşla kur ya da durakları kendin seç.</p></div>
 <div class="kat" role="group" aria-label="Ne görmek istersin?">${KAT.map((k, i) => `<a class="${k[1]}" data-g style="--i:${i}" href="${yol.olustur}#kategori=${k[0]}" data-hash="kategori=${k[0]}"><span class="kat-sim">${rs(k[2])}</span><span>${k[3]}<small>${k[4]} durak</small></span></a>`).join("")}</div>
 <div class="cerceve" data-g="buyu">${haritaBekle("ana")}<iframe title="Rota oluşturma haritası" data-src="${HARITA}?gomulu=1" allow="geolocation"></iframe>
-<a class="cerceve-on" href="${yol.olustur}" style="background-image:url(${GORSEL}ana-harita.jpg)"><b>${TOPLAM} durak gerçek harita üzerinde</b><span class="btn altin">${ic("rota")}Haritayı aç</span></a></div>
+<a class="cerceve-on" href="${yol.olustur}"><img src="${GORSEL}ana-harita-900.webp" alt="" width="900" height="562" loading="lazy" decoding="async"><b>${TOPLAM} durak gerçek harita üzerinde</b><span class="btn altin">${ic("rota")}Haritayı aç</span></a></div>
 <ol class="uc-adim"><li data-g style="--i:0"><span><b>Kategorini seç</b>Sahâbe kabirleri, türbeler, camiler ya da hepsi.</span></li><li data-g style="--i:1"><span><b>Rotanı kur</b>En yakın rotayı oluştur ya da durakları tek tek ekle; yol sokaklardan çizilir.</span></li><li data-g style="--i:2"><span><b>Yola çık</b>Rotayı kaydet, dönüş tarifini oku, Google ya da Apple Haritalar’da aç.</span></li></ol>
 <p class="ince" style="margin-top:14px">Konumun yalnızca iznin olursa kullanılır ve hiçbir yere kaydedilmez.</p></section>
 
@@ -733,12 +737,12 @@ io.yaz("yonetim/index.html", `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
-<link rel="stylesheet" href="${KOK}a/leaflet.css?v=${SURUM}">
+<link rel="stylesheet" href="${KOK}a/leaflet.css?v=${LEAFLET}">
 <link rel="stylesheet" href="${KOK}a/yonetim.css?v=${YSUR}">
 </head>
 <body>
 <div id="kok"><noscript><p style="padding:24px">Yönetim paneli için tarayıcıda JavaScript açık olmalı.</p></noscript></div>
-<script src="${KOK}a/leaflet.js?v=${SURUM}"></script>
+<script src="${KOK}a/leaflet.js?v=${LEAFLET}"></script>
 <script src="${KOK}a/veri-yaz.js?v=${YSUR}"></script>
 <script src="${KOK}a/yonetim.js?v=${YSUR}"></script>
 </body>

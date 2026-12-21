@@ -35,7 +35,7 @@
 
   /* ——— Üst şerit ve telefon menüsü ——— */
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
-  const kaydi = () => ust.classList.toggle("kaydi", scrollY > 8);
+  let kayik = null; const kaydi = () => { const k = scrollY > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k)); };
   addEventListener("scroll", kaydi, { passive: true }); kaydi();
   function menuAc(a) {
     document.body.classList.toggle("menu-acik", a); mb.setAttribute("aria-expanded", a); mb.setAttribute("aria-label", a ? "Menüyü kapat" : "Menü");
@@ -248,7 +248,9 @@
   /* ——— Haritayı bekleme ekranı: çerçeve yüklenince kalkar, internet yoksa ne olduğunu söyler ——— */
   function cerceveBekle(kutu, fr) {
     const y = $(".h-bekle p", kutu);
-    fr.addEventListener("load", () => { if (fr.getAttribute("src")) kutu.classList.add("yuklendi"); });
+    // İnternet yokken tarayıcının hata sayfası da "load" bildirir; çerçevede gerçekten bizim harita açıldıysa bekleme ekranı kalkar.
+    const acildi = () => { try { return !!fr.contentDocument && fr.contentDocument.URL !== "about:blank"; } catch (e) { return false; } };
+    fr.addEventListener("load", () => { if (fr.getAttribute("src") && acildi()) kutu.classList.add("yuklendi"); });
     const durum = () => { y.textContent = navigator.onLine === false ? "İnternet bağlantın yok. Bağlantı gelince harita açılır." : "Harita hazırlanıyor…"; };
     addEventListener("offline", durum); addEventListener("online", () => { durum(); if (!kutu.classList.contains("yuklendi") && fr.getAttribute("src")) fr.src = fr.src; }); durum();
   }
@@ -270,15 +272,13 @@
 
   /* ——— Sayfa içi bağlantı şeridi (Ücretler ve Saatler) ——— */
   const capa = $(".capa");
-  if (capa && "IntersectionObserver" in window) {
+  if (capa) {
     const ba = $$("a", capa), he = ba.map((a) => $(a.getAttribute("href")));
-    const io = new IntersectionObserver(() => {
-      let sec = 0; he.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.45) sec = i; });
-      ba.forEach((a, i) => a.classList.toggle("secili", i === sec));
-    }, { rootMargin: "-20% 0px -50% 0px", threshold: [0, 0.2, 1] });
-    he.forEach((h) => h && io.observe(h));
-    addEventListener("scroll", () => { let sec = 0; he.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.45) sec = i; }); ba.forEach((a, i) => a.classList.toggle("secili", i === sec)); }, { passive: true });
-    ba[0].classList.add("secili");
+    // Konumlar kaydırma sırasında karede en çok bir kez okunur; sınıf yalnızca seçim değişince yazılır.
+    let sira = -1, bekleyen = 0;
+    const sec = () => { bekleyen = 0; let s = 0; he.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.45) s = i; }); if (s !== sira) { sira = s; ba.forEach((a, i) => a.classList.toggle("secili", i === s)); } };
+    const iste = () => { if (!bekleyen) bekleyen = requestAnimationFrame(sec); };
+    addEventListener("scroll", iste, { passive: true }); addEventListener("resize", iste, { passive: true }); iste();
   }
 
   /* ——— Gömülü harita uygulamasına komut: #kategori=… · #rota=r3 · #kayit=2 ——— */
@@ -294,8 +294,10 @@
     const kutu = $(".cerceve"), fr = $("iframe", kutu); let yuklu = false; cerceveBekle(kutu, fr);
     const yukle = (h) => { if (!yuklu) { fr.src = fr.dataset.src + (h ? "#" + h : ""); yuklu = true; } else if (h) haritaHash(fr, h); };
     if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && genis.matches) { yukle(""); io.disconnect(); } }, { rootMargin: "600px" });
-      io.observe(kutu);
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && genis.matches) { yukle(""); io.disconnect(); } }, { rootMargin: "200px" });
+      // Harita, sayfanın kendisi yüklenip tarayıcı boşa çıkınca başlar; böylece ilk açılışta kaydırma takılmaz. Kategoriye basan beklemez.
+      const izle = () => (window.requestIdleCallback ? requestIdleCallback(() => io.observe(kutu), { timeout: 1500 }) : setTimeout(() => io.observe(kutu), 300));
+      if (document.readyState === "complete") izle(); else addEventListener("load", izle, { once: true });
     }
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a[data-hash]"); if (!a || !genis.matches) return; // telefonda bağlantı tam ekran harita sayfasına gider
@@ -318,12 +320,13 @@
   /* ——— Ortak harita kurulumu ——— */
   // Haritalar sokak haritasıyla açılır. Ziyaretçi düğmeyle uydu görüntüsüne geçerse bu tercih saklanır (harita uygulamasıyla ortak anahtar).
   const KATMAN = "zr.katman.2", UYDU_K = "Uydu görüntüsü: Esri, Maxar, Earthstar Geographics", SOKAK_K = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar';
+  const KARO = { maxZoom: 19, updateWhenZooming: false }; // yakınlaşma sürerken ara ölçeklerin karoları istenmez
   function haritaKur(host, ipucuMetni, dugme, kaynak) {
     const map = L.map(host, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !dokunmatik, touchZoom: true, minZoom: 10, maxZoom: 19, zoomSnap: 0.5, maxBounds: [[40.85, 28.6], [41.25, 29.35]], maxBoundsViscosity: 0.6 });
     L.control.zoom({ position: "bottomright", zoomInTitle: "Yakınlaştır", zoomOutTitle: "Uzaklaştır" }).addTo(map);
-    const sokak = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin" });
-    const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 });
-    const uyduAd = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, zIndex: 2 });
+    const sokak = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { ...KARO, referrerPolicy: "strict-origin-when-cross-origin" });
+    const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", KARO);
+    const uyduAd = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { ...KARO, zIndex: 2 });
     function katman(a, sakla) {
       if (a) { map.removeLayer(sokak); uydu.addTo(map); uyduAd.addTo(map); } else { map.removeLayer(uydu); map.removeLayer(uyduAd); sokak.addTo(map); }
       host.classList.toggle("uydu", a);
@@ -427,9 +430,9 @@
     }
     // Sokak yolu: aynı rota için 30 gün bu cihazda saklanır; yol tarifi sunucusuna her açılışta yeniden sorulmaz.
     const ozet = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
-    // Anahtardaki sayı, yol hesabının kuralı değişince artırılır (2: aynı avludaki duraklar doğrudan bağlanır); eski kayıtlar silinir.
+    // Anahtardaki sayı, yol hesabının kuralı değişince artırılır (2: aynı avludaki duraklar doğrudan bağlanır); eski ve süresi dolmuş kayıtlar silinir.
     const CK = "zr.yolc.2." + R.id + ".";
-    try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith("zr.yolc.1.")) localStorage.removeItem(k); } } catch (e) {}
+    try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (!k || !k.startsWith("zr.yolc.")) continue; const t = k.startsWith("zr.yolc.2.") && +(/^\{"t":(\d+)/.exec(localStorage.getItem(k)) || [])[1]; if (!t || Date.now() - t > 30 * 864e5) localStorage.removeItem(k); } } catch (e) {}
     const saklaAl = (k) => { try { const v = JSON.parse(localStorage.getItem(CK + k) || "null"); if (v && Date.now() - v.t < 30 * 864e5) return v.l; } catch (e) {} return null; };
     const saklaYaz = (k, l) => { try { localStorage.setItem(CK + k, JSON.stringify({ t: Date.now(), l: l.map((x) => ({ d: Math.round(x.d), pts: x.pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]), adim: x.adim })) })); } catch (e) {} };
     async function yolGetir() {

@@ -111,9 +111,11 @@
   const mkUrl = (svg) => `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[%#<>]/g, encodeURIComponent)}")`;
   function mkResimler() {
     let css = "";
-    for (const r of D.ROUTES) {
-      const t = document.createElement("i"); t.className = "c-" + r.id; mkEl.append(t);
-      let c = getComputedStyle(t).getPropertyValue("--c").trim(); t.remove();
+    // Renkler tek seferde okunur: her rota için ayrı ekleyip okumak tarayıcıya sayfayı altı kez hesaplatıyordu.
+    const orn = D.ROUTES.map((r) => { const t = document.createElement("i"); t.className = "c-" + r.id; return t; });
+    mkEl.append(...orn); const renk = orn.map((t) => getComputedStyle(t).getPropertyValue("--c").trim()); orn.forEach((t) => t.remove());
+    for (const [ri, r] of D.ROUTES.entries()) {
+      let c = renk[ri];
       if (!/^#[0-9a-f]{6}$/i.test(c)) c = "#2E5AAC";
       const kenar = r.concept === "padisah" ? "#F6D88F" : "rgba(255,255,255,.9)";   // padişah türbelerinin kenarı altın
       css += `.mk.c-${r.id}{--mk-pin:${mkUrl(mkPin(c, kenar))};--mk-top:${mkUrl(mkTop(c, kenar))}}` +
@@ -292,20 +294,26 @@
     // Kuş uçuşu kesik çizgi yalnızca yol tarifi sunucusuna ulaşılamadığında görünür.
     const bekle = RT.duz && W.durum === "bekle";
     if (bekle && RT.prog > 0) return;
-    const n = RT.pts.length, out = [];
+    const n = RT.pts.length, out = [], tam = RT.prog >= 1;
     if (n > 1 && RT.prog > 0 && !bekle && !(RT.duz && W.durum === "tek")) {
-      const len = RT.len * RT.prog, g = (x, y) => { const q = unproj(x, y); return [q.lat, q.lng]; };
-      out.push(g(RT.pts[0][0], RT.pts[0][1]));
+      // Çizgi kendini çizerken (saniyede 60 kare) seyreltilmiş noktalar kullanılır; bitince bütün noktalarla bir kez çizilir.
+      const len = RT.len * RT.prog, g = (x, y) => { const q = unproj(x, y); return [q.lat, q.lng]; }, ara = tam ? 0 : RT.len / 320;
+      out.push(g(RT.pts[0][0], RT.pts[0][1])); let son = 0;
       for (let i = 1; i < n; i++) {
         const p = RT.pts[i];
-        if (RT.cum[i] <= len) { out.push(g(p[0], p[1])); continue; }
+        if (RT.cum[i] <= len) { if (RT.cum[i] - son >= ara || i === n - 1) { out.push(g(p[0], p[1])); son = RT.cum[i]; } continue; }
         const a = RT.pts[i - 1], t = (len - RT.cum[i - 1]) / (RT.cum[i] - RT.cum[i - 1] || 1);
         out.push(g(a[0] + (p[0] - a[0]) * t, a[1] + (p[1] - a[1]) * t)); break;
       }
     }
-    plCase.setLatLngs(out); plMain.setLatLngs(out); plAkis.setLatLngs(out);
+    plCase.setLatLngs(out); plMain.setLatLngs(out);
+    if (tam) { plAkis.setLatLngs(out); if (out.length) akisOynat(); } else if (plAkis.getLatLngs().length) plAkis.setLatLngs([]);
     mapEl.classList.toggle("sokak", !RT.duz);
   }
+  // Çizginin üstündeki akan noktalar her karede yeniden boyanır. Harita kayarken durur, harita durunca 20 saniye akar, sonra dinlenir.
+  let akisT = 0;
+  function akisOynat() { clearTimeout(akisT); mapEl.classList.add("akar"); akisT = setTimeout(akisDur, 20000); }
+  function akisDur() { clearTimeout(akisT); mapEl.classList.remove("akar"); }
   function zoomState() {
     const k = kReal(), zc = k < 0.045 ? "z-lo" : k > 0.14 ? "z-hi" : "z-mid";
     if (zc !== zcls) { if (zcls) mapEl.classList.remove(zcls); mapEl.classList.add(zc); zcls = zc; }
@@ -325,16 +333,19 @@
     // Harita sokak haritasıyla açılır; tercih yalnızca ziyaretçi düğmeye basınca saklanır (site sayfalarıyla ortak anahtar).
     if (sakla) try { localStorage.setItem("zr.katman.2", sat ? "uydu" : "sokak"); } catch (e) {}
   }
+  // Uçuş ve yakınlaşma sürerken ara yakınlıkların karoları istenmez; harita durunca yalnızca görünen yer indirilir.
+  const KARO = { updateWhenZooming: false };
   function initReal() {
     const host = document.createElement("div");
     host.id = "lmap"; mapEl.prepend(host); cv.hidden = true; mkEl.hidden = true; mapEl.classList.add("real");
     map = L.map(host, { zoomControl: false, attributionControl: false, minZoom: 11, maxZoom: 19, zoomSnap: 0.5, wheelPxPerZoomLevel: 90, maxBounds: [[ALAN[0], ALAN[1]], [ALAN[2], ALAN[3]]], maxBoundsViscosity: 0.6 });
+    map.on("movestart zoomstart", akisDur); map.on("moveend", () => { if (S.route.length) akisOynat(); });
     // Sokak haritası: bir web adresinden açıldığında OpenStreetMap'in kendi karoları (sunucu, isteğin hangi siteden geldiğini görmek ister).
     // Bilgisayardan dosya olarak açıldığında tarayıcı bu bilgiyi gönderemez ve OpenStreetMap "Access blocked" döndürür;
     // o durumda anahtar da site bilgisi de istemeyen Esri sokak haritası kullanılır. (CARTO karoları artık API anahtarı istiyor.)
     lyStreet = FILE
-      ? L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 })
-      : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin" });
+      ? L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, ...KARO })
+      : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, ...KARO, referrerPolicy: "strict-origin-when-cross-origin" });
     // Uydu görüntüsü: yüksek çözünürlüklü ekranlarda bir üst yakınlığın karoları yarı boyutta gösterilir (net görüntü); en son yakınlık düzeyinde büyütülür.
     // Uydu: Esri'nin anahtarlı resmî adresi (ArcGIS Location Platform, yalnızca "Altlık haritalar" izni, yalnızca ziyaretrehberim.com'dan çalışır).
     // Anahtar herkese açık olacak şekilde üretildi; sitenin kodunda durması güvenlidir. Süresi en geç Kasım 2027'de dolar, yenilenince burası değişir.
@@ -342,8 +353,8 @@
     const ESRI = "AAPTa_Wt9vKqU0lS7HajuGkIktQ..L_cdX_v4seePcDKgV9SVaXeBdYyEqt_KgajXpkuAZuUMiI6bZUq2s9xCnD25GwiA72BltkJR0Ackbw2RbL76PnKhIAyBhEEnaH_3jY2-_9OfF8oAHUyRtwKjhemdXLUFq-FPtazqDwLvFgfvBBqfCkN4aw_sFxzMvuVQzTznU4x48RU6Hlx8ArqrBlSSkCGzXH3GK7ceyUtjwLcFuKS_ti3GPBNzqTU7cDT-ZBgS9S7ggm2IivCLRG9cNRjtMPpsAT1_hSoT4TKV";
     const esriAnahtarli = !FILE && /(^|\.)ziyaretrehberim\.com$/.test(location.hostname);
     const esriUrl = (yol, anahtar) => anahtar ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/${yol}/MapServer/tile/{z}/{y}/{x}?token=${ESRI}` : `https://server.arcgisonline.com/ArcGIS/rest/services/${yol}/MapServer/tile/{z}/{y}/{x}`;
-    lySat = L.tileLayer(esriUrl("World_Imagery", esriAnahtarli), L.Browser.retina ? { detectRetina: true, maxZoom: 20, maxNativeZoom: 18 } : { maxZoom: 19 });
-    lySatLbl = L.tileLayer(esriUrl("Reference/World_Boundaries_and_Places", esriAnahtarli), { maxZoom: 19, zIndex: 2 });
+    lySat = L.tileLayer(esriUrl("World_Imagery", esriAnahtarli), L.Browser.retina ? { detectRetina: true, maxZoom: 20, maxNativeZoom: 18, ...KARO } : { maxZoom: 19, ...KARO });
+    lySatLbl = L.tileLayer(esriUrl("Reference/World_Boundaries_and_Places", esriAnahtarli), { maxZoom: 19, zIndex: 2, ...KARO });
     if (esriAnahtarli) for (const [ly, yol] of [[lySat, "World_Imagery"], [lySatLbl, "Reference/World_Boundaries_and_Places"]]) {
       let ok = 0, hata = 0;
       ly.on("tileload", () => { ok++; });
@@ -488,12 +499,18 @@
   /* ——— Panel: alt sayfa ——— */
   const goH = () => (goEl.hidden ? 0 : goEl.offsetHeight);
   const sheetGeom = () => { const H = sheet.offsetHeight; return { H, peek: H - 132 - goH(), half: H - Math.round(app.clientHeight * 0.46), full: 0 }; };
+  // Panelin görünen yüksekliği yalnızca onu kullanan üç öğeye yazılır. Uygulamanın köküne yazılınca her parmak hareketinde
+  // bütün işaretlerin ve listenin biçimi yeniden hesaplanıyordu.
+  const payEl = [capEl, scaleEl, $(".fabs")];
+  let sRaf = 0;
+  const panelPay = (px) => { for (const el of payEl) el.style.setProperty("--sheet-vis", px + "px"); };
   function setSheet(st) {
     S.sheet = st; app.dataset.sheet = st;
-    if (DESK.matches) { sheet.style.removeProperty("--ty"); sheet.style.removeProperty("--pad"); app.style.setProperty("--sheet-vis", "0px"); return; }
+    cancelAnimationFrame(sRaf); sRaf = 0;
+    if (DESK.matches) { sheet.style.removeProperty("--ty"); sheet.style.removeProperty("--pad"); panelPay(0); return; }
     const g = sheetGeom();
     sheet.style.setProperty("--ty", g[st] + "px"); sheet.style.setProperty("--pad", g[st] + "px");
-    app.style.setProperty("--sheet-vis", g.H - (st === "full" ? g.half : g[st]) + "px");
+    panelPay(g.H - (st === "full" ? g.half : g[st]));
   }
   const raise = () => { if (!DESK.matches && S.sheet === "peek") setSheet("half"); };
   let sd = null, sheetMoved = false;
@@ -503,7 +520,9 @@
     if (!sd.on) { if (Math.abs(dy) < 6) return; sd.on = true; sheetMoved = true; sheet.classList.add("dragging"); }
     const now = performance.now(); sd.v = (e.clientY - sd.ly) / Math.max(1, now - sd.t); sd.ly = e.clientY; sd.t = now;
     let ty = sd.ty + dy; ty = ty < 0 ? ty * 0.25 : Math.min(ty, sd.g.peek + 36);
-    sd.cur = ty; sheet.style.setProperty("--ty", ty + "px"); app.style.setProperty("--sheet-vis", Math.min(sd.g.H - ty, sd.g.H - sd.g.half) + "px");
+    sd.cur = ty;
+    // Parmak ekrandan sık olay gönderir; ekrana karede bir kez yazılır.
+    if (!sRaf) sRaf = requestAnimationFrame(() => { sRaf = 0; if (!sd) return; sheet.style.setProperty("--ty", sd.cur + "px"); panelPay(Math.min(sd.g.H - sd.cur, sd.g.H - sd.g.half)); });
   };
   const sUp = () => {
     for (const t of ["pointermove", "pointerup", "pointercancel"]) window.removeEventListener(t, t === "pointermove" ? sMove : sUp);
@@ -523,7 +542,7 @@
   function show(name, dir = 1) {
     if (curPanel === name) { bodyEl.scrollTop = 0; return; }
     for (const k in P) if (k !== name) { P[k].classList.remove("is-on"); P[k].hidden = true; }
-    const el = P[name]; el.hidden = false; el.style.setProperty("--dir", dir); void el.offsetWidth; el.classList.add("is-on");
+    const el = P[name], ilk = !curPanel; el.hidden = false; el.style.setProperty("--dir", dir); if (!ilk) void el.offsetWidth; el.classList.add("is-on");
     curPanel = name; bodyEl.scrollTop = 0; syncGo();
   }
   const SEKME = ["hazir", "kesfet", "rota"];
@@ -588,6 +607,7 @@
       b.style.setProperty("--fx", s.fx.toFixed(3)); b.style.setProperty("--fy", s.fy.toFixed(3));
       s.mk = L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "lmk", html: b, iconSize: [0, 0] }), keyboard: false }).addTo(map);
       s.mk.on("click", () => {
+        if (N.on) return toast(s.name); // tarif sürerken başka durağa dokunmak haritayı yoldan uzaklaştırmasın
         if (S.picking) { stopPick(); setMe(s.lat, s.lng, "secim", s.name, true, true); toast("Başlangıç noktası ayarlandı."); } else selectStop(s.id, "map");
       });
     }
@@ -750,6 +770,7 @@
     rtRaf = requestAnimationFrame(step);
   }
   function setRoute(ids, { name = "", animate = true, open = true } = {}) {
+    if (!ids.length && sorCoz) sorCoz(null); // rota kalmadıysa onun için açılmış soru da kapanır
     S.route = ids; S.name = name; computeRT(); syncMarkers(); syncAdds();
     if (open) { S.sel = null; syncMarkers(); S.tab = ""; setTab("rota"); } else if (S.tab === "rota") renderRota(true); else if (S.tab === "hazir") renderHazir();
     if (ids.length && animate) {
@@ -799,7 +820,7 @@
   function setMe(lat, lng, src, label, flyTo = true, acik = false) {
     const [x, y] = proj(lat, lng);
     S.me = { lat, lng, x, y, src, label, acik }; S.startOpen = false;
-    meEl.hidden = false; meEl.className = "me " + src;
+    meEl.hidden = false; meEl.className = "me " + src; CK.yon = undefined;
     if (REAL) meMk.setLatLng([lat, lng]);
     $("#locate").classList.toggle("on", src === "gps");
     if (src !== "gps") { CK.follow = false; $("#locate").classList.remove("takip"); if (CK.pos) haloCiz(CK.pos); yonCiz(); }
@@ -929,8 +950,9 @@
       yonRaf = 0;
       if (N.on) return navYon();
       const y = CK.aktif && S.me.src === "gps" ? canliYon() : null;
-      meEl.classList.toggle("yonlu", y != null);
-      if (y != null) meEl.style.setProperty("--yon", Math.round(y) + "deg");
+      const yeni = y == null ? null : Math.round(y); if (yeni === CK.yon) return; // pusula saniyede 60 kez seslenir; yön değişmediyse iş yok
+      CK.yon = yeni; meEl.classList.toggle("yonlu", yeni != null);
+      if (yeni != null) meEl.style.setProperty("--yon", yeni + "deg");
     });
   }
   function haloCiz(p) {
@@ -1013,7 +1035,11 @@
           <button class="add" type="button" data-add="${t.id}" aria-pressed="${on}" aria-label="${on ? "Rotadan çıkar" : "Rotaya ekle"}">${ic(on ? "check" : "plus")}</button>
         </li>`; }).join("")}</ul>`;
   }
-  P.kesfet.addEventListener("input", (e) => { if (e.target.id === "k-ara") { S.q = e.target.value; $("#k-liste").innerHTML = listeHtml(); } });
+  let araRaf = 0;
+  P.kesfet.addEventListener("input", (e) => { if (e.target.id !== "k-ara") return;
+    S.q = e.target.value; // hızlı yazınca liste her harfte değil, karede bir kez çizilir
+    if (!araRaf) araRaf = requestAnimationFrame(() => { araRaf = 0; const l = $("#k-liste"); if (l) { l.classList.add("no-anim"); l.innerHTML = listeHtml(); } });
+  });
   P.kesfet.addEventListener("focusin", (e) => { if (e.target.id === "k-ara" && !DESK.matches && S.sheet !== "full") setSheet("full"); });
   P.kesfet.addEventListener("keydown", (e) => { if (e.target.id === "k-ara" && e.key === "Enter" && katla(S.q)) { const t = bulunan()[0]; if (t) { e.target.blur(); selectStop(t.id, "list"); } } });
   function renderKesfet() {
