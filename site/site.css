@@ -1185,3 +1185,5 @@ body[data-sayfa="rota-olustur"]::after { height: 100%; }
 .alindi > .ic { width: 40px; height: 40px; padding: 8px; border-radius: 50%; background: var(--koyu); color: #fff; }
 .yaz-bize { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .yaz-bize h2 { margin: 0 0 6px; }
+
+.hata .btn { display: flex; width: fit-content; margin-top: 10px; }

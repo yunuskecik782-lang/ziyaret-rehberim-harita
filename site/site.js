@@ -948,8 +948,8 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
      WordPress'in cevabı başka adresten geldiği için okunamaz. Bu yüzden form görünmez çerçeveye gönderilir; WordPress gönderiyi kaydederse
      çerçeveyi bu sitedeki /iletisim/alindi/ sayfasına yönlendirir ve o sayfa haber verir. Haber gelmeden "alındı" denmez. */
   function iletisim() {
-    const f = $("#iletisim-form"), hata = $(".hata", f), dugme = $("button[type=submit]", f), BEKLE = 25000;
-    let cerceve = null, sure = 0;
+    const f = $("#iletisim-form"), hata = $(".hata", f), dugme = $("button[type=submit]", f), BEKLE = 15000;
+    let cerceve = null, sure = 0, acik = false;
     const yaz = (m) => { hata.textContent = m; hata.hidden = !m; };
     const bitir = () => { clearTimeout(sure); if (cerceve) cerceve.remove(); cerceve = null; dugme.disabled = false; dugme.textContent = "Gönder"; };
     f.addEventListener("submit", (e) => {
@@ -958,9 +958,12 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       if (!m.value.trim()) { e.preventDefault(); m.value = ""; yaz("Mesaj boş görünüyor. Birkaç kelime yazıp yeniden gönder."); m.focus(); return; }
       if (navigator.onLine === false) { e.preventDefault(); yaz("İnternet bağlantın yok. Yazdıkların duruyor; bağlanınca yeniden gönder."); return; }
       if (cerceve) { e.preventDefault(); return; }
+      if (acik) { acik = false; f.target = "_blank"; return; }
       cerceve = document.createElement("iframe"); cerceve.name = "iletisim-cerceve"; cerceve.hidden = true; cerceve.title = "Form gönderimi"; document.body.append(cerceve);
       f.target = cerceve.name; dugme.disabled = true; dugme.textContent = "Gönderiliyor…";
-      sure = setTimeout(() => { bitir(); yaz("Mesajının ulaştığına dair onay gelmedi. Yazdıkların duruyor; biraz sonra yeniden dene."); }, BEKLE);
+      sure = setTimeout(() => { bitir(); yaz("Mesajının ulaştığına dair onay gelmedi. Yazdıkların duruyor. ");
+        // WordPress bazen önce tarayıcıyı denetler; bu denetim görünmez çerçevede bitmeyebilir, yeni sekmede biter.
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn kucuk"; b.textContent = "Yeni sekmede gönder"; b.addEventListener("click", () => { acik = true; f.requestSubmit(); }); hata.append(b); }, BEKLE);
     });
     addEventListener("message", (e) => {
       if (e.origin !== location.origin || e.data !== "zr-iletisim-alindi" || !cerceve || e.source !== cerceve.contentWindow) return;
