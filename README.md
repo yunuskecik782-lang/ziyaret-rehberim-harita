@@ -147,6 +147,11 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   sokağa çıkıp geri dönen yol yerine doğrudan bağlanır; aynı yerdeki duraklar "aynı yerde" görünür. Bu kural değişirse rota sayfasının
   cihazdaki yol kaydı anahtarındaki sayı (`zr.yolc.2.`) artırılır.
 - `kaynak/vendor/leaflet/`: Leaflet 1.9.4 (BSD-2-Clause, lisansı klasörün içinde).
+- `kaynak/vendor/maplibre/`: MapLibre GL JS 5.24.2 (BSD-3-Clause, lisansı klasörün içinde). Derlemeye girmez, sayfa dosyayı doğrudan buradan yükler. Sürüm değişirse
+  `kaynak/build.js` içindeki `MAPLIBRE` de değişir.
+- `kaynak/gl.js`: `/harita/` uygulamasının akıcı altyapısı. Leaflet'in app.js'te kullanılan adlarını MapLibre üzerinde karşılar; harita biçimi (renkler, yollar, yazılar) da buradadır.
+  Sokak verisi OpenFreeMap'ten gelir (tiles.openfreemap.org, anahtarsız, ücretsiz). Harita düzdür, eğim kapalıdır. Yedekler: vektör karoları gelmezse OpenStreetMap resim karoları;
+  cihaz ekran kartıyla çizemiyorsa Leaflet. Deneme için `/harita/?altyapi=leaflet` ya da `?altyapi=maplibre`. Rota ve ulaşım sayfalarındaki küçük haritalar ile panel Leaflet kullanır.
 - `kaynak/vendor/yazi/`: sitenin ve harita uygulamasının iki yazı tipi, Inter ve Plus Jakarta Sans (SIL Open Font License 1.1,
   lisansları ve kaynak notu klasörün içinde). Yalnızca sitede geçen harflerle küçültülmüş tek dosyalardır; site kendi sunucusundan
   verir (`a/`); site sayfaları ve harita uygulaması Google'a yazı tipi isteği göndermez (yalnızca yönetim paneli hâlâ Google Fonts kullanır). `font-display: optional`: yazı tipi hemen hazır değilse sayfa yedek yazı tipiyle açılır ve

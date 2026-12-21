@@ -43,7 +43,16 @@ const full = (real) => `<!doctype html><html lang="tr" data-theme="light"><head>
 // sayfayı indirir. Leaflet, site sayfalarıyla ortak /a/ dosyasından gelir (site/build.js yazar). Adresteki damga, içerik değişince önbelleği kırar.
 const ozet8 = (m) => { let h = 0x811c9dc5; for (let i = 0; i < m.length; i++) { h ^= m.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); };
 const LEAFLET = "1.9.4";
-const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("data.js"), rd("plan.js"), rd("qr.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+/* Harita altyapısı: ekran kartıyla çizebilen cihazda MapLibre (kaynak/vendor/maplibre), diğerlerinde ya da dosya gelmezse Leaflet yüklenir; app.js en son çalışır.
+   Deneme: adrese ?altyapi=leaflet ya da ?altyapi=maplibre eklenince seçim elle yapılır. */
+const MAPLIBRE = "5.24.2", ML = "/kaynak/vendor/maplibre/maplibre-gl";
+const YUKLE = `(function(){var d=document,q=/[?&]altyapi=(leaflet|maplibre)/.exec(location.search),g=0;
+if(q)g=q[1]==="maplibre";else try{var c=d.createElement("canvas").getContext("webgl2",{failIfMajorPerformanceCaveat:true});g=!!c;if(c){var r=c.getExtension("WEBGL_debug_renderer_info");if(r&&/swiftshader|llvmpipe|software|basic render/i.test(c.getParameter(r.UNMASKED_RENDERER_WEBGL)))g=0;var x=c.getExtension("WEBGL_lose_context");x&&x.loseContext()}}catch(e){}
+function y(u,ok,no){var s=d.createElement("script");s.src=u;s.onload=ok;s.onerror=no;d.head.appendChild(s)}
+function son(){var b=function(){y("APPJS")};d.readyState==="loading"?d.addEventListener("DOMContentLoaded",b):b()}
+function eski(){var l=d.createElement("link");l.rel="stylesheet";l.href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}";d.head.appendChild(l);y("${SITE_YOL}a/leaflet.js?v=${LEAFLET}",son,son)}
+g?y("${ML}.js?v=${MAPLIBRE}",son,eski):eski()})()`;
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("gl.js"), rd("data.js"), rd("plan.js"), rd("qr.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
 const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>
@@ -60,10 +69,10 @@ const web = () => `<!doctype html>
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml">
 ${YAZI}
 <style>${reset}</style>
-<link rel="stylesheet" href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}">
+<link rel="stylesheet" href="${ML}.css?v=${MAPLIBRE}">
 <link rel="stylesheet" href="/harita/app.css?v=${ozet8(webCss())}">
-<script defer src="${SITE_YOL}a/leaflet.js?v=${LEAFLET}"></script>
-<script defer src="/harita/app.js?v=${ozet8(webJs())}"></script>
+<link rel="preload" href="/harita/app.js?v=${ozet8(webJs())}" as="script">
+<script>${YUKLE.replace("APPJS", "/harita/app.js?v=" + ozet8(webJs()))}</script>
 </head>
 <body>
 ${realBody(rd("body.html"), true)}

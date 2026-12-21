@@ -10,7 +10,7 @@
   const RM = matchMedia("(prefers-reduced-motion: reduce)"), DESK = matchMedia("(min-width: 900px)"), GENIS = matchMedia("(min-width: 1280px) and (min-height: 560px)");
   const yanEl = $("#yan"), yanIc = $("#yan-ic"), miniEl = $("#mini"), kutuEl = $("#kutucuk"), oynatEl = $("#oynat"), PLAN = globalThis.ZR_PLAN;
   const HOSTED = !!(window.claude && typeof window.claude.use === "function");
-  const REAL = typeof window.L !== "undefined"; // Leaflet sayfaya eklendiyse gerçek harita, yoksa şematik çizim
+  const REAL = typeof window.L !== "undefined", AKICI = REAL && !!window.L.gl; // Leaflet sayfaya eklendiyse gerçek harita, yoksa şematik çizim
   const capEl = $(".cap");
   const EMBED = /[?&]gomulu=1(?:&|$)/.test(location.search); // site sayfasının içine gömülü görünüm
   const SITE = globalThis.ZR_SITE || "https://ziyaretrehberim.com/";
@@ -332,14 +332,16 @@
     if (zc !== zcls) { if (zcls) mapEl.classList.remove(zcls); mapEl.classList.add(zc); zcls = zc; }
     scaleBar(k); kumele();
   }
+  let yedekKaro = false; // vektör karoları gelmezse OpenStreetMap'in resim karoları gösterilir
   function capText(msg) {
     const osm = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar';
-    capEl.innerHTML = msg || (S.sat ? "Uydu görüntüsü: Esri, Maxar, Earthstar Geographics" : FILE ? "Harita: Esri, HERE, Garmin, " + osm : osm);
+    const ofm = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · ';
+    capEl.innerHTML = msg || (S.sat ? "Uydu görüntüsü: Esri, Maxar, Earthstar Geographics" + (AKICI ? " · " + osm : "") : AKICI && !yedekKaro ? ofm + osm.replace(" katkıda bulunanlar", "") : FILE ? "Harita: Esri, HERE, Garmin, " + osm : osm);
   }
   function setLayer(sat, sakla) {
     S.sat = sat; mapEl.classList.toggle("is-sat", sat);
-    for (const l of [lyStreet, lySat, lySatLbl]) map.removeLayer(l);
-    if (sat) { lySat.addTo(map); lySatLbl.addTo(map); } else lyStreet.addTo(map);
+    if (AKICI) map.uydu(sat);
+    else { for (const l of [lyStreet, lySat, lySatLbl]) map.removeLayer(l); if (sat) { lySat.addTo(map); lySatLbl.addTo(map); } else lyStreet.addTo(map); }
     const b = $("#layer");
     b.setAttribute("aria-pressed", sat); b.lastElementChild.textContent = sat ? "Harita" : "Uydu"; b.setAttribute("aria-label", sat ? "Sokak haritasına geç" : "Uydu görüntüsüne geç");
     tileFails = 0; capText();
@@ -356,7 +358,7 @@
     // Sokak haritası: bir web adresinden açıldığında OpenStreetMap'in kendi karoları (sunucu, isteğin hangi siteden geldiğini görmek ister).
     // Bilgisayardan dosya olarak açıldığında tarayıcı bu bilgiyi gönderemez ve OpenStreetMap "Access blocked" döndürür;
     // o durumda anahtar da site bilgisi de istemeyen Esri sokak haritası kullanılır. (CARTO karoları artık API anahtarı istiyor.)
-    lyStreet = FILE
+    if (!AKICI) lyStreet = FILE
       ? L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, ...KARO })
       : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, ...KARO, referrerPolicy: "strict-origin-when-cross-origin" });
     // Uydu görüntüsü: yüksek çözünürlüklü ekranlarda bir üst yakınlığın karoları yarı boyutta gösterilir (net görüntü); en son yakınlık düzeyinde büyütülür.
@@ -366,16 +368,22 @@
     const ESRI = "AAPTa_Wt9vKqU0lS7HajuGkIktQ..L_cdX_v4seePcDKgV9SVaXeBdYyEqt_KgajXpkuAZuUMiI6bZUq2s9xCnD25GwiA72BltkJR0Ackbw2RbL76PnKhIAyBhEEnaH_3jY2-_9OfF8oAHUyRtwKjhemdXLUFq-FPtazqDwLvFgfvBBqfCkN4aw_sFxzMvuVQzTznU4x48RU6Hlx8ArqrBlSSkCGzXH3GK7ceyUtjwLcFuKS_ti3GPBNzqTU7cDT-ZBgS9S7ggm2IivCLRG9cNRjtMPpsAT1_hSoT4TKV";
     const esriAnahtarli = !FILE && /(^|\.)ziyaretrehberim\.com$/.test(location.hostname);
     const esriUrl = (yol, anahtar) => anahtar ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/${yol}/MapServer/tile/{z}/{y}/{x}?token=${ESRI}` : `https://server.arcgisonline.com/ArcGIS/rest/services/${yol}/MapServer/tile/{z}/{y}/{x}`;
-    lySat = L.tileLayer(esriUrl("World_Imagery", esriAnahtarli), L.Browser.retina ? { detectRetina: true, maxZoom: 20, maxNativeZoom: 18, ...KARO } : { maxZoom: 19, ...KARO });
-    lySatLbl = L.tileLayer(esriUrl("Reference/World_Boundaries_and_Places", esriAnahtarli), { maxZoom: 19, zIndex: 2, ...KARO });
-    if (esriAnahtarli) for (const [ly, yol] of [[lySat, "World_Imagery"], [lySatLbl, "Reference/World_Boundaries_and_Places"]]) {
-      let ok = 0, hata = 0;
-      ly.on("tileload", () => { ok++; });
-      ly.on("tileerror", () => { if (!ok && ++hata === 3) ly.setUrl(esriUrl(yol, false)); });
-    }
-    for (const l of [lyStreet, lySat]) {
-      l.on("tileerror", () => { if (++tileFails === 6) capText("Harita görüntüsü yüklenemedi. İnternet bağlantını kontrol et."); });
-      l.on("tileload", () => { if (tileFails >= 6) { tileFails = 0; capText(); } });
+    if (AKICI) {
+      map.katmanlar((anahtar) => esriUrl("World_Imagery", anahtar && esriAnahtarli));
+      map.on("yedek", () => { yedekKaro = true; capText(); });
+      map.on("karohata", () => capText("Harita görüntüsü yüklenemedi. İnternet bağlantını kontrol et.")); map.on("karo", () => capText());
+    } else {
+      lySat = L.tileLayer(esriUrl("World_Imagery", esriAnahtarli), L.Browser.retina ? { detectRetina: true, maxZoom: 20, maxNativeZoom: 18, ...KARO } : { maxZoom: 19, ...KARO });
+      lySatLbl = L.tileLayer(esriUrl("Reference/World_Boundaries_and_Places", esriAnahtarli), { maxZoom: 19, zIndex: 2, ...KARO });
+      if (esriAnahtarli) for (const [ly, yol] of [[lySat, "World_Imagery"], [lySatLbl, "Reference/World_Boundaries_and_Places"]]) {
+        let ok = 0, hata = 0;
+        ly.on("tileload", () => { ok++; });
+        ly.on("tileerror", () => { if (!ok && ++hata === 3) ly.setUrl(esriUrl(yol, false)); });
+      }
+      for (const l of [lyStreet, lySat]) {
+        l.on("tileerror", () => { if (++tileFails === 6) capText("Harita görüntüsü yüklenemedi. İnternet bağlantını kontrol et."); });
+        l.on("tileload", () => { if (tileFails >= 6) { tileFails = 0; capText(); } });
+      }
     }
     map.fitBounds(L.latLngBounds(STOPS.map((s) => [s.lat, s.lng])), { animate: false });
     plCase = L.polyline([], { className: "rt-case", interactive: false }).addTo(map);
@@ -383,13 +391,15 @@
     // Çizginin üstünde gidiş yönüne doğru akan küçük noktalar (yalnızca görsel; app.css içindeki "akis" hareketi)
     plAkis = L.polyline([], { className: "rt-akis", interactive: false }).addTo(map);
     const icon = (el) => L.divIcon({ className: "lmk", html: el, iconSize: [0, 0] });
-    meMk = L.marker([LAT0, LNG0], { icon: icon(meEl), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(map);
+    meMk = L.marker([LAT0, LNG0], { icon: icon(meEl), interactive: false, keyboard: false, zIndexOffset: 2000, yonlu: true }).addTo(map);
     tipMk = L.marker([LAT0, LNG0], { icon: icon(tipEl), interactive: false, keyboard: false, zIndexOffset: 5000 }).addTo(map);
     map.on("click", (e) => {
       if (S.picking) { stopPick(); setMe(e.latlng.lat, e.latlng.lng, "secim", "Seçtiğin nokta"); toast("Başlangıç noktası ayarlandı."); }
       else if (S.sel != null) closeDetail();
     });
     map.on("zoomend", zoomState);
+    // Akıcı haritada yakınlaşma kesintisizdir: kümeler parmak kalkmadan, her çeyrek yakınlıkta bir yeniden toplanır.
+    if (AKICI) { let c = 0; map.on("zoom", () => { const y = Math.round(map.getZoom() * 4); if (y !== c) { c = y; zoomState(); } }); }
     if (EMBED) map.scrollWheelZoom.disable(), map.on("click", () => map.scrollWheelZoom.enable()), mapEl.addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
     const lb = $("#layer"); lb.hidden = false; lb.addEventListener("click", () => setLayer(!S.sat, true));
     let sat = false; try { sat = localStorage.getItem("zr.katman.2") === "uydu"; } catch (e) {}
@@ -398,7 +408,7 @@
     infoEl.querySelector(".kicker").textContent = "Harita hakkında";
     infoEl.querySelector(".h2").textContent = "Gerçek harita ve uydu görüntüsü";
     const li = infoEl.querySelectorAll("li");
-    li[0].innerHTML = "Duraklar <b>sokak haritası</b> (" + (FILE ? "Esri" : "OpenStreetMap") + ") üzerinde açılır. Sağdaki düğmeyle gerçek uydu görüntüsüne (Esri) geçebilirsin.";
+    li[0].innerHTML = "Duraklar <b>sokak haritası</b> (" + (AKICI ? "OpenFreeMap, OpenStreetMap verisiyle" : FILE ? "Esri" : "OpenStreetMap") + ") üzerinde açılır. Sağdaki düğmeyle gerçek uydu görüntüsüne (Esri) geçebilirsin.";
     li[1].innerHTML = "Harita açılınca tarayıcı izin verirse konumunu bulur ve durakları sana göre sıralar. Konumun <b>canlı izlenir</b>: mavi nokta yürüdükçe yer değiştirir, önündeki koni telefonun baktığı yönü gösterir; konum düğmesine dokununca harita seni takip eder. Konumun bizde saklanmaz. İzin verilmezse başlangıç noktasını haritadan ya da hazır noktalardan seçersin.";
     if (YOL) li[2].innerHTML = "Rotalar <b>sokakları izleyen yürüyüş yoluyla</b> çizilir; “Rotayı başlat” adım adım ve sesli tarif verir, varış saatini gösterir. Yol, OpenStreetMap verisiyle " + YOL.SERVIS.adres + " sunucusunda hesaplanır: durakların konumu, sen onaylarsan kendi konumun da bu sunucuya gönderilir. Sunucuya ulaşılamazsa çizgi kuş uçuşu çizilir ve mesafe tahmin edilir (× 1,3 · dakikada 75 m).";
   }
@@ -662,7 +672,7 @@
   const KUME = { lyr: null, imza: "" }, KUME_PX = 32, KUME_Z = 16;
   function kumele() {
     if (!REAL || !STOPS[0].mk) return;
-    const z = map.getZoom(), uye = new Set(), kume = [];
+    const z = AKICI ? Math.round(map.getZoom() * 4) / 4 : map.getZoom(), uye = new Set(), kume = [];
     if (z < KUME_Z && !N.on) {
       const ada = active().filter((t) => !S.route.includes(t.id) && S.sel !== t.id).map((t) => ({ t, p: map.project([t.lat, t.lng], z) }));
       for (const a of ada) {
@@ -1701,7 +1711,7 @@
     if (!t) { el.hidden = true; return; }
     el.textContent = t; el.hidden = false; if (!kal) N.msgT = setTimeout(() => { el.hidden = true; }, 6500);
   }
-  function navCap() { $("#nav-cap").innerHTML = (S.sat ? "Uydu: Esri, Maxar, Earthstar Geographics" : "© OpenStreetMap katkıda bulunanlar") + (YOL ? " · Yol: © OpenStreetMap" : ""); }
+  function navCap() { $("#nav-cap").innerHTML = (S.sat ? "Uydu: Esri, Maxar, Earthstar Geographics" : AKICI && !yedekKaro ? "OpenFreeMap © OpenMapTiles · © OpenStreetMap" : "© OpenStreetMap katkıda bulunanlar") + (YOL && !AKICI ? " · Yol: © OpenStreetMap" : ""); }
 
   // Haritadaki tarif katmanı: hedefe giden yol (altın), hedef durak etiketi ve yön gösteren konum noktası.
   function navKatman() {
@@ -1718,7 +1728,7 @@
     N.yol = L.polyline([], { color: "#F5C451", weight: 6, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false }).addTo(N.lyr);
     N.akis = L.polyline([], { className: "rt-akis nav", interactive: false }).addTo(N.lyr);
     N.halo = L.circle([N.pos.lat, N.pos.lng], { radius: 0, className: "dogruluk", interactive: false, weight: 1 }).addTo(N.lyr);
-    N.pk = L.marker([N.pos.lat, N.pos.lng], { icon: L.divIcon({ className: "lmk", html: '<div class="npuck"><span></span></div>', iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 3000 }).addTo(N.lyr);
+    N.pk = L.marker([N.pos.lat, N.pos.lng], { icon: L.divIcon({ className: "lmk", html: '<div class="npuck"><span></span></div>', iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 3000, yonlu: true }).addTo(N.lyr);
   }
   function navHedef() {
     if (N.hedef) { N.hedef.remove(); N.hedef = null; }
@@ -1745,16 +1755,18 @@
   }
   function navBoyut() {
     const el = lmapEl(); if (!el || !N.on) return;
+    if (AKICI) return navDy();
     const W = mapEl.clientWidth, H = mapEl.clientHeight, dy = navDy(), r = Math.hypot(W / 2, H / 2 + Math.abs(dy)), D = Math.ceil(2 * (r + Math.abs(dy)) + 4);
     el.style.setProperty("--dy", dy + "px");
     if (N.dd !== D) { N.dd = D; el.style.setProperty("--dd", D + "px"); map.invalidateSize({ animate: false }); }
     return dy;
   }
-  function navDon() {
+  function navDon(kuzey) {
     const el = lmapEl(); if (!el) return;
+    if (AKICI && N.on && !N.follow && !kuzey) return; // elle kaydırınca harita olduğu yönde kalır
     let B = N.on && N.yukari && N.follow && N.rot != null ? N.rot : Math.round((N.B || 0) / 360) * 360;
     if (N.B != null && Math.abs(B - N.B) < 1.5) return;
-    N.B = B; el.style.setProperty("--yb", B.toFixed(1) + "deg");
+    N.B = B; if (!AKICI) el.style.setProperty("--yb", B.toFixed(1) + "deg"); else if (!N.kam && !N.oto) { if (N.on && N.pos && N.follow) navIzle(500); else map.don(B, 500); }
     const ig = $("#nav-yon svg"); if (ig) ig.style.transform = `rotate(${(-B).toFixed(1)}deg)`;
   }
   function navYonDugme() { const b = $("#nav-yon"); if (!b) return; b.setAttribute("aria-pressed", N.yukari); b.setAttribute("aria-label", N.yukari ? "Kuzeyi yukarı al" : "Gidiş yönünü yukarı al"); }
@@ -1762,15 +1774,21 @@
   function navKatmanDugme() { const b = $("#nav-kat"); if (!b) return; b.setAttribute("aria-pressed", S.sat); b.lastElementChild.textContent = S.sat ? "Harita" : "Uydu"; b.setAttribute("aria-label", S.sat ? "Sokak haritasına geç" : "Uydu görüntüsüne geç"); }
 
   // Harita konumu izler; konum noktası üstteki tarif şeridiyle alttaki kartın arasında, alt tarafta durur.
+  // Akıcı haritada konum, yakınlık ve yön tek harekette değişir. Ziyaretçinin parmağı haritadayken kamera araya girmez.
+  function navIzle(ms, uc) {
+    if (map.elde()) return;
+    map.izle([N.pos.lat, N.pos.lng], N.zoom || 18, N.B || 0, navDy(), ms, uc); N.oto = ms > 0; // önceki hareketin bitiş olayı "oto"yu kapattığı için sonra yazılır
+  }
   function navCam(jump) {
     const p = N.pos; if (!p || !N.pk) return;
     kaydir(N.pk, [p.lat, p.lng], jump ? 0 : 850, (q) => { if (N.halo) N.halo.setLatLng(q); });
     if (N.halo) N.halo.setRadius(N.real ? Math.min(p.acc || 0, 300) : 0);
-    navYon();
+    N.kam = true; navYon(); N.kam = false;
     if (!N.follow) return;
+    if (AKICI) return navIzle(RM.matches || jump === true ? 0 : jump === "uc" ? 1300 : 850, jump === "uc" && !RM.matches);
     const z = N.zoom || 18, dy = navBoyut() || 0;
-    const c = map.unproject(map.project([p.lat, p.lng], z).subtract([0, dy]), z);
     N.oto = true;
+    const c = map.unproject(map.project([p.lat, p.lng], z).subtract([0, dy]), z);
     if (jump === "uc" && !RM.matches) map.flyTo(c, z, { duration: 1.1 }); // başlarken rotaya doğru süzülerek yakınlaşır
     else map.setView(c, z, { animate: !jump && !RM.matches, duration: 0.8 });
     if (jump === true || RM.matches) N.oto = false;
@@ -1908,7 +1926,7 @@
     if (N.wake) { try { N.wake.release(); } catch (e) {} N.wake = null; }
     if (N.lyr) { N.lyr.remove(); N.lyr = N.gecen = N.yolK = N.yol = N.akis = N.hedef = N.pk = N.halo = null; }
     navEl.hidden = true; app.classList.remove("navda"); navMsg("");
-    { const el = lmapEl(); if (el) { for (const k of ["--dd", "--dy", "--yb"]) el.style.removeProperty(k); } N.dd = 0; N.B = null; }
+    { const el = lmapEl(); if (el) { for (const k of ["--dd", "--dy", "--yb"]) el.style.removeProperty(k); } if (AKICI) map.don(0, 0); N.dd = 0; N.B = null; }
     if (N.eskiSat != null && N.eskiSat !== S.sat) setLayer(N.eskiSat, false); N.eskiSat = null;
     if (meMk) meMk.setOpacity(1);
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
@@ -1951,7 +1969,7 @@
   $("#nav-c").addEventListener("click", () => navFollow(true));
   $("#nav-yon").addEventListener("click", () => {
     pusulaAc(); N.yukari = !N.yukari; try { localStorage.setItem("zr.navyon", N.yukari ? "yon" : "kuzey"); } catch (e) {}
-    navYonDugme(); if (N.yukari && !N.follow) navFollow(true); else navDon();
+    navYonDugme(); if (N.yukari && !N.follow) navFollow(true); else navDon(true);
     toast(N.yukari ? "Gidiş yönün yukarıda." : "Kuzey yukarıda.");
   });
   $("#nav-kat").addEventListener("click", () => {

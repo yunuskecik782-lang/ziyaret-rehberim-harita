@@ -400,6 +400,11 @@ a.btn { text-decoration: none; }
 #map.real.is-sat { --route: #FFE08A; --route-casing: #0F2A4F; --route-flow: #0F2A4F; }
 #map.real.z-lo { --fr: 6px; } #map.real.z-mid { --fr: 10px; } #map.real.z-hi { --fr: 16px; }
 .lmk { background: none; border: 0; }
+/* Akıcı harita (MapLibre): işaretler tuvalin üstündeki ayrı katmandadır */
+.gl-kutu { position: absolute; inset: 0; } .gl-kutu canvas { outline-offset: -3px; }
+.gl-isaret { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.glmk { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+#map.picking .maplibregl-canvas-container { cursor: crosshair; }
 .lmk .mk { transform: translate(calc(var(--fx, 0) * var(--fr, 10px)), calc(var(--fy, 0) * var(--fr, 10px))); will-change: auto; }
 .rt-case, .rt-main { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .rt-case { stroke: var(--route-casing); stroke-opacity: .9; stroke-width: 8px; }

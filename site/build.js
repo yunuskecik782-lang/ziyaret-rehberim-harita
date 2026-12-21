@@ -614,7 +614,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>Haritada yürüyüş yolunu konumundan başlatırsan, başlangıç noktasının enlem ve boylamı yol tarifi sunucusuna gider. Bunu ilk seferde ayrıca sorarız.</li>
 </ul>`],
     ["hizmetler", "Kullandığımız hizmetler", `<ul class="yalin-liste">
-<li><b>Harita:</b> sokak haritası OpenStreetMap’ten (tile.openstreetmap.org), uydu görüntüsü Esri’den (server.arcgisonline.com) gelir. Harita açıldığında tarayıcın bu sunuculara bağlanır; IP adresin ve istediğin harita parçaları onlara görünür.</li>
+<li><b>Harita:</b> rota oluşturma haritasının sokakları OpenFreeMap’ten (tiles.openfreemap.org), diğer sokak haritaları OpenStreetMap’ten (tile.openstreetmap.org), uydu görüntüsü Esri’den (server.arcgisonline.com) gelir. Harita açıldığında tarayıcın bu sunuculara bağlanır; IP adresin ve istediğin harita parçaları onlara görünür.</li>
 <li><b>Yürüyüş yolu:</b> FOSSGIS’in OpenStreetMap yol tarifi sunucusunda (routing.openstreetmap.de) hesaplanır. Oraya yalnızca noktaların enlem ve boylamı gider.</li>
 <li><b>Yayın:</b> site GitHub Pages üzerinde yayınlanır. GitHub, sunucu kayıtlarında IP adresini tutabilir.</li>
 <li><b>Yazı tipleri</b> sitenin kendi adresinden gelir; başka bir yazı tipi hizmeti kullanılmaz.</li>
@@ -776,7 +776,7 @@ const yok=()=>new Response('<!doctype html><html lang="tr"><meta charset="utf-8"
 self.addEventListener("fetch",(e)=>{const r=e.request,u=new URL(r.url);
 if(r.method!=="GET"||u.origin!==self.location.origin||u.pathname.startsWith("/yonetim/")||u.pathname==="/a/yonetim.js"||u.pathname==="/a/yonetim.css"||r.headers.has("range"))return;
 if(r.mode==="navigate"){e.respondWith(fetch(r).then((y)=>{if(y.ok&&!y.redirected)e.waitUntil(koy(u.pathname,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(u.origin+u.pathname))||yok()));return}
-if(!/^\\/(a|harita)\\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
+if(!/^\\/(a|harita|kaynak\\/vendor\\/maplibre)\\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
 if(u.search.startsWith("?v="))e.respondWith(caches.match(r.url).then((v)=>v||fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y})));
 else e.respondWith(fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(r.url))||Response.error()))});
 `);
