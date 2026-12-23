@@ -25,7 +25,7 @@ class Ucus {
     if (p.y > 2150) { p.y = 2150; this.pitch = Math.min(this.pitch, 0); }
     // simge yapılar ve köprü tabliyesi
     for (const c of CARP) { if (p.y < c[4] + 1.2 && p.y > c[3]) { const dx = p.x - c[0], dz = p.z - c[1], r = c[2] + 1.6, d = Math.hypot(dx, dz); if (d < r) { const k = r - d; p.x += dx / (d || 1) * k; p.z += dz / (d || 1) * k; if (k > .6 && this.kac <= 0) { this.carpma = .8; this.hiz *= .8; this.kac = .6; this.yaw += .25 * Math.sign(dx * this.il.z - dz * this.il.x || 1); } } } } this.kac -= dt;
-    for (const k of [YER.kopru1, YER.kopru2]) { const o = k.sonuc, a = o.pt(0, 0, 0), b = o.pt(1, 0, 0), ux = (b[0] - a[0]) / o.S, uz = (b[2] - a[2]) / o.S, rx = p.x - a[0], rz = p.z - a[2], t = (rx * ux + rz * uz) / o.S, s = -rx * uz + rz * ux; if (t > -o.yak && t < 1 + o.yak && Math.abs(s) < o.kb + 2) { const y = o.Y(t) - 1.2, dy = p.y - y; if (Math.abs(dy) < 2) { p.y = y + Math.sign(dy || 1) * 2; this.pitch *= .5; if (this.kac <= 0) { this.carpma = .5; this.kac = .8; } } if (Math.abs(s) < 9 && dy < -5 && t > 0 && t < 1) this.kopruAlti = (this.kopruAlti || 0) + 1; } }
+    kopruUcus(this, p, dt);
     this.yuk = damp(this.yuk, clamp(1 + (this.pv * v * .55 + Math.abs(yr) * v * .5) / 9.8, .1, 3.2) * (1 - this.fold * .5), 6, dt);
     // görünen gövde: vuruşta yükselir, toplanırken çöker
     const A = this.amp, hv = -A * .07 * Math.cos(this.faz - .8); this.irt = p.y - zm; this.poz.set(p.x, p.y + hv * (this.irt < 6 ? .5 : 1), p.z); if (this.poz.y < 1.1) this.poz.y = 1.1;

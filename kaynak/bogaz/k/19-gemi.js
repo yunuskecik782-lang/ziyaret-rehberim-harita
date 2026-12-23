@@ -63,7 +63,7 @@ class Gemi {
     const D0 = this.dalga; D0.zaman(U.uTime.value); const yx = -this.il.z, yz = this.il.x, h = (a, b) => D0.y(p.x + this.il.x * a * S + yx * b * S, p.z + this.il.z * a * S + yz * b * S), hb = h(4.2, 0), hk = h(-3.8, 0), hr = h(0, 1.5), hl = h(0, -1.5), ho = h(0, 0), kay = sat(av / 20), kR = this.ilk ? 1e3 : 1; this.ilk = false;
     p.y = damp(p.y, (hb + hk + hr + hl + ho) / 5 + .10 + kay * .38, 5.5 * kR, dt); this.pitch = damp(this.pitch, Math.atan2(hb - hk, 8 * S) * 1.15 + .012 + .075 * kay * (1 - .45 * kay) + this.gaz * .018, 4.6 * kR, dt); this.roll = damp(this.roll, Math.atan2(hr - hl, 3 * S) * .75 + this.yat, 4.4 * kR, dt);
     this.poz.copy(p); this.g.position.copy(p); this.g.rotation.set(this.pitch, this.yaw, this.roll); this.hiz = Math.abs(this.v); this.hv.copy(this.il).multiplyScalar(this.v); this.uR.value = damp(this.uR.value, sat(.35 + av / 22), 2, dt);
-    for (const k of [YER.kopru1, YER.kopru2]) { const o = k.sonuc, a = o.pt(0, 0, 0), b = o.pt(1, 0, 0), ux = (b[0] - a[0]) / o.S, uz = (b[2] - a[2]) / o.S, rx = p.x - a[0], rz = p.z - a[2], t = (rx * ux + rz * uz) / o.S, s = -rx * uz + rz * ux; if (t > 0 && t < 1 && Math.abs(s) < 9) this.kopruAlti = 9; }
+    for (const k of KOPRULER) { const q = k.y.bul(p.x, p.z); if (q && q.k < -4 && Math.abs(q.s) < 9) { this.kopruAlti = 9; this.kopruAd = k.ad; } }
     this.anten.rotation.y -= dt * TAU / 2.5; this.iz(dt, av, hb);
   }
   iz(dt, av, hb) { // pruva dalgası, kıç köpüğü, serpinti

@@ -53,7 +53,7 @@ function yapiMalzemesi(cok = 0) {
      if(m==4){vec2 c=vec2(1.7,3.7),g=vU.xy/c,f=fract(g),id=floor(g);float cz=smoothstep(.25,.8,g0/c.x);float k=mix(max(smoothstep(.06,.02,f.x),smoothstep(.16,.10,f.y)),.18,cz);al=mix(vec3(.02,.03,.035),al*.5,k);F0=mix(vec3(.16,.19,.21),vec3(.05),k);ro=mix(.08+.24*cz,.6,k);N=normalize(N+(h33(vec3(id,1.))-.5)*.022*(1.-cz));float y=mix(step(h12(id*1.3+floor(vP.x/50.)),.05+.32*gu.x),(.02+.16*gu.x)*(.4+1.2*smoothstep(.4,.6,texture(tNoise,vU.xy/vec2(47.,31.)).b)),cz);em+=mix(vec3(1.,.78,.5),vec3(.7,.85,1.),h12(id.yy+3.))*(1.-k)*y*gec*.30;}
      if(m==5){em+=vC*(.03+gec*max(gu.x,.15))*3.;al=vec3(.3);}
      if(m==6||m==11){al*=.86+.25*b;F0=vec3(m==6?.10:.05);ro=.42;}
-     if(m==7){al=vec3(.055,.055,.058)*(.8+.4*a);float s=smoothstep(.12,.08,abs(abs(vU.x)-3.6))*step(.5,fract(vU.y/12.))+smoothstep(.12,.08,abs(abs(vU.x)-7.3))+smoothstep(.10,.06,abs(abs(vU.x)-.35));al=mix(al,vec3(.6),s*.8);ro=.7;em+=al*vec3(1.,.66,.34)*gec*gu.x*1.1;}
+     if(m==7){al=vec3(.055,.055,.058)*(.8+.4*a);float s=smoothstep(.12,.08,abs(abs(vU.x)-3.6))*step(.5,fract(vU.y/12.))+smoothstep(.12,.08,abs(abs(vU.x)-7.3))+smoothstep(.10,.06,abs(abs(vU.x)-.35));al=mix(al,vec3(.6),s*(.8-.55*smoothstep(.12,.5,g0)));ro=.7;em+=al*vec3(1.,.66,.34)*gec*gu.x*1.1;}
      if(m==8){vec2 t=vU.xy*vec2(3.2,2.6);float ol=mix(.5+.5*sin(t.x*6.283),.5,smoothstep(.2,.7,g0*3.));al*=(.6+.5*ol)*(.6+.75*a);}
      if(m==9){em+=vC*(4.+2.*sin(uTime*9.+vP.y*2.));}
      // gece alttan aydınlatma
