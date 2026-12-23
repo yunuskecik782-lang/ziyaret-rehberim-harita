@@ -22,7 +22,7 @@ function stilSec(n, sessiz) {
   O.stil = n = (n + 3) % 3; U.uStil.value = n; if (n !== 1) katmanSec(0, true); U.uBulut.value.x = n ? 0 : .57; O.saatH = [O.saat, 10.6, 22.4][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n > 0; document.body.dataset.stil = n;
   for (const e of $$('[data-stil]')) if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', +e.dataset.stil === n); for (const e of $$('.saat')) e.classList.toggle('kapali', n > 0); if (!sessiz) altyazi(STIL[n] + ' görünüm', ['Günün saatini değiştirebilirsiniz', 'Kartografik maket: yollar, eş yükselti çizgileri, vapur hatları', 'Karanlık şehir, parlayan yollar ve hatlar'][n], 3);
 }
-function katmanSec(k, sessiz) {
+function katmanSec(k, sessiz) { document.body.toggleAttribute('data-lejant', k > 0);
   if (k && O.stil !== 1) stilSec(1, true); O.katman = k; U.uKatman.value = k; for (const e of $$('#kat button')) e.setAttribute('aria-pressed', +e.dataset.k === k); const L = $('lej'); if (!L) return; const q = KATMAN[k]; L.hidden = !k; if (k) { L.innerHTML = ''; for (const [c, t] of q.a) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, t); L.append(s); } const n = document.createElement('small'); n.textContent = q.n; L.append(n); }
 }
 // ─────────────────────────────────────────────────────────────
@@ -35,14 +35,14 @@ class Gezgin {
   git(x, z, d, a, e) { const h = this.h; h.x = x; h.z = z; if (d) h.d = d; if (a !== undefined) h.a = this.y.a + angDiff(this.y.a, a); if (e) h.e = e; this.yk = 1.35; this.takip = null; }
   yaz() { const y = this.y; this.p.set(y.x, this.zy, y.z); this.odak.copy(this.p); this.poz.set(y.x, this.zy + 400, y.z); this.yaw = y.a; this.il.set(-Math.sin(y.a), 0, -Math.cos(y.a)); }
   adim(dt) {
-    const h = this.h, y = this.y, t = k => TUS[k] ? 1 : 0; let x = t('KeyD') + t('ArrowRight') - t('KeyA') - t('ArrowLeft') + DOK.x, z = t('KeyS') + t('ArrowDown') - t('KeyW') - t('ArrowUp') - DOK.y, a = t('KeyE') - t('KeyQ'), e = t('KeyR') * 0, d = t('Minus') + t('NumpadSubtract') - t('Equal') - t('NumpadAdd') - t('Space') * 0;
+    const h = this.h, y = this.y, t = k => TUS[k] ? 1 : 0; let x = t('KeyD') + t('ArrowRight') - t('KeyA') - t('ArrowLeft') + DOK.x, z = t('KeyS') + t('ArrowDown') - t('KeyW') - t('ArrowUp') - DOK.y, a = t('KeyE') - t('KeyQ'), e = t('KeyR') * 0, d = 0;
     for (const p of kollar()) if (p && p.connected) { x += olu(p.axes[0] || 0, .13); z += olu(p.axes[1] || 0, .13); a += olu(p.axes[2] || 0, .13); e -= olu(p.axes[3] || 0, .13); d += (p.buttons[6]?.value || 0) - (p.buttons[7]?.value || 0); break; }
     if (x || z) { const v = h.d * .9 * dt * (TUS.ShiftLeft || TUS.ShiftRight ? 2.4 : 1), c = Math.cos(h.a), s = Math.sin(h.a); h.x += (x * c + z * s) * v; h.z += (z * c - x * s) * v; this.takip = null; this.yk = 6; O.elle = O.t; } if (a || e || d) { h.a += a * dt * 1.3; h.e += e * dt; h.d *= Math.exp(d * dt * 1.4); this.yk = 6; O.elle = O.t; }
     if (this.takip) { h.x = this.takip.x; h.z = this.takip.z; } if (O.tur) this.turAdim(dt);
     h.d = clamp(h.d, 42, 5600); h.e = clamp(h.e, lerp(.16, .62, smooth(500, 4200, h.d)), 1.53); h.x = clamp(h.x, G.x0 + 60, G.x1 - 60); h.z = clamp(h.z, G.z0 + 60, G.z1 - 60);
     const k = this.takip ? 5 : this.yk; y.x = damp(y.x, h.x, k, dt); y.z = damp(y.z, h.z, k, dt); y.d = Math.exp(damp(Math.log(y.d), Math.log(h.d), Math.min(k, 7), dt)); y.a = damp(y.a, h.a, k * 1.2, dt); y.e = damp(y.e, h.e, k * 1.2, dt); this.zy = damp(this.zy, Math.max(0, yuk(y.x, y.z)), 3, dt); this.yaz(); this.hiz = 0;
   }
-  kamera(c) { const y = this.y, q = Math.cos(y.e) * y.d; c.up.set(0, 1, 0); c.position.set(y.x + Math.sin(y.a) * q, this.zy + Math.sin(y.e) * y.d, y.z + Math.cos(y.a) * q); const t = Math.max(yuk(c.position.x, c.position.z), 0) + 4; if (c.position.y < t) c.position.y = t; c.lookAt(y.x, this.zy, y.z); c.fov = c.aspect < 1 ? 52 : 38; c.near = clamp(y.d * .02, .6, 24); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+  kamera(c) { const y = this.y, q = Math.cos(y.e) * y.d; c.up.set(0, 1, 0); c.position.set(y.x + Math.sin(y.a) * q, this.zy + Math.sin(y.e) * y.d, y.z + Math.cos(y.a) * q); const t = Math.max(yuk(c.position.x, c.position.z), 0) + 4; if (c.position.y < t) c.position.y = t; c.lookAt(y.x, this.zy, y.z); c.fov = (c.aspect < 1 ? 52 : 38) + [-4, 0, 6, 12][HIS.gorus]; c.near = clamp(y.d * .02, .6, 24); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
   // ekrandaki noktanın altındaki yer
   yer(ex, ey, o = _q) { _r.set(ex / innerWidth * 2 - 1, 1 - ey / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(); if (_r.y > -.03) return null; const t = (KAM.position.y - this.zy) / -_r.y; return t > this.y.d * 6 ? null : o.copy(KAM.position).addScaledVector(_r, t); }
   kaydir(x0, y0, x1, y1) { const a = this.yer(x0, y0, new V3()), b = this.yer(x1, y1, new V3()); if (!a || !b) return; const dx = a.x - b.x, dz = a.z - b.z; this.h.x = this.y.x + dx; this.h.z = this.y.z + dz; this.y.x += dx; this.y.z += dz; this.takip = null; this.yk = 7; this.yaz(); this.kamera(KAM); }
@@ -90,12 +90,12 @@ function kartAc(b) {
 }
 function kartKapat() { $('kartY').classList.remove('acik'); }
 function gezginDinle() {
-  const cv = $('tuval'), acik = () => O.durum === 'uc' && O.mod === 'harita' && !O.dur; let f = null; const P = new Map(); let iki = null;
+  const cv = $('tuval'), acik = () => O.durum === 'uc' && O.mod === 'harita' && !O.dur && !O.tarih; let f = null; const P = new Map(); let iki = null;
   cv.addEventListener('pointerdown', e => { if (!acik()) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (h) {} P.set(e.pointerId, { x: e.clientX, y: e.clientY }); O.elle = O.t; if (O.tur) { O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); } if (P.size === 1) f = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), don: e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey, yol: 0 }; else { f = null; const [a, b] = [...P.values()]; iki = { u: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } });
   addEventListener('pointermove', e => { if (!acik() || !P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1 && f) { f.yol += Math.abs(e.clientX - f.x) + Math.abs(e.clientY - f.y); if (f.don) D.don(-(e.clientX - f.x) * .0052, (e.clientY - f.y) * .0042); else if (f.yol > 4) { D.kaydir(f.x, f.y, e.clientX, e.clientY); f.vx = e.clientX - f.x; f.vy = e.clientY - f.y; f.vt = performance.now(); } f.x = e.clientX; f.y = e.clientY; }
     else if (P.size === 2 && iki) { const [a, b] = [...P.values()], u = Math.hypot(a.x - b.x, a.y - b.y), y = Math.atan2(b.y - a.y, b.x - a.x), x = (a.x + b.x) / 2, z = (a.y + b.y) / 2; D.yaklas(clamp(iki.u / Math.max(u, 20), .8, 1.25), x, z); D.don(angDiff(iki.a, y), (iki.y - z) * -.0036); iki = { u, a: y, x, y: z }; } });
   const son = e => { if (!P.delete(e.pointerId) || !acik()) return; if (!P.size && f) { if (e.type === 'pointerup' && f.yol < 7 && performance.now() - f.t < 450 && !f.don) sec(e.clientX, e.clientY); else if (f.vt && performance.now() - f.vt < 60 && !f.don) { const a = D.yer(f.x, f.y, new V3()), b = D.yer(f.x + f.vx * 9, f.y + f.vy * 9, new V3()); if (a && b) { D.h.x += (a.x - b.x) * .9; D.h.z += (a.z - b.z) * .9; D.yk = 3.4; } } f = null; } iki = null; if (P.size === 1) { const [a] = [...P.values()]; f = { ...a, sx: a.x, sy: a.y, t: 0, yol: 9 }; } };
   addEventListener('pointerup', son); addEventListener('pointercancel', son);
-  addEventListener('wheel', e => { if (!acik() || e.target !== cv) return; O.elle = O.t; D.yaklas(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * .0016), e.clientX, e.clientY); }, { passive: true });
+  addEventListener('wheel', e => { if (!acik() || O.tarih || e.target !== cv) return; O.elle = O.t; D.yaklas(tekerlek(e), e.clientX, e.clientY); }, { passive: true });
   cv.addEventListener('dblclick', e => { if (acik()) D.yaklas(.45, e.clientX, e.clientY); });
 }
