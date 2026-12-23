@@ -41,7 +41,7 @@
     const ray = $(".kapak-ray", kser), slayt = [...ray.children], nk = $$("[data-kapak]", kser), dur = $(".kapak-dur", kser);
     const az = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
     let su = 0, sayac = 0, ustunde = false, gorunur = true, bekle = 0;
-    const yaz = () => { bekle = 0; su = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); slayt.forEach((x, i) => { x.inert = i !== su; }); nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); };
+    const yaz = () => { bekle = 0; su = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); slayt.forEach((x, i) => { x.inert = i !== su; if (x.dataset.seyir !== undefined) x.classList.toggle("acik", i === su); }); nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); };
     const git = (i) => ray.scrollTo({ left: ((i + slayt.length) % slayt.length) * ray.clientWidth, behavior: az ? "auto" : "smooth" });
     // Düğme yerinde kalır, yalnızca simgesi değişir: gizlenseydi basılan düğme parmağın altından kayardı.
     const dugme = () => { dur.classList.toggle("durdu", !sayac); dur.setAttribute("aria-label", sayac ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); };
@@ -60,6 +60,34 @@
       if (window.IntersectionObserver) new IntersectionObserver((l) => { gorunur = l[l.length - 1].isIntersecting; }, { threshold: .5 }).observe(kser);
       baslat();
     }
+  }
+
+  /* ——— Seyir videosu ve geziye geçiş ———
+     Video sayfa tamamen açıldıktan sonra iner, ekrandan çıkınca durur. Veri tasarrufunda, yavaş bağlantıda ve hareketi azaltan cihazda hiç inmez; yerinde görüntü kalır. */
+  const seyirAlan = $$("[data-seyir]");
+  if (seyirAlan.length || $("[data-seyir-git]")) {
+    const ag = navigator.connection || {}, tutumlu = ag.saveData || /2g|3g/.test(ag.effectiveType || ""), azH = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
+    const bosta = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 900)), acildi = (f) => (document.readyState === "complete" ? bosta(f) : addEventListener("load", () => bosta(f), { once: true }));
+    if (!tutumlu && !azH) for (const alan of seyirAlan) {
+      const v = $("[data-seyir-video]", alan), dur = $(".seyir-dur", alan); let elle = false, gorunur = false;
+      const uygula = () => { if (!v.src) return; if (gorunur && !elle && !document.hidden) v.play().catch(() => {}); else v.pause(); };
+      if (dur) dur.addEventListener("click", () => { elle = !elle; dur.classList.toggle("durdu", elle); dur.setAttribute("aria-label", elle ? "Videoyu oynat" : "Videoyu durdur"); uygula(); });
+      v.addEventListener("playing", () => { v.classList.add("oynuyor"); if (dur) dur.hidden = false; });
+      acildi(() => { const g = new IntersectionObserver((l) => { gorunur = l[l.length - 1].isIntersecting; if (gorunur && !v.src) v.src = v.dataset.seyirVideo + (innerWidth < 782 ? "-kucuk" : "") + ".mp4?v=1"; uygula(); }, { threshold: .35 }); g.observe(alan); });
+      document.addEventListener("visibilitychange", uygula);
+    }
+    // Gezinin dosyaları önceden iner: Seyr-i sayfasında boş anda, başka sayfada düğmenin üstüne gelince. Adresleri (?v=) gezinin kendi sayfasından okunur.
+    let indi = false;
+    const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch("/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
+    if ($("header[data-seyir]")) acildi(onIndir);
+    for (const a of $$("[data-seyir-git]")) {
+      for (const o of ["pointerenter", "touchstart", "focus"]) a.addEventListener(o, onIndir, { once: true, passive: true });
+      a.addEventListener("click", (e) => {
+        if (azH || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault(); const p = document.createElement("div"); p.className = "seyir-perde"; document.body.append(p); p.offsetWidth; p.classList.add("kapandi"); setTimeout(() => { location.href = a.href; }, 330);
+      });
+    }
+    addEventListener("pageshow", (e) => { if (e.persisted) $$(".seyir-perde").forEach((p) => p.remove()); });
   }
 
   /* ——— Üst şerit ve telefon menüsü ——— */
@@ -929,7 +957,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
         { id: "ziyaret", ad: "Ziyaret işaretlerin", acik: "“Ziyaret ettim” dediğin duraklar ve günü.", n: zn, birim: "durak", sil: () => HESAP.ziyaretYaz({}), geri: () => HESAP.ziyaretYaz(z) },
         { id: "taslak", ad: "Yarım kalan rota taslağın", acik: "Haritada kurduğun ama kaydetmediğin rota. Sekme kapanınca kendiliğinden silinir.", n: taslak.length, birim: "taslak", sil: () => sil(taslak, depo("s")) },
         { id: "yolda", ad: "Yoldaki rotan", acik: "Yarım kalan yol tarifinde kaçıncı durakta kaldığın ve internetsiz kullanıma hazırladığın rota. Konumun yazılmaz.", n: yolda.length, birim: "kayıt", sil: () => sil(yolda, depo("l")) },
-        { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast, görünüm ve Boğaz oyunu seçimlerin.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
+        { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast, görünüm ve Boğaz gezisi seçimlerin.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
         { id: "yol", ad: "Yürüyüş yolu önbelleği", acik: "Çizilen yollar 30 gün saklanır; sayfa böylece hızlı açılır. Kişisel bilgi değildir.", n: yol.length, birim: "yol", sil: () => sil(yol, depo("l")) },
         { id: "hesap", ad: "Hesap bilgin", acik: a ? `“${a.ad}” olarak giriş yaptın. Ad${a.eposta ? ", e-posta" : ""} ve oturum kaydı.` : "Bu tarayıcıda açılmış hesap kaydı. Şifre saklanmaz, yalnızca geri çevrilemeyen özeti tutulur.", n: Object.keys((() => { try { return JSON.parse(localStorage.getItem("zr.hesaplar.v1")) || {}; } catch (e) { return {}; } })()).length, birim: "hesap", bag: [ZR_YER.hesap + (a ? "#guvenlik" : ""), "Hesabım"] },
         { id: "diger", ad: "Diğer", acik: "Sitenin eski sürümlerinden kalan kayıtlar.", n: diger.length, birim: "kayıt", gizle: !diger.length, sil: () => sil(diger, depo("l")) },

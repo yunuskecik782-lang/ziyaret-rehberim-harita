@@ -259,17 +259,23 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 
 ## Seyr-i İstanbul ve kayan kapak (23 Aralık 2026)
 
-- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): Boğaz oyununu tanıtır ve açar; üç boyutlu ilçe modelleri henüz yoktur. İlk ilçe Fatih, diğerleri sırayla. Menüde Güzergâhlar'ın sağındadır.
-- Ana sayfa kapağı iki slaytlıdır: mevcut fotoğraf ve Seyr-i İstanbul duyurusu (`#kapak-ser`; davranışı `site/site.js`). Yeni duyuru için `.kapak-ray` içine bir `.kapak-ic.duyuru` ve `.kapak-kon` içindeki ad listesine bir ad eklenir.
+- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): Boğaz gezisini tanıtır ve açar. Düğme "Ziyarete başla" der (yunus'un isteği; burası ziyaret sitesi, "oyun" sözü ziyaretçiye gösterilmez). Mekân kartları geziyi doğrudan o mekânda açar: `/bogaz/?yer=Ayasofya` (ad, gezideki mekân listesindekiyle aynı olmalı).
+- Giriş sahnesi (`.seyir-sahne`) hem bu sayfada hem ana sayfanın ilk slaytındadır. Harfler (`harfler()`), çizgi ve görüntü yalnızca `opacity` ve `transform` ile bir kez canlanır.
+- Tanıtım videosu `onizleme/bogaz-tanitim.mp4` ve telefon için `-kucuk.mp4`: sayfa açıldıktan sonra iner, ekrandan çıkınca durur; veri tasarrufunda, 2G/3G'de ve hareketi azaltan cihazda hiç inmez. Video değişirse `site/site.js` içindeki `?v=1` artırılır.
+- Gezinin dosyaları Seyr-i sayfasında boş anda, başka sayfada düğmenin üstüne gelince önceden iner.
+- Ana sayfa kapağı iki slaytlıdır: önce Seyr-i İstanbul duyurusu, sonra site tanıtımı ve arama (`#kapak-ser`). Kapağın altındaki "Duyurular" şeridi `DUYURU` listesinden gelir; yeni duyuru en üste eklenir, ilk üçü görünür.
 - Kaydırma tarayıcının kendi `scroll-snap` özelliğidir; 8 saniyede bir geçer. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
-- `onizleme/bogaz-*`: oyunun kendi ekranından alınmış görüntüler. `onizleme/seyir-kapak*` (betikle üretilmiş temsilî sahne) artık sayfalarda kullanılmıyor, duruyor.
+- `onizleme/bogaz-*` ve `onizleme/yer-*`: gezinin kendi ekranından alınmış görüntüler. `onizleme/seyir-kapak*` artık sayfalarda kullanılmıyor, duruyor.
 
-## Boğaz oyunu (`/bogaz/`, 23 Aralık 2026)
+## Boğaz gezisi (`/bogaz/`, 23 Aralık 2026)
 
-- Tek sayfalık WebGL2 oyunu; `site/build.js` üretmez, klasörü silmez. Dosyalar: `index.html` (arayüz ve yükleme ekranı), `oyun.js` (three.js r188 ile birlikte), `tekne.bin` (tekne modeli, zlib), `muzik.mp3` (bu oyun için yapılmış beste, 111 sn). İlk açılışta yaklaşık 2 MB iner; müzik ancak oyun başlayınca yüklenir.
+- Tek sayfalık WebGL2 uygulaması; `site/build.js` üretmez, klasörü silmez. Dosyalar: `index.html` (arayüz ve yükleme ekranı), `oyun.js` (three.js r188 ile birlikte), `istanbul.bin` (şehir verisi), `tekne.bin` (tekne modeli, zlib), `muzik.mp3` (bu gezi için yapılmış beste, 111 sn). İlk açılışta yaklaşık 2 MB iner; müzik ancak gezi başlayınca yüklenir.
+- **Şehir verisi:** kıyı, yol, yeşil alan, 160.788 bina ve 944 cami OpenStreetMap'ten (OpenFreeMap karoları, ODbL); tepeler Terrain Tiles'tan. Atıf Seyr-i sayfasında ve gezinin harita penceresinde durur, kaldırılmamalıdır. Yüksekliği yazmayan binaların katı tahminîdir; binası çizilmemiş konut sokaklarına 13.411 tahminî ev eklendi. Yatay ölçek ve köprü açıklıkları gerçeğe göredir; anıtlar elle modellenmiştir, birebir ölçekli değildir.
+- isometricistanbul.com yalnızca ilham için incelendi. Kullanım koşulları görsellerinin ve karolarının kullanılmasını yasaklar; hiçbir dosyası alınmadı.
+- **Ekrandaki araçlar:** pusula, mini harita, mekân adları, hız/yükseklik/kıyıya uzaklık göstergeleri, araç çubuğu ve "Nereye gidelim?" haritası (50 mekân).
+- **Görüntü:** "2K" 2560 × 1440 çizer ve saniyede 60 kareyi hedefler; "Akıcı" ekranın yenileme hızını (en çok 120) hedefler. Kare hızı tutmazsa çizim çözünürlüğü kendiliğinden iner. Telefonda varsayılan Akıcı'dır.
 - Dosya değişirse `index.html` içindeki `?v=` damgası da değişmeli (içeriğin SHA-256 özetinin ilk 8 hanesi); `sw.js` damgalı dosyaları cihazda saklar.
-- Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Kare hızı düşerse çizim çözünürlüğü kendiliğinden iner. Elle denemek için `?q=0` ile `?q=3` arası.
+- Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Elle denemek için `?q=0` ile `?q=3` arası.
 - Bellek: ekran kartına giden sabit diziler JavaScript tarafında bırakılır. Bu yüzden ekran kartı bağlantısı koparsa sayfa yeniden açılır ("Görüntü kesildi" kutusu).
 - `getGamepads()` izin verilmeyen çerçevelerde hata atar; korumalı okunur. İlk sürümdeki siyah ekranın nedeni buydu.
-- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar; Haklarım sayfasında "Ayarların" satırında sayılır ve silinir.
-- Şehir, köprüler ve yapılar temsilîdir; ölçekli model ya da harita değildir.
+- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar (`kalite`, `ters`, `yardim`, `goruntu`, `adlar`, `sade`, `kilit`); Haklarım sayfasında "Ayarların" satırında sayılır ve silinir.
