@@ -1,8 +1,9 @@
-# Overture parquet dosyalarında İstanbul'u içeren satır gruplarını bulur: python3 ovara.py tema tip cikis
+# Overture parquet dosyalarında İstanbul'u içeren satır gruplarını bulur: python3 ovara.py tema tip cikis (alan başka olacaksa KUTU=batı,güney,doğu,kuzey)
 import sys,re,requests,io,concurrent.futures as cf,struct,pickle
 import pyarrow.parquet as pq,pyarrow as pa
 B='https://overturemaps-us-west-2.s3.amazonaws.com/';R='release/2026-12-16.0/'
-W,S,E,N=28.80,40.90,29.26,41.26
+import os
+W,S,E,N=map(float,os.environ.get('KUTU','28.80,40.90,29.26,41.26').split(','))
 s=requests.Session();ad=requests.adapters.HTTPAdapter(pool_maxsize=32,max_retries=4);s.mount('https://',ad)
 def liste(p):
     t=None;o=[]

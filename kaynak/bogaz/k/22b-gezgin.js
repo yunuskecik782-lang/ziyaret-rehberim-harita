@@ -77,7 +77,8 @@ function binaBul(ex, ey) {
 const semtAdi = (x, z) => { let b = null, d = 1500; for (const s of SEMT) { const u = Math.hypot(s.x - x, s.z - z); if (u < d) { d = u; b = s; } } return b ? b.ad : ''; };
 function sec(ex, ey) { // haritada dokunulan yeri tanır
   let b = null, d0 = 34; const ek = (x, y, z) => { _q.set(x, y, z).project(KAM); return _q.z > 1 ? 1e9 : Math.hypot((_q.x * .5 + .5) * innerWidth - ex, (-_q.y * .5 + .5) * innerHeight - ey); };
-  for (const t of CN.t) { const d = ek(t.x, 4, t.z); if (d < d0) { d0 = d; b = { tekne: t }; } } for (const m of MEKAN) { const d = Math.min(ek(m.x, m.y - m.h * .5, m.z), ek(m.x, m.y, m.z)); if (d < d0) { d0 = d; b = { m }; } } if (!b) { const q = binaBul(ex, ey); if (!q) return kartKapat(); b = { q }; } kartAc(b);
+  for (const q of HUD.ad) if (q.m && !q.m.semt && +q.e.style.opacity) { const r = q.e.querySelector('span').getBoundingClientRect(); if (r.width && ex > r.left - 6 && ex < r.right + 6 && ey > r.top - 6 && ey < r.bottom + 12) return kartAc({ m: q.m }); }
+  for (const t of CN.t) { const d = ek(t.x, 4, t.z); if (d < d0) { d0 = d; b = { tekne: t }; } } for (const m of MEKAN) { const d = Math.min(ek(m.x, m.y - m.h * .5, m.z), ek(m.x, m.y, m.z)); if (d < d0) { d0 = d; b = { m }; } } if (!b && D.y.d < 900) for (const m of ANIT.ad) { const d = Math.min(ek(m.x, m.y - m.h * .7, m.z), ek(m.x, m.y - m.h * .3, m.z)); if (d < d0) { d0 = d; b = { m }; } } if (!b) { const q = binaBul(ex, ey); if (!q) return kartKapat(); b = { q }; } kartAc(b);
 }
 const TEKNE_AD = { vapur: ['Şehir hatları vapuru', 'İki yaka arasında yolcu taşıyor'], tanker: ['Yük gemisi', 'Boğaz’dan transit geçiyor'], balikci: ['Balıkçı teknesi', 'Ağ peşinde, ağır ağır dolaşıyor'], yelkenli: ['Yelkenli', 'Rüzgârla geziyor'] };
 function kartAc(b) {

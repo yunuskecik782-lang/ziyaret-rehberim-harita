@@ -8,6 +8,10 @@ Betikler boş bir klasörde, bu sırayla çalışır; çıktı `istanbul2.bin` d
 4. `chm.py` ve `p_agac.py`: Meta/WRI 1 metre ağaç yüksekliği haritasından ağaç yerleri.
 5. `kat.py`: katı bilinen binalardan öğrenen kat tahmini; hatasını ayrılan binalarda ölçüp yazar.
 6. `sekil.py`: ayak izlerini çatısı örtüşen sade parçalara böler.
-7. `p_yol.py`, `paket.py`: yollar, alanlar, vapur hatları ve tek dosyada paketleme.
+7. `fatih.py` (ortak işler `ortak_f.py`): Fatih'in camileri, medreseleri, hamamları, hanları, türbeleri, kiliseleri, sarayı, surları ve dikili taşları. Ayak izi, yön, ad ve minare yerleri haritadan; adı haritada yazmayan külliye yapıları `ADSIZ` listesinde konumla verilir. Önce iki dosya ister:
+   - `fatih_bina.parquet`: `KUTU=28.915,40.985,28.992,41.045 python3 ovara.py buildings building fatih_bina.parquet` (bina adlarıyla),
+   - `fatih.wkb`: Overture ilçe sınırlarından (`divisions/division_area`) Fatih.
+   Çıktısı `fatih.json` (yapılar) ve `fatih_atla.json` (genel şehirden çıkarılan binalar).
+8. `p_yol.py`, `paket.py`: yollar, alanlar, vapur hatları, `fatih.json` ve tek dosyada paketleme.
 
 Kaynaklar ve lisanslar: OpenStreetMap ve Overture Maps Foundation (ODbL), Meta ve World Resources Institute Canopy Height Map v2 (CC BY 4.0), Terrain Tiles, OpenFreeMap.

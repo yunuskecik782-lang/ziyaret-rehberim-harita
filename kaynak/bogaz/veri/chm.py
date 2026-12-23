@@ -5,7 +5,7 @@ from rasterio.enums import Resampling
 def qk(lat,lon,z):
     n=2**z;x=int((lon+180)/360*n);y=int((1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n)
     return ''.join(str(((x>>i)&1)+2*((y>>i)&1)) for i in range(z-1,-1,-1))
-W,S,E,N=28.925,40.96,29.107,41.152
+W,S,E,N=28.899,40.96,29.107,41.152
 K={qk(a,b,10) for a in np.linspace(S,N,12) for b in np.linspace(W,E,12)};print(K)
 for k in sorted(K):
     u='/vsicurl/https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/'+k+'.tif'

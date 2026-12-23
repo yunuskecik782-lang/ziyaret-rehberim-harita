@@ -5,7 +5,7 @@ from scipy.spatial import cKDTree
 from scipy import ndimage as nd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold
-O=.62;X0,Z0,C=-3900,-8700,12
+O=.62;X0,Z0,C=-5100,-8700,12
 t,g=yukle();z=np.load('zemin.npz')
 f=lambda k:np.array([np.nan if v is None else v for v in t[k].to_pylist()],float)
 h,n=f('height'),f('num_floors');c=shapely.get_coordinates(shapely.centroid(g));a=shapely.area(g)/O**2;p=shapely.length(g)/O
@@ -15,8 +15,8 @@ y=np.where(np.isfinite(n)&(n>0),n,np.where(np.isfinite(h)&(h>2),h/3.1,np.nan));b
 print('bilinen',bil.sum(),'dağılım',np.percentile(y[bil],[5,25,50,75,95]))
 ev=np.array([str(v) for v in t['class'].to_pylist()]);src=np.array([s[0]['dataset'][:3] for s in t['sources'].to_pylist()])
 import collections;print(collections.Counter(ev[bil]).most_common(12));
-H=np.histogram2d(c[bil,0],c[bil,1],bins=[np.linspace(-3900,5100,10),np.linspace(-8700,3900,14)])[0].T.astype(int);print(H)
-W=(X0+750*C,Z0+1050*C);NX,NZ=751,1051
+H=np.histogram2d(c[bil,0],c[bil,1],bins=[np.linspace(-5100,5100,11),np.linspace(-8700,3900,14)])[0].T.astype(int);print(H)
+W=(X0+850*C,Z0+1050*C);NX,NZ=851,1051
 ix=((c[:,1]-Z0)/C,(c[:,0]-X0)/C);ornk=lambda G:nd.map_coordinates(G,ix,order=1,mode='nearest')
 A=np.zeros((NZ,NX));N=np.zeros((NZ,NX));q=(np.round(ix[0]).astype(int),np.round(ix[1]).astype(int));np.add.at(A,q,a);np.add.at(N,q,1)
 sd=ornk(z['SD']);H_=z['H'];F=[np.log(a+1),np.log(p+1),4*np.pi*a/p**2,sd,ornk(H_),ornk(np.hypot(*np.gradient(nd.gaussian_filter(H_,2)))),ornk(z['W']),ornk(z['G']),c[:,0],c[:,1]]

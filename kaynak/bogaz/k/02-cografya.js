@@ -6,7 +6,7 @@ const LL = (lat, lon) => [(lon - 29.0041) * 83800 * OLCEK, -(lat - 41.0211) * 11
 // İstanbul verisi (istanbul.bin, 2. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
 // yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket2.py üretir; dizilerin sırası aşağıdadır
 let VERI;
-const VB = Object.fromEntries('satir x z tur aci w d pu pv maske kat yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac'.split(' ').map((k, i) => [k, i]));
+const VB = Object.fromEntries('satir x z tur aci w d pu pv maske kat yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac anit'.split(' ').map((k, i) => [k, i]));
 function paketAc(buf) {
   const dv = new DataView(buf), u = o => dv.getUint32(o, true); if (u(0) !== 0x32545349) throw Error('İstanbul verisi okunamadı'); const n = u(16), b = []; let o = 20 + 4 * n; for (let i = 0; i < n; i++) { const l = u(20 + 4 * i); b.push(new Uint8Array(buf, o, l)); o += l; }
   VERI = { n: [u(4), u(8), u(12)], b, al: k => b[VB[k]] };
@@ -23,11 +23,11 @@ const ikili = (A, w, h, x, y) => { x = clamp(x, 0, w - 1.001); y = clamp(y, 0, h
 const DIKEY = .8; // tepelerin gerçek yüksekliğe oranı
 const araziYuk = (d, e) => d <= 0 ? Math.max(-58, d * .32 - 1.2 * sat(-d / 6)) : .4 + Math.min(d * .34, 1.9) + Math.max(e - 2, 0) * DIKEY * smooth(3, 70, d);
 // Harita ızgarası
-const G = { x0: -3900, z0: -8700, c: 12, nx: 751, nz: 1051 };
+const G = { x0: -5100, z0: -8700, c: 12, nx: 851, nz: 1051 };
 G.x1 = G.x0 + (G.nx - 1) * G.c; G.z1 = G.z0 + (G.nz - 1) * G.c;
 let HM, SD, PM, DN, OBS;         // yükseklik, kıyıya uzaklık, yeşillik, yapı yoğunluğu, engel yüksekliği
 function haritaKur() {
-  const { nx, nz } = G, N = nx * nz, B = VERI.b, A = VERI.al, yk = duzlem(A('yakin'), nx, nz, .5), uw = 151, uh = 211, uz = duzlem(A('uzak'), uw, uh, 2), ew = 376, eh = 526, el = duzlem(A('yuk'), ew, eh, .25), yw = 188, yh = 263;
+  const { nx, nz } = G, N = nx * nz, B = VERI.b, A = VERI.al, yk = duzlem(A('yakin'), nx, nz, .5), uw = 171, uh = 211, uz = duzlem(A('uzak'), uw, uh, 2), ew = 426, eh = 526, el = duzlem(A('yuk'), ew, eh, .25), yw = 213, yh = 263;
   HM = new Float32Array(N); SD = yk; PM = new Float32Array(N); DN = new Float32Array(N); OBS = new Float32Array(N);
   const Ye = A('yesil'), Yo = A('yog'), E = (i, j) => el[clamp(j, 0, eh - 1) * ew + clamp(i, 0, ew - 1)], kb = (a, b, c, d) => (9 * (b + c) - a - d) / 16;
   for (let j = 0; j < nz; j++) { const J = j >> 1; for (let i = 0; i < nx; i++) {
@@ -49,7 +49,7 @@ function yolKur() {
     for (let i = 0; i < AL.length; i++) { const t = AL[i][0] & 15; g.fillStyle = RN[t] || '#000'; g.beginPath(); yolu(g, AL[i][1], k); g.fill(); }
     const t = YOL.alan = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.onUpdate = () => { c.width = c.height = 1; };
     // mezarlık: servi dikilecek yerler (24 birimlik ızgara)
-    const m = tuval(376, 526), q = m.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#f00'; for (const [t2, P] of AL) if (t2 === 2) { q.beginPath(); yolu(q, P, 1 / 24); q.fill(); } const d = q.getImageData(0, 0, 376, 526).data; YOL.mez = new Uint8Array(376 * 526); for (let i = 0; i < YOL.mez.length; i++) YOL.mez[i] = d[i * 4] > 90; }
+    const m = tuval(426, 526), q = m.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#f00'; for (const [t2, P] of AL) if (t2 === 2) { q.beginPath(); yolu(q, P, 1 / 24); q.fill(); } const d = q.getImageData(0, 0, 426, 526).data; YOL.mez = new Uint8Array(426 * 526); for (let i = 0; i < YOL.mez.length; i++) YOL.mez[i] = d[i * 4] > 90; }
   // cadde ızgarası: dükkânlar ve sokak lambaları buradan bilir (12 birim)
   { const C = YOL.cad = new Uint8Array(G.nx * G.nz); for (let s = 0; s < 3; s++) for (const P of L[s]) for (let i = 2; i < P.length; i += 2) { const dx = P[i] - P[i - 2], dz = P[i + 1] - P[i - 1], n = Math.ceil(Math.hypot(dx, dz) / 6); for (let j = 0; j <= n; j++) { const a = Math.round((P[i - 2] + dx * j / n) / 12), b = Math.round((P[i - 1] + dz * j / n) / 12); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const q = (b + v) * G.nx + a + u; if (C[q] < 3 - s) C[q] = 3 - s; } } } }
   miniCiz(L, AL, tuval, yolu);

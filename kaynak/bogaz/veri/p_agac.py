@@ -4,7 +4,7 @@ from scipy import ndimage as nd
 from PIL import Image,ImageDraw
 from kaplama import yukle
 import p_ortak as q
-O=.62;X0,Z0,C,NX,NZ=-3900,-8700,12,751,1051;X1=X0+(NX-1)*C;Z1=Z0+(NZ-1)*C;S=1.;W,H=int((X1-X0)/S),int((Z1-Z0)/S)
+O=.62;X0,Z0,C,NX,NZ=-5100,-8700,12,851,1051;X1=X0+(NX-1)*C;Z1=Z0+(NZ-1)*C;S=1.;W,H=int((X1-X0)/S),int((Z1-Z0)/S)
 # 1 birimlik tuvalde yapı ve yol maskesi
 im=Image.new('L',(W,H));d=ImageDraw.Draw(im);f=lambda P:[((x-X0)/S,(y-Z0)/S) for x,y in P]
 t,g=yukle();

@@ -5,7 +5,7 @@ from scipy.spatial import cKDTree
 from kaplama import yukle
 from sekil import eksen,imza
 import p_ortak as q
-O=.62;X0,Z0,C,NX,NZ=-3900,-8700,12,751,1051;X1=X0+(NX-1)*C;Z1=Z0+(NZ-1)*C
+O=.62;X0,Z0,C,NX,NZ=-5100,-8700,12,851,1051;X1=X0+(NX-1)*C;Z1=Z0+(NZ-1)*C
 LL=lambda la,lo:((lo-29.0041)*83800*O,-(la-41.0211)*111000*O)
 z=dict(np.load('zemin.npz'));u=np.load('ufuk.npz');SD=z['SD'];H=z['H'];ag=np.load('agac.npz')
 t,g=yukle();ck=shapely.get_coordinates(shapely.centroid(g));al=shapely.area(g);K=np.load('kat.npz');kt,yuk=K['kt'],K['h'];cl=[str(v) for v in t['class'].to_pylist()]
@@ -21,7 +21,8 @@ for c in cam:
     if e is None or al[e]>2600:r=3.6;x,y=c
     else:atla.add(e);r=min(9,max(3.2,math.sqrt(al[e])/2.5));x,y=ck[e]
     if orn(SD,x,y)>3:CAM.append((x,y,r))
-print('cami',len(CAM))
+FT=set(json.load(open('fatih_atla.json')));FI=[i for i,k in enumerate(t['id'].to_pylist()) if k in FT];atla|=set(FI);FJ=json.load(open('fatih.json'));fc=[(m['x']/4,m['z']/4) for m in FJ['m'] if m['t']==0];CAM=[c for c in CAM if min(math.hypot(c[0]-a,c[1]-b) for a,b in fc)>16]
+print('cami',len(CAM),'Fatih dışı')
 # yapı türü: arazi kullanımı + bina sınıfı
 tk,gk=q.oku('ov_kullanim');kc=tk['class'].to_pylist();TU={'industrial':1,'works':1,'garages':1,'commercial':2,'retail':2,'school':3,'university':3,'college':3,'kindergarten':3,'hospital':3,'military':3,'religious':3}
 tur=np.zeros(len(g),int);S=[i for i in range(len(gk)) if kc[i] in TU];ST=shapely.STRtree(gk[S]);a,b=ST.query(shapely.points(ck),'within')
@@ -82,7 +83,7 @@ def dlt2(a):
 yakin=np.clip(np.round(SD*2),-127,127);uzak=np.round(SD[::5,::5]/2).astype(int);Hm=np.round(np.maximum(H,0)[::2,::2]*4)
 yv=np.array(yogV);yog=np.zeros((NZ,NX));np.add.at(yog,(np.round((yv[:,1]-Z0)/C).astype(int),np.round((yv[:,0]-X0)/C).astype(int)),yv[:,2]);yog=nd.gaussian_filter(yog,2.6)/(C*C)
 # orman örtüsü: ağaç haritasından 24 birimlik oran
-D=(ag['c']>1).astype(np.float32);D=nd.gaussian_filter(D,1.6);yy,xx=np.mgrid[0:526,0:376];W_=nd.map_coordinates(D,[yy*24/8-.5,xx*24/8-.5],order=1,mode='nearest');Gr=np.clip(z['G'][::2,::2],0,1)[:526,:376]
+D=(ag['c']>1).astype(np.float32);D=nd.gaussian_filter(D,1.6);yy,xx=np.mgrid[0:526,0:426];W_=nd.map_coordinates(D,[yy*24/8-.5,xx*24/8-.5],order=1,mode='nearest');Gr=np.clip(z['G'][::2,::2],0,1)[:526,:426]
 B3=[dlt2(yakin),dlt2(uzak),dlt2(Hm),np.uint8(np.round(np.clip(W_*1.1,0,1)*15)+16*np.round(Gr*15)).tobytes(),np.uint8(np.clip(yog[::4,::4]*40,0,31)).tobytes(),dlt2(np.round(np.clip(u['SD'],-8000,8000)/4)),dlt2(np.round(np.maximum(u['H'],0)))]
 # çizgiler ve alanlar
 def cizgi(L,sirala):
@@ -114,8 +115,7 @@ for p,s,_ in SP:
     if e and e[4]*e[5]>60 and X0+20<e[0]<X1-20 and Z0+20<e[1]<Z1-20 and orn(SD,e[0],e[1])>2:sp.append((round((e[0]-X0)*4),round((e[1]-Z0)*4),min(round(e[4]*4),900),min(round(e[5]*4),900),round(math.atan2(e[3],e[2])%math.pi/math.pi*1000),1 if 'soccer' in s or 'football' in s else 2 if 'tennis' in s else 3 if 'basket' in s else 1 if e[4]*e[5]>700 else 4))
 sp=np.array(sp,np.uint16);print('saha',len(sp),'yol',len(Y),'alan',len(ZL),'vapur',len(VL))
 cb=np.array([(c[0]-X0,c[1]-Z0,c[2]*100) for c in CAM]).round().astype(np.uint16).T.tobytes()
-S=[np.uint16(cnt).tobytes(),bytes(sx),bytes(sz),bytes(sk),bytes(sa),bytes(sw),bytes(sd_),bytes(pu),bytes(pv),bytes(sm),bytes(sf)]+B3+[y1,y2,z1,z2,v1,v2,sp.T.tobytes(),cb,ag['c'].tobytes(),ag['y'].tobytes()]
-S[-2]=(ag['c']+8*ag['y']).astype(np.uint8).tobytes();S=S[:-1]
+S=[np.uint16(cnt).tobytes(),bytes(sx),bytes(sz),bytes(sk),bytes(sa),bytes(sw),bytes(sd_),bytes(pu),bytes(pv),bytes(sm),bytes(sf)]+B3+[y1,y2,z1,z2,v1,v2,sp.T.tobytes(),cb,(ag['c']+8*ag['y']).astype(np.uint8).tobytes(),open('fatih.json','rb').read()]
 bas=struct.pack('<4I',0x32545349,len(V),np_,len(CAM))+struct.pack('<I',len(S))+b''.join(struct.pack('<I',len(s)) for s in S);H0=bas+b''.join(S);Zp=zlib.compress(H0,9)
-open('istanbul2.bin','wb').write(Zp);open('istanbul2.ham','wb').write(H0);print('ham',len(H0),'sıkı',len(Zp));ad='satır x z tür açı w d pu pv maske kat | yakın uzak yük yeşil yoğ ufukSD ufukH | yol1 yol2 alan1 alan2 vap1 vap2 saha cami ağaç'.replace('| ','').split()
+open('istanbul2.bin','wb').write(Zp);open('istanbul2.ham','wb').write(H0);print('ham',len(H0),'sıkı',len(Zp));ad='satır x z tür açı w d pu pv maske kat | yakın uzak yük yeşil yoğ ufukSD ufukH | yol1 yol2 alan1 alan2 vap1 vap2 saha cami ağaç anıt'.replace('| ','').split()
 print(' '.join(f'{a}:{len(zlib.compress(s,9))/1024:.0f}' for a,s in zip(ad,S)))

@@ -32,7 +32,7 @@ def yuks(X,Z_,zoom):
         for b in range(y0,y1+1):
             q=np.asarray(Image.open(f'e/{zoom}_{a}_{b}').convert('RGB')).astype(np.float32);M[(b-y0)*256:(b-y0+1)*256,(a-x0)*256:(a-x0+1)*256]=q[...,0]*256+q[...,1]+q[...,2]/256-32768
     return nd.map_coordinates(M,[(ty-y0)*256-.5,(tx-x0)*256-.5],order=1,mode='nearest')
-x0,z0,c,nx,nz=-3900,-8700,12,751,1051;K=4
+x0,z0,c,nx,nz=-5100,-8700,12,851,1051;K=4
 gx=x0+(np.arange((nx-1)*K+1))*c/K;gz=z0+(np.arange((nz-1)*K+1))*c/K;X,Z=np.meshgrid(gx,gz)
 su=ornekle(X,Z,14,['water'],lambda k,P:P.get('class') in('ocean','river','dock','lake'))
 # küçük göller kara sayılır
@@ -50,4 +50,4 @@ Xu,Zu=np.meshgrid(600+(a-125)*s,-2400+(a-125)*s);su2=ornekle(Xu,Zu,10,['water'],
 sd2=((nd.distance_transform_edt(~su2)-nd.distance_transform_edt(su2))*s/4)[::4,::4];H2=nd.gaussian_filter(yuks(Xu,Zu,9),2)[::4,::4];np.savez('ufuk.npz',SD=sd2.astype(np.float32),H=H2)
 print('H',H.max(),H2.max(),(SD>0).mean())
 v=np.where(SD>0,60+np.clip(H,0,260)*.7,20);im=np.stack([v,v+f(wood)*40,np.where(SD>0,v,90)],-1).clip(0,255).astype(np.uint8);im2=np.where(sd2>0,60+np.clip(H2,0,400)*.45,20).astype(np.uint8)
-W=Image.new('RGB',(751+760,1051));W.paste(Image.fromarray(im),(0,0));W.paste(Image.fromarray(im2).resize((753,753)).convert('RGB'),(756,0));W.save('zemin.png')
+W=Image.new('RGB',(851+760,1051));W.paste(Image.fromarray(im),(0,0));W.paste(Image.fromarray(im2).resize((753,753)).convert('RGB'),(856,0));W.save('zemin.png')
