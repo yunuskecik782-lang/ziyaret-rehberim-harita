@@ -89,6 +89,11 @@ body.dok .yardim,body.dok #nisan{display:none!important}
 @media (max-width:620px){.mod{gap:7px}.mod button{grid-template-columns:1fr;justify-items:center;text-align:center;gap:3px;padding:9px 6px}.mod b{font-size:14px}#gAlt{grid-template-columns:1fr}.dilim{display:flex}.dilim button{flex:1;padding:10px 6px}.anlar{gap:0 12px}#gYerA{margin-top:15px}}
 @media (max-height:620px){.yardim{display:none!important}h1{font-size:clamp(30px,11vh,60px)}#gBas{padding-top:58px}#gYerA{margin-top:9px}#gYerA b{font-size:16px}#gYerA span{font-size:13px}#gPanel{gap:8px}.mod small,.anlar,#gAlt .bolum>span{display:none}.mod button{padding:6px 14px;flex:0 1 170px}.mod svg{width:30px;height:30px}#yerS button{padding:7px 12px}#gBasla{padding:14px 24px}#durK{padding:14px 20px}#durK header{margin-bottom:8px}.satir{padding:7px 0}#kartY{bottom:12px}}
 @media (max-height:620px) and (min-width:621px){#gAlt{grid-template-columns:auto minmax(150px,1fr) auto}#gBasla{grid-column:auto}}
+@media (max-width:1240px){.yardim{display:none!important}body:not(.dok):not(.harita) #takim{left:auto;right:max(16px,env(safe-area-inset-right));transform:none}}
+@media (max-width:960px){body:not(.dok) #takim button{width:50px;font-size:10px}}
+@media (max-width:840px){body:not(.dok) #takim .az,body:not(.dok) #takim hr{display:none}}
+@media (min-width:1241px) and (max-width:1440px){.yardim{bottom:86px}}
+@media (max-height:700px){.yardim{display:none!important}}
 @media (max-height:400px){#gYerA span{display:none}#gBas{padding-top:50px}}
 body.dok #takim{left:auto;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 54px);bottom:auto;transform:none;flex-direction:column;padding:4px;border-radius:14px}body.dok #takim kbd,body.dok #takim .az,body.dok #takim hr{display:none}body.dok #takim button{width:50px;height:46px}body.dok #a_mod{display:flex!important}
 body.dok #mini{width:104px;height:104px}body.dok #miniY{font-size:9.5px;padding:0 14px;bottom:8px}body.dok #pusula{width:calc(100vw - 226px);margin-left:0;left:138px;max-width:420px;height:40px}

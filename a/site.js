@@ -92,7 +92,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
   }
   // Gezinin dosyaları önceden iner: düğmenin üstüne gelince. Adresleri (?v=) gezinin kendi sayfasından okunur.
   let indi = false;
-  const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch("/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
+  const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
   const sahne = $(".seyir-sahne[data-seyir]");
   if (sahne && !tutumlu && !azH) { const k = $(".seyir-fr", sahne); k.hidden = false; acildi(() => fragman($("[data-fragman]", sahne), { sekme: $$("button", k) })); }
 
@@ -120,7 +120,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     };
     odadaAc = () => {
       if (cerceve) return; salon.classList.remove("elle"); salon.classList.add("oto"); if (fr) { fr.bitir(); fr = null; }
-      cerceve = document.createElement("iframe"); cerceve.title = "Seyr-i İstanbul: üç boyutlu gezi"; cerceve.allow = "fullscreen; autoplay; gamepad"; cerceve.src = "/bogaz/" + location.search;
+      cerceve = document.createElement("iframe"); cerceve.title = "Seyr-i İstanbul: üç boyutlu gezi"; cerceve.allow = "fullscreen; autoplay; gamepad"; cerceve.src = salon.dataset.salon + location.search.replace("?", "&");
       cerceve.addEventListener("load", () => setTimeout(() => { cerceve.classList.add("yuklu"); cam.querySelector(".salon-perde").inert = true; tam.hidden = !cam.requestFullscreen; }, Math.max(0, 2100 - (performance.now() - t0))), { once: true });
       cam.append(cerceve);
     };

@@ -277,6 +277,7 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - Radar uydurma değildir: kıyı, köprü ve gemi yankıları gerçek yerlerinden hesaplanır (`k/19b-radar.js`).
 - **Görüntü:** bilgisayarda 4K (3840 × 2160), 2K (2560 × 1440) ya da Akıcı (ekranın hızı, en çok 120 kare); telefonda Net (kısa kenar 1080) ya da Akıcı. Kare hızı tutmazsa çizim çözünürlüğü kendiliğinden iner. Mola penceresindeki "Akıcılık testi" cihazın gerçek kare hızını ölçer.
 - Dosya değişirse `yap.py` yeniden çalıştırılır; `sw.js` damgalı dosyaları cihazda saklar.
+- Eski sayfa ile yeni kod karşılaşmasın diye sayfa ve `oyun.js` aynı sürüm damgasını taşır (`k/00a-surum.js`). Uymazsa saklanan kopyalar atılır ve sayfa kendini yeniler. `yap.py` damgayı `kaynak/bogaz/surum.json` dosyasına da yazar; `site/build.js` gezi bağlantılarına `?s=` olarak ekler. Sıra: önce `yap.py`, sonra `site/build.js`.
 - Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Adresle deneme: `?q=0` ile `?q=3`, `?mod=marti|gemi|harita`, `?stil=0..2`, `?yer=Ad`.
 - Bellek: ekran kartına giden sabit diziler JavaScript tarafında bırakılır. Bu yüzden ekran kartı bağlantısı koparsa sayfa yeniden açılır ("Görüntü kesildi" kutusu).
 - `getGamepads()` izin verilmeyen çerçevelerde hata atar; korumalı okunur. İlk sürümdeki siyah ekranın nedeni buydu.

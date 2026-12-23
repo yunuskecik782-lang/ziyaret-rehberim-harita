@@ -38,6 +38,6 @@ async function kur() {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); O.kayip = true; if (O.durum === 'uc' && !O.dur) duraklat(true); const b = $('devam'); b.textContent = 'Yeniden aç'; b.onclick = () => yenile(); $('durK').querySelector('h2').textContent = 'Görüntü kesildi'; }); cv.addEventListener('webglcontextrestored', () => { if (O.durum !== 'uc') yenile(); });
   window.__hazir = true;
 }
-kur().catch(e => { console.error(e); $('yukT').textContent = 'Kurulum sırasında hata: ' + e.message; });
+kur().catch(e => { console.error(e); $('yukT').textContent = 'Gezi açılamadı. Sayfayı yenileyip yeniden deneyin. (' + e.message + ')'; });
 
 })();

@@ -383,13 +383,15 @@ const FRAGMAN = [["marti", "Martı", "#FFB36B", "#5FB2FF", 52], ["gemi", "Gemi v
 const seyirVideo = `<video class="seyir-v" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
 const seyirGor = (boyut, ek) => `<div class="seyir-gor" data-fragman="${esc(JSON.stringify(FRAGMAN.map((f) => [f[0], f[2], f[3], f[4]])))}" data-yol="${GORSEL}seyir-"><img src="${GORSEL}seyir-marti.jpg" srcset="${[640, 1280, 2560].map((g) => `${GORSEL}seyir-marti-${g}.webp ${g}w`).join(", ")}" sizes="${boyut}" alt="Geziden görüntü: Haliç’in üstünde uçan bir martı, arkada Boğaz ve Üsküdar kıyısı" width="1280" height="720" decoding="async"${ek}>${seyirVideo}${seyirVideo}</div>`;
 HARITA_SAYFALARI.push(TAM + yol.bogaz); ARA_S.push(["Boğaz gezisi (3B)", "Martı ol, tekneyi sür ya da şehre haritadan bak; İstanbul’u üç boyutlu gez.", yol.bogaz]);
+// Adresteki sürüm, tarayıcının sakladığı eski gezi sayfasının yeni kodla buluşmasını önler
+const GEZI = yol.bogaz + "?s=" + JSON.parse(oku("kaynak/bogaz/surum.json")).surum;
 const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir", id: "seyir", yalin: true, renk: "#05070C", gorsel: "seyir-marti.jpg", baslik: "Seyr-i İstanbul", ozet: "İstanbul’u üç boyutlu gez: gerçek sokakların üstünde martı olup uç, teknenin dümenine geç ya da şehre haritadan bak. Tarayıcıda açılır, kurulum istemez.",
-  govde: `<section class="salon" data-salon aria-label="Seyr-i İstanbul">
+  govde: `<section class="salon" data-salon="${GEZI}" aria-label="Seyr-i İstanbul">
 <canvas class="salon-isik" width="64" height="40" aria-hidden="true"></canvas><i class="salon-tup sol" aria-hidden="true"></i><i class="salon-tup sag" aria-hidden="true"></i>
 <div class="salon-ekran"><div class="salon-cam">${seyirGor(TAM_BOY, ' fetchpriority="high"')}
 <div class="salon-perde"><h1>${seyirAd()}</h1><i class="seyir-cizgi" aria-hidden="true"></i>
 <p>Martı olup uç, teknenin dümenine geç ya da şehre haritadan bak.</p>
-<a class="btn seyir-btn" href="${yol.bogaz}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div></div>
+<a class="btn seyir-btn" href="${GEZI}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div></div>
 <div class="salon-cene"><i class="salon-led" aria-hidden="true"></i><button type="button" class="salon-tam" hidden>${ic("tamekran")}Tam ekran</button></div></div>
 <canvas class="salon-yansi" width="64" height="16" aria-hidden="true"></canvas>
 <p class="salon-not">Çizimdir, fotoğraf değildir. Veri: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıda bulunanlar</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>, <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta ve WRI</a>, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>. <a href="${yol.gizlilik}">Gizlilik</a></p></section>` });
@@ -403,7 +405,7 @@ function anaSayfa() {
   const govde = `<section class="kapak kap"><div class="kapak-ser" id="kapak-ser"><div class="kapak-ray"><div class="kapak-ic seyir-sahne duyuru acik" data-seyir data-tur="4">${seyirGor("(max-width: 781px) 100vw, 72vw", ' fetchpriority="high"')}
 <div class="seyir-yazi"><h2>${seyirAd()}</h2><i class="seyir-cizgi" aria-hidden="true"></i>
 <p>İstanbul’u üç boyutlu gez: martı olup uç, teknenin dümenine geç ya da şehre haritadan bak.</p>
-<div class="dugmeler"><a class="btn seyir-btn" href="${yol.bogaz}" data-masa="${yol.seyir}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div>
+<div class="dugmeler"><a class="btn seyir-btn" href="${GEZI}" data-masa="${yol.seyir}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div>
 <div class="seyir-fr" role="group" aria-label="Tanıtım videoları" hidden>${FRAGMAN.map((f, i) => `<button type="button" data-fr="${i}"><i></i><span>${f[1]}</span></button>`).join("")}</div></div></div>
 <div class="kapak-ic"><img src="${GORSEL}ana-kapak.jpg" srcset="${[800, 1200, 2000].map((g) => `${GORSEL}ana-kapak-${g}.webp ${g}w`).join(", ")}" sizes="(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)" alt="Gün batımında Galata Kulesi, Haliç ve tarihî yarımada, havadan" width="2000" height="1125" loading="lazy" decoding="async">
 <div class="kapak-kart"><span class="goz">İstanbul · ${ROTALAR.length} rota · ${TOPLAM} durak</span><h1>${["İstanbul", "Ziyaret", "Rehberi"].map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ")}</h1>
