@@ -33,6 +33,35 @@
     document.body.append(d); d.showModal();
   });
 
+  /* ——— Ana sayfa: kayan kapak ———
+     Kaydırma tarayıcının kendisinindir (scroll-snap); betik düğmeleri ve 8 saniyede bir geçişi ekler. Arada hiçbir şey hareket etmez.
+     Ziyaretçi kapağa dokununca, kaydırınca ya da bir alana girince otomatik geçiş tamamen durur; hareketi azaltan cihazda hiç başlamaz. */
+  const kser = $("#kapak-ser");
+  if (kser) {
+    const ray = $(".kapak-ray", kser), slayt = [...ray.children], nk = $$("[data-kapak]", kser), dur = $(".kapak-dur", kser);
+    const az = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
+    let su = 0, sayac = 0, ustunde = false, gorunur = true, bekle = 0;
+    const yaz = () => { bekle = 0; su = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); slayt.forEach((x, i) => { x.inert = i !== su; }); nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); };
+    const git = (i) => ray.scrollTo({ left: ((i + slayt.length) % slayt.length) * ray.clientWidth, behavior: az ? "auto" : "smooth" });
+    // Düğme yerinde kalır, yalnızca simgesi değişir: gizlenseydi basılan düğme parmağın altından kayardı.
+    const dugme = () => { dur.classList.toggle("durdu", !sayac); dur.setAttribute("aria-label", sayac ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); };
+    const durdur = () => { clearInterval(sayac); sayac = 0; dugme(); };
+    const baslat = () => { sayac = setInterval(() => { if (!ustunde && gorunur && !document.hidden) git(su + 1); }, 8000); dugme(); };
+    ray.addEventListener("scroll", () => { if (!bekle) bekle = requestAnimationFrame(yaz); }, { passive: true });
+    kser.addEventListener("click", (e) => { const b = e.target.closest("[data-kapak],[data-kapak-git]"); if (b) git(b.dataset.kapak ? +b.dataset.kapak : su + +b.dataset.kapakGit); });
+    addEventListener("resize", () => ray.scrollTo({ left: su * ray.clientWidth, behavior: "instant" }));
+    yaz();
+    if (!az) {
+      dur.hidden = false; dur.addEventListener("click", () => (sayac ? durdur() : baslat()));
+      for (const o of ["pointerdown", "wheel"]) ray.addEventListener(o, durdur, { passive: true });
+      kser.addEventListener("focusin", (e) => { if (e.target !== dur) durdur(); });
+      kser.addEventListener("click", (e) => { if (e.target.closest("[data-kapak],[data-kapak-git]")) durdur(); });
+      kser.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") ustunde = true; }); kser.addEventListener("pointerleave", () => { ustunde = false; });
+      if (window.IntersectionObserver) new IntersectionObserver((l) => { gorunur = l[l.length - 1].isIntersecting; }, { threshold: .5 }).observe(kser);
+      baslat();
+    }
+  }
+
   /* ——— Üst şerit ve telefon menüsü ——— */
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
   let kayik = null; const kaydi = () => { const k = scrollY > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k)); };

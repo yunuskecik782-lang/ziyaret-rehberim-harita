@@ -256,3 +256,10 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - Çalışması için o WordPress sitesinin herkese açık olması ve ana adresinin `ziyaretrehberim.com` olmaması gerekir (o ad GitHub Pages'e bakar).
 - Gönderim görünmez bir çerçevede yapılır. WordPress kaydı kabul edince `/iletisim/alindi/` sayfasına yönlendirir, o sayfa forma haber verir. 15 saniyede haber gelmezse ziyaretçiye "onay gelmedi" denir, yazdıkları silinmez ve "Yeni sekmede gönder" düğmesi çıkar (WordPress.com bazı bağlantılarda önce tarayıcıyı denetler; denetim çerçevede bitmeyebilir).
 - WordPress.com istenmeyen saydığı gönderileri "Spam" sekmesine koyar; ziyaretçi yine "alındı" görür. O sekmeye de bakılmalıdır.
+
+## Seyr-i İstanbul ve kayan kapak (23 Aralık 2026)
+
+- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): üç boyutlu İstanbul bölümü. Model henüz yok, sayfa "Hazırlanıyor" der. İlk ilçe Fatih, diğerleri sırayla. Menüde Güzergâhlar'ın sağındadır.
+- Ana sayfa kapağı iki slaytlıdır: mevcut fotoğraf ve Seyr-i İstanbul duyurusu (`#kapak-ser`; davranışı `site/site.js`). Yeni duyuru için `.kapak-ray` içine bir `.kapak-ic.duyuru` ve `.kapak-kon` içindeki ad listesine bir ad eklenir.
+- Kaydırma tarayıcının kendi `scroll-snap` özelliğidir; 8 saniyede bir geçer. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
+- `onizleme/seyir-kapak*`: betikle üretilmiş temsilî 3B sahne (three.js ile çizildi); fotoğraf, gerçek yapı modeli ya da uydu görüntüsü değildir.

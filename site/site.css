@@ -1187,3 +1187,36 @@ body[data-sayfa="rota-olustur"]::after { height: 100%; }
 .yaz-bize h2 { margin: 0 0 6px; }
 
 .hata .btn { display: flex; width: fit-content; margin-top: 10px; }
+
+/* ——— Kayan kapak ve Seyr-i İstanbul (23 Aralık 2026) ———
+   Slaytlar yan yana durur, kaydırma tarayıcınındır. Bulanıklık ve sürekli hareket yoktur. */
+.kapak-ser { position: relative; border-radius: 16px; overflow: hidden; box-shadow: var(--golge-ust); isolation: isolate; }
+.kapak-ray { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.kapak-ray::-webkit-scrollbar { display: none; }
+.kapak-ray > .kapak-ic { flex: 0 0 100%; min-width: 0; border-radius: 0; box-shadow: none; scroll-snap-align: start; scroll-snap-stop: always; }
+.kapak-kart h2 { font-size: clamp(2.05rem, 4vw, 3.2rem); font-weight: 800; }
+.duyuru .kapak-kart .dugmeler { margin-top: 4px; }
+.duyuru > img { object-position: 60% 22%; }
+.kapak-not { position: absolute; top: 14px; right: 14px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--ink); font: 650 .78rem/1 var(--fd); }
+.kapak-kon { position: absolute; right: clamp(16px, 2.4vw, 32px); bottom: clamp(16px, 2.4vw, 32px); display: flex; align-items: center; padding: 0 4px; border-radius: 12px; background: rgba(255,255,255,.94); box-shadow: 0 0 0 1px var(--cizgi), var(--golge); }
+.kapak-kon button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.kapak-kon button[hidden] { display: none; }
+.kapak-kon button:hover { color: var(--koyu); }
+.kapak-kon .ic { width: 20px; height: 20px; }
+.kapak-kon .kapak-nk { width: 26px; }
+.kapak-nk i { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--koyu); }
+.kapak-nk[aria-current] i { background: var(--koyu); }
+.kapak-dur .ic + .ic, .kapak-dur.durdu .ic { display: none; } .kapak-dur.durdu .ic + .ic { display: block; }
+@media (min-width: 900px) and (max-width: 979px) { .gezin > a, .acilir > button { padding-inline: 6px; } }
+html:not(.js) .kapak-kon { display: none; }
+@media (max-width: 781px) {
+  .kapak-ser { border-radius: 14px; background: #fff; }
+  .kapak-ic.duyuru { display: flex; flex-direction: column; }
+  .duyuru > img { flex: 1 1 0; min-height: 200px; aspect-ratio: auto; }
+  .kapak-kon { position: static; justify-content: center; border-radius: 0; box-shadow: none; background: none; padding-bottom: 6px; }
+  .kapak-kon button { width: 48px; } .kapak-kon .kapak-nk { width: 36px; }
+}
+.seyir-g { margin: clamp(18px, 2.4vw, 28px) 0 0; }
+.seyir-g img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 70vh; object-fit: cover; object-position: 60% 40%; border-radius: 16px; box-shadow: var(--golge-ust); }
+.seyir-g figcaption { margin-top: 10px; font-size: .88rem; color: var(--soluk); }
+@media (max-width: 781px) { .seyir-g img { aspect-ratio: 4 / 3; } }
