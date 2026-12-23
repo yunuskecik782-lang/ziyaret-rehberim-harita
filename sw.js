@@ -6,6 +6,6 @@ const yok=()=>new Response('<!doctype html><html lang="tr"><meta charset="utf-8"
 self.addEventListener("fetch",(e)=>{const r=e.request,u=new URL(r.url);
 if(r.method!=="GET"||u.origin!==self.location.origin||u.pathname.startsWith("/yonetim/")||u.pathname==="/a/yonetim.js"||u.pathname==="/a/yonetim.css"||r.headers.has("range"))return;
 if(r.mode==="navigate"){e.respondWith(fetch(r).then((y)=>{if(y.ok&&!y.redirected)e.waitUntil(koy(u.pathname,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(u.origin+u.pathname))||yok()));return}
-if(!/^\/(a|harita|kaynak\/vendor\/maplibre)\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
+if(!/^\/(a|bogaz|harita|kaynak\/vendor\/maplibre)\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
 if(u.search.startsWith("?v="))e.respondWith(caches.match(r.url).then((v)=>v||fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y})));
 else e.respondWith(fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(r.url))||Response.error()))});

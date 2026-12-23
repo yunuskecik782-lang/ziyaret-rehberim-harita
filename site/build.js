@@ -163,7 +163,7 @@ const ROTALAR = D.ROUTES.map((r, i) => {
 });
 // Durak sayıları veriden hesaplanır; panelden durak eklenip çıkarılınca kendiliğinden güncellenir.
 const TOPLAM = ROTALAR.reduce((n, r) => n + r.duraklar.length, 0);
-const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/", iletisim: KOK + "iletisim/", seyir: KOK + "seyr-i-istanbul/" };
+const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/", iletisim: KOK + "iletisim/", seyir: KOK + "seyr-i-istanbul/", bogaz: KOK + "bogaz/" };
 
 /* ——— Zemin ———
    Beyaza yakın zemin, iki yumuşak ışık ve çok soluk bir desen; hiçbiri hareket etmez. Desen küçük bir karo olarak CSS içinde durur,
@@ -215,7 +215,7 @@ const MENU = [
   ["ana", yol.ana, "Ana Sayfa", "ev", "Rehberin girişi"],
   ["olustur", yol.olustur, "Rota oluştur", "rota", "Haritada kendi rotanı kur"],
   ["guz", yol.guz, "Güzergâhlar", "pin", "Altı hazır rota"],
-  ["seyir", yol.seyir, "Seyr-i İstanbul", "kup", "Üç boyutlu İstanbul, hazırlanıyor"],
+  ["seyir", yol.seyir, "Seyr-i İstanbul", "kup", "Boğaz’da martı ya da kaptan ol"],
   ["ulasim", yol.ulasim, "Ulaşım", "tram", "Buradan nasıl giderim?"],
   ["ucret", yol.ucret, "Ücretler ve Saatler", "clock", "İstanbulkart, türbe ve müze saatleri"],
   ["adab", yol.adab, "Ziyaret Âdâbı", "kalp", "Ziyaretin incelikleri"],
@@ -262,7 +262,7 @@ function yanCubuk(s, bu, rid) {
   const filtre = KAT.map((k) => `<a class="${k[1]}" href="${yol.olustur}#kategori=${k[0]}" data-hash="kategori=${k[0]}"><span class="yan-sim">${ks(k[2])}</span><span>${k[3]}</span><em>${k[4]}</em></a>`).join("");
   const rotalar = ROTALAR.map((r) => `<a class="${r.id}" href="${r.yol}"${r.id === rid ? ' aria-current="page"' : ""}><span class="sira altin">${r.no}</span><span>${esc(r.name)}<small>${r.duraklar.length} durak · ${r.sure}</small></span></a>`).join("")
     + `<a href="${yol.guz}"${s === "guz" && !rid ? ' aria-current="page"' : ""}><span class="sira sade">${ic("fwd")}</span><span>Tüm güzergâhlar</span></a>`
-    + `<a href="${yol.seyir}"${cur(s, "seyir")}><span class="sira sade">${ic("kup")}</span><span>Seyr-i İstanbul<small>Üç boyutlu, hazırlanıyor</small></span></a>`;
+    + `<a href="${yol.seyir}"${cur(s, "seyir")}><span class="sira sade">${ic("kup")}</span><span>Seyr-i İstanbul<small>Boğaz oyunu açıldı</small></span></a>`;
   const bilgi = [...MENU.slice(4), ["rotalarim", yol.rotalarim, "Rotalarım", "mark", "Kaydettiğin rotalar"]].map((m) => `<a href="${m[1]}"${cur(s, m[0])}><span class="yan-sim">${ic2(m[3])}</span><span>${m[2]}<small>${m[4]}</small></span></a>`).join("");
   const buSayfa = bu ? yanGrup("yg-bu", bu.ad, bu.simge || "liste", bu.ogeler.map((o) => `<a href="${o[0]}">${o[3] ? `<span class="sira">${o[3]}</span>` : '<span class="yan-nokta"></span>'}<span>${esc(o[1])}${o[4] ? ` <i>${esc(o[4])}</i>` : ""}${o[2] ? `<small>${esc(o[2])}</small>` : ""}</span></a>`).join(""), false, rid) : "";
   const kisa = [...(bu && s !== "ana" ? [["yg-bu", bu.ad, bu.simge || "liste"]] : []), ["yg-filtre", "Ne görmek istersin?", "filtre"], ["yg-guz", "Güzergâhlar", "pin"], ...(bu && s === "ana" ? [["yg-bu", bu.ad, bu.simge || "liste"]] : []), ["yg-bilgi", "Pratik bilgi", "bilgi"]];
@@ -369,15 +369,22 @@ const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 
 <div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada başlat</a></div></div></article>`;
 
 /* ——— Seyr-i İstanbul (/seyr-i-istanbul/) ———
-   Üç boyutlu İstanbul bölümü. Model henüz yok; sayfa bunu açıkça söyler. Görsel tamamen betikle üretilmiş temsilî bir sahnedir (fotoğraf ya da gerçek model değil). */
-const seyirResim = (boyut, ek = "") => `<img src="${GORSEL}seyir-kapak.jpg" srcset="${[800, 1200, 2000].map((g) => `${GORSEL}seyir-kapak-${g}.webp ${g}w`).join(", ")}" sizes="${boyut}" alt="Temsilî çizim: surlarla çevrili bir yarımadada kubbeli camiler ve kiremit çatılı evler" width="2000" height="1125" decoding="async"${ek}>`;
-const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir", id: "seyir", gorsel: "seyir-kapak.jpg", baslik: "Seyr-i İstanbul", ozet: "İstanbul’u üç boyutlu gezeceğin yeni bölüm hazırlanıyor. Fatih’ten başlıyoruz, diğer ilçeler sırayla eklenecek.",
-  yan: { ad: "Bu sayfada", simge: "liste", ogeler: [["#ilceler", "Sırada ne var?", "Fatih’ten başlıyoruz"], ["#simdi", "Şimdi gezebileceğin rotalar"]] },
-  govde: `<div class="kap"><header class="sayfa-bas"><span class="goz">Hazırlanıyor</span><h1>Seyr-i İstanbul</h1><p class="ozet">İstanbul’u üç boyutlu gezeceğin yeni bölüm. Fatih’ten başlıyoruz; ilçeler hazır oldukça sırayla bu sayfada açılacak.</p></header>
-<figure class="seyir-g">${seyirResim("(max-width: 1479px) 96vw, calc(100vw - 368px)", ' fetchpriority="high"')}<figcaption>Temsilî çizim. Üç boyutlu model henüz yayında değil.</figcaption></figure>
+   Boğaz oyunu /bogaz/ altında durur ve bu betikle üretilmez (README, "Boğaz oyunu"); burada yalnızca tanıtılır.
+   İlçelerin üç boyutlu modeli henüz yok; sayfa bunu açıkça söyler. Görseller oyunun kendi ekranından alınmıştır, fotoğraf değildir. */
+const bogazResim = (ad, alt, boyut, ek = "") => `<img src="${GORSEL}bogaz-${ad}.jpg" srcset="${[640, 1000, 1600].map((g) => `${GORSEL}bogaz-${ad}-${g}.webp ${g}w`).join(", ")}" sizes="${boyut}" alt="${alt}" width="1600" height="900" decoding="async"${ek}>`;
+const MARTI_ALT = "Oyundan görüntü: gün batımına yakın Boğaz’ın üstünde uçan bir martı, arkada tarihî yarımada";
+HARITA_SAYFALARI.push(TAM + yol.bogaz); ARA_S.push(["Boğaz oyunu", "Martı ol ya da tekneyi sür, yedi feneri yak.", yol.bogaz]);
+const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir", id: "seyir", gorsel: "bogaz-marti.jpg", baslik: "Seyr-i İstanbul", ozet: "İstanbul Boğazı’nı üç boyutlu gez: martı olup uç ya da teknenin dümenine geç. Tarayıcıda açılır, kurulum istemez.",
+  yan: { ad: "Bu sayfada", simge: "liste", ogeler: [["#oyun", "Nasıl oynanır?", "Martı ya da kaptan"], ["#ilceler", "Sırada ne var?", "Fatih’ten başlıyoruz"], ["#simdi", "Fatih’ten geçen rotalar"]] },
+  govde: `<div class="kap"><header class="sayfa-bas"><span class="goz">Yeni · Boğaz oyunu</span><h1>Seyr-i İstanbul</h1><p class="ozet">Boğaz’ı üç boyutlu gez. Martı olup kıyıların üstünde uç ya da teknenin dümenine geç; gün doğumunu, gün batımını ya da geceyi sen seç.</p></header>
+<figure class="seyir-g"><a class="seyir-ac" href="${yol.bogaz}">${bogazResim("marti", MARTI_ALT, "(max-width: 1479px) 96vw, calc(100vw - 368px)", ' fetchpriority="high"')}<span class="btn altin">${ic("oynat")}Oyunu aç</span></a><figcaption>Oyundan görüntü. Şehir temsilîdir, ölçekli bir model değildir. İlk açılışta yaklaşık 2 MB iner; ses açıktır.</figcaption></figure>
+<section class="bolum" id="oyun"><div class="bolum-bas"><h2>Nasıl oynanır?</h2><p>Boğaz’ın yedi feneri sönük. Yanlarına yaklaştıkça yanarlar; yedisi de yanınca gökyüzü şenlenir. Süre ve rakip yok.</p></div>
+<div class="iki-oyun"><div class="kart">${bogazResim("ust", "Oyundan görüntü: Üsküdar çatılarının üstünde uçan martı, karşıda tarihî yarımada ve Kız Kulesi", "(max-width: 781px) 92vw, 46vw", ' loading="lazy"')}<h3>Martı ol</h3><p>Bilgisayarda fareyle yönlen, boşlukla kanat çırp. Telefonda ekranın solunda parmağını kaydır, sağdaki Kanat ve Dal düğmelerini kullan.</p></div>
+<div class="kart">${bogazResim("gemi", "Oyundan görüntü: açık denizde lacivert beyaz bir tekne, arkasında Türk bayrağı", "(max-width: 781px) 92vw, 46vw", ' loading="lazy"')}<h3>Kaptan ol</h3><p>Bilgisayarda W ile gaz ver, A ve D ile dümen tut. Telefonda parmağını yukarı kaydırınca hızlanır, yana kaydırınca dönersin.</p></div></div>
+<p class="ince">Takılırsa oyunu duraklatıp kaliteyi düşürebilirsin. Müzik bu oyun için yapıldı.</p></section>
 <section class="bolum" id="ilceler"><div class="bolum-bas"><h2>Sırada ne var?</h2></div>
-<ol class="uc-adim"><li><span><b>Fatih</b>İlk ilçe. Hazırlanıyor.</span></li><li><span><b>Diğer ilçeler</b>Fatih’ten sonra sırayla eklenecek.</span></li><li><span><b>Bütün İstanbul</b>Hedefimiz, şehrin tamamını üç boyutlu gezebilmen.</span></li></ol></section>
-<section class="bolum" id="simdi"><div class="bolum-bas" data-g><h2>Şimdi gezebileceğin rotalar</h2><p>Üç boyutlu bölüm hazırlanırken Fatih’ten geçen bu rotaları haritada açabilirsin.</p></div>
+<ol class="uc-adim"><li><span><b>Fatih</b>Üç boyutlu modellenecek ilk ilçe. Henüz yayında değil.</span></li><li><span><b>Diğer ilçeler</b>Fatih’ten sonra sırayla eklenecek.</span></li><li><span><b>Bütün İstanbul</b>Hedefimiz, şehrin tamamını üç boyutlu gezebilmen.</span></li></ol></section>
+<section class="bolum" id="simdi"><div class="bolum-bas" data-g><h2>Fatih’ten geçen rotalar</h2><p>Üç boyutlu Fatih hazırlanırken bu rotaları haritada açıp yerinde gezebilirsin.</p></div>
 <div class="rkartlar">${ROTALAR.filter((r) => ["r3", "r4", "r6"].includes(r.id)).map(rkart).join("\n")}</div></section></div>` });
 
 /* ——— Ana sayfa ——— */
@@ -389,10 +396,10 @@ function anaSayfa() {
 <p>Sahâbe kabirleri, padişah türbeleri, tarihî camiler ve kara surları. Haritada seç, rotanı oluştur, yola çık.</p>
 <form class="kapak-ara" role="search" data-ara><label class="gizli" for="kapak-q">Durak, rota ya da sayfa ara</label>${ic("ara")}<input id="kapak-q" type="search" autocomplete="off" placeholder="Durak, cami, türbe ara"><button type="submit">Ara</button></form>
 <div class="dugmeler"><a class="btn altin" href="#rota-olustur">${ic("rota")}Rotanı oluştur</a><a class="btn" href="#hazir-rotalar">Hazır rotalar</a></div></div></div>
-<div class="kapak-ic duyuru">${seyirResim("(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)", ' loading="lazy"')}
-<div class="kapak-kart"><span class="goz">Duyuru · Hazırlanıyor</span><h2>Seyr-i İstanbul</h2>
-<p>İstanbul’u üç boyutlu gezeceğin yeni bölümümüz. Fatih’ten başlıyoruz, diğer ilçeler sırayla eklenecek.</p>
-<div class="dugmeler"><a class="btn altin" href="${yol.seyir}">${ic("kup")}Ayrıntıları gör</a></div></div><small class="kapak-not">Temsilî çizim</small></div></div>
+<div class="kapak-ic duyuru">${bogazResim("marti", MARTI_ALT, "(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)", ' loading="lazy"')}
+<div class="kapak-kart"><span class="goz">Duyuru · Yeni</span><h2>Seyr-i İstanbul</h2>
+<p>Boğaz’ı üç boyutlu gez: martı olup uç ya da teknenin dümenine geç. Sırada Fatih’in üç boyutlu modeli var.</p>
+<div class="dugmeler"><a class="btn altin" href="${yol.bogaz}">${ic("oynat")}Oyunu aç</a><a class="btn" href="${yol.seyir}">Ayrıntılar</a></div></div><small class="kapak-not">Oyundan görüntü</small></div></div>
 <div class="kapak-kon" role="group" aria-label="Kapak görselleri"><button type="button" data-kapak-git="-1" aria-label="Önceki">${ic("once")}</button>${["Ziyaret Rehberi", "Seyr-i İstanbul"].map((a, i) => `<button class="kapak-nk" type="button" data-kapak="${i}" aria-label="${i + 1}. görsel: ${a}"${i ? "" : ' aria-current="true"'}><i></i></button>`).join("")}<button type="button" data-kapak-git="1" aria-label="Sonraki">${ic("fwd")}</button><button class="kapak-dur" type="button" aria-label="Otomatik geçişi durdur" hidden>${ic("beklet")}${ic("oynat")}</button></div></div></section>
 
 <section class="bolum kap" id="rota-olustur"><div class="bolum-bas" data-g><span class="kicker">Harita</span><h2 class="vurgulu">Ziyaret <em>rotanı</em> oluştur</h2><p>Ne görmek istediğini seç; duraklar gerçek harita üzerinde açılır. En yakın rotayı tek dokunuşla kur ya da durakları kendin seç.</p></div>
@@ -628,6 +635,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>“Ziyaret ettim” diye işaretlediğin duraklar ve işaretlediğin gün.</li>
 <li>Bu cihazda açtığın hesap: kullanıcı adın ve şifrenin geri çevrilemeyen özeti. Şifrenin kendisi saklanmaz.</li>
 <li>Görünüm ayarların, harita ve yol tarifi ayarların (katman, harita yönü, sesli yönlendirme), yazı boyutu ve kontrast seçimin, sol menünün açık ya da kapalı olması.</li>
+<li>Boğaz oyununda seçtiğin görüntü kalitesi ve kumanda tercihin.</li>
 <li>Daha önce çizilen yürüyüş yolları (30 gün); rota sayfaları böylece daha hızlı açılır.</li>
 </ul>
 <p><a href="${yol.haklar}">Haklarım ve verilerim</a> sayfası bunların şu an hangisinin kayıtlı olduğunu gösterir; oradan indirebilir, tek tek ya da hepsini birden silebilirsin. İndirilen dosya yalnızca senin cihazında oluşur, bize gelmez.</p>`],
@@ -832,7 +840,7 @@ const yok=()=>new Response('<!doctype html><html lang="tr"><meta charset="utf-8"
 self.addEventListener("fetch",(e)=>{const r=e.request,u=new URL(r.url);
 if(r.method!=="GET"||u.origin!==self.location.origin||u.pathname.startsWith("/yonetim/")||u.pathname==="/a/yonetim.js"||u.pathname==="/a/yonetim.css"||r.headers.has("range"))return;
 if(r.mode==="navigate"){e.respondWith(fetch(r).then((y)=>{if(y.ok&&!y.redirected)e.waitUntil(koy(u.pathname,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(u.origin+u.pathname))||yok()));return}
-if(!/^\\/(a|harita|kaynak\\/vendor\\/maplibre)\\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
+if(!/^\\/(a|bogaz|harita|kaynak\\/vendor\\/maplibre)\\//.test(u.pathname)&&!u.pathname.startsWith("/onizleme/zr-z"))return;
 if(u.search.startsWith("?v="))e.respondWith(caches.match(r.url).then((v)=>v||fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y})));
 else e.respondWith(fetch(r).then((y)=>{if(y.ok)e.waitUntil(koy(r.url,y.clone()).catch(()=>{}));return y},async()=>(await caches.match(r.url))||Response.error()))});
 `);

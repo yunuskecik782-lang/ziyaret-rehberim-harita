@@ -1220,3 +1220,11 @@ html:not(.js) .kapak-kon { display: none; }
 .seyir-g img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 70vh; object-fit: cover; object-position: 60% 40%; border-radius: 16px; box-shadow: var(--golge-ust); }
 .seyir-g figcaption { margin-top: 10px; font-size: .88rem; color: var(--soluk); }
 @media (max-width: 781px) { .seyir-g img { aspect-ratio: 4 / 3; } }
+.seyir-ac { position: relative; display: block; border-radius: 16px; }
+.seyir-ac .btn { position: absolute; left: clamp(14px, 2.4vw, 28px); bottom: clamp(14px, 2.4vw, 28px); min-height: 54px; padding: 0 26px; font-size: 1.05rem; }
+.iki-oyun { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.iki-oyun .kart { padding: 0 0 20px; overflow: hidden; }
+.iki-oyun img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.iki-oyun h3 { margin: 18px 22px 6px; } .iki-oyun p { margin: 0 22px; }
+.iki-oyun + .ince { margin-top: 14px; }
+@media (max-width: 781px) { .iki-oyun { grid-template-columns: 1fr; } }

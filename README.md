@@ -259,7 +259,17 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 
 ## Seyr-i İstanbul ve kayan kapak (23 Aralık 2026)
 
-- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): üç boyutlu İstanbul bölümü. Model henüz yok, sayfa "Hazırlanıyor" der. İlk ilçe Fatih, diğerleri sırayla. Menüde Güzergâhlar'ın sağındadır.
+- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): Boğaz oyununu tanıtır ve açar; üç boyutlu ilçe modelleri henüz yoktur. İlk ilçe Fatih, diğerleri sırayla. Menüde Güzergâhlar'ın sağındadır.
 - Ana sayfa kapağı iki slaytlıdır: mevcut fotoğraf ve Seyr-i İstanbul duyurusu (`#kapak-ser`; davranışı `site/site.js`). Yeni duyuru için `.kapak-ray` içine bir `.kapak-ic.duyuru` ve `.kapak-kon` içindeki ad listesine bir ad eklenir.
 - Kaydırma tarayıcının kendi `scroll-snap` özelliğidir; 8 saniyede bir geçer. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
-- `onizleme/seyir-kapak*`: betikle üretilmiş temsilî 3B sahne (three.js ile çizildi); fotoğraf, gerçek yapı modeli ya da uydu görüntüsü değildir.
+- `onizleme/bogaz-*`: oyunun kendi ekranından alınmış görüntüler. `onizleme/seyir-kapak*` (betikle üretilmiş temsilî sahne) artık sayfalarda kullanılmıyor, duruyor.
+
+## Boğaz oyunu (`/bogaz/`, 23 Aralık 2026)
+
+- Tek sayfalık WebGL2 oyunu; `site/build.js` üretmez, klasörü silmez. Dosyalar: `index.html` (arayüz ve yükleme ekranı), `oyun.js` (three.js r188 ile birlikte), `tekne.bin` (tekne modeli, zlib), `muzik.mp3` (bu oyun için yapılmış beste, 111 sn). İlk açılışta yaklaşık 2 MB iner; müzik ancak oyun başlayınca yüklenir.
+- Dosya değişirse `index.html` içindeki `?v=` damgası da değişmeli (içeriğin SHA-256 özetinin ilk 8 hanesi); `sw.js` damgalı dosyaları cihazda saklar.
+- Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Kare hızı düşerse çizim çözünürlüğü kendiliğinden iner. Elle denemek için `?q=0` ile `?q=3` arası.
+- Bellek: ekran kartına giden sabit diziler JavaScript tarafında bırakılır. Bu yüzden ekran kartı bağlantısı koparsa sayfa yeniden açılır ("Görüntü kesildi" kutusu).
+- `getGamepads()` izin verilmeyen çerçevelerde hata atar; korumalı okunur. İlk sürümdeki siyah ekranın nedeni buydu.
+- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar; Haklarım sayfasında "Ayarların" satırında sayılır ve silinir.
+- Şehir, köprüler ve yapılar temsilîdir; ölçekli model ya da harita değildir.
