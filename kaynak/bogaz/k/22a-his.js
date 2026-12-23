@@ -28,7 +28,7 @@ function sakinAdim() {
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──
 const ZUM = [.45, 5];
 function yaklas(k) {
-  if (O.durum !== 'uc' || O.dur || O.olc) return; if (O.foto) { if (D.harita) D.yaklas(k); else O.fk.d = clamp(O.fk.d * k, D.gemi ? 9 : 1.4, 160); }
+  if (O.durum !== 'uc' || O.dur || O.olc) return; if (O.tarih) { O.tarih.uzh = clamp(O.tarih.uzh * k, .36, 1.9); O.tarih.el = O.t; } else if (O.foto) { if (D.harita) D.yaklas(k); else O.fk.d = clamp(O.fk.d * k, D.gemi ? 9 : 1.4, 160); }
   else if (D.harita) { O.elle = O.t; if (O.tur) { O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); } D.yaklas(k); } else O.kam.zh = clamp((O.kam.zh ?? 1) * k, ...ZUM); }
 const tekerlek = e => Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 6 : 1), -240, 240) * .0014);
 function yaklasAdim(dt) { const d = (TUS.Uzak ? 1 : 0) - (TUS.Yakin ? 1 : 0); if (d) yaklas(Math.exp(d * dt * 1.5)); O.kam.zum = damp(O.kam.zum ?? 1, O.kam.zh ?? 1, 9, dt); }
