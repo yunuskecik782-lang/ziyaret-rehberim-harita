@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+# Boğaz gezisini kurar: python3 kaynak/bogaz/yap.py [--tek dosya.html]
+# Girdi: k/*.js (ad sırasıyla birleşir), arayuz/ (yazı tipi, stil, gövde). Çıktı: /bogaz/index.html ve /bogaz/oyun.js
+# /bogaz/*.bin ve muzik.mp3 hazır durur; bu betik onları değiştirmez, yalnızca ?v= damgasını içeriklerinden hesaplar.
+import base64, glob, hashlib, json, os, sys
+B = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(B, '..', '..', 'bogaz')
+oku = lambda *p: open(os.path.join(B, *p), encoding='utf-8').read()
+IMZA = '/*! three.js r188, (c) 2010-2026 three.js authors, MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE | Yazi tipi: Plus Jakarta Sans, SIL OFL 1.1 */\n'
+oyun = IMZA + ''.join(oku('k', os.path.basename(f)) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
+open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
+v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin')}
+T = 'Seyr-i İstanbul: üç boyutlu şehir gezisi'; A = 'https://ziyaretrehberim.com/bogaz/'
+O = 'Gerçek sokakların üstünde martı olup uç, radarlı teknenin dümenine geç ya da şehre haritadan bak. Saati ve görünümü kendin seç. Tarayıcıda açılır, kurulum istemez.'
+BAS = f'''<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>{T}</title>
+'''
+META = f'''<meta name="description" content="{O}">
+<link rel="canonical" href="{A}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ziyaret Rehberim"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="{T}"><meta property="og:description" content="{O}"><meta property="og:url" content="{A}">
+<meta property="og:image" content="https://ziyaretrehberim.com/onizleme/seyir-marti.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060A">
+<link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
+<link rel="preload" href="{v['oyun.js']}" as="script"><link rel="preload" href="{v['tekne.bin']}" as="fetch" crossorigin><link rel="preload" href="{v['istanbul.bin']}" as="fetch" crossorigin>
+'''
+govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + '</style>\n</head>\n<body class="yukle">\n' + oku('arayuz', 'govde.html')
+assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
+veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin']})
+open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
+if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
+    b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()
+    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin')})
+    open(sys.argv[sys.argv.index('--tek') + 1], 'w', encoding='utf-8').write(BAS + govde.replace('@@BETIK@@', f'<script>window.SEYIR_VERI={gomulu}</script>\n<script>{oyun}</script>'))
+print('oyun.js', len(oyun.encode()) // 1024, 'KB', v['oyun.js'], v['istanbul.bin'])

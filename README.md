@@ -259,23 +259,26 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 
 ## Seyr-i İstanbul ve kayan kapak (23 Aralık 2026)
 
-- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): Boğaz gezisini tanıtır ve açar. Düğme "Ziyarete başla" der (yunus'un isteği; burası ziyaret sitesi, "oyun" sözü ziyaretçiye gösterilmez). Mekân kartları geziyi doğrudan o mekânda açar: `/bogaz/?yer=Ayasofya` (ad, gezideki mekân listesindekiyle aynı olmalı).
-- Giriş sahnesi (`.seyir-sahne`) hem bu sayfada hem ana sayfanın ilk slaytındadır. Harfler (`harfler()`), çizgi ve görüntü yalnızca `opacity` ve `transform` ile bir kez canlanır.
-- Tanıtım videosu `onizleme/bogaz-tanitim.mp4` ve telefon için `-kucuk.mp4`: sayfa açıldıktan sonra iner, ekrandan çıkınca durur; veri tasarrufunda, 2G/3G'de ve hareketi azaltan cihazda hiç inmez. Video değişirse `site/site.js` içindeki `?v=1` artırılır.
-- Gezinin dosyaları Seyr-i sayfasında boş anda, başka sayfada düğmenin üstüne gelince önceden iner.
-- Ana sayfa kapağı iki slaytlıdır: önce Seyr-i İstanbul duyurusu, sonra site tanıtımı ve arama (`#kapak-ser`). Kapağın altındaki "Duyurular" şeridi `DUYURU` listesinden gelir; yeni duyuru en üste eklenir, ilk üçü görünür.
-- Kaydırma tarayıcının kendi `scroll-snap` özelliğidir; 8 saniyede bir geçer. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
-- `onizleme/bogaz-*` ve `onizleme/yer-*`: gezinin kendi ekranından alınmış görüntüler. `onizleme/seyir-kapak*` artık sayfalarda kullanılmıyor, duruyor.
+- `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): sayfada yalnızca uygulama vardır (yunus'un isteği; rota kartları ve anlatım bölümleri kaldırıldı). Siyah bir oda, iki ışık borusu ve bir ekran; gezi (`/bogaz/`) bilgisayarda ekranın içinde kendiliğinden açılır (`iframe`). Telefonda, veri tasarrufunda, 4 GB'tan az bellekte ve hareketi azaltan cihazda "Ziyarete başla" düğmesi bekler. Düğmenin adı da yunus'un isteğidir; "oyun" sözü ziyaretçiye gösterilmez.
+- **Oda ışıkları** (`site/site.js`, `zrSalon`): gezi her beşinci kareyi sayfaya verir; sayfa onu 64 × 40 piksele küçültüp ekranın arkasına ve masaya yansıtır. Piksel okunmaz, ekran kartı beklemez. Boruların rengi gezideki saate ve görünüme uyar.
+- Sayfaya `?yer=Ayasofya` eklenirse başlangıç ekranında o mekân seçili gelir (ad, gezideki listedekiyle aynı olmalı).
+- **Tanıtım videoları** (`FRAGMAN`, `onizleme/seyir-<ad>.mp4`, telefon için `-k`): altı ayrı çekim sırayla oynar, her açılışta başka birinden başlar. Sayfa açıldıktan sonra, görünürken ve teker teker iner; veri tasarrufunda, 2G/3G'de ve hareketi azaltan cihazda hiç inmez. Video değişirse `site/site.js` içindeki `?v=1` artırılır. Çekim betiği: `kaynak/bogaz/deneme/fragman.js`.
+- Ana sayfa kapağı iki slaytlıdır: önce Seyr-i İstanbul (siyah zemin, ışıklı yazı), sonra site tanıtımı ve arama (`#kapak-ser`). Geçiş 8 saniyede birdir; ilk slayt `data-tur="4"` ile dört geçiş boyunca kalır. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
+- Kapağın altındaki "Duyurular" şeridi `DUYURU` listesinden gelir; yeni duyuru en üste eklenir, ilk üçü görünür.
+- Artık kullanılmayan görseller: `onizleme/bogaz-*`, `onizleme/yer-*`, `onizleme/seyir-kapak*`. Silinmedi, duruyor.
 
 ## Boğaz gezisi (`/bogaz/`, 23 Aralık 2026)
 
-- Tek sayfalık WebGL2 uygulaması; `site/build.js` üretmez, klasörü silmez. Dosyalar: `index.html` (arayüz ve yükleme ekranı), `oyun.js` (three.js r188 ile birlikte), `istanbul.bin` (şehir verisi), `tekne.bin` (tekne modeli, zlib), `muzik.mp3` (bu gezi için yapılmış beste, 111 sn). İlk açılışta yaklaşık 2 MB iner; müzik ancak gezi başlayınca yüklenir.
-- **Şehir verisi:** kıyı, yol, yeşil alan, 160.788 bina ve 944 cami OpenStreetMap'ten (OpenFreeMap karoları, ODbL); tepeler Terrain Tiles'tan. Atıf Seyr-i sayfasında ve gezinin harita penceresinde durur, kaldırılmamalıdır. Yüksekliği yazmayan binaların katı tahminîdir; binası çizilmemiş konut sokaklarına 13.411 tahminî ev eklendi. Yatay ölçek ve köprü açıklıkları gerçeğe göredir; anıtlar elle modellenmiştir, birebir ölçekli değildir.
-- isometricistanbul.com yalnızca ilham için incelendi. Kullanım koşulları görsellerinin ve karolarının kullanılmasını yasaklar; hiçbir dosyası alınmadı.
-- **Ekrandaki araçlar:** pusula, mini harita, mekân adları, hız/yükseklik/kıyıya uzaklık göstergeleri, araç çubuğu ve "Nereye gidelim?" haritası (50 mekân).
-- **Görüntü:** "2K" 2560 × 1440 çizer ve saniyede 60 kareyi hedefler; "Akıcı" ekranın yenileme hızını (en çok 120) hedefler. Kare hızı tutmazsa çizim çözünürlüğü kendiliğinden iner. Telefonda varsayılan Akıcı'dır.
-- Dosya değişirse `index.html` içindeki `?v=` damgası da değişmeli (içeriğin SHA-256 özetinin ilk 8 hanesi); `sw.js` damgalı dosyaları cihazda saklar.
-- Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Elle denemek için `?q=0` ile `?q=3` arası.
+- WebGL2 uygulaması. Kaynağı `kaynak/bogaz/` içindedir; `python3 kaynak/bogaz/yap.py` `/bogaz/index.html` ve `/bogaz/oyun.js` dosyalarını üretir, `?v=` damgalarını içerikten hesaplar. `--tek dosya.html` sunucusuz çalışan tek dosya verir. `/bogaz/` içindeki `istanbul.bin` (şehir), `tekne.bin` (tekne) ve `muzik.mp3` (bu gezi için yapılmış beste) hazır durur. İlk açılışta yaklaşık 3,7 MB iner; müzik ancak gezi başlayınca yüklenir.
+- **Şehir verisi** (`kaynak/bogaz/veri/`): 220.755 bina, 67.819 yol parçası, 9.435 alan, 980 saha, 72 vapur hattı OpenStreetMap ve Overture Maps Foundation'dan (ODbL); 628.062 ağaç Meta ve World Resources Institute'un 1 metrelik ağaç yüksekliği haritasından (CC BY 4.0); 944 cami OpenStreetMap'ten; tepeler Terrain Tiles'tan. Atıf Seyr-i sayfasında ve gezinin "Mekânlar" penceresinde durur, kaldırılmamalıdır. Önceki sürümdeki tahminî evler kaldırıldı.
+- Katı haritada yazmayan binaların katı, yazanlardan öğrenen bir modelle tahmin edildi. Ayrılan denemede ortalama hata 1,59 kat; tahminlerin %61'i bir, %78'i iki kat içinde. İmar planları açık veri değildir, kullanılmadı; bina türü arazi kullanımından gelir.
+- isometricistanbul.com ve Cities: Skylines II yalnızca ilham için incelendi; hiçbir dosyaları alınmadı.
+- **Araçlar:** martı (gerçek boyunda), gemi (dönen radar, makine kolu), harita (serbest kamera; bina, gemi ve mekâna dokununca bilgi). **Görünümler:** Gerçekçi, Harita, Işıklı gece. **Katmanlar:** bina türü, kat sayısı, yeşil alan, ulaşım.
+- Radar uydurma değildir: kıyı, köprü ve gemi yankıları gerçek yerlerinden hesaplanır (`k/19b-radar.js`).
+- **Görüntü:** bilgisayarda 4K (3840 × 2160), 2K (2560 × 1440) ya da Akıcı (ekranın hızı, en çok 120 kare); telefonda Net (kısa kenar 1080) ya da Akıcı. Kare hızı tutmazsa çizim çözünürlüğü kendiliğinden iner. Mola penceresindeki "Akıcılık testi" cihazın gerçek kare hızını ölçer.
+- Dosya değişirse `yap.py` yeniden çalıştırılır; `sw.js` damgalı dosyaları cihazda saklar.
+- Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Adresle deneme: `?q=0` ile `?q=3`, `?mod=marti|gemi|harita`, `?stil=0..2`, `?yer=Ad`.
 - Bellek: ekran kartına giden sabit diziler JavaScript tarafında bırakılır. Bu yüzden ekran kartı bağlantısı koparsa sayfa yeniden açılır ("Görüntü kesildi" kutusu).
 - `getGamepads()` izin verilmeyen çerçevelerde hata atar; korumalı okunur. İlk sürümdeki siyah ekranın nedeni buydu.
-- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar (`kalite`, `ters`, `yardim`, `goruntu`, `adlar`, `sade`, `kilit`); Haklarım sayfasında "Ayarların" satırında sayılır ve silinir.
+- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar (`kalite`, `goruntu`, `stil`, `hassas`, `ters`, `kilit`, `adlar`, `sade`, `sayac`, `yardim`); Haklarım sayfasında "Ayarların" satırında sayılır ve silinir. Yeni kayıt eklenirse Gizlilik metnine de yazılır.
+

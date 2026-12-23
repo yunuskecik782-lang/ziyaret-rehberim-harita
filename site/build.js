@@ -79,6 +79,7 @@ ICON.ara = '<circle cx="10.7" cy="10.7" r="6.2"/><path d="M15.3 15.3L20 20"/>';
 ICON.kilit = '<rect x="5.5" y="10.5" width="13" height="9.5" rx="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.3v2"/>';
 ICON.erisim = '<circle cx="12" cy="4.8" r="1.8"/><path d="M5 8.6l7 1.4 7-1.4M12 10v4.6M12 14.6l-3.4 6M12 14.6l3.4 6"/>';
 ICON.kup = '<path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/>';
+ICON.tamekran = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
 ICON.oynat = '<path d="M8.5 5.8v12.4L18.5 12z"/>';
 ICON.beklet = '<path d="M9 6v12M15 6v12"/>';
 ICON.menu = '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>';
@@ -302,7 +303,7 @@ const HARITA_SAYFALARI = []; // sitemap.xml için: arama motorlarına açık say
 /* http ile gelen ziyaretçi, https adresi çalışıyorsa oraya alınır (konum yalnızca https adreste sorulabilir).
    Önce https adresi denenir: güvenlik sertifikası henüz hazır değilse ziyaretçi hata sayfasına itilmez, http'de kalır. */
 const HTTPS = `(function(){var l=location;if(l.protocol==="http:"&&/(^|\\.)${ALAN.replace(/\./g, "\\.")}$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"${KOK}robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();`;
-function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, gizli, gorsel = "ana-kapak.jpg", onBetik = "", yan }) {
+function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, yalin, gizli, gorsel = "ana-kapak.jpg", onBetik = "", yan, renk = "#FFFFFF" }) {
   const a = (f) => `${KOK}a/${f}?v=${/^leaflet/.test(f) ? LEAFLET : SURUM}`;
   const adres = TAM + KOK + dosya.replace(/index\.html$/, ""), kapali = ONIZLEME || gizli;
   const tamBaslik = esc(baslik) + (id === "ana" ? "" : " · Ziyaret Rehberim");
@@ -315,7 +316,7 @@ function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, hari
   }
   // Sayfa yolu (ekmek kırıntısı): ana sayfa, harita ve 404 dışında her sayfanın başında; arama motorları için aynısı JSON-LD olarak da yazılır.
   const iz = id === "ana" || id === "yok" || altsiz ? null : [["Ana Sayfa", yol.ana], ...(ust2 ? [ust2] : []), [baslik, adres.slice(TAM.length)]];
-  const kirinti = iz ? `<nav class="kirinti kap" aria-label="Sayfa yolu"><ol>${iz.map((x, i) => `<li>${i === iz.length - 1 ? `<span aria-current="page">${esc(x[0])}</span>` : `<a href="${x[1]}">${esc(x[0])}</a>`}</li>`).join("")}</ol></nav>\n` : "";
+  const kirinti = iz && !yalin ? `<nav class="kirinti kap" aria-label="Sayfa yolu"><ol>${iz.map((x, i) => `<li>${i === iz.length - 1 ? `<span aria-current="page">${esc(x[0])}</span>` : `<a href="${x[1]}">${esc(x[0])}</a>`}</li>`).join("")}</ol></nav>\n` : "";
   const ld = kapali ? null : id === "ana" ? { "@context": "https://schema.org", "@type": "WebSite", name: "Ziyaret Rehberim", url: TAM + KOK, inLanguage: "tr", description: ozet, image: TAM + GORSEL + "zr-z-512.png" }
     : iz ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: iz.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: TAM + x[1] })) } : null;
   const html = `<!doctype html>
@@ -331,7 +332,7 @@ ${kapali ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <meta property="og:type" content="website"><meta property="og:site_name" content="Ziyaret Rehberim"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="${tamBaslik}"><meta property="og:description" content="${esc(ozet)}"><meta property="og:url" content="${adres}">
 <meta property="og:image" content="${TAM}${GORSEL}${gorsel}"><meta name="twitter:card" content="summary_large_image">`}
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="${renk}">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<link rel="icon" href="${GORSEL}zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-z-180.png?s=2">
 <link rel="manifest" href="${KOK}manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 ${harita ? `<link rel="stylesheet" href="${a("leaflet.css")}">\n` : ""}<link rel="stylesheet" href="${a("site.css")}">
@@ -348,7 +349,7 @@ ${yanCubuk(s, yan, /^r\d$/.test(sinif) ? sinif : "")}
 <main id="icerik"${sinif ? ` class="${sinif}"` : ""}>
 ${kirinti}${govde}
 </main>
-${altsiz ? "" : alt}
+${altsiz || yalin ? "" : alt}
 ${sekme(s)}
 <div class="bildirim" role="status" aria-live="polite"></div>
 ${veri ? `<script type="application/json" id="veri">${JSON.stringify(veri).replace(/</g, "\\u003c")}</script>\n` : ""}</body>
@@ -369,51 +370,41 @@ const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 
 <div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada başlat</a></div></div></article>`;
 
 /* ——— Seyr-i İstanbul (/seyr-i-istanbul/) ———
-   Boğaz gezisi /bogaz/ altında durur ve bu betikle üretilmez (README, "Boğaz gezisi"); burada tanıtılır ve açılır.
-   Şehir, OpenStreetMap ve açık yükseklik verisinden kurulur; anıtlar temsilî modeldir. Görseller gezinin kendi ekranından alınmıştır, fotoğraf değildir. */
-const bogazResim = (ad, alt, boyut, ek = "") => `<img src="${GORSEL}bogaz-${ad}.jpg" srcset="${[640, 1000, 1600, 2560].map((g) => `${GORSEL}bogaz-${ad}-${g}.webp ${g}w`).join(", ")}" sizes="${boyut}" alt="${alt}" width="1600" height="900" decoding="async"${ek}>`;
-const MARTI_ALT = "Geziden görüntü: gün batımına doğru Haliç’e uçan bir martı, solda tarihî yarımada, sağda Galata Kulesi";
-const TAM_BOY = "(max-width: 899px) 100vw, calc(100vw - 280px)";
-// Başlık harf harf belirir. Ekran okuyucu ve arama motoru düz metni görür; harfler yalnızca süstür.
+   Sayfada yalnızca uygulama vardır: karanlık bir oda, ışıklı bir ekran ve içinde gezinin kendisi (/bogaz/, bu betikle üretilmez; README, "Boğaz gezisi").
+   Bilgisayarda gezi ekranın içinde kendiliğinden açılır; telefonda ve veri tasarrufunda "Ziyarete başla" ile açılır. Araç, mekân, saat ve görünüm gezinin içinde seçilir.
+   Görseller ve videolar gezinin kendi çiziminden alınmıştır, fotoğraf değildir. */
+const TAM_BOY = "(max-width: 899px) 100vw, 1280px";
+// Başlık harf harf yanar. Ekran okuyucu ve arama motoru düz metni görür; harfler yalnızca süstür.
 let harfNo = 0;
 const harfler = (t) => `<span class="gizli">${t}</span><span class="harfler" aria-hidden="true">${t.split(" ").map((k, i) => `<span class="sz${i}">${[...k].map((h) => `<i style="--h:${harfNo++}">${h}</i>`).join("")}</span>`).join(" ")}</span>`;
 const seyirAd = () => { harfNo = 0; return harfler("Seyr-i İstanbul"); };
-// Tanıtım videosu sayfa açıldıktan sonra, yalnızca görünürken iner ve oynar (site/site.js, "Seyir videosu")
-const seyirVideo = `<video class="seyir-v" data-seyir-video="${GORSEL}bogaz-tanitim" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
-const YERLER = [["Ayasofya", "ayasofya", "Sultanahmet Meydanı’nın üstünden"], ["Kız Kulesi", "kizkulesi", "Salacak açığında, suyun ortasında"], ["Galata Kulesi", "galata", "Karaköy sırtlarında"], ["Sultanahmet Camii", "sultanahmet", "Altı minaresiyle"], ["Süleymaniye Camii", "suleymaniye", "Haliç’e bakan tepede"], ["Ortaköy Camii", "ortakoy", "Köprünün ayağında, kıyıda"], ["Rumeli Hisarı", "rumeli", "Boğaz’ın dar yerinde"], ["Büyük Çamlıca Camii", "camlica", "Şehrin en yüksek tepelerinden"]];
-HARITA_SAYFALARI.push(TAM + yol.bogaz); ARA_S.push(["Boğaz gezisi (3B)", "Martı ol ya da tekneyi sür; İstanbul’u üç boyutlu gez.", yol.bogaz]);
-const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir", id: "seyir", gorsel: "bogaz-marti.jpg", baslik: "Seyr-i İstanbul", ozet: "İstanbul’u üç boyutlu gez: gerçek sokakların ve kıyıların üstünde martı olup uç ya da teknenin dümenine geç. Tarayıcıda açılır, kurulum istemez.",
-  yan: { ad: "Bu sayfada", simge: "liste", ogeler: [["#yerler", "Nereden başlamak istersin?", "Sekiz mekân"], ["#gezi", "Nasıl gezilir?", "Martı ya da kaptan"], ["#sehir", "Şehir nasıl kuruldu?", "Açık harita verisi"], ["#ilceler", "Sırada ne var?", "Fatih’ten başlıyoruz"], ["#simdi", "Fatih’ten geçen rotalar"]] },
-  govde: `<header class="seyir-sahne acik" data-seyir>${bogazResim("marti", MARTI_ALT, TAM_BOY, ' fetchpriority="high"')}${seyirVideo}
-<div class="seyir-yazi kap"><h1>${seyirAd()}</h1><i class="seyir-cizgi" aria-hidden="true"></i>
-<p>İstanbul’u üç boyutlu gez. Gerçek sokakların ve kıyıların üstünde martı olup uç ya da teknenin dümenine geç.</p>
-<div class="dugmeler"><a class="btn seyir-btn" href="${yol.bogaz}" data-seyir-git>${ic("oynat")}Ziyarete başla</a><a class="btn seyir-ince" href="#yerler">Bir mekân seç</a></div></div>
-<button class="seyir-dur" type="button" aria-label="Videoyu durdur" hidden>${ic("beklet")}${ic("oynat")}</button></header>
-<div class="kap"><p class="seyir-not">Görüntüler gezinin kendi ekranından alındı, fotoğraf değildir. İlk açılışta yaklaşık 2 MB iner, müzikle birlikte 3 MB. Ses açıktır, içeriden kapatılır.</p>
-<section class="bolum" id="yerler"><div class="bolum-bas" data-g><h2>Nereden başlamak istersin?</h2><p>Bir mekân seç, gezi doğrudan orada başlasın. İçerideki haritada toplam elli mekân var.</p></div>
-<div class="seyir-yerler">${YERLER.map((y, i) => `<a href="${yol.bogaz}?yer=${encodeURIComponent(y[0])}" data-seyir-git data-g style="--i:${i % 4}"><img src="${GORSEL}yer-${y[1]}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><b>${y[0]}</b><small>${y[2]}</small></a>`).join("")}</div></section>
-<section class="bolum" id="gezi"><div class="bolum-bas" data-g><h2>Nasıl gezilir?</h2><p>Süre ve rakip yok. İstediğin yöne git, haritadan bir mekân seç ya da yalnızca manzarayı izle.</p></div>
-<div class="iki-oyun"><div class="kart" data-g>${bogazResim("ust", "Geziden görüntü: Ayasofya’ya doğru uçan martı, arkada Haliç ve Levent kuleleri", "(max-width: 781px) 92vw, 46vw", ' loading="lazy"')}<h3>Martı ol</h3><p>Bilgisayarda fareyle yönlen, boşlukla kanat çırp. Telefonda ekranın solunda parmağını kaydır, sağdaki Kanat ve Dal düğmelerini kullan.</p></div>
-<div class="kart" data-g style="--i:1">${bogazResim("gemi", "Geziden görüntü: Kız Kulesi’nin önünden geçen tekne, karşıda tarihî yarımada", "(max-width: 781px) 92vw, 46vw", ' loading="lazy"')}<h3>Kaptan ol</h3><p>Bilgisayarda W ile gaz ver, A ve D ile dümen tut. Telefonda parmağını yukarı kaydırınca hızlanır, yana kaydırınca dönersin.</p></div></div>
-<dl class="seyir-arac" data-g><div><dt>Harita</dt><dd>Köşedeki küçük harita nerede olduğunu gösterir. Dokununca büyür; seçtiğin mekâna götürür.</dd></div><div><dt>Pusula ve mekân adları</dt><dd>Baktığın yönü ve karşındaki cami, saray, semt adını ekranda okursun.</dd></div><div><dt>Hız, yükseklik, kıyıya uzaklık</dt><dd>Uçarken ve dümendeyken göstergeler önünde durur.</dd></div><div><dt>Günün saati</dt><dd>Şafaktan geceye, saati kendin seçersin.</dd></div><div><dt>2K ya da Akıcı görüntü</dt><dd>2K en net hâlidir (2560 × 1440). Akıcı, ekranın izin verirse saniyede 120 kareyi hedefler; güç cihazına bağlıdır.</dd></div></dl></section>
-<section class="bolum" id="sehir"><div class="bolum-bas" data-g><h2>Şehir nasıl kuruldu?</h2></div>
-<p class="seyir-veri">Kıyılar, yollar, 944 cami ve 160 binden fazla bina OpenStreetMap’teki gerçek yerlerinde; tepeler açık yükseklik verisinden. Yüksekliği haritada yazmayan binaların katı tahminîdir. Haritada binası çizilmemiş sokaklara yaklaşık 13 bin tahminî ev eklendi. Anıtlar elle modellendi, birebir ölçekli değildir.</p>
-<p class="ince">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıda bulunanlar</a> (ODbL), <a href="https://openfreemap.org">OpenFreeMap</a>. Yükseklik: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a> (SRTM ve diğer açık kaynaklar).</p></section>
-<section class="bolum" id="ilceler"><div class="bolum-bas"><h2>Sırada ne var?</h2></div>
-<ol class="uc-adim"><li><span><b>Fatih</b>Binalar şimdilik genel biçimleriyle duruyor. Sokak sokak ayrıntılanacak ilk ilçe burası.</span></li><li><span><b>Diğer ilçeler</b>Fatih’ten sonra sırayla eklenecek.</span></li><li><span><b>Bütün İstanbul</b>Hedefimiz, şehrin tamamını üç boyutlu gezebilmen.</span></li></ol></section>
-<section class="bolum" id="simdi"><div class="bolum-bas" data-g><h2>Fatih’ten geçen rotalar</h2><p>Üç boyutlu Fatih hazırlanırken bu rotaları haritada açıp yerinde gezebilirsin.</p></div>
-<div class="rkartlar">${ROTALAR.filter((r) => ["r3", "r4", "r6"].includes(r.id)).map(rkart).join("\n")}</div></section></div>` });
+// Tanıtım videoları: [dosya, ad, sol ışık, sağ ışık]. Sayfa açıldıktan sonra, yalnızca görünürken ve sırayla iner (site/site.js, "Tanıtım videoları")
+const FRAGMAN = [["marti", "Martı", "#FFB36B", "#5FB2FF", 52], ["gemi", "Gemi ve radar", "#38C6FF", "#3FF0B4", 52], ["harita", "Harita", "#4AB8FF", "#FFC46B", 50], ["gece", "Işıklı gece", "#19C9FF", "#FF4FA8", 50], ["gun", "Bir gün", "#FF8A4A", "#6B7DFF", 66], ["ortakoy", "Ortaköy", "#41C4FF", "#7FE0C0", 38]];
+const seyirVideo = `<video class="seyir-v" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
+const seyirGor = (boyut, ek) => `<div class="seyir-gor" data-fragman="${esc(JSON.stringify(FRAGMAN.map((f) => [f[0], f[2], f[3], f[4]])))}" data-yol="${GORSEL}seyir-"><img src="${GORSEL}seyir-marti.jpg" srcset="${[640, 1280, 2560].map((g) => `${GORSEL}seyir-marti-${g}.webp ${g}w`).join(", ")}" sizes="${boyut}" alt="Geziden görüntü: Haliç’in üstünde uçan bir martı, arkada Boğaz ve Üsküdar kıyısı" width="1280" height="720" decoding="async"${ek}>${seyirVideo}${seyirVideo}</div>`;
+HARITA_SAYFALARI.push(TAM + yol.bogaz); ARA_S.push(["Boğaz gezisi (3B)", "Martı ol, tekneyi sür ya da şehre haritadan bak; İstanbul’u üç boyutlu gez.", yol.bogaz]);
+const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir", id: "seyir", yalin: true, renk: "#05070C", gorsel: "seyir-marti.jpg", baslik: "Seyr-i İstanbul", ozet: "İstanbul’u üç boyutlu gez: gerçek sokakların üstünde martı olup uç, teknenin dümenine geç ya da şehre haritadan bak. Tarayıcıda açılır, kurulum istemez.",
+  govde: `<section class="salon" data-salon aria-label="Seyr-i İstanbul">
+<canvas class="salon-isik" width="64" height="40" aria-hidden="true"></canvas><i class="salon-tup sol" aria-hidden="true"></i><i class="salon-tup sag" aria-hidden="true"></i>
+<div class="salon-ekran"><div class="salon-cam">${seyirGor(TAM_BOY, ' fetchpriority="high"')}
+<div class="salon-perde"><h1>${seyirAd()}</h1><i class="seyir-cizgi" aria-hidden="true"></i>
+<p>Martı olup uç, teknenin dümenine geç ya da şehre haritadan bak.</p>
+<a class="btn seyir-btn" href="${yol.bogaz}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div></div>
+<div class="salon-cene"><i class="salon-led" aria-hidden="true"></i><button type="button" class="salon-tam" hidden>${ic("tamekran")}Tam ekran</button></div></div>
+<canvas class="salon-yansi" width="64" height="16" aria-hidden="true"></canvas>
+<p class="salon-not">Çizimdir, fotoğraf değildir. Veri: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıda bulunanlar</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>, <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta ve WRI</a>, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>. <a href="${yol.gizlilik}">Gizlilik</a></p></section>` });
 
 /* ——— Ana sayfa ——— */
 const katSay = (liste) => ROTALAR.filter((r) => liste.split(",").includes(r.concept)).reduce((n, r) => n + r.duraklar.length, 0);
 const KAT = [["sahabe", "r1", "sahabe", "Sahâbe-i Kirâm"], ["padisah", "r3", "padisah", "Padişah türbeleri"], ["cami", "r4", "cami", "Tarihî camiler"], ["mekan", "r5", "mekan", "Tarihî mekânlar"], ["sur", "r6", "sur", "Suriçi ve surlar"], ["sahabe,padisah,cami,mekan,sur", "tumu", "hepsi", "Tümü"]].map((k) => [...k, katSay(k[0])]);
 // Yeni duyuru en üste eklenir; ana sayfada ilk üçü görünür.
-const DUYURU = [["2026-12-23", "23 Aralık", "Seyr-i İstanbul açıldı", yol.seyir, "Boğaz’ı ve tarihî yarımadayı üç boyutlu gez."], ["2026-12-22", "22 Aralık", "Haritamız yenilendi", yol.olustur, "Daha akıcı; yakınlaştırınca sokak adları net."], ["2026-12-21", "21 Aralık", "Ziyaret defteri", yol.rotalarim, "Gördüğün durakları işaretle, listende kalsın."]].slice(0, 3);
+const DUYURU = [["2026-12-23", "23 Aralık", "Seyr-i İstanbul açıldı", yol.seyir, "Martı ol, tekneyi sür ya da şehre haritadan bak."], ["2026-12-22", "22 Aralık", "Haritamız yenilendi", yol.olustur, "Daha akıcı; yakınlaştırınca sokak adları net."], ["2026-12-21", "21 Aralık", "Ziyaret defteri", yol.rotalarim, "Gördüğün durakları işaretle, listende kalsın."]].slice(0, 3);
 function anaSayfa() {
-  const govde = `<section class="kapak kap"><div class="kapak-ser" id="kapak-ser"><div class="kapak-ray"><div class="kapak-ic seyir-sahne duyuru acik" data-seyir>${bogazResim("marti", MARTI_ALT, "(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)", ' fetchpriority="high"')}${seyirVideo}
-<div class="seyir-yazi"><span class="seyir-duyuru">Duyuru</span><h2>${seyirAd()}</h2><i class="seyir-cizgi" aria-hidden="true"></i>
-<p>İstanbul’u üç boyutlu gez: gerçek sokakların üstünde martı olup uç ya da teknenin dümenine geç.</p>
-<div class="dugmeler"><a class="btn seyir-btn" href="${yol.bogaz}" data-seyir-git>${ic("oynat")}Ziyarete başla</a><a class="btn seyir-ince" href="${yol.seyir}">Ayrıntılar</a></div></div></div>
+  const govde = `<section class="kapak kap"><div class="kapak-ser" id="kapak-ser"><div class="kapak-ray"><div class="kapak-ic seyir-sahne duyuru acik" data-seyir data-tur="4">${seyirGor("(max-width: 781px) 100vw, 72vw", ' fetchpriority="high"')}
+<div class="seyir-yazi"><h2>${seyirAd()}</h2><i class="seyir-cizgi" aria-hidden="true"></i>
+<p>İstanbul’u üç boyutlu gez: martı olup uç, teknenin dümenine geç ya da şehre haritadan bak.</p>
+<div class="dugmeler"><a class="btn seyir-btn" href="${yol.bogaz}" data-masa="${yol.seyir}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div>
+<div class="seyir-fr" role="group" aria-label="Tanıtım videoları" hidden>${FRAGMAN.map((f, i) => `<button type="button" data-fr="${i}"><i></i><span>${f[1]}</span></button>`).join("")}</div></div></div>
 <div class="kapak-ic"><img src="${GORSEL}ana-kapak.jpg" srcset="${[800, 1200, 2000].map((g) => `${GORSEL}ana-kapak-${g}.webp ${g}w`).join(", ")}" sizes="(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)" alt="Gün batımında Galata Kulesi, Haliç ve tarihî yarımada, havadan" width="2000" height="1125" loading="lazy" decoding="async">
 <div class="kapak-kart"><span class="goz">İstanbul · ${ROTALAR.length} rota · ${TOPLAM} durak</span><h1>${["İstanbul", "Ziyaret", "Rehberi"].map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ")}</h1>
 <p>Sahâbe kabirleri, padişah türbeleri, tarihî camiler ve kara surları. Haritada seç, rotanı oluştur, yola çık.</p>
@@ -656,7 +647,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>“Ziyaret ettim” diye işaretlediğin duraklar ve işaretlediğin gün.</li>
 <li>Bu cihazda açtığın hesap: kullanıcı adın ve şifrenin geri çevrilemeyen özeti. Şifrenin kendisi saklanmaz.</li>
 <li>Görünüm ayarların, harita ve yol tarifi ayarların (katman, harita yönü, sesli yönlendirme), yazı boyutu ve kontrast seçimin, sol menünün açık ya da kapalı olması.</li>
-<li>Boğaz gezisinde seçtiğin görüntü, kumanda ve ekrandaki araç tercihlerin (kalite, 2K ya da Akıcı, mekân adları, sade ekran).</li>
+<li>Boğaz gezisinde seçtiğin görüntü, kumanda ve ekrandaki araç tercihlerin (ayrıntı düzeyi, 4K, 2K ya da Akıcı, görünüm, kumanda hassasiyeti, fare kilidi, mekân adları, göstergeler, kare sayacı).</li>
 <li>Daha önce çizilen yürüyüş yolları (30 gün); rota sayfaları böylece daha hızlı açılır.</li>
 </ul>
 <p><a href="${yol.haklar}">Haklarım ve verilerim</a> sayfası bunların şu an hangisinin kayıtlı olduğunu gösterir; oradan indirebilir, tek tek ya da hepsini birden silebilirsin. İndirilen dosya yalnızca senin cihazında oluşur, bize gelmez.</p>`],

@@ -1,0 +1,88 @@
+// ─────────────────────────────────────────────────────────────
+//  COĞRAFYA: gerçek enlem/boylamdan Boğaz kıyısı, tepeler, yükseklik
+// ─────────────────────────────────────────────────────────────
+const OLCEK = .62;                                  // gerçek İstanbul'un yatay ölçeği
+const LL = (lat, lon) => [(lon - 29.0041) * 83800 * OLCEK, -(lat - 41.0211) * 111000 * OLCEK]; // merkez: Kız Kulesi
+// İstanbul verisi (istanbul.bin, 2. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
+// yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket2.py üretir; dizilerin sırası aşağıdadır
+let VERI;
+const VB = Object.fromEntries('satir x z tur aci w d pu pv maske kat yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac'.split(' ').map((k, i) => [k, i]));
+function paketAc(buf) {
+  const dv = new DataView(buf), u = o => dv.getUint32(o, true); if (u(0) !== 0x32545349) throw Error('İstanbul verisi okunamadı'); const n = u(16), b = []; let o = 20 + 4 * n; for (let i = 0; i < n; i++) { const l = u(20 + 4 * i); b.push(new Uint8Array(buf, o, l)); o += l; }
+  VERI = { n: [u(4), u(8), u(12)], b, al: k => b[VB[k]] };
+}
+// Çizgi ve alanlar: her biri [tür, Int16Array(x, z, x, z…)], köşeler ızgaranın sol üstünden birim cinsinden
+function cizgiler(k1, k2) {
+  const a = VERI.al(k1), b = VERI.al(k2), S = []; let o = 0, x = 0, z = 0; const v = () => { let r = 0, s = 0, q; do { q = b[o++]; r |= (q & 127) << s; s += 7; } while (q > 127); return r & 1 ? -(r + 1 >> 1) : r >> 1; };
+  for (let i = 0; i < a.length; i += 2) { const n = a[i + 1], P = new Int16Array(n * 2); for (let j = 0; j < n; j++) { x += v(); z += v(); P[j * 2] = x; P[j * 2 + 1] = z; } S.push([a[i], P]); } return S;
+}
+function duzlem(b, w, h, olc) { // düzlemsel öngörüyle sıkıştırılmış ızgara
+  const n = w * h, a = new Int32Array(n), r = new Float32Array(n); for (let k = 0; k < n; k++) { const q = b[k] | b[k + n] << 8, d = q & 1 ? -(q + 1 >> 1) : q >> 1, i = k % w; a[k] = d + (k < w ? (i ? a[k - 1] : 0) : i ? a[k - 1] + a[k - w] - a[k - w - 1] : a[k - w]); r[k] = a[k] * olc; } return r;
+}
+const ikili = (A, w, h, x, y) => { x = clamp(x, 0, w - 1.001); y = clamp(y, 0, h - 1.001); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * w + i; return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + w] * (1 - u) + A[k + w + 1] * u) * v; };
+const DIKEY = .8; // tepelerin gerçek yüksekliğe oranı
+const araziYuk = (d, e) => d <= 0 ? Math.max(-58, d * .32 - 1.2 * sat(-d / 6)) : .4 + Math.min(d * .34, 1.9) + Math.max(e - 2, 0) * DIKEY * smooth(3, 70, d);
+// Harita ızgarası
+const G = { x0: -3900, z0: -8700, c: 12, nx: 751, nz: 1051 };
+G.x1 = G.x0 + (G.nx - 1) * G.c; G.z1 = G.z0 + (G.nz - 1) * G.c;
+let HM, SD, PM, DN, OBS;         // yükseklik, kıyıya uzaklık, yeşillik, yapı yoğunluğu, engel yüksekliği
+function haritaKur() {
+  const { nx, nz } = G, N = nx * nz, B = VERI.b, A = VERI.al, yk = duzlem(A('yakin'), nx, nz, .5), uw = 151, uh = 211, uz = duzlem(A('uzak'), uw, uh, 2), ew = 376, eh = 526, el = duzlem(A('yuk'), ew, eh, .25), yw = 188, yh = 263;
+  HM = new Float32Array(N); SD = yk; PM = new Float32Array(N); DN = new Float32Array(N); OBS = new Float32Array(N);
+  const Ye = A('yesil'), Yo = A('yog'), E = (i, j) => el[clamp(j, 0, eh - 1) * ew + clamp(i, 0, ew - 1)], kb = (a, b, c, d) => (9 * (b + c) - a - d) / 16;
+  for (let j = 0; j < nz; j++) { const J = j >> 1; for (let i = 0; i < nx; i++) {
+    const k = j * nx + i, I = i >> 1; let d = SD[k]; const a = Math.abs(d); if (a > 50) { const f = ikili(uz, uw, uh, i / 5, j / 5); d = SD[k] = lerp(d, f, smooth(50, 62, a)); }
+    let e; if (i & 1) { const s = q => kb(E(I - 1, q), E(I, q), E(I + 1, q), E(I + 2, q)); e = j & 1 ? kb(s(J - 1), s(J), s(J + 1), s(J + 2)) : s(J); } else e = j & 1 ? kb(E(I, J - 1), E(I, J), E(I, J + 1), E(I, J + 2)) : E(I, J);
+    HM[k] = OBS[k] = araziYuk(d, e);
+    const x2 = Math.min(i / 2, ew - 1.001), y2 = Math.min(j / 2, eh - 1.001), xi = x2 | 0, yi = y2 | 0, uu = x2 - xi, vv = y2 - yi, q = yi * ew + xi, P = Ye, g = z => (P[z] & 15) / 15 + (P[z] >> 4) / 15 * .42; const p = Math.min(1, (g(q) * (1 - uu) + g(q + 1) * uu) * (1 - vv) + (g(q + ew) * (1 - uu) + g(q + ew + 1) * uu) * vv);
+    PM[k] = p; DN[k] = d > 4 ? sat(ikili(Yo, yw, yh, i / 4, j / 4) / 40 * 1.9) * (1 - p * .7) : 0; } }
+}
+// Zemin haritaları. YOL.tex her pikselde "en yakın yola, yaya yoluna, duvara kaç birim var" bilgisini tutar; kenarlar bu yüzden yakından da keskin kalır.
+// kırmızı: taşıt yolu, yeşil: ana yol, mavi: yaya yolu, alfa: bina duvarı. YOL.alan: kırmızı yeşil alan, yeşil taş döşeme, mavi toprak ve su
+const tuval = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const YOL = { tex: null, uTex: { value: null }, R: new V4(), mini: null, alan: null, L: [], KAL: [19, 12, 8.6, 5, 3.2, 5, 1.7, 2.6], cad: null, mez: null };
+function yolKur() {
+  const W0 = G.x1 - G.x0, H0 = G.z1 - G.z0; YOL.R.set(G.x0, G.z0, 1 / W0, 1 / H0); const L = YOL.L = Array.from({ length: 8 }, () => []); for (const [t, P] of cizgiler('yol1', 'yol2')) { P.kopru = t > 7; L[t & 7].push(P); }
+  const AL = cizgiler('alan1', 'alan2'), tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, yolu = (g, P, k) => { g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); g.closePath(); };
+  // alanlar: park, meydan, otopark, şantiye, mezarlık
+  { const k = 1 / (kaliteNo ? 4.2 : 7), c = tuval(Math.round(W0 * k), Math.round(H0 * k)), g = c.getContext('2d', { alpha: false }); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); const RN = { 1: '#f00', 2: '#c10', 4: '#0f0', 5: '#070', 6: '#007', 8: '#0f0', 9: '#006', 10: '#00f', 11: '#e00', 12: '#a02' };
+    for (let i = 0; i < AL.length; i++) { const t = AL[i][0] & 15; g.fillStyle = RN[t] || '#000'; g.beginPath(); yolu(g, AL[i][1], k); g.fill(); }
+    const t = YOL.alan = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.onUpdate = () => { c.width = c.height = 1; };
+    // mezarlık: servi dikilecek yerler (24 birimlik ızgara)
+    const m = tuval(376, 526), q = m.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#f00'; for (const [t2, P] of AL) if (t2 === 2) { q.beginPath(); yolu(q, P, 1 / 24); q.fill(); } const d = q.getImageData(0, 0, 376, 526).data; YOL.mez = new Uint8Array(376 * 526); for (let i = 0; i < YOL.mez.length; i++) YOL.mez[i] = d[i * 4] > 90; }
+  // cadde ızgarası: dükkânlar ve sokak lambaları buradan bilir (12 birim)
+  { const C = YOL.cad = new Uint8Array(G.nx * G.nz); for (let s = 0; s < 3; s++) for (const P of L[s]) for (let i = 2; i < P.length; i += 2) { const dx = P[i] - P[i - 2], dz = P[i + 1] - P[i - 1], n = Math.ceil(Math.hypot(dx, dz) / 6); for (let j = 0; j <= n; j++) { const a = Math.round((P[i - 2] + dx * j / n) / 12), b = Math.round((P[i - 1] + dz * j / n) / 12); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const q = (b + v) * G.nx + a + u; if (C[q] < 3 - s) C[q] = 3 - s; } } } }
+  miniCiz(L, AL, tuval, yolu);
+}
+// Mini harita ve büyük harita aynı çizimi kullanır
+function miniCiz(L, AL, tuval, yolu) {
+  const mk = kaliteNo ? .22 : .15, a0 = .085, W0 = G.x1 - G.x0, H0 = G.z1 - G.z0, M = tuval(Math.round(W0 * mk), Math.round(H0 * mk)), M0 = tuval(Math.round(W0 * a0), Math.round(H0 * a0)), m = M.getContext('2d'), m0 = M0.getContext('2d'), im = m0.createImageData(M0.width, M0.height);
+  for (let j = 0; j < M0.height; j++) for (let i = 0; i < M0.width; i++) { const x = G.x0 + i / a0, z = G.z0 + j / a0, d = kiyi(x, z), p = orn(PM, x, z), o = (j * M0.width + i) * 4, y = orn(HM, x, z) / 260, su = smooth(2, -4, d), kr = smooth(-14, -2, d) * su; im.data[o] = lerp(lerp(222, 158, p) - y * 34, 38 + kr * 60, su); im.data[o + 1] = lerp(lerp(214, 186, p) - y * 30, 92 + kr * 62, su); im.data[o + 2] = lerp(lerp(200, 136, p) - y * 30, 128 + kr * 40, su); im.data[o + 3] = 255; } m0.putImageData(im, 0, 0);
+  m.imageSmoothingQuality = 'high'; m.drawImage(M0, 0, 0, M.width, M.height); m.lineCap = m.lineJoin = 'round'; const RN = { 1: '#a9cf8f', 2: '#b9c79c', 4: '#e6dfd0', 5: '#d8d3c8', 6: '#d9cbb0', 10: '#5d93b3', 11: '#98bf80', 12: '#b5c792' }; for (const [t, P] of AL) { const r = RN[t & 15]; if (!r || t > 15) continue; m.fillStyle = r; m.globalAlpha = .75; m.beginPath(); yolu(m, P, mk); m.fill(); } m.globalAlpha = 1;
+  for (let s = 3; s >= 0; s--) { m.strokeStyle = s === 3 ? 'rgba(255,255,255,.55)' : s ? '#fbf7ec' : '#f2b84b'; m.lineWidth = Math.max(YOL.KAL[s] * mk * (s === 3 ? .6 : s ? 1.1 : 1.6), .7); let i = 0; m.beginPath(); for (const P of L[s]) { m.moveTo(P[0] * mk, P[1] * mk); for (let j = 2; j < P.length; j += 2) m.lineTo(P[j] * mk, P[j + 1] * mk); if (++i % 400 === 0) { m.stroke(); m.beginPath(); } } m.stroke(); }
+  YOL.mini = M; YOL.mk = mk;
+}
+// Uzaklık haritası ekran kartında çizilir: her yol parçası ve her duvar bir dikdörtgen, pikselde en yakın olan kalır
+function uzaklikHaritasi(duvarlar) {
+  const px = kaliteNo > 1 ? 2.6 : kaliteNo ? 3.2 : 4.8, mx = R.capabilities.maxTextureSize, W = Math.min(mx, Math.round((G.x1 - G.x0) / px)), H = Math.min(mx, Math.round((G.z1 - G.z0) / px));
+  const rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(8, R.capabilities.getMaxAnisotropy()) });
+  const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendEquation: 104 /* MAX */, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { uB: { value: new V4() }, uO: { value: new V4(0, 0, 1, 1) }, uW: { value: new V3() }, uK: { value: new V4() } },
+    vertexShader: `in vec4 iA;uniform vec4 uB,uO;uniform vec3 uW;out vec2 vP;flat out vec4 vS;void main(){vec4 s=iA*uO.z+uO.xyxy;vec2 d=s.zw-s.xy;float l=max(length(d),1e-3);d/=l;vec2 n=vec2(-d.y,d.x);float m=uW.x+uW.y;vec2 p=mix(s.xy-d*m,s.zw+d*m,position.x)+n*(position.y*2.-1.)*m;vP=p;vS=s;gl_Position=vec4(p*uB.xy*2.-1.,0.,1.);}`,
+    fragmentShader: `precision highp float;in vec2 vP;flat in vec4 vS;uniform vec3 uW;uniform vec4 uK;out vec4 o;void main(){vec2 a=vP-vS.xy,b=vS.zw-vS.xy;float d=length(a-b*clamp(dot(a,b)/max(dot(b,b),1e-4),0.,1.));o=uK*clamp(uW.z+(uW.x-d)/(uW.y/(uW.z>.6?1.:.5)),0.,1.);}` });
+  mat.uniforms.uB.value.set(1 / (G.x1 - G.x0), 1 / (G.z1 - G.z0), 0, 0);
+  const kare4 = new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]), 3), sah = new THREE.Scene(), cam = new THREE.Camera(), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.frustumCulled = false; sah.add(mesh);
+  const ciz = (iA, n, ox, oz, olc, yari, pay, taban, K) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', kare4); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('iA', iA); g.instanceCount = n; mesh.geometry = g; mat.uniforms.uO.value.set(ox, oz, olc, 0); mat.uniforms.uW.value.set(yari, pay, taban); mat.uniforms.uK.value.set(...K); mat.uniformsNeedUpdate = true; R.render(sah, cam); };
+  const ac = R.autoClear; R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.autoClear = false; const gen = rt.texture.generateMipmaps; rt.texture.generateMipmaps = false;
+  YOL.L.forEach((l, s) => { if (s === 7) return; let n = 0; for (const P of l) n += P.length / 2 - 1; const a = new Int16Array(n * 4); let o = 0; for (const P of l) for (let i = 2; i < P.length; i += 2) { a[o++] = P[i - 2]; a[o++] = P[i - 1]; a[o++] = P[i]; a[o++] = P[i + 1]; } if (n) ciz(new THREE.InstancedBufferAttribute(a, 4), n, 0, 0, 1, YOL.KAL[s] / 2, s > 4 ? 8 : 16, .5, s > 4 ? [0, 0, 1, 0] : s < 3 ? [1, 1, 0, 0] : [1, 0, 0, 0]); });
+  for (const q of duvarlar) ciz(q.a, q.n, q.x - G.x0, q.z - G.z0, 1 / 32, 0, 6, 1, [0, 0, 0, 1]);
+  rt.texture.generateMipmaps = gen; mesh.geometry = kare4 && new THREE.BufferGeometry(); mesh.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); R.render(sah, cam); // mip katmanlarını üretmek için boş çizim
+  R.setRenderTarget(null); R.setClearColor(0, 1); R.autoClear = ac; YOL.tex = YOL.uTex.value = rt.texture; mat.dispose();
+}
+function orn(A, x, z) { // çift doğrusal örnekleme
+  const fx = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), fz = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * G.nx + i;
+  return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + G.nx] * (1 - u) + A[k + G.nx + 1] * u) * v;
+}
+const yuk = (x, z) => orn(HM, x, z), kiyi = (x, z) => orn(SD, x, z);
+function engel(x, z) { const i = clamp(Math.round((x - G.x0) / G.c), 0, G.nx - 1), j = clamp(Math.round((z - G.z0) / G.c), 0, G.nz - 1); return OBS[j * G.nx + i]; }
+function engelYaz(x, z, r, h) { const a = Math.ceil(r / G.c), ci = Math.round((x - G.x0) / G.c), cj = Math.round((z - G.z0) / G.c); for (let j = cj - a; j <= cj + a; j++) for (let i = ci - a; i <= ci + a; i++) if (i >= 0 && j >= 0 && i < G.nx && j < G.nz && Math.hypot(i - ci, j - cj) * G.c <= r + G.c * .6) { const k = j * G.nx + i; if (h > OBS[k]) OBS[k] = h; } }
+function kiyiYon(x, z) { const e = 14, dx = kiyi(x + e, z) - kiyi(x - e, z), dz = kiyi(x, z + e) - kiyi(x, z - e); return Math.atan2(dz, dx); } // karaya bakan yön
