@@ -53,15 +53,21 @@ function araziKur() {
     et(i => [i, 0], i => i); et(i => [i, n - 1], i => (n - 1) * n + i); et(i => [0, i], i => i * n); et(i => [n - 1, i], i => i * n + n - 1);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.BufferAttribute(ge, 3)); g.setIndex(ix); g.computeBoundingSphere(); return g;
   };
-  const parcalar = [];
+  // Yakında 1'er hücrelik parçalar, uzakta 5 hücrede bir örneklenen kaba parçalar. Kaba parçalar 4 × 4'lük öbekler hâlinde tek seferde de çizilir (çizim çağrısı azalır).
+  const parcalar = [], obek = new Map(), OB = 4;
+  const birles = L => { let nv = 0, ni = 0; for (const g of L) { nv += g.attributes.position.count; ni += g.index.count; } const g = new THREE.BufferGeometry(), ix = new Uint32Array(ni); for (const k of ['position', 'normal', 'aGeo']) { const a = new Float32Array(nv * 3); let o = 0; for (const q of L) { a.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, 3)); } let o = 0, b = 0; for (const q of L) { const A = q.index.array; for (let i = 0; i < A.length; i++) ix[o + i] = A[i] + b; o += A.length; b += q.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); return g; };
   for (let j = 0; j < G.nz - 1; j += C) for (let i = 0; i < G.nx - 1; i += C) {
-    const a = kur(i, j, 1); if (!a) continue; const b = kur(i, j, 5); const ma = katman(new THREE.Mesh(a, mat), 0, 1, 2), mb = katman(new THREE.Mesh(b, mat), 0, 1, 2); grup.add(ma, mb); parcalar.push({ x: G.x0 + (i + C / 2) * G.c, z: G.z0 + (j + C / 2) * G.c, ma, mb });
+    const a = kur(i, j, 1); if (!a) continue; const b = kur(i, j, 5); const ma = katman(new THREE.Mesh(a, mat), 0, 1, 2), mb = katman(new THREE.Mesh(b, mat), 0, 1, 2); grup.add(ma, mb); const q = { x: G.x0 + (i + C / 2) * G.c, z: G.z0 + (j + C / 2) * G.c, ma, mb }; parcalar.push(q);
+    const k = Math.floor(i / C / OB) * 100 + Math.floor(j / C / OB); let o = obek.get(k); if (!o) obek.set(k, o = []); o.push(q);
   }
+  const obekler = [...obek.values()].map(L => { const m = katman(new THREE.Mesh(birles(L.map(q => q.mb.geometry)), mat), 0, 1, 2); grup.add(m); return { L, m }; });
+  // binalar önce çizilir, arazi onların kapattığı pikselleri boşuna hesaplamaz
+  for (const m of grup.children) m.renderOrder = 2;
   // ufka kadar kaba arazi
   { const n = 251, s = 230, p = [], no = [], ge = [], ix = []; const ox = 600, oz = -2400, H = new Float32Array(n * n), D = duzlem(VERI.al('ufukSD'), n, n, 4), EL = duzlem(VERI.al('ufukH'), n, n, 1); const px = i => ox + (i - (n - 1) / 2) * s, ic = (x, z, m) => x > G.x0 + m && x < G.x1 - m && z > G.z0 + m && z < G.z1 - m;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = px(i), z = oz + (j - (n - 1) / 2) * s, q = j * n + i, d = D[q], h = araziYuk(d, EL[q]); H[q] = ic(x, z, 60) ? -60 : h - (ic(x, z, -260) ? 1.5 : 0); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i, I = clamp(i, 1, n - 2), J = clamp(j, 1, n - 2); const a = clamp((H[J * n + I - 1] - H[J * n + I + 1]) / (2 * s), -.5, .5), b = clamp((H[(J - 1) * n + I] - H[(J + 1) * n + I]) / (2 * s), -.5, .5), L = 1 / Math.hypot(a, 1, b); const x = px(i), z = oz + (j - (n - 1) / 2) * s; p.push(x, H[q], z); no.push(a * L, L, b * L); const pk = Math.max(smooth(.5, .62, fbm(x / 900, z / 900, 3)), smooth(-8200, -9800, z) * .9); ge.push(D[q], pk, D[q] > 30 && z > -11000 ? (1 - pk) * .8 : 0); if (i < n - 1 && j < n - 1 && Math.max(H[q], H[q + 1], H[q + n], H[q + n + 1]) > -20) ix.push(q, q + n, q + 1, q + 1, q + n, q + n + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.Float32BufferAttribute(ge, 3)); g.setIndex(ix); const m = katman(new THREE.Mesh(g, mat), 0, 2); m.frustumCulled = false; grup.add(m); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.Float32BufferAttribute(ge, 3)); g.setIndex(ix); const m = katman(new THREE.Mesh(g, mat), 0, 2); m.frustumCulled = false; m.renderOrder = 3; grup.add(m); }
   // rıhtım: kıyı eş yükselti çizgisinden çıkarılan taş set
   { const p = [], no = [], uv = []; const { nx, nz, c, x0, z0 } = G; const gr = (x, z) => { const e = 10, a = kiyi(x + e, z) - kiyi(x - e, z), b = kiyi(x, z + e) - kiyi(x, z - e), L = 1 / (Math.hypot(a, b) || 1); return [a * L, b * L]; };
     const Hh = 2.35, W = 7.5; const quad = (A, B, C2, D2, n, k) => { for (const q of [A, B, C2, B, D2, C2]) { p.push(...q); no.push(...n); uv.push(k); } };
@@ -75,7 +81,7 @@ function araziKur() {
       fragmentShader: GL.fragBas + `in vec3 vN;in float vK;void main(){GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);float b=texture(tNoise,vP.xz/11.).b,c=texture(tNoise,vP.xz/90.).r;vec3 al=mix(vec3(.23,.21,.18),vec3(.34,.31,.27),b)*(.7+.5*c);float isl=vK<.5?smoothstep(1.3,-.3,vP.y):0.;al=mix(al,vec3(.045,.055,.035),isl);
        float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,mix(.85,.35,isl),vec3(.04),.9,sh);vec2 gu=sehirGucu(vP.xz);float s=texture(tNoise,vP.xz/170.).g;r+=al*vec3(1.,.6,.27)*(gu.x*uGece*(.06+.9*s*s*s*s)+gu.y*uGece*1.4);if(uGecis==2.){float d=distance(uCam,vP);r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,d)*.6));}oC=vec4(r,1.);}` })), 0, 2); grup.add(m); }
   SAHNE.add(grup);
-  return { mat, lod(x, z) { for (const q of parcalar) { const d = Math.max(Math.abs(q.x - x), Math.abs(q.z - z)); q.ma.visible = d < 1700; q.mb.visible = !q.ma.visible; } } };
+  return { mat, lod(x, z) { for (const o of obekler) { let y = false; for (const q of o.L) { q.ma.visible = Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) < 1700; if (q.ma.visible) y = true; } o.m.visible = !y; for (const q of o.L) q.mb.visible = y && !q.ma.visible; } } };
 }
 function geoDoku() {
   const N = G.nx * G.nz, d = new Uint16Array(N * 4), h = THREE.DataUtils.toHalfFloat; for (let i = 0; i < N; i++) { d[i * 4] = h(HM[i]); d[i * 4 + 1] = h(clamp(SD[i], -3000, 3000)); d[i * 4 + 2] = h(PM[i]); d[i * 4 + 3] = h(DN[i]); }

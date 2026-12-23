@@ -28,9 +28,11 @@ const KALITE = [
   { ad: 'Yüksek', pr: 1,   msaa: 4, sh: 2048, fft: 256, bulut: .58, bAdim: 96, yans: .50, evMenzil: 1,   agac: 1,   sis: 18, suHalka: 280, suDilim: 400 },
   { ad: 'Ultra',  pr: 1,   msaa: 4, sh: 3072, fft: 256, bulut: .75, bAdim: 128, yans: .75, evMenzil: 1.5, agac: 1,  sis: 26, suHalka: 320, suDilim: 480 },
 ];
+let EKRAN_KARTI = '';
 function kaliteSec() { // ekran kartına bakıp güvenli bir başlangıç seçer; oyun içinde değiştirilebilir
-  try { if (matchMedia('(pointer:coarse)').matches) return 0; const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'), a = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); if (/swiftshader|llvmpipe|basic render|mali|adreno|powervr/i.test(a)) return 0; return /nvidia|geforce|radeon (rx|pro)|apple m\d+ (pro|max|ultra)/i.test(a) ? 2 : 1; } catch (e) { return 1; }
+  try { if (matchMedia('(pointer:coarse)').matches) return 0; const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'), a = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); EKRAN_KARTI = (a.match(/(Apple [^,)(]*|(NVIDIA|GeForce|AMD|Radeon|Intel)[^,(]*)/i)?.[0] || a).replace(/ANGLE Metal Renderer:|Direct3D.*|OpenGL.*/g, '').trim().slice(0, 40); if (/swiftshader|llvmpipe|basic render|mali|adreno|powervr/i.test(a)) return 0; return /nvidia|geforce|radeon (rx|pro)|apple m\d+ (pro|max|ultra)/i.test(a) ? 2 : 1; } catch (e) { return 1; }
 }
 let kaliteNo = kaliteSec();
 try { const k = QS.get('q') ?? localStorage.getItem('zr.bogaz.kalite'); if (k !== null && KALITE[+k]) kaliteNo = +k; } catch (e) {}
 const Q = KALITE[kaliteNo];
+const HAFIF = kaliteNo < 2; // düşük ve orta: bulut iki karede bir, sis daha seyrek, hareket bulanıklığı yok

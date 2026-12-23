@@ -5,9 +5,8 @@ const U = { // bütün malzemelerin paylaştığı değerler
   uTime: { value: 0 }, uGece: { value: 0 }, uGecis: { value: 0 }, uSuKes: { value: 0 },
   uCam: { value: new V3() }, uKeyDir: { value: new V3(0, 1, 0) }, uKeyCol: { value: new V3(1, 1, 1) },
   uSunDir: { value: new V3(0, 1, 0) }, uMoonDir: { value: new V3(0, 1, 0) }, uSunCol: { value: new V3() }, uCloudCol: { value: new V3() }, uCirrusCol: { value: new V3() },
-  uAtesP: { value: new V3(0, -999, 0) }, uAtesC: { value: new V3() },
   uYakin: { value: new V4(0, 0, 0, 1) }, uStil: { value: 0 }, uKatman: { value: 0 }, uTakip: { value: new V4() },
-  uKandil: { value: Array.from({ length: 7 }, () => new V4(0, 0, 0, 0)) }, uGuc: { value: 0 },
+  uGuc: { value: 0 },
   tSky: { value: null }, tAmb: { value: null }, tDome: { value: null }, tNoise: { value: null }, tGeo: { value: null }, tShadow: { value: null },
   uShM: { value: [new M4(), new M4(), new M4()] }, uShTex: { value: new V3(.05, .4, 3) },
   uGeoR: { value: new V4() }, uBulut: { value: new V4(.62, 0, 0, 1) }, uSis: { value: new V4(1 / 9000, 260, 0, 0) },
@@ -42,20 +41,23 @@ uniform sampler2DShadow tShadow; uniform mat4 uShM[3]; uniform vec3 uShTex;
 const vec2 ATL[3]=vec2[3](vec2(0.),vec2(.5,0.),vec2(0.,.5));
 float golgeTap(int i,vec3 c){return texture(tShadow,vec3(c.xy*.5+ATL[i],c.z));}
 float golgeHizli(vec3 P){for(int i=1;i<3;i++){vec3 c=(uShM[i]*vec4(P,1.)).xyz;if(all(lessThan(abs(c.xy-.5),vec2(.49))))return golgeTap(i,c);}return 1.;}
+// Vogel diski: önce dıştaki dört nokta; hepsi aynıysa nokta gölge kenarında değildir, kalan dördü okunmaz
+const vec2 DISK[8]=vec2[8](vec2(-.7378,-.1354),vec2(.6974,-.4445),vec2(-.2342,.8705),vec2(-.4470,-.8590),vec2(.2500,0.),vec2(-.3193,.2925),vec2(.0489,-.5569),vec2(.4024,.5250));
 float golge(vec3 P,vec3 N,vec2 fc){
   float j=ign(fc),sl=1.-sat(dot(N,uKeyDir));
   for(int i=0;i<3;i++){
     vec3 c=(uShM[i]*vec4(P+N*uShTex[i]*(1.+2.2*sl)*1.3,1.)).xyz; float m=max(abs(c.x-.5),abs(c.y-.5));
     if(m<.49-.05*j&&c.z<1.){ c.z-=i==0?.00004:.0001; float s=0.,a=j*6.2831; float r=i==0?2.6:i==1?1.7:1.3;
-      for(int k=0;k<8;k++){float f=sqrt((float(k)+.5)/8.)*r/2048.;float t=a+float(k)*2.39996;s+=golgeTap(i,vec3(c.xy+vec2(cos(t),sin(t))*f,c.z));}
-      return s*.125; }
+      float ca=cos(a)*r/2048.,sa=sin(a)*r/2048.;mat2 M=mat2(ca,sa,-sa,ca);
+      for(int k=0;k<4;k++)s+=golgeTap(i,vec3(c.xy+M*DISK[k],c.z));if(s<.01||s>3.99)return s*.25;
+      for(int k=4;k<8;k++)s+=golgeTap(i,vec3(c.xy+M*DISK[k],c.z));return s*.125; }
   } return 1.;}
 `;
 GL.isik = /* glsl */`
-uniform vec3 uAtesP,uAtesC; uniform vec4 uKandil[7]; uniform float uGuc; uniform sampler2D tGeo; uniform vec4 uGeoR;
+uniform float uGuc; uniform sampler2D tGeo; uniform vec4 uGeoR;
 vec4 geo(vec2 xz){return texture(tGeo,(xz-uGeoR.xy)*uGeoR.zw);}
-// kandiller yandıkça dalga dalga yayılan şehir ışığı: x=güç, y=dalga cephesi
-vec2 sehirGucu(vec2 xz){float g=uGuc,w=0.;for(int i=0;i<7;i++){vec4 k=uKandil[i];if(k.z>0.){float d=distance(xz,k.xy);g=max(g,min(k.w,1.)*smoothstep(k.z,k.z-160.,d));w+=max(k.w-1.,0.)*2.*exp(-abs(d-k.z)/45.);}}return vec2(g,w);}
+// şehir ışığı: x=güç, y=dalga cephesi (kullanılmıyor)
+vec2 sehirGucu(vec2 xz){return vec2(uGuc,0.);}
 float ggx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d);}
 float gv(float nv,float nl,float a){float k=a*.5;return .25/((nv*(1.-k)+k)*(nl*(1.-k)+k));}
 vec3 isikla(vec3 P,vec3 N,vec3 V,vec3 alb,float ro,vec3 F0,float ao,float sh){
@@ -65,7 +67,6 @@ vec3 isikla(vec3 P,vec3 N,vec3 V,vec3 alb,float ro,vec3 F0,float ao,float sh){
   vec3 am=ambient(N)*ao;am=mix(vec3(dot(am,vec3(.3,.5,.2))),am,.52)+uKeyCol*(.030+.022*N.y)*ao; c+=am*alb/PI;
   vec3 R=reflect(-V,N); vec3 Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
   vec3 env=mix(ambient(vec3(0.,-1.,0.))/PI,kubbe(vec3(R.x,abs(R.y),R.z),1.+ro*5.),smoothstep(-.25,.1,R.y)); c+=env*Fe*ao*(1.-ro*.55);
-  vec3 q=uAtesP-P;float d2=dot(q,q);vec3 l=q/sqrt(d2);c+=uAtesC*(alb/PI+F0*.6*pow(sat(dot(N,normalize(l+V))),24.))*sat(dot(N,l)*.8+.2)/(1.+d2);
   return c;}
 `;
 // Görünüm biçemleri. 0 gerçekçi · 1 harita: açık renkli kartografik maket · 2 ışıklı gece: siyah şehir, parlayan yollar
@@ -83,7 +84,7 @@ GL.stilSu = /* glsl */`if(uStil>.5){vec3 is=(uKeyCol*max(uKeyDir.y,.0)+ambient(v
 GL.hepsi = GL.temel + GL.gok + GL.golge + GL.isik;
 // uGecis: 0 ana · 1 gölge · 2 yansıma
 GL.fragBas = GL.hepsi + /* glsl */`uniform float uGecis,uSuKes,uStil,uKatman; layout(location=0) out vec4 oC; in vec3 vP;
-#define GOLGE_CIK if(uGecis==1.){oC=vec4(1.);return;} if(uGecis==2.&&vP.y<-.15)discard;
+#define GOLGE_CIK if(uGecis==1.){oC=vec4(1.);return;}
 `;
 function malzeme(o) {
   const m = new THREE.ShaderMaterial(Object.assign({ glslVersion: THREE.GLSL3 }, o));

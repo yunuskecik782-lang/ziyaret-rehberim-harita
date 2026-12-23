@@ -74,8 +74,8 @@ class Isiklar {
   ekle(a, renk, boy = .35, o = {}) { const b = o.b || a; this.a.push(a[0], a[1], a[2], boy); this.b.push(b[0] - a[0], b[1] - a[1], b[2] - a[2], o.hiz || 0); this.c.push(renk[0], renk[1], renk[2], o.t ?? Math.random()); return this; }
   mesh(o = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(this.a.length / 4 * 3), 3)); g.setAttribute('iA', new THREE.Float32BufferAttribute(this.a, 4)); g.setAttribute('iB', new THREE.Float32BufferAttribute(this.b, 4)); g.setAttribute('iC', new THREE.Float32BufferAttribute(this.c, 4));
-    const m = malzeme({ uniforms: { uPx: Teller.px, uAc: o.ac || { value: 1 } }, vertexShader: GL.temel + `uniform sampler2D tGeo;uniform vec4 uGeoR,uKandil[7];uniform float uGuc,uPx,uTime,uGece,uAc;uniform vec3 uCam;in vec4 iA,iB,iC;out vec4 vC;
-       void main(){float t=fract(iC.w+uTime*iB.w);vec3 p=iA.xyz+iB.xyz*(iB.w!=0.?t:0.);p=(modelMatrix*vec4(p,1.)).xyz;float g=uGuc;for(int i=0;i<7;i++){vec4 k=uKandil[i];if(k.z>0.)g=max(g,min(k.w,1.)*smoothstep(k.z,k.z-160.,distance(p.xz,k.xy)));}
+    const m = malzeme({ uniforms: { uPx: Teller.px, uAc: o.ac || { value: 1 } }, vertexShader: GL.temel + `uniform sampler2D tGeo;uniform vec4 uGeoR;uniform float uGuc,uPx,uTime,uGece,uAc;uniform vec3 uCam;in vec4 iA,iB,iC;out vec4 vC;
+       void main(){float t=fract(iC.w+uTime*iB.w);vec3 p=iA.xyz+iB.xyz*(iB.w!=0.?t:0.);p=(modelMatrix*vec4(p,1.)).xyz;float g=uGuc;
        vec4 v=viewMatrix*vec4(p,1.);float D=max(-v.z,.1),r=iA.w,px=2.*r/(uPx*D),q=max(px,1.9);float e=min(1.,px*px/(q*q)*2.+.10);vC=vec4(iC.rgb*e*uAc*smoothstep(.0,.55,uGece)*g*(iB.w==0.?.85+.15*sin(uTime*7.+iC.w*99.):1.),1.);gl_Position=projectionMatrix*v;gl_PointSize=q;if(vC.r+vC.g+vC.b<.002)gl_Position=vec4(2.,2.,2.,1.);}`,
       fragmentShader: GL.temel + `layout(location=0) out vec4 oC;in vec4 vC;void main(){vec2 q=gl_PointCoord*2.-1.;if(dot(q,q)>1.)discard;oC=vC;}` });
     const s = katman(new THREE.Points(g, m), 0, 2); s.frustumCulled = false; return s;

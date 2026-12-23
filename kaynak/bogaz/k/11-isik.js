@@ -38,9 +38,14 @@ class Isik {
       U.uShM.value[i].copy(this.B).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     } this.ilk = false; U.uGecis.value = 0; U.tShadow.value = this.dt; R.autoClear = ac;
   }
+  // Yansımada suyun altı, yakın kesme düzlemi su yüzeyine yatırılarak atılır (Lengyel, eğik yakın düzlem); gölgelendiricide piksel atmak ekran kartının gizli yüzey elemesini kapatır
+  suKes(y) {
+    const p = this.kp || (this.kp = [new THREE.Object3D(), new V4(), new V4()]), n = new V3(0, 1, 0).transformDirection(y.matrixWorldInverse), o = new V3(0, -.15, 0).applyMatrix4(y.matrixWorldInverse), k = p[1].set(n.x, n.y, n.z, -o.dot(n)), e = y.projectionMatrix.elements, q = p[2];
+    q.set((Math.sign(k.x) + e[8]) / e[0], (Math.sign(k.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); k.multiplyScalar(2 / k.dot(q)); e[2] = k.x; e[6] = k.y; e[10] = k.z + 1; e[14] = k.w;
+  }
   yansit(cam, rt, su) {
     const y = this.yc; y.projectionMatrix.copy(cam.projectionMatrix); y.projectionMatrixInverse.copy(cam.projectionMatrixInverse); const f = new V3(); cam.getWorldDirection(f); const u = new V3(0, 1, 0).applyQuaternion(cam.quaternion);
     y.position.set(cam.position.x, -cam.position.y, cam.position.z); y.up.set(-u.x, u.y, -u.z); y.lookAt(y.position.x + f.x, y.position.y - f.y, y.position.z + f.z); y.updateMatrixWorld();
-    su.uYM.value.copy(this.B).multiply(y.projectionMatrix).multiply(y.matrixWorldInverse); U.uGecis.value = 2; R.setRenderTarget(rt); R.setClearColor(0, 0); R.render(SAHNE, y); U.uGecis.value = 0; su.tYans.value = rt.texture;
+    su.uYM.value.copy(this.B).multiply(y.projectionMatrix).multiply(y.matrixWorldInverse); U.uGecis.value = 2; this.suKes(y); R.setRenderTarget(rt); R.setClearColor(0, 0); R.render(SAHNE, y); U.uGecis.value = 0; su.tYans.value = rt.texture;
   }
 }

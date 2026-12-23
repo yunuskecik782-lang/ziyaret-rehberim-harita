@@ -8,7 +8,7 @@ class Dalga {
   constructor(ok, adet = 72) {
     const N = ok.N, hepsi = [];
     for (let c = 0; c < 2; c++) {
-      const d = ok.h0[c].image.data, dk = TAU / ok.L[c];
+      const d = ok.tayf[c], dk = TAU / ok.L[c];
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const q = (j * N + i) * 4, e = d[q] ** 2 + d[q + 1] ** 2 + d[q + 2] ** 2 + d[q + 3] ** 2; if (e < 1e-9) continue;
         const kx = (i < N / 2 ? i : i - N) * dk, kz = (j < N / 2 ? j : j - N) * dk; hepsi.push([e, kx, kz, Math.sqrt(9.81 * Math.hypot(kx, kz)), d[q], d[q + 1], d[q + 2], d[q + 3]]);

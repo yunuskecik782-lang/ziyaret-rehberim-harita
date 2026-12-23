@@ -111,8 +111,12 @@
     // Boruların rengi gezideki saate ve görünüme uyar: güneşin yüksekliği (derece) ve görünüm (0 gerçekçi, 1 harita, 2 ışıklı gece)
     const saatRengi = (g, s) => (s === 2 ? ["#19C9FF", "#FF4FA8"] : s === 1 ? ["#4AB8FF", "#FFC46B"] : g < -6 ? ["#2F6BFF", "#8A62FF"] : g < 9 ? ["#FF7D45", "#FF5C86"] : g < 24 ? ["#FFB868", "#55B4FF"] : ["#38BDFF", "#52E6CF"]);
     let fr = null, cerceve = null; const t0 = performance.now();
+    // Gezi, karesinin 32 × 20 piksellik özetini verir (alttan üste sıralı); eski sürüm tuvalin kendisini verirdi
+    const oz = document.createElement("canvas"); let oc = null;
+    const ozet = (k) => { if (!k.data) return k; if (!oc) { oz.width = k.width; oz.height = k.height; oc = oz.getContext("2d"); } const m = oc.createImageData(k.width, k.height), sr = k.width * 4; for (let y = 0; y < k.height; y++) m.data.set(k.data.subarray(y * sr, y * sr + sr), (k.height - 1 - y) * sr); oc.putImageData(m, 0, 0); return oz; };
     window.zrSalon = {
-      kare(k, g, s) { isik(k); boya(...saatRengi(g, s)); },
+      surum: 2,
+      kare(k, g, s) { isik(ozet(k)); boya(...saatRengi(g, s)); },
       hazir() { salon.classList.add("acik"); if (document.activeElement === document.body || document.activeElement === cerceve) cerceve.focus({ preventScroll: true }); },
     };
     odadaAc = () => {

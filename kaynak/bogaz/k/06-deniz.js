@@ -17,31 +17,30 @@ class Okyanus {
       } H.push(h);
     }
     const olc = .92 / (4 * Math.sqrt(varT * 2)); // belirgin dalga boyu ≈ .9 m
-    this.h0 = H.map(h => { const d = new Float32Array(N * N * 4); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = (j * N + i), b = ((N - j) % N) * N + (N - i) % N; d[a * 4] = h[a * 2] * olc; d[a * 4 + 1] = h[a * 2 + 1] * olc; d[a * 4 + 2] = h[b * 2] * olc; d[a * 4 + 3] = -h[b * 2 + 1] * olc; } const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; });
-    const ft = () => new THREE.WebGLRenderTarget(N, N, { count: 2, type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+    this.h0 = H.map(h => { const d = new Float32Array(N * N * 4); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = (j * N + i), b = ((N - j) % N) * N + (N - i) % N; d[a * 4] = h[a * 2] * olc; d[a * 4 + 1] = h[a * 2 + 1] * olc; d[a * 4 + 2] = h[b * 2] * olc; d[a * 4 + 3] = -h[b * 2 + 1] * olc; } return d; });
+    { this.tayf = this.h0; const d = new Float32Array(N * N * 12); this.h0.forEach((h, c) => { for (let j = 0; j < N; j++) d.set(h.subarray(j * N * 4, (j + 1) * N * 4), (j * N * 3 + c * N) * 4); }); this.h0 = new THREE.DataTexture(d, N * 3, N, THREE.RGBAFormat, THREE.FloatType); this.h0.needsUpdate = true; }
+    // üç ölçek yan yana tek dokuda durur; FFT geçişleri üçünü birden işler
+    const ft = () => new THREE.WebGLRenderTarget(N * 3, N, { count: 2, type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
     this.a = ft(); this.b = ft();
     const ct = () => new THREE.WebGLRenderTarget(N, N, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, anisotropy: 16, depthBuffer: false });
     this.out = [0, 1, 2].map(() => [ct(), ct()]);
-    this.mT = fsMat(GL.temel + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tH;uniform float uL,uTime,uN;vec2 mi(vec2 a){return vec2(-a.y,a.x);}
-     void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 n=vec2(q);n-=step(uN*.5,n)*uN;vec2 k=n*2.*PI/uL;float K=length(k);if(K<1e-5){o0=o1=vec4(0.);return;}
+    this.mT = fsMat(GL.temel + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tH;uniform vec3 uL;uniform float uTime,uN;vec2 mi(vec2 a){return vec2(-a.y,a.x);}
+     void main(){ivec2 q=ivec2(gl_FragCoord.xy);int c_=q.x/int(uN);vec2 n=vec2(q.x-c_*int(uN),q.y);n-=step(uN*.5,n)*uN;vec2 k=n*2.*PI/uL[c_];float K=length(k);if(K<1e-5){o0=o1=vec4(0.);return;}
      float w=sqrt(9.81*K),c=cos(w*uTime),s=sin(w*uTime);vec4 h0=texelFetch(tH,q,0);vec2 h=vec2(h0.x*c-h0.y*s,h0.x*s+h0.y*c)+vec2(h0.z*c+h0.w*s,-h0.z*s+h0.w*c);
      vec2 ih=mi(h),u=k/K;vec2 Dx=ih*u.x,Dz=ih*u.y,Dy=h,xz=-h*k.x*u.y,yx=ih*k.x,yz=ih*k.y,xx=-h*k.x*u.x,zz=-h*k.y*u.y;
-     o0=vec4(Dx+mi(Dz),Dy+mi(xz));o1=vec4(yx+mi(yz),xx+mi(zz));}`, { tH: { value: null }, uL: { value: 1 }, uN: { value: N } });
+     o0=vec4(Dx+mi(Dz),Dy+mi(xz));o1=vec4(yx+mi(yz),xx+mi(zz));}`, { tH: { value: this.h0 }, uL: { value: new V3(...this.L) }, uN: { value: N } });
     this.mF = fsMat(GL.temel + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tA,tB;uniform float uN,uSub;uniform int uYon;vec4 cm(vec4 a,vec2 w){return vec4(a.x*w.x-a.y*w.y,a.x*w.y+a.y*w.x,a.z*w.x-a.w*w.y,a.z*w.y+a.w*w.x);}
-     void main(){ivec2 q=ivec2(gl_FragCoord.xy);float i=float(uYon==0?q.x:q.y),e=floor(i/uSub)*(uSub*.5)+mod(i,uSub*.5);ivec2 E=uYon==0?ivec2(int(e),q.y):ivec2(q.x,int(e)),O=uYon==0?E+ivec2(int(uN*.5),0):E+ivec2(0,int(uN*.5));
+     void main(){ivec2 q=ivec2(gl_FragCoord.xy);int b_=q.x/int(uN)*int(uN);float i=float(uYon==0?q.x-b_:q.y),e=floor(i/uSub)*(uSub*.5)+mod(i,uSub*.5);ivec2 E=uYon==0?ivec2(int(e)+b_,q.y):ivec2(q.x,int(e)),O=uYon==0?E+ivec2(int(uN*.5),0):E+ivec2(0,int(uN*.5));
      float a=2.*PI*(i/uSub);vec2 w=vec2(cos(a),sin(a));o0=texelFetch(tA,E,0)+cm(texelFetch(tA,O,0),w);o1=texelFetch(tB,E,0)+cm(texelFetch(tB,O,0),w);}`, { tA: { value: null }, tB: { value: null }, uN: { value: N }, uSub: { value: 2 }, uYon: { value: 0 } });
-    this.mO = fsMat(GL.temel + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tA,tB,tP;uniform float uLam,uDt;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 a=texelFetch(tA,q,0),b=texelFetch(tB,q,0);
-     float J=(1.+uLam*b.z)*(1.+uLam*b.w)-uLam*uLam*a.w*a.w;float f=texelFetch(tP,q,0).w;f=max(f*exp(-uDt*.55),sat((.62-J)*2.2));vec2 s=b.xy/max(vec2(1.)+uLam*b.zw,.35);o0=vec4(a.x*uLam,a.z,a.y*uLam,f);o1=vec4(s,s*s);}`, { tA: { value: null }, tB: { value: null }, tP: { value: null }, uLam: { value: 1.15 }, uDt: { value: .016 } });
+    this.mO = fsMat(GL.temel + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D tA,tB,tP;uniform float uLam,uDt;uniform int uKay;void main(){ivec2 q=ivec2(gl_FragCoord.xy),q3=q+ivec2(uKay,0);vec4 a=texelFetch(tA,q3,0),b=texelFetch(tB,q3,0);
+     float J=(1.+uLam*b.z)*(1.+uLam*b.w)-uLam*uLam*a.w*a.w;float f=texelFetch(tP,q,0).w;f=max(f*exp(-uDt*.55),sat((.62-J)*2.2));vec2 s=b.xy/max(vec2(1.)+uLam*b.zw,.35);o0=vec4(a.x*uLam,a.z,a.y*uLam,f);o1=vec4(s,s*s);}`, { tA: { value: null }, tB: { value: null }, tP: { value: null }, uLam: { value: 1.15 }, uDt: { value: .016 }, uKay: { value: 0 } });
     this.tD = [0, 1, 2].map(() => ({ value: null })); this.tS = [0, 1, 2].map(() => ({ value: null }));
   }
   guncelle(dt) {
-    this.flip ^= 1; const N = this.N;
-    for (let c = 0; c < 3; c++) {
-      this.mT.uniforms.tH.value = this.h0[c]; this.mT.uniforms.uL.value = this.L[c]; fsCiz(this.mT, this.a); let s = this.a, d = this.b;
-      for (let y = 0; y < 2; y++) for (let n = 2; n <= N; n *= 2) { const u = this.mF.uniforms; u.tA.value = s.textures[0]; u.tB.value = s.textures[1]; u.uSub.value = n; u.uYon.value = y; fsCiz(this.mF, d);[s, d] = [d, s]; }
-      const u = this.mO.uniforms, O = this.out[c][this.flip]; u.tA.value = s.textures[0]; u.tB.value = s.textures[1]; u.tP.value = this.out[c][this.flip ^ 1].textures[0]; u.uDt.value = dt; fsCiz(this.mO, O);
-      this.tD[c].value = O.textures[0]; this.tS[c].value = O.textures[1];
-    }
+    this.flip ^= 1; const N = this.N; fsCiz(this.mT, this.a); let s = this.a, d = this.b;
+    for (let y = 0; y < 2; y++) for (let n = 2; n <= N; n *= 2) { const u = this.mF.uniforms; u.tA.value = s.textures[0]; u.tB.value = s.textures[1]; u.uSub.value = n; u.uYon.value = y; fsCiz(this.mF, d);[s, d] = [d, s]; }
+    const u = this.mO.uniforms; u.tA.value = s.textures[0]; u.tB.value = s.textures[1]; u.uDt.value = dt;
+    for (let c = 0; c < 3; c++) { const O = this.out[c][this.flip]; u.uKay.value = c * N; u.tP.value = this.out[c][this.flip ^ 1].textures[0]; fsCiz(this.mO, O); this.tD[c].value = O.textures[0]; this.tS[c].value = O.textures[1]; }
   }
 }
 // Martının çevresindeki etkileşimli su: halkalar, dümen suyu, köpük
@@ -89,7 +88,7 @@ function suKur(ok, dl) {
       // etkileşimli halka
       vec2 q=(vQ-uDal.xy)*uDal.z+.5;float dk=0.;if(all(lessThan(abs(q-.5),vec2(.49)))){float e=1./512.;float hx=texture(tDal,q+vec2(e,0.)).r-texture(tDal,q-vec2(e,0.)).r,hz=texture(tDal,q+vec2(0.,e)).r-texture(tDal,q-vec2(0.,e)).r;vec2 ds=vec2(hx,hz)/(2.*300./512.);sl+=clamp(ds,-.7,.7);dk=texture(tDal,q).b;}
       // tekne izleri (Kelvin V + pervane köpüğü)
-      float nT=texture(tNoise,vQ/19.).b;for(int i=0;i<${TEKNE_N};i++){vec4 t=uTekne[i];if(uTekneH[i]<.1)continue;vec2 r=vQ-t.xy;float c=cos(t.z),s=sin(t.z);vec2 l=vec2(r.x*c+r.y*s,-r.x*s+r.y*c);float L=t.w,b=-l.x+L*.42;if(b<0.||b>L*9.||abs(l.y)>b*.42+L*.25)continue;
+      float nT=texture(tNoise,vQ/19.).b;for(int i=0;i<${TEKNE_N};i++){vec4 t=uTekne[i];vec2 r=vQ-t.xy;if(uTekneH[i]<.1||dot(r,r)>t.w*t.w*90.)continue;float c=cos(t.z),s=sin(t.z);vec2 l=vec2(r.x*c+r.y*s,-r.x*s+r.y*c);float L=t.w,b=-l.x+L*.42;if(b<0.||b>L*9.||abs(l.y)>b*.42+L*.25)continue;
         float z=b/(L*9.),n=nT;float ic=exp(-pow(abs(l.y)/(L*.10+b*.035),2.))*exp(-z*3.)*smoothstep(0.,L*.2,b);float arm=exp(-pow((abs(l.y)-b*.30-L*.06)/(L*.05+b*.03),2.))*exp(-z*3.6);
         dk+=uTekneH[i]*(ic*(.55+n*.8)+arm*(.25+n*.7));sl+=uTekneH[i]*arm*.35*sign(l.y)*vec2(-s,c)*sin(b*.5)*(1.-z);sl*=1.-.55*ic;}
       vec3 N=normalize(vec3(-sl.x,1.,-sl.y));float nv=max(dot(N,V),.02);if(dot(N,V)<0.02)N=normalize(N+V*(.02-dot(N,V)));
@@ -97,18 +96,17 @@ function suKur(ok, dl) {
       float sh=golge(vP,vec3(0.,1.,0.),gl_FragCoord.xy)*bulutGolge(vP);
       // yansıma: düzlemsel şehir + gökyüzü kubbesi, dalga eğimine göre dikey çizgiler hâlinde
       vec2 vh=normalize(V.xz+1e-5);float D=clamp(dist*.5,14.,700.);vec3 rf=vec3(0.);float jt=ign(gl_FragCoord.xy)-.5;
-      for(int i=0;i<7;i++){float o=(float(i)-3.+jt)/3.;vec3 n=normalize(N+vec3(vh.x,0.,vh.y)*sg*o*1.5);vec3 r=reflect(-V,n);r.y=abs(r.y)+.004;r=normalize(r);float w=exp(-o*o*1.4);vec4 y=yansi(vP,r,D);vec3 g=kubbe(r,1.5+sg*9.);rf+=w*(y.rgb+g*(1.-y.a));}rf/=3.79;
+      int nR=dist>900.?${HAFIF ? 3 : 5}:${HAFIF ? 5 : 7};float wR=0.;for(int i=0;i<nR;i++){float o=(float(i)+.5+jt)*2./float(nR)-1.;vec3 n=normalize(N+vec3(vh.x,0.,vh.y)*sg*o*1.5);vec3 r=reflect(-V,n);r.y=abs(r.y)+.004;r=normalize(r);float w=exp(-o*o*1.4);vec4 y=yansi(vP,r,D);rf+=w*y.rgb;if(y.a<.99)rf+=w*(1.-y.a)*kubbe(r,1.5+sg*9.);wR+=w;}rf/=wR;
       // suyun kendi rengi
       vec3 am=ambient(vec3(0.,1.,0.));vec3 derin=vec3(.0035,.026,.034),sig=vec3(.028,.125,.115);float sg2=exp(-dep*.28);vec3 wc=mix(derin,sig,sg2*.8+.12*smoothstep(-160.,0.,sd));
       vec3 up=(am+uKeyCol*max(uKeyDir.y,0.05)*sh)*wc;float tepe=sat(vP.y*.9+.15);up+=uKeyCol*sh*vec3(.012,.085,.07)*pow(sat(dot(V,-uKeyDir)*.5+.5),6.)*tepe*(.35+sat(dot(-uKeyDir.xz,sl)*2.))*sk;
       vec3 c=mix(up,rf,F);
       // güneş/ay yolu: eğim varyansından Cox–Munk
       {vec3 H=normalize(V+uKeyDir);vec2 z=-H.xz/H.y-sl;vec2 v2=va+.0009;float P=exp(-.5*(z.x*z.x/v2.x+z.y*z.y/v2.y))/(2.*PI*sqrt(v2.x*v2.y));float f=.02+.98*pow(1.-sat(dot(V,H)),5.);float hy=H.y*H.y;c+=uKeyCol*sh*min(f*P/(4.*nv*hy*hy),60.)*smoothstep(-.01,.03,uKeyDir.y);}
-      {vec3 l=uAtesP-vP;float d2=dot(l,l);l/=sqrt(d2);vec3 H=normalize(V+l);c+=uAtesC*(wc*vec3(1.6,.62,.55)+pow(sat(dot(N,H)),90.)*3.)/(1.+d2);}
       // köpük
       float n1=texture(tNoise,vQ/9.+uTime*.012).b,n2=texture(tNoise,vQ/31.-uTime*.006).g;float kiyiK=smoothstep(-9.+n2*6.,-1.,sd)*(.45+.55*sin(sd*.75+uTime*1.1+n2*7.))*.8;
       float fo=kf+dk+max(kiyiK,0.);fo=sat(fo);float m=smoothstep(1.-fo,1.35-fo*.6,n1*.62+n2*.55)*smoothstep(0.,.08,fo);m=mix(m,fo*.6,smoothstep(150.,900.,dist));
-      vec3 kc=vec3(.80,.86,.88)*(am*.9+uKeyCol*sh*max(uKeyDir.y,.12))/PI;kc+=uAtesC*.25/(1.+dot(uAtesP-vP,uAtesP-vP));c=mix(c,kc,m*.88);
+      vec3 kc=vec3(.80,.86,.88)*(am*.9+uKeyCol*sh*max(uKeyDir.y,.12))/PI;c=mix(c,kc,m*.88);
       STIL_SU oC=vec4(min(c,vec3(90.)),1.);}`.replace('STIL_SU', GL.stilSu)
   });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.layers.set(0); return mesh;

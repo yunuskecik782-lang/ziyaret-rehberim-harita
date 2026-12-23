@@ -33,24 +33,27 @@ vec4 yuruyus(vec3 ro,vec3 rd,float tm,float j,int adim,float mz){
 `;
 class Bulutlar {
   constructor(tVol) {
-    this.tVol = { value: tVol }; const K = this.K = { tVol: this.tVol, tDepth: { value: null }, uInvP: { value: new M4() }, uCamW: { value: new M4() }, uPVP: { value: new M4() }, uNF: { value: new V2() }, tGec: { value: null }, uKar: { value: 0 }, uSifir: { value: 1 }, uRes: { value: new V2() } };
+    this.sira = 0; this.tVol = { value: tVol }; const K = this.K = { tVol: this.tVol, tDepth: { value: null }, uInvP: { value: new M4() }, uCamW: { value: new M4() }, uPVP: { value: new M4() }, uNF: { value: new V2() }, tGec: { value: null }, uKar: { value: 0 }, uSifir: { value: 1 }, uAtla: { value: 0 }, uRes: { value: new V2() } };
     this.mat = fsMat(GL_BUL + `in vec2 vUv;out vec4 o;uniform sampler2D tDepth;uniform mat4 uInvP,uCamW;uniform vec2 uNF;uniform float uKar;
      void main(){vec4 v=uInvP*vec4(vUv*2.-1.,1.,1.);vec3 vd=normalize(v.xyz/v.w);vec3 rd=normalize(mat3(uCamW)*vd);float z=texture(tDepth,vUv).r;float tm=1e9;if(z<1.){float vz=uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));tm=vz/-vd.z;if(tm<260.)tm=1e9;}
      float j=fract(ign(gl_FragCoord.xy)+uKar*.61803);o=yuruyus(uCam,rd,tm,j,${Q.bAdim},19000.);}`, K);
-    this.tem = fsMat(GL_BUL + `in vec2 vUv;out vec4 o;uniform sampler2D tDepth,tGec;uniform mat4 uInvP,uCamW,uPVP;uniform float uSifir;uniform vec2 uRes;
+    this.tem = fsMat(GL_BUL + `in vec2 vUv;out vec4 o;uniform sampler2D tDepth,tGec;uniform mat4 uInvP,uCamW,uPVP;uniform float uSifir,uAtla;uniform vec2 uRes;
      vec4 kesk(sampler2D t,vec2 u,vec2 R){vec2 p=u*R,c=floor(p-.5)+.5,f=p-c,f2=f*f,f3=f2*f;vec2 a=-.5*f3+f2-.5*f,b=1.5*f3-2.5*f2+1.,d=-1.5*f3+2.*f2+.5*f,e=.5*f3-.5*f2,m=b+d;vec2 q0=(c-1.)/R,q1=(c+d/m)/R,q2=(c+2.)/R;vec4 s=texture(t,vec2(q1.x,q0.y))*(m.x*a.y)+texture(t,vec2(q0.x,q1.y))*(a.x*m.y)+texture(t,q1)*(m.x*m.y)+texture(t,vec2(q2.x,q1.y))*(e.x*m.y)+texture(t,vec2(q1.x,q2.y))*(m.x*e.y);float w=m.x*a.y+a.x*m.y+m.x*m.y+e.x*m.y+m.x*e.y;return max(s/w,0.);}
      void main(){vec4 c=texture(tDepth,vUv);if(uSifir>.5){o=c;return;}vec4 a=c,b=c,m1=c,m2=c*c;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;vec4 s=texture(tDepth,vUv+vec2(x,y)/uRes);m1+=s;m2+=s*s;}m1/=9.;m2/=9.;vec4 sd=sqrt(max(m2-m1*m1,0.));a=m1-sd*1.6;b=m1+sd*1.6;
      vec4 v=uInvP*vec4(vUv*2.-1.,1.,1.);vec3 rd=normalize(mat3(uCamW)*(v.xyz/v.w));float t=5000.;if(uCam.y<Y0)t=(Y0+150.-uCam.y)/max(rd.y,.03);else if(uCam.y>Y1)t=(uCam.y-Y1+150.)/max(-rd.y,.03);else t=900.;t=clamp(t,200.,12000.);
-     vec4 q=uPVP*vec4(uCam+rd*t,1.);vec2 u=q.xy/q.w*.5+.5;if(q.w<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){o=m1;return;}vec4 h=clamp(kesk(tGec,u,uRes),a,b);o=mix(h,c,.09);}`, K);
+     vec4 q=uPVP*vec4(uCam+rd*t,1.);vec2 u=q.xy/q.w*.5+.5;if(q.w<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){o=m1;return;}vec4 h=kesk(tGec,u,uRes);if(uAtla>.5){o=vec4(h.rgb,min(h.a,1.));return;}o=mix(clamp(h,a,b),c,${HAFIF ? '.14' : '.09'});}`, K);
     // su ve pul yansımaları için gökyüzü kubbesi
     this.kub = hedef(768, 192, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping }); U.tDome.value = this.kub.texture; this.dilim = 0;
     this.kubM = fsMat(GL_BUL + GL_CIRRUS + `in vec2 vUv;out vec4 o;void main(){float az=(vUv.x-.5)*2.*PI,el=vUv.y*vUv.y*PI*.5;vec3 d=vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));vec3 c=gokRenk(d);c=sirrus(c,d);vec4 b=yuruyus(vec3(uCam.x,min(uCam.y,500.),uCam.z),d,1e9,.5,48,15000.);o=vec4(c*b.a+b.rgb,1.);}`, { tVol: this.tVol });
   }
-  boyut(w, h) { const W = Math.max(64, Math.round(w * Q.bulut)), H = Math.max(36, Math.round(h * Q.bulut)); for (const k of ['ham', 'g0', 'g1']) { this[k]?.dispose(); this[k] = hedef(W, H); } this.K.uRes.value.set(W, H); this.K.uSifir.value = 1; }
+  boyut(w, h) { // çözünürlük değişince biriken bulut görüntüsü yeni boya taşınır, gökyüzü kumlanmaz
+    const W = Math.max(64, Math.round(w * Q.bulut)), H = Math.max(36, Math.round(h * Q.bulut)), e = this.g0; if (e && e.width === W && e.height === H) return; this.ham?.dispose(); this.g1?.dispose(); for (const k of ['ham', 'g0', 'g1']) this[k] = hedef(W, H); this.K.uRes.value.set(W, H);
+    if (e && !this.K.uSifir.value) { this.kopM ||= fsMat(GL.temel + `in vec2 vUv;out vec4 o;uniform sampler2D tMain;void main(){o=texture(tMain,vUv);}`, { tMain: { value: null } }); this.kopM.uniforms.tMain.value = e.texture; fsCiz(this.kopM, this.g0); fsCiz(this.kopM, this.ham); } else this.K.uSifir.value = 1; e?.dispose();
+  }
   kubbe(hepsi) {
     const n = hepsi ? 1 : 8, w = 768 / n; this.kub.scissorTest = !hepsi; this.kub.scissor.set(this.dilim * w, 0, w, 192); this.kub.texture.generateMipmaps = hepsi || this.dilim === n - 1 || this.dilim === 3;
     fsCiz(this.kubM, this.kub); this.dilim = (this.dilim + 1) % n; }
   guncelle(depth, cam, pvp, kare) {
     const u = this.K; u.uKar.value = kare % 64; u.uInvP.value.copy(cam.projectionMatrixInverse); u.uCamW.value.copy(cam.matrixWorld); u.uNF.value.set(cam.near, cam.far); u.uPVP.value.copy(pvp);
-    u.tDepth.value = depth; fsCiz(this.mat, this.ham); u.tDepth.value = this.ham.texture; u.tGec.value = this.g0.texture; fsCiz(this.tem, this.g1);[this.g0, this.g1] = [this.g1, this.g0]; u.uSifir.value = 0; }
+    const atla = HAFIF && this.sira++ & 1 && !u.uSifir.value; u.uAtla.value = atla ? 1 : 0; u.tDepth.value = depth; if (!atla) fsCiz(this.mat, this.ham); u.tDepth.value = this.ham.texture; u.tGec.value = this.g0.texture; fsCiz(this.tem, this.g1);[this.g0, this.g1] = [this.g1, this.g0]; u.uSifir.value = 0; }
 }
