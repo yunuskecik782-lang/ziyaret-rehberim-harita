@@ -8,20 +8,23 @@ class KopruYolu {
     const P = [N[0]]; for (let i = 1; i < N.length - 1; i++) { const a = N[i - 1], b = N[i], c = N[i + 1], u = Math.hypot(a[0] - b[0], a[1] - b[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(22, u * .45, v * .45), p = [b[0] + (a[0] - b[0]) / u * r, b[1] + (a[1] - b[1]) / u * r], q = [b[0] + (c[0] - b[0]) / v * r, b[1] + (c[1] - b[1]) / v * r]; for (let j = 0; j <= 4; j++) { const t = j / 4; P.push([0, 1].map(k => p[k] * (1 - t) ** 2 + 2 * b[k] * t * (1 - t) + q[k] * t * t)); } } P.push(N.at(-1));
     this.w = w; this.kal = kal; let L = 0; const S = P.map((p, i) => L += i ? Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0); this.L = L; const n = this.n = Math.ceil(L / 7), A = this.A = []; this.adim = L / n; let j = 0;
     for (let i = 0; i <= n; i++) { const d = L * i / n; while (j < P.length - 2 && S[j + 1] < d) j++; const t = (d - S[j]) / (S[j + 1] - S[j]); A.push({ d, x: lerp(P[j][0], P[j + 1][0], t), z: lerp(P[j][1], P[j + 1][1], t) }); }
-    A.forEach((q, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); q.ux = (b.x - a.x) / l; q.uz = (b.z - a.z) / l; q.k = kiyi(q.x, q.z); q.zm = -99; for (let s = -2; s <= 2; s++) { const x = q.x - q.uz * s * w / 4, z = q.z + q.ux * s * w / 4; q.zm = Math.max(q.zm, kiyi(x, z) < 0 ? -2 : yuk(x, z)); } });
-    const kn = K.map(([d, y]) => [d < 0 ? L + d : d, y ?? this.oku(d < 0 ? L + d : d).zm + .4]); A.forEach(q => { let i = 0; while (i < kn.length - 2 && kn[i + 1][0] < q.d) i++; q.y = lerp(kn[i][1], kn[i + 1][1], sat((q.d - kn[i][0]) / (kn[i + 1][0] - kn[i][0]))); });
-    for (let g = 0; g < 26; g++) { const Y = A.map(q => q.y); A.forEach((q, i) => { q.y = Math.max(i && i < n ? (Y[i - 1] + 2 * Y[i] + Y[i + 1]) / 4 : Y[i], q.zm + .4); }); }
+    A.forEach((q, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(n, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); q.ux = (b.x - a.x) / l; q.uz = (b.z - a.z) / l; q.k = kiyi(q.x, q.z); q.Z = [-2, -1, 0, 1, 2].map(s => { const x = q.x - q.uz * s * w / 4, z = q.z + q.ux * s * w / 4; return kiyi(x, z) < 0 ? -2 : yuk(x, z); }); q.e = 0; });
+    // uçta yolun yana eğimine uyar: tabliye zemine basamaksız iner (e: eninde birim başına yükselme)
+    for (const [ac, u] of [[K[0][1] === null, d => d], [K.at(-1)[1] === null, d => L - d]]) if (ac) for (const q of A) { const t = 1 - smooth(8, Math.min(150, L * .3), u(q.d)); if (t > 0) q.e += t * clamp((2 * q.Z[4] + q.Z[3] - q.Z[1] - 2 * q.Z[0]) / (2.5 * w), -.5, .5); }
+    for (let g = 0; g < 4; g++) { const E = A.map(q => q.e); A.forEach((q, i) => { if (i && i < n) q.e = (E[i - 1] + 2 * E[i] + E[i + 1]) / 4; }); } for (const q of A) q.zm = Math.max(...q.Z.map((z, i) => z - q.e * (i - 2) * w / 4));
+    const kn = K.map(([d, y]) => [d < 0 ? L + d : d, y ?? this.oku(d < 0 ? L + d : d).zm + .1]); A.forEach(q => { let i = 0; while (i < kn.length - 2 && kn[i + 1][0] < q.d) i++; q.y = lerp(kn[i][1], kn[i + 1][1], sat((q.d - kn[i][0]) / (kn[i + 1][0] - kn[i][0]))); });
+    for (let g = 0; g < 26; g++) { const Y = A.map(q => q.y); A.forEach((q, i) => { q.y = Math.max(i && i < n ? (Y[i - 1] + 2 * Y[i] + Y[i + 1]) / 4 : Y[i], q.zm + .1 + .3 * smooth(0, 24, Math.min(q.d, L - q.d))); }); }
     let a = 1e9, b = -1e9, c = 1e9, e = -1e9; for (const q of A) { a = Math.min(a, q.x); b = Math.max(b, q.x); c = Math.min(c, q.z); e = Math.max(e, q.z); } this.kut = [a - w, b + w, c - w, e + w];
   }
-  oku(d) { const n = this.A.length - 1, f = clamp(d / this.adim, 0, n), i = Math.min(f | 0, n - 1), t = f - i, a = this.A[i], b = this.A[i + 1], o = { d }; for (const k of ['x', 'z', 'y', 'ux', 'uz', 'k', 'zm']) o[k] = lerp(a[k], b[k], t); return o; }
-  nokta(d, s, h = 0) { const q = this.oku(d); return [q.x - q.uz * s, q.y + h, q.z + q.ux * s]; }
+  oku(d) { const n = this.A.length - 1, f = clamp(d / this.adim, 0, n), i = Math.min(f | 0, n - 1), t = f - i, a = this.A[i], b = this.A[i + 1], o = { d }; for (const k of ['x', 'z', 'y', 'ux', 'uz', 'k', 'zm', 'e']) o[k] = lerp(a[k], b[k], t); return o; }
+  nokta(d, s, h = 0) { const q = this.oku(d); return [q.x - q.uz * s, q.y + q.e * s + h, q.z + q.ux * s]; }
   aci(d) { const q = this.oku(d); return Math.atan2(-q.uz, q.ux); }
   // en yakın yer: d boyuna, s enine; köprünün dışındaysa null
-  bul(x, z, pay = 0) { const k = this.kut; if (x < k[0] - pay || x > k[1] + pay || z < k[2] - pay || z > k[3] + pay) return null; let e = 1e9, m = 0; for (let i = 0; i <= this.n; i++) { const q = this.A[i], u = (q.x - x) ** 2 + (q.z - z) ** 2; if (u < e) { e = u; m = i; } } const q = this.A[m], dx = x - q.x, dz = z - q.z, u = dx * q.ux + dz * q.uz, s = -dx * q.uz + dz * q.ux; if (Math.abs(s) > this.w / 2 + pay || Math.abs(u) > this.adim * 1.5) return null; const r = this.oku(q.d + u); r.s = s; return r; }
+  bul(x, z, pay = 0) { const k = this.kut; if (x < k[0] - pay || x > k[1] + pay || z < k[2] - pay || z > k[3] + pay) return null; let e = 1e9, m = 0; for (let i = 0; i <= this.n; i++) { const q = this.A[i], u = (q.x - x) ** 2 + (q.z - z) ** 2; if (u < e) { e = u; m = i; } } const q = this.A[m], dx = x - q.x, dz = z - q.z, u = dx * q.ux + dz * q.uz, s = -dx * q.uz + dz * q.ux; if (Math.abs(s) > this.w / 2 + pay || Math.abs(u) > this.adim * 1.5) return null; const r = this.oku(q.d + u); r.s = s; r.y += r.e * s; r.zm += r.e * s; return r; }
 }
 // Tabliye: kesit boyunca uzanan şeritler
 function tabliye(B, y, o) {
-  const A = y.A, w = y.w, k = y.kal, kd = o.kaldirim || 0, r = o.renk, uc = (q, s, h) => [q.x - q.uz * s, q.y + h, q.z + q.ux * s], v1 = new V3(), v2 = new V3();
+  const A = y.A, w = y.w, k = y.kal, kd = o.kaldirim || 0, r = o.renk, uc = (q, s, h) => [q.x - q.uz * s, q.y + q.e * s + h, q.z + q.ux * s], v1 = new V3(), v2 = new V3();
   const serit = (a, b, s0, h0, s1, h1, renk, m, uv) => { const p = uc(a, s0, h0), q = uc(b, s0, h0), t = uc(b, s1, h1), u = uc(a, s1, h1), N = v1.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]).cross(v2.set(u[0] - p[0], u[1] - p[1], u[2] - p[2])).normalize().toArray(), g = Math.hypot(s1 - s0, h1 - h0); if (uv) { B.tri(p, q, t, N, N, N, renk, m, [s0, a.d], [s0, b.d], [s1, b.d]); B.tri(p, t, u, N, N, N, renk, m, [s0, a.d], [s1, b.d], [s1, a.d]); } else { B.tri(p, q, t, N, N, N, renk, m, [a.d, 0], [b.d, 0], [b.d, g]); B.tri(p, t, u, N, N, N, renk, m, [a.d, 0], [b.d, g], [a.d, g]); } };
   const h = w / 2, i0 = h - kd, TS = [.44, .42, .39], KL = [.50, .49, .47]; B.f = 0;
   for (let i = 0; i < y.n; i++) {
@@ -82,6 +85,7 @@ function kopruleriKur(B, T, L, rn) {
   const orta = (k, d) => { const q = k.y.oku(d); return { x: q.x, y: 0, z: q.z }; }; YER.kopru1 = orta(kB, 768); YER.kopru2 = orta(kF, 631);
 }
 // Yol boyası: tabliyenin altında kalan zemine yol çizilmez
+const kopruUstu = (x, z) => KOPRULER.some(k => k.y.bul(x, z, 2));
 const kopruAlti = (x, z) => KOPRULER.some(k => { const q = k.y.bul(x, z, 6); return q && q.y - q.zm > 2.5; });
 // Araç akışı için tabliye parçaları: 10b-yakin karelerine eklenir
 function kopruSeritleri(T) { const M = new Map(); KOPRULER.forEach((k, i) => { if (!k.serit.length) return; const y = k.y, n = Math.ceil(y.L / 24); for (let j = 0; j < n; j++) { const a = y.oku(y.L * j / n), b = y.oku(y.L * (j + 1) / n), kk = Math.floor(((a.x + b.x) / 2 - G.x0) / T) * 100 + Math.floor(((a.z + b.z) / 2 - G.z0) / T); let l = M.get(kk); if (!l) M.set(kk, l = []); l.push({ a, b, L: y.L, k, id: 9000 + i }); } }); return M; }

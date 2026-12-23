@@ -29,11 +29,11 @@ const tarihYakin = () => { const q = GALATA.q; return O.durum === 'uc' && !O.dur
 
 function tarihAc(i = 0) {
   if (O.durum !== 'uc' || O.tarih || O.olc) return; if (O.dur) duraklat(false); if (O.foto) fotoKapat(); O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); O.tarihGor = 1; O.tarihIste = 0; O.son.forEach(clearTimeout); O.son = []; document.body.classList.add('ysol'); kartKapat(); if (document.body.classList.contains('hrt')) haritaKapat(); birak(); clearTimeout(O.ayT); $('altyazi').classList.remove('gor');
-  const q = GALATA.q, c = KAM.position, uz = Math.hypot(c.x - q.x, c.z - q.z), yk = uz < 900; O.tarih = { i: 9, m: kuleAl(9), t: 0, faz: 0, bek: yk ? 2.2 : 1, sonra: null, oynat: true, kal: 0, aci: yk ? Math.atan2(c.x - q.x, c.z - q.z) : 2.5, eg: .26, uz: 1, uzh: 1, el: -9, gp: yk ? c.clone() : null, gq: KAM.quaternion.clone(), gec: 0, saat: O.saat, akan: O.akan, ucus: null };
+  const q = GALATA.q, c = KAM.position, uz = Math.hypot(c.x - q.x, c.z - q.z), yk = uz < 900; O.tarih = { i: 9, m: kuleAl(9), t: 0, faz: 0, bek: yk ? 2.2 : 1, sonra: null, oynat: true, kal: 0, aci: yk ? Math.atan2(c.x - q.x, c.z - q.z) : 2.5, eg: .26, uz: 1, uzh: 1, el: -9, gp: yk ? c.clone() : null, gq: KAM.quaternion.clone(), gec: 0, saat: O.saat, akan: O.akan, ucus: null, kis: AYAR.kis }; uzakSec(Math.min(3, AYAR.kis + 1)); // pus uzağı zaten örter, ayrıntı bir basamak azalır
   O.akan = false; if (!yk) { O.kara = 1; O.kesme = true; } for (const k in TUS) TUS[k] = false; stilUygula(0); O.saatH = (O.saatH + 24) % 24; document.body.classList.add('tarih'); document.body.classList.remove('sakin'); O.sakin = false; O.gor.yGalata = 1; O.gor['yGalata Kulesi'] = 1; tarihSec(i, true); setTimeout(() => $('tX').focus({ preventScroll: true }), 60);
 }
 function tarihKapat(sessiz) {
-  const T = O.tarih; if (!T) return; hezarfenBitir(); O.tarih = null; O.saat = T.saat; O.akan = T.akan; document.body.classList.remove('tarih', 'suz', 'indi'); for (const m of [...GALATA.D, GALATA.yk]) if (m) m.visible = false; if (GALATA.yk) GALATA.yk.kes.value.set(-999, 9999); GALATA.D.forEach(m => { SAHNE.remove(m); m.geometry.dispose(); m.material.dispose(); }); GALATA.D = []; stilUygula(O.stil); document.activeElement?.blur();
+  const T = O.tarih; if (!T) return; hezarfenBitir(); O.tarih = null; uzakSec(Math.max(T.kis, AYAR.kis - 1)); O.saat = T.saat; O.akan = T.akan; document.body.classList.remove('tarih', 'suz', 'indi'); for (const m of [...GALATA.D, GALATA.yk]) if (m) m.visible = false; if (GALATA.yk) GALATA.yk.kes.value.set(-999, 9999); GALATA.D.forEach(m => { SAHNE.remove(m); m.geometry.dispose(); m.material.dispose(); }); GALATA.D = []; stilUygula(O.stil); document.activeElement?.blur();
   if (sessiz) return; const k = O.kam, uzak = KAM.position.distanceTo(D.harita ? D.odak : D.p) > 900; if (uzak) { O.kara = 1; k.gec = 1; } else { k.gp = KAM.position.clone(); k.gq = KAM.quaternion.clone(); k.gec = 0; } k.yaw = D.yaw; k.bq = null; O.kesme = true; O.dkn = O.t; O.yb = O.t + 6; FARE.x = FARE.y = FARE.et = 0; for (const q in TUS) TUS[q] = false; saatYaz(); kilitle();
 }
 // Döneme geç. kendi: anlatı kendiliğinden ilerliyor
@@ -54,7 +54,7 @@ function tarihKule(dt) {
 }
 // adim() yerine: gezi durur, şehir yaşamayı sürdürür
 function tarihAdim(dt) {
-  const T = O.tarih, q = GALATA.q; GALATA.uz.visible = false; tarihKule(dt); T.sars = Math.max(0, (T.sars || 0) - dt * .45);
+  const T = O.tarih, q = GALATA.q; GALATA.uz.visible = false; ISIK.menzil(T.ucus ? 58 : 80, 430); tarihKule(dt); T.sars = Math.max(0, (T.sars || 0) - dt * .45);
   if (T.ucus) hezarfenAdim(dt); else { T.uz = damp(T.uz, T.uzh, 7, dt); if (O.t - T.el > 2) T.aci += dt * .055 * (AZ < 1 ? 0 : 1); if (T.oynat && T.faz === 0 && T.sonra === null && T.bek <= 0) { T.kal += dt; $('tC').style.transform = `scaleX(${sat(T.kal / T.sure).toFixed(3)})`; if (T.kal > T.sure) { if (T.i < TARIH.length - 1) tarihSec(T.i + 1, true); else tarihOynat(false); } } }
   const a = O.t * .22; if (!T.ucus) MARTI.adim(dt, otopilot(MARTI, new V3(q.x + Math.cos(a + .5) * 72, kuleY(52) + 9 * Math.sin(O.t * .3), q.z + Math.sin(a + .5) * 72), { hiz: 26 }));
   CN.guncelle(dt, MARTI, SU.material.uniforms); CN.duduk = null; CN.yunusGeldi = false; PRC.guncelle(dt); zamanAdim(dt); U.uSis.value.x *= T.ucus ? 1.4 : 3.2; const F = SON.F; F.uHiz.value = F.uRuz.value = F.uIslak.value = 0; ruzgarAdim(dt, false); O.kara = damp(O.kara ?? 0, 0, 1.9, dt); kamera(dt); F.uKara.value = O.kara < .004 ? 0 : O.kara;
