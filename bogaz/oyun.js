@@ -4378,7 +4378,7 @@ void main() {
 //  Tarayıcı eski /bogaz/ sayfasını 10 dakika saklar; yeni yayından hemen sonra eski sayfa yeni kodla buluşabilir.
 //  Uymuyorsa saklanan kopyalar atılır ve sayfa yeni bir adresle (?t=) açılır. Damgayı yap.py koyar.
 // ─────────────────────────────────────────────────────────────
-const SURUM = '4d7de8c5';
+const SURUM = 'cb30b470';
 if (window.SEYIR_SURUM !== SURUM) {
   const a = new URL(location.href), n = +a.searchParams.get('t') || 0, y = document.getElementById('yukT'), kod = document.currentScript?.src;
   if (n < 6) {
