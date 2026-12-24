@@ -1,6 +1,6 @@
 # Şehir verisi nasıl üretilir
 
-Betikler boş bir klasörde, bu sırayla çalışır; çıktı `istanbul2.bin` dosyasıdır ve `/bogaz/istanbul.bin` olarak konur.
+Betikler boş bir klasörde, bu sırayla çalışır; çıktı `/bogaz/istanbul.bin` ve `/bogaz/kuzey.bin` dosyalarıdır.
 
 1. `indir.py`: OpenFreeMap karoları (`v/`) ve Terrain Tiles yükseklik karoları (`e/`).
 2. `ovara.py TEMA TUR CIKTI`: Overture Maps parquet dosyalarından İstanbul satırları (`ov_bina`, `ov_kullanim`, `ov_arazi`, `ov_altyapi`, `ov_ortu`, `ov_yol`, `ov_yer`).
@@ -12,6 +12,7 @@ Betikler boş bir klasörde, bu sırayla çalışır; çıktı `istanbul2.bin` d
    - `fatih_bina.parquet`: `KUTU=28.915,40.985,28.992,41.045 python3 ovara.py buildings building fatih_bina.parquet` (bina adlarıyla),
    - `fatih.wkb`: Overture ilçe sınırlarından (`divisions/division_area`) Fatih.
    Çıktısı `fatih.json` (yapılar) ve `fatih_atla.json` (genel şehirden çıkarılan binalar).
-8. `p_yol.py`, `paket.py`: yollar, alanlar, vapur hatları, `fatih.json` ve tek dosyada paketleme.
+8. `p_yol.py`, `paket.py`: yollar, alanlar, vapur hatları, `fatih.json` ve tek dosyada paketleme (`istanbul2.bin`).
+9. `bolge.py istanbul2.bin KLASOR`: paketi ikiye böler. `istanbul.bin` bütün zemini, yolları, güney ve orta bölgenin binalarını taşır; `kuzey.bin` Boğaz'ın kuzeyindeki binaları ve ağaçları taşır, gezi açıldıktan sonra iner. Sınır z = -2700, 600 birimlik karelerin kenarındadır.
 
 Kaynaklar ve lisanslar: OpenStreetMap ve Overture Maps Foundation (ODbL), Meta ve World Resources Institute Canopy Height Map v2 (CC BY 4.0), Terrain Tiles, OpenFreeMap.
