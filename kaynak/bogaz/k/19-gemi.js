@@ -106,6 +106,6 @@ const DURAK = [
   { ad: 'Karaköy', lat: 41.0234, lon: 28.9815, d: 48, soz: 'Karaköy', alt: 'Tepede Galata Kulesi, 1348. Üçüncü fener yandı.' },
   { ad: 'Dolmabahçe', lat: 41.0372, lon: 29.0020, d: 60, soz: 'Dolmabahçe', alt: 'Sarayın rıhtım kapıları denize açılır. Dördüncü fener yandı.' },
   { ad: 'Ortaköy', lat: 41.0462, lon: 29.0290, d: 50, soz: 'Ortaköy', alt: 'Cami 1856’dan beri tam kıyıda. Beşinci fener yandı.' },
-  { ad: 'Rumeli Hisarı', lat: 41.0838, lon: 29.0590, d: 55, soz: 'Rumeli Hisarı', alt: '1452’de, dört ayda yapıldı. Altıncı fener yandı.' },
+  { ad: 'Rumeli Hisarı', lat: 41.0838, lon: 29.0590, d: 55, soz: 'Rumeli Hisarı', alt: '1452’de, dört beş ayda yapıldı. Altıncı fener yandı.' },
   { ad: 'Anadolu Hisarı', lat: 41.0822, lon: 29.0650, d: 48, soz: 'Anadolu Hisarı', alt: 'Boğaz’ın en dar yeri. Yedi fener de yandı.' },
 ];
