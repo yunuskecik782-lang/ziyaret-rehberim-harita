@@ -3,12 +3,13 @@
 //  Durak anahtarları, saatler ve ulaşım durakları /bogaz/yerler.json dosyasından gelir; onu site/build.js site verisinden üretir
 // ─────────────────────────────────────────────────────────────
 let YERBIL = null, YERSOZ = null;
-const yerBilgiAl = () => YERSOZ ||= (async () => { try { YERBIL = window.SEYIR_VERI?.yerler || await (await fetch('/bogaz/yerler.json')).json(); rehberKur(); } catch (e) { YERBIL ||= {}; } })();
+// Dosya gelmezse ya da eski sürümü gelirse söz bırakılmaz; bir sonraki istek yeniden dener
+const yerBilgiAl = () => YERSOZ ||= (async () => { const k = new AbortController(), z = setTimeout(() => k.abort(), 8000); try { YERBIL = window.SEYIR_VERI?.yerler || await (await fetch('/bogaz/yerler.json', { cache: 'no-cache', signal: k.signal })).json(); rehberKur(); } catch (e) { YERBIL ||= {}; } clearTimeout(z); if (!REHBER.R.length) YERSOZ = null; })();
 // Sitenin "rota taslağı": aynı sekmede rota sayfası açılınca duraklar oradan okunur (kaynak/app.js, TASLAK)
 const TASLAK_AD = 'zr.taslak.1';
-const taslakOku = () => { try { const v = JSON.parse(sessionStorage.getItem(TASLAK_AD) || 'null'); return v && Array.isArray(v.k) && Date.now() - v.t < 12 * 3600e3 ? v : null; } catch (e) { return null; } };
+const taslakOku = () => { try { const v = JSON.parse(sessionStorage.getItem(TASLAK_AD) || 'null'); if (!v || !Array.isArray(v.k) || !(Date.now() - v.t < 12 * 3600e3)) return null; if (typeof v.n !== 'string') v.n = ''; return v; } catch (e) { return null; } };
 const rotada = dk => !!taslakOku()?.k.includes(dk);
-function rotayaEkle(dk, cikar) { const v = taslakOku() || { k: [], n: '', b: null }; v.k = v.k.filter(k => k !== dk); if (!cikar) v.k.push(dk); v.t = Date.now(); try { if (v.k.length) sessionStorage.setItem(TASLAK_AD, JSON.stringify(v)); else sessionStorage.removeItem(TASLAK_AD); return v.k.length; } catch (e) { return -1; } }
+function rotayaEkle(dk, cikar, ad = '') { const v = taslakOku() || { k: [], n: ad, b: null }; v.k = v.k.filter(k => k !== dk); if (!cikar) v.k.push(dk); v.t = Date.now(); try { if (v.k.length) sessionStorage.setItem(TASLAK_AD, JSON.stringify(v)); else sessionStorage.removeItem(TASLAK_AD); return v.k.length; } catch (e) { return -1; } }
 const rotaOlmadi = () => altyazi('Rota kaydedilemedi', 'Tarayıcınız bu sayfanın kayıt tutmasına izin vermiyor', 4);
 // Rehberdeki saat yazısından bugünün durumu. Yazı kesin değilse durum söylenmez, yazının kendisi gösterilir
 const HAFTA = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];
@@ -21,14 +22,14 @@ function enYakinDurak(m) { let b = null, d = 1300; const L = YERBIL?.durak; if (
 // Kartın satırları ve düğmeleri; yaklaşınca çıkan kart da haritada dokunulan yerin kartı da bunu kullanır
 function bilgiYaz(m, S, B) {
   const y = m.rhb || YERBIL?.yer?.[m.ad], dk = y?.dk, h = bugunDurum(y?.saat), satir = (a, b, c) => { const e = document.createElement('div'); const i = document.createElement('b'); i.textContent = a; if (c) i.className = c; e.append(i); if (b) { const s = document.createElement('span'); s.textContent = b; e.append(s); } S.append(e); };
-  if (m.rhb?.m) { const e = document.createElement('p'); e.textContent = m.rhb.m + (m.rhb.yak ? ' Yeri yaklaşıktır.' : ''); S.append(e); } if (dk) rotaSatiri(dk, S);
-  if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 || /doğrulayın/.test(h.s) ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Namaz vakitleri dışında gezilir', 'Rehberimizde ayrı bir ziyaret saati yok, gitmeden doğrulayın'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
+  if (m.rhb?.m) { const e = document.createElement('p'), b = document.createElement('button'); e.textContent = m.rhb.m + yakNot(m.rhb); b.type = 'button'; b.className = 'dvm'; b.textContent = 'Devamını oku'; b.onclick = () => { e.classList.add('tum'); b.remove(); $('bilX').focus({ preventScroll: true }); }; S.append(e, b); } if (dk) rotaSatiri(dk, S);
+  if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 || /doğrulayın/.test(h.s + (m.rhb?.m || '')) ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Namaz vakitleri dışında gezilir', 'Rehberimizde ayrı bir ziyaret saati yok, gitmeden doğrulayın'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
   if (dk) { const b = document.createElement('button'), yz = () => { const v = rotada(dk); b.textContent = v ? 'Rotanızda ✓' : 'Rotaya ekle'; b.setAttribute('aria-pressed', v); }; b.type = 'button'; yz(); b.onclick = () => { b.blur(); const v = rotada(dk), n = rotayaEkle(dk, v); yz(); if (n < 0) return rotaOlmadi(); rotaBag(); altyazi(v ? 'Rotadan çıkarıldı' : 'Rotanıza eklendi', v ? m.ad : `${m.ad}. Rotanızda ${n} durak var`, 3); }; B.append(b); }
   const [la, lo] = LLt(m.x, m.z), a = document.createElement('a'); a.textContent = 'Yol tarifi'; a.href = `https://www.google.com/maps/dir/?api=1&destination=${(y?.la ?? la).toFixed(5)},${(y?.lo ?? lo).toFixed(5)}`; a.target = '_blank'; a.rel = 'noopener'; B.append(a);
 }
 function rotaBag() { const n = taslakOku()?.k.length || 0, e = $('rotaB'); e.hidden = !n; e.textContent = `Rotamı aç (${n})`; }
 function bilgiAc(m, s = 15) {
-  if (O.durum !== 'uc' || O.tarih || O.foto || O.olc) return; const K = $('bilgi'); K._m = m; $('bilB').textContent = m.rhb?.tam || m.ad; $('bilA').textContent = /^\d{3,4}$/.test(m.soz) ? m.soz + ' yapımı' : m.soz; const S = $('bilS'), B = $('bilD'); S.replaceChildren(); B.replaceChildren(); const tk = tarihKonu(m.ad); if (tk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ana'; b.textContent = tk.bl || 'Tarihini aç'; b.onclick = () => tarihAc(tk); B.append(b); } bilgiYaz(m, S, B); K.classList.add('acik'); K.inert = false; O.bilT = O.t + s;
+  if (O.durum !== 'uc' || O.tarih || O.foto || O.olc) return; const K = $('bilgi'); K._m = m; $('bilB').textContent = m.rhb?.tam || m.ad; $('bilA').textContent = /^\d{3,4}$/.test(m.soz) ? m.soz + ' yapımı' : m.soz; const S = $('bilS'), B = $('bilD'); S.replaceChildren(); B.replaceChildren(); const tk = tarihKonu(m.ad); if (tk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ana'; b.textContent = tk.bl || 'Tarihini aç'; b.onclick = () => tarihAc(tk); B.append(b); } bilgiYaz(m, S, B); K.classList.add('acik'); K.inert = false; O.bilT = O.t + s; { const p = S.querySelector('p'), v = S.querySelector('.dvm'); if (v && p.scrollHeight <= p.clientHeight + 2) v.remove(); S.scrollTop = 0; }
 }
 function bilgiKapat() { const K = $('bilgi'); K.classList.remove('acik'); K.inert = true; O.bilT = 0; }
 // Kart açıkken üstünde durulursa ya da odak içindeyse kapanmaz; mekândan uzaklaşınca kapanır
