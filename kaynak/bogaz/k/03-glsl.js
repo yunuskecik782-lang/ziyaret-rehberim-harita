@@ -6,7 +6,7 @@ const U = { // bütün malzemelerin paylaştığı değerler
   uCam: { value: new V3() }, uKeyDir: { value: new V3(0, 1, 0) }, uKeyCol: { value: new V3(1, 1, 1) },
   uSunDir: { value: new V3(0, 1, 0) }, uMoonDir: { value: new V3(0, 1, 0) }, uSunCol: { value: new V3() }, uCloudCol: { value: new V3() }, uCirrusCol: { value: new V3() },
   uYakin: { value: new V4(0, 0, 0, 1) }, uStil: { value: 0 }, uKatman: { value: 0 }, uTakip: { value: new V4() },
-  uGuc: { value: 0 },
+  uGuc: { value: 0 }, uHava: { value: new V4() }, uMev: { value: new V4() }, uOzel: { value: new V4() }, // hava: yağmur, kar örtüsü, ıslaklık, kapalılık · mevsim: bahar, güz, kış, yağan kar
   tSky: { value: null }, tAmb: { value: null }, tDome: { value: null }, tNoise: { value: null }, tGeo: { value: null }, tShadow: { value: null },
   uShM: { value: [new M4(), new M4(), new M4()] }, uShTex: { value: new V3(.05, .4, 3) },
   uGeoR: { value: new V4() }, uBulut: { value: new V4(.62, 0, 0, 1) }, uSis: { value: new V4(1 / 9000, 260, 0, 0) },
@@ -24,17 +24,17 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 float remap(float x,float a,float b,float c,float d){return c+(x-a)/(b-a)*(d-c);}
 `;
 GL.gok = /* glsl */`
-uniform sampler2D tSky,tAmb,tDome,tNoise; uniform vec3 uCam,uKeyDir,uKeyCol,uSunDir,uMoonDir,uSunCol,uCloudCol,uCirrusCol; uniform float uTime,uGece; uniform vec4 uBulut,uSis;
+uniform sampler2D tSky,tAmb,tDome,tNoise; uniform vec3 uCam,uKeyDir,uKeyCol,uSunDir,uMoonDir,uSunCol,uCloudCol,uCirrusCol; uniform float uTime,uGece; uniform vec4 uBulut,uSis,uHava,uMev,uOzel;
 vec2 skyUV(vec3 d){float a=atan(d.x,-d.z)/(2.*PI)+.5,e=asin(clamp(d.y,-1.,1.));return vec2(a,.5+.5*sign(e)*sqrt(abs(e)/(PI*.5)));}
-vec3 gokRenk(vec3 d){return textureLod(tSky,skyUV(d),0.).rgb;}
+vec3 gokRenk(vec3 d){vec3 c=textureLod(tSky,skyUV(d),0.).rgb;return uHava.w>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(.97,1.,1.04),uHava.w*.85):c;}
 vec2 domeUV(vec3 d){float a=atan(d.x,-d.z)/(2.*PI)+.5,e=asin(clamp(d.y,0.,1.));return vec2(a,clamp(sqrt(e/(PI*.5)),.01,.99));}
 vec3 kubbe(vec3 d,float lod){return textureLod(tDome,domeUV(d),lod).rgb;}
-vec3 ambient(vec3 n){vec3 s=n*n;return s.x*texelFetch(tAmb,ivec2(n.x<0.?1:0,0),0).rgb+s.y*texelFetch(tAmb,ivec2(n.y<0.?3:2,0),0).rgb+s.z*texelFetch(tAmb,ivec2(n.z<0.?5:4,0),0).rgb;}
+vec3 ambient(vec3 n){vec3 s=n*n;vec3 c=s.x*texelFetch(tAmb,ivec2(n.x<0.?1:0,0),0).rgb+s.y*texelFetch(tAmb,ivec2(n.y<0.?3:2,0),0).rgb+s.z*texelFetch(tAmb,ivec2(n.z<0.?5:4,0),0).rgb;return uHava.w>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(.98,1.,1.03),uHava.w*.8):c;}
 float bulutOrtu(vec2 xz){vec2 p=(xz+uBulut.yz)/8200.;float a=textureLod(tNoise,p,0.).r,b=textureLod(tNoise,p*2.3+.37,0.).r;return sat((a*.7+b*.3-(1.-uBulut.x))/.30);}
 float bulutGolge(vec3 p){if(uKeyDir.y<.01)return 1.;vec3 q=p+uKeyDir*max(0.,(930.-p.y)/max(uKeyDir.y,.06));float f=exp(-length(q.xz-p.xz)/9000.);return 1.-.78*uBulut.w*f*smoothstep(.15,.75,bulutOrtu(q.xz));}
 // yükseklikle seyrelen pus: optik derinlik kapalı formda
 float pusOD(vec3 a,vec3 d,float t){float H=uSis.y,k=d.y/H;float e=abs(k*t)<1e-3?t:(1.-exp(-k*t))/k;return uSis.x*exp(-max(a.y,0.)/H)*min(e,1e6);}
-vec3 pusRenk(vec3 d){return gokRenk(normalize(vec3(d.x,max(d.y,.012),d.z)));}
+vec3 pusRenk(vec3 d){vec3 c=gokRenk(normalize(vec3(d.x,max(d.y,.012),d.z)));return uSis.z>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(1.36,1.38,1.38),uSis.z*.78):c;}
 `;
 GL.golge = /* glsl */`
 uniform sampler2DShadow tShadow; uniform mat4 uShM[3]; uniform vec3 uShTex;
@@ -60,7 +60,12 @@ vec4 geo(vec2 xz){return texture(tGeo,(xz-uGeoR.xy)*uGeoR.zw);}
 vec2 sehirGucu(vec2 xz){return vec2(uGuc,0.);}
 float ggx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d);}
 float gv(float nv,float nl,float a){float k=a*.5;return .25/((nv*(1.-k)+k)*(nl*(1.-k)+k));}
+// kar ve ıslaklık bütün yüzeylere burada biner; karPay yolda azaltılır, kuşlarda eksidir (ne kar ne ıslaklık tutar)
+float karPay=1.;
 vec3 isikla(vec3 P,vec3 N,vec3 V,vec3 alb,float ro,vec3 F0,float ao,float sh){
+  if(uHava.y+uHava.z>.004){float n=textureLod(tNoise,P.xz*.083+P.y*.02,0.).g,n2=textureLod(tNoise,P.xz*.0137,0.).r;
+    float k=smoothstep(.24,.52,N.y+(n-.5)*.22)*smoothstep(.95,.45,(n*.6+n2*.4)+(1.-uHava.y)*1.1-.1*N.y)*max(karPay,0.)*smoothstep(-.1,.5,P.y);alb=mix(alb,vec3(.74,.78,.84)*(.90+.14*n),k);ro=mix(ro,.82,k);F0=mix(F0,vec3(.03),k);
+    float w=uHava.z*smoothstep(-.35,.5,N.y)*(1.-k)*step(0.,karPay);alb*=mix(1.,.58,w);ro=mix(ro,max(ro*.42,.16),w*(.55+.45*smoothstep(.40,.62,n2*.6+n*.4)*smoothstep(.8,.98,N.y)));}
   vec3 L=uKeyDir,H=normalize(L+V);float nl=sat(dot(N,L)),nv=max(dot(N,V),.03),nh=sat(dot(N,H)),vh=sat(dot(V,H)),a=max(ro*ro,.004);
   vec3 F=F0+(1.-F0)*pow(1.-vh,5.);
   vec3 c=uKeyCol*nl*sh*(alb/PI+F*min(ggx(nh,a)*gv(nv,nl,a),40.));

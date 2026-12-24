@@ -31,7 +31,7 @@
 <section class="oyun arac kutu" id="bilgi" aria-label="Mekân bilgisi" aria-live="polite"><b id="bilB"></b><span id="bilA"></span><div id="bilS" class="bilS"></div><div id="bilD"></div><button id="bilX" aria-label="Bilgi kartını kapat">×</button></section>
 <button class="oyun arac" id="tBir" tabindex="-1">Kulenin tarihini aç<kbd>Z</kbd></button>
 <section id="tarih" class="kutu tar" role="dialog" aria-label="Galata Kulesi’nin tarihi">
-  <header><div><span>Galata Kulesi</span><b id="tY"></b></div><button id="tX" aria-label="Tarihi kapat, geziye dön">×</button></header>
+  <header><div><span id="tKon">Galata Kulesi</span><b id="tY"></b></div><button id="tX" aria-label="Tarihi kapat, geziye dön">×</button></header>
   <div id="tG"><div aria-live="polite"><h2 id="tA"></h2><p id="tM"></p></div><div id="tI"></div><p id="tK"></p><small id="tNot"></small><button id="tDev" tabindex="-1">Yazının devamı ↓</button></div>
   <button id="tH">Hezarfen gibi süzül</button><i id="tC"></i><div id="tD"><button id="tO">Geri</button><button id="tP" aria-pressed="true">Durdur</button><button id="tS">İleri</button></div>
 </section>
@@ -42,6 +42,7 @@
 <section id="gz" class="kutu" aria-label="Rehberli gezi"><header><div><span id="gzB"></span><b id="gzA"></b></div><button id="gzX" aria-label="Rehberli geziyi bitir">×</button></header><div id="gzL" role="group" aria-label="Duraklar"></div><div id="gzG" aria-live="polite"><span id="gzY"></span><p id="gzM"></p><p id="gzK"></p></div><i id="gzC"></i><div id="gzD"></div></section>
 <div id="gzN" aria-hidden="true"><b></b></div>
 <button id="syX">Geziye dön</button>
+<section class="oyun arac kutu" id="hvP" aria-label="Hava ve saat" hidden><header><b>Hava ve saat</b><button id="hvX" aria-label="Kapat">×</button></header><div class="saat"><label><span class="sAd"></span><output class="sNo"></output></label><input type="range" min="5" max="29" step="0.05" aria-label="Günün saati"><div class="anlar"></div></div><span>Hava</span><div class="dilim hvS" role="group" aria-label="Hava"></div><span>Mevsim</span><div class="dilim mvS" role="group" aria-label="Mevsim"></div><span>Özel gün</span><div class="dilim ozS" role="group" aria-label="Özel gün"></div><p class="ozN" hidden><span></span><button type="button"></button></p></section>
 <nav class="oyun arac" id="takim" aria-label="Araçlar"></nav>
 <div class="ust" id="nisan" aria-hidden="true"><i></i></div>
 <div id="joy" aria-hidden="true"><i></i></div>
@@ -58,6 +59,9 @@
   <div class="satir"><span>Aracınız</span><div id="molaT" role="radiogroup" aria-label="Aracınız"></div></div>
   <div class="satir"><span>Görünüm</span><div class="dilim" role="group" aria-label="Görünüm"><button data-stil="0">Gerçekçi</button><button data-stil="1">Harita</button><button data-stil="2">Işıklı gece</button></div></div>
   <div class="satir"><span>Günün saati</span><div class="saat"><label><span class="sAd"></span><output class="sNo"></output></label><input type="range" min="5" max="29" step="0.05" aria-label="Günün saati"><div class="anlar"></div></div></div>
+  <div class="satir"><span>Hava</span><div class="dilim hvS" role="group" aria-label="Hava"></div></div>
+  <div class="satir"><span>Mevsim</span><div class="dilim mvS" role="group" aria-label="Mevsim"></div></div>
+  <div class="satir"><span>Özel gün</span><div class="dilim ozS" role="group" aria-label="Özel gün"></div><p class="ozN" hidden><span></span><button type="button"></button></p></div>
   <div class="satir"><span>Görüş açısı</span><div class="dilim" id="gorS" role="group" aria-label="Görüş açısı"></div></div>
   <div class="satir"><span>Rüzgâr hissi</span><div class="dilim" id="ruzS" role="group" aria-label="Rüzgâr hissi"></div></div>
   <div class="satir"><span>Göstergeler</span><div class="dilim" id="gosS" role="group" aria-label="Göstergeler"></div><small>Kendiliğinden: dört saniye dokunulmayınca silinir, ilk dokunuşta döner.</small></div>

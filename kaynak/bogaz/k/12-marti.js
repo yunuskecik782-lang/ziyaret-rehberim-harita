@@ -81,7 +81,7 @@ class Marti {
        else if(t==2){float d=length(r.zy);float ga=atan(r.y,r.z);al=mix(vec3(.006),vec3(${T.iris})*(.78+.34*texture(tNoise,vec2(ga*1.6,d*.35)).b)*mix(.72,1.12,smoothstep(.52,.80,d)),smoothstep(.50,.55,d));al=mix(al,vec3(.05,.025,.01),smoothstep(.80,.88,d));em+=vec3(1.)*(ambient(vec3(0.,1.,0.))*.5+uKeyCol*.10)*smoothstep(.17,.09,length(r.zy-vec2(-.24,.36)));al=mix(al,vec3(.42,.06,.02),smoothstep(.92,.95,d));ro=.05;F0=vec3(.05);ao=1.;}
        else if(t==3){al=vec3(.50,.10,.045);ro=.4;ao=.7;em=vec3(1.,.72,.34)*uAgiz*5.;}
        else{ro=.48;ao=1.;vec2 pu=fract(r.xz*vec2(16.,14.)+vec2(.5*floor(r.z*14.),0.))-.5;al*=(.80+.3*texture(tNoise,r.xz*2.).b)*mix(.72,1.05,smoothstep(.52,.34,length(pu)));}
-       float sh=golge(vP,normalize(vN),gl_FragCoord.xy)*bulutGolge(vP);vec3 c=isikla(vP,N,V,al,ro,F0,ao,sh)+em;if(t==0){float hv=pow(1.-sat(dot(N,V)),2.5);c+=al*(ambient(N)*.13+uKeyCol*sh*.09*sat(dot(-V,uKeyDir)+.45))*hv;}
+       float sh=golge(vP,normalize(vN),gl_FragCoord.xy)*bulutGolge(vP);karPay=-1.;vec3 c=isikla(vP,N,V,al,ro,F0,ao,sh)+em;if(t==0){float hv=pow(1.-sat(dot(N,V)),2.5);c+=al*(ambient(N)*.13+uKeyCol*sh*.09*sat(dot(-V,uKeyDir)+.45))*hv;}
        oC=vec4(min(c,vec3(70.)),0.);}` });
     this.govde = katman(new THREE.Mesh(kusGeo(T), this.gm), 0, 1, 2); this.govde.frustumCulled = false;
     // telekler ve kol örtüsü. aU: x enine −1..1 (kolda 0..1 ön kenardan arkaya), y boyuna 0..1, z tür (telek no; 60 kol), w kol üstünde +1 altında −1
@@ -98,7 +98,7 @@ class Marti {
        if(kol){float s=v*26.,x=u*3.6;float sr=floor(x);float d=length(vec2((fract(s+.5*mod(sr,2.))-.5)*1.15,fract(x)*.95));float ke=smoothstep(1.02,.72,d);N=normalize(N+cross(N,V)*(fract(x)-.5)*.12*ince);${T.gl.kol}al*=mix(1.,.86+.14*ke,ince);al*=.96+.08*texture(tNoise,vec2(v*3.,u*.6)).b;}
        else{${T.gl.telek}
         float yak=smoothstep(34.,12.,uz),bar=sin((v*46.-abs(u)*9.)*(no>20&&no<30?2.:4.2)+vU.w*40.);al*=1.+.032*bar*ince;N=normalize(N+cross(N,V)*bar*.022*yak);al=mix(al,al*1.5+.02,smoothstep(.030,.012,abs(u))*yak*(1.-v));al*=mix(1.,mix(.72,1.,smoothstep(.02,.07,abs(u))),ince*.7*(1.-smoothstep(.85,1.,v)));al*=mix(1.,mix(1.,.80,smoothstep(.72,1.,abs(u))),ince);gec=(1.-smoothstep(0.,.45,1.-v)*.35);}
-       float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 c=isikla(vP,N,V,al,.90,vec3(.018),kol?1.:mix(.78,1.,smoothstep(.0,.5,v)),sh);
+       float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);karPay=-1.;vec3 c=isikla(vP,N,V,al,.90,vec3(.018),kol?1.:mix(.78,1.,smoothstep(.0,.5,v)),sh);
        // arkadan gelen güneş telekleri aydınlatır
        if(!kol){float ar=sat(dot(-N,uKeyDir));vec3 tr=al*vec3(1.,.93,.80);c+=uKeyCol*sh*tr*gec*(ar*.13+pow(sat(dot(-V,uKeyDir)),6.)*.05);c+=ambient(-N)*tr*.10;}
        {float hv=pow(1.-abs(yz),3.);c+=al*(ambient(N)*.10+uKeyCol*sh*.05*sat(dot(-V,uKeyDir)+.35))*hv;}oC=vec4(min(c,vec3(60.)),0.);}` });

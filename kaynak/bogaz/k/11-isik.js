@@ -23,6 +23,7 @@ class Isik {
     U.uCirrusCol.value.set(...Tc).multiplyScalar(GUNES_E * fc);
     const s = this.sehir * U.uGece.value; A.uSehir.value.set(.0017 * s, .0013 * s, .0012 * s);
     this.poz = Math.exp(lerp(Math.log(lerp(.36, .17, smooth(2, 25, el))), Math.log(8.4), smooth(2.4, -5.4, el)));
+    this.poz *= HAVA.poz; U.uKeyCol.value.multiplyScalar(HAVA.isik); U.uCloudCol.value.multiplyScalar(1 - .35 * HAVA.kapali);
     const im = Math.abs(el - this.son) > .03 || zorla || this.sonS !== this.sehir; if (im) { A.guncelle(); this.son = el; this.sonS = this.sehir; } return im;
   }
   menzil(a, b) { if (this.r[0] === a && this.r[1] === b) return; this.r[0] = a; this.r[1] = b; U.uShTex.value.set(...this.r.map(r => 2 * r / this.n)); this.ilk = true; }

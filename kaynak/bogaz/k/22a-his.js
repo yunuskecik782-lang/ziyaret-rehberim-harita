@@ -22,7 +22,7 @@ function gostergeSec(n) { kayit.yaz('sade', ['0', '2', '1'][n]); document.body.c
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
 function sakinAdim() {
-  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
+  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──

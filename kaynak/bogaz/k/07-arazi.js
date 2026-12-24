@@ -14,7 +14,7 @@ function araziKur() {
      vec2 yu=(x-uYolR.xy)*uYolR.zw;bool ice=yu.x>0.&&yu.y>0.&&yu.x<1.&&yu.y<1.;vec4 yo=ice?texture(tYol,yu):vec4(0.);vec3 an=ice?texture(tAlan,yu).rgb:vec3(0.);
      float dY=(yo.r-.5)*32.,dA=(yo.g-.5)*32.,dP=(yo.b-.5)*16.,dD=(1.-yo.a)*6.,ay=max(fwidth(x.x),fwidth(x.y)),yak=smoothstep(900.,120.,dist),s1=max(ay,.12);
      float d_=texture(tNoise,x/7.3).g,e_=texture(tNoise,x/2.9).b;
-     vec3 cim=mix(vec3(.030,.052,.016),vec3(.085,.088,.032),smoothstep(.35,.7,a*.6+c*.4))*(.7+.6*b);cim*=mix(1.,.72+.56*e_,yak);cim=mix(cim,vec3(.022,.042,.014),park*.65);
+     vec3 cim=mix(vec3(.030,.052,.016),vec3(.085,.088,.032),smoothstep(.35,.7,a*.6+c*.4))*(.7+.6*b);cim*=mix(1.,.72+.56*e_,yak);cim=mix(cim,vec3(.022,.042,.014),park*.65);cim*=1.+uMev.x*vec3(-.12,.14,-.05)+uMev.y*vec3(.34,.02,-.10)+uMev.z*vec3(.10,-.06,.0);
      // yapı adasının içi: beton avlu, toprak, küçük bahçeler; her parsel kendi yüzeyini seçer
      vec2 pc=x/11.+(vec2(a,c)-.5)*1.4;float ph=h12(floor(pc)),pz=h12(floor(pc)+17.);vec2 pf=abs(fract(pc)-.5);float cz_=smoothstep(.5,.47,max(pf.x,pf.y));
      vec3 bet=mix(vec3(.150,.143,.132),vec3(.232,.219,.197),b)*(.74+.42*a)*(.86+.28*pz);bet*=mix(1.,.80+.38*d_,yak);vec2 kg=abs(fract(x/2.2)-.5);bet*=1.-.20*smoothstep(.47,.5,max(kg.x,kg.y))*smoothstep(200.,50.,dist);
@@ -26,6 +26,7 @@ function araziKur() {
        vec2 tg=fract(x/1.9),tb=fract(x/vec2(3.8,7.6));vec3 tas=mix(vec3(.27,.255,.235),vec3(.36,.345,.315),h12(floor(x/1.9)))*(.72+.45*a);tas*=1.-.22*smoothstep(.07,.0,min(tg.x,tg.y))*smoothstep(160.,40.,dist);al=mix(al,tas,smoothstep(.55,.85,an.g));
        float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55);al=mix(al,as,ot*.9);
        float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
+     karPay=1.-.72*smoothstep(-s1,s1,dY)*yk;
      // uzak mahalleler: gerçek ev çizilmeyen yerde çatı mozaiği
      float uz=smoothstep(4200.,7000.,dist)*yk*smoothstep(300.,900.,sd)*(ice?smoothstep(5200.,7600.,dist):1.);if(uz>0.){float r=.5+floor(c*4.)*.35;mat2 M=mat2(cos(r),-sin(r),sin(r),cos(r));vec2 g=M*x/15.;vec2 id=floor(g),f=abs(fract(g)-.5);float h=h12(id);vec3 ca=h<.55?vec3(.36,.13,.065):h<.8?vec3(.38,.34,.30):vec3(.22,.21,.21);ca*=.6+.7*h12(id+7.);float ic=smoothstep(.46,.38,max(f.x,f.y));al=mix(al,mix(vec3(.05),ca,ic),uz*.85);}
      // yaya yolu ve parkların patikaları
