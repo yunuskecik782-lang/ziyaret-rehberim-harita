@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 const TUS = {}; const FARE = { x: 0, y: 0, kilit: false, sol: false, sag: false, konum: false, et: 0, yol: 0 }; const DOK = { x: 0, y: 0, kanat: false, dal: false, bak: false, var: false };
 const kayit = { al(k) { try { return localStorage.getItem('zr.bogaz.' + k); } catch (e) { return null; } }, yaz(k, v) { try { localStorage.setItem('zr.bogaz.' + k, v); return true; } catch (e) { return false; } } };
-let KILIT = kayit.al('kilit') === '1', TERS = kayit.al('ters') === '1', HASSAS = clamp(+(kayit.al('hassas') || 1), .4, 1.8), oyunKolu = !!navigator.getGamepads, kolSes = false, kolD = 0, kolU = false;
+let KILIT = kayit.al('kilit') === '1', TERS = kayit.al('ters') === '1', HASSAS = clamp(+kayit.al('hassas') || 1, .4, 1.8), oyunKolu = !!navigator.getGamepads, kolSes = false, kolD = 0, kolU = false;
 // Gömülü sayfalarda oyun kolu yasak olabilir: ilk hatada bir daha sorulmaz
 function kollar() { if (!oyunKolu) return []; try { return navigator.getGamepads() || []; } catch (e) { oyunKolu = false; return []; } }
 // Makine kolu: -1 tornistan, 0 dur, 1 ağır yol, 2 yarım yol, 3 yol, 4 tam yol

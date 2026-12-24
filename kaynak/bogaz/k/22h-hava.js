@@ -71,6 +71,6 @@ function havaSesi(yag) {
   HAVA.ses.gain.setTargetAtTime(SES.acik ? yag * .085 : 0, SES.C.currentTime, .5);
 }
 // ── Rüzgâr ── Yağış, bayraklar ve yelken aynı rüzgâra bakar. yon: rüzgârın geldiği yön, derece; guc: metre bölü saniye
-const RUZGARLAR = { poyraz: { ad: 'Poyraz', yon: 38, guc: 8, soz: 'Karadeniz’den serin ve düzenli eser' }, lodos: { ad: 'Lodos', yon: 212, guc: 11, soz: 'Marmara’dan ılık ve bozuk eser, denizi kabartır' } };
+const RUZGARLAR = { poyraz: { ad: 'Poyraz', yon: 38, guc: 8, soz: 'Kuzeydoğudan eser, soğuktur' }, lodos: { ad: 'Lodos', yon: 212, guc: 11, soz: 'Güneybatıdan eser, sıcaktır' } };
 const RUZ = { sec: 'poyraz', yon: 38, guc: 8, v: new V3(), t: 0 };
 function ruzgarVer(dt) { const R0 = RUZGARLAR[RUZ.sec]; RUZ.t += dt; const lod = RUZ.sec === 'lodos', es = 1 + (lod ? .34 : .16) * (vnoise(RUZ.t * (lod ? .22 : .12), 3) * 2 - 1); RUZ.yon += angDiff(RUZ.yon * RAD, (R0.yon + (lod ? 14 : 7) * (vnoise(RUZ.t * .07, 9) * 2 - 1)) * RAD) / RAD * Math.min(1, dt * .8); RUZ.guc = damp(RUZ.guc, R0.guc * es, 1.2, dt); const a = RUZ.yon * RAD; RUZ.v.set(-Math.sin(a) * RUZ.guc, 0, Math.cos(a) * RUZ.guc); }

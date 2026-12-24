@@ -14,7 +14,7 @@ function araziKur() {
      vec2 yu=(x-uYolR.xy)*uYolR.zw;bool ice=yu.x>0.&&yu.y>0.&&yu.x<1.&&yu.y<1.;vec4 yo=ice?texture(tYol,yu):vec4(0.);vec3 an=ice?texture(tAlan,yu).rgb:vec3(0.);
      float dY=(yo.r-.5)*32.,dA=(yo.g-.5)*32.,dP=(yo.b-.5)*16.,dD=(1.-yo.a)*6.,ay=max(fwidth(x.x),fwidth(x.y)),yak=smoothstep(900.,120.,dist),s1=max(ay,.12);
      float d_=texture(tNoise,x/7.3).g,e_=texture(tNoise,x/2.9).b;
-     vec3 cim=mix(vec3(.030,.052,.016),vec3(.085,.088,.032),smoothstep(.35,.7,a*.6+c*.4))*(.7+.6*b);cim*=mix(1.,.72+.56*e_,yak);cim=mix(cim,vec3(.022,.042,.014),park*.65);cim*=1.+uMev.x*vec3(-.12,.14,-.05)+uMev.y*vec3(.34,.02,-.10)+uMev.z*vec3(.10,-.06,.0);
+     vec3 cim=mix(vec3(.030,.052,.016),vec3(.085,.088,.032),smoothstep(.35,.7,a*.6+c*.4))*(.7+.6*b);cim*=mix(1.,.72+.56*e_,yak);cim=mix(cim,vec3(.022,.042,.014),park*.65);cim*=1.+uMev.x*vec3(-.12,.14,-.05)+uMev.y*vec3(.34,.02,-.10);cim=mix(cim,dot(cim,vec3(.3,.6,.1))*vec3(1.06,1.,.66),uMev.z*.62);
      // yapı adasının içi: beton avlu, toprak, küçük bahçeler; her parsel kendi yüzeyini seçer
      vec2 pc=x/11.+(vec2(a,c)-.5)*1.4;float ph=h12(floor(pc)),pz=h12(floor(pc)+17.);vec2 pf=abs(fract(pc)-.5);float cz_=smoothstep(.5,.47,max(pf.x,pf.y));
      vec3 bet=mix(vec3(.150,.143,.132),vec3(.232,.219,.197),b)*(.74+.42*a)*(.86+.28*pz);bet*=mix(1.,.80+.38*d_,yak);vec2 kg=abs(fract(x/2.2)-.5);bet*=1.-.20*smoothstep(.47,.5,max(kg.x,kg.y))*smoothstep(200.,50.,dist);
@@ -22,7 +22,7 @@ function araziKur() {
      vec3 kent=mix(bet,mix(top_,cim*1.25,smoothstep(.35,.62,b*.6+d_*.4)),bah*step(.46,ph)*(.55+.45*step(.72,ph)));kent*=mix(1.,.86,(1.-cz_)*yak);
      float yk=smoothstep(.04,.26,yogun)*(1.-.9*smoothstep(.25,.7,park));vec3 al=mix(cim,kent,yk);al=mix(al,vec3(.17,.14,.105)*(.7+.5*b),smoothstep(.80,.62,N.y)*.7);
      // park, meydan, otopark, şantiye, havuz
-     { float cz2=smoothstep(.25,.6,an.r+(b-.5)*.12);al=mix(al,mix(cim,vec3(.052,.095,.026)*(.65+.6*b)*(.8+.35*e_),.62),cz2);
+     { float cz2=smoothstep(.25,.6,an.r+(b-.5)*.12);al=mix(al,mix(cim,mix(vec3(.052,.095,.026),vec3(.068,.078,.044),uMev.z)*(.65+.6*b)*(.8+.35*e_),.62),cz2);
        vec2 tg=fract(x/1.9),tb=fract(x/vec2(3.8,7.6));vec3 tas=mix(vec3(.27,.255,.235),vec3(.36,.345,.315),h12(floor(x/1.9)))*(.72+.45*a);tas*=1.-.22*smoothstep(.07,.0,min(tg.x,tg.y))*smoothstep(160.,40.,dist);al=mix(al,tas,smoothstep(.55,.85,an.g));
        float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55);al=mix(al,as,ot*.9);
        float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
