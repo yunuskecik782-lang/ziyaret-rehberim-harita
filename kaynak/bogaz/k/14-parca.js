@@ -30,6 +30,6 @@ class Parcaciklar {
     let k = 0; const A = this.A.array, B = this.B.array, C = this.C.array; for (const p of this.d) { if (p.a >= 1) continue; p.a += dt / p.o; if (p.a >= 1) continue; const e = Math.exp(-p.sr * dt); p.vx *= e; p.vy = p.vy * e - p.g * dt; p.vz *= e; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .2 && p.t !== 0) { if (p.t === 4) { p.a = 1; continue; } p.y = .2; p.vy = Math.abs(p.vy) * .1; } p.s += p.b * dt; const o = k * 4; A[o] = p.x; A[o + 1] = p.y; A[o + 2] = p.z; A[o + 3] = p.s; B[o] = p.vx; B[o + 1] = p.vy; B[o + 2] = p.vz; B[o + 3] = p.a; C[o] = p.t; C[o + 1] = p.h; C[o + 2] = p.c; k++; }
     this.g.instanceCount = k; for (const a of [this.A, this.B, this.C]) { a.clearUpdateRanges(); a.addUpdateRange(0, k * 4); a.needsUpdate = true; }
   }
-  ciz() { if (!this.g.instanceCount && !HIS.iz?.mesh.visible) return; const u = this.m.uniforms; u.tDepth.value = SON.ana.depthTexture; u.uNF.value.set(KAM.near, KAM.far); u.uRes.value.set(SON.w, SON.h); const a = R.autoClear; R.autoClear = false; R.setRenderTarget(SON.comp); R.render(this.sahne, KAM); R.autoClear = a; }
+  ciz() { if (!this.g.instanceCount && !HIS.iz?.mesh.visible && !IYOL?.visible) return; const u = this.m.uniforms; u.tDepth.value = SON.ana.depthTexture; u.uNF.value.set(KAM.near, KAM.far); u.uRes.value.set(SON.w, SON.h); const a = R.autoClear; R.autoClear = false; R.setRenderTarget(SON.comp); R.render(this.sahne, KAM); R.autoClear = a; }
 }
 let PRC; function parcacikCiz() { PRC?.ciz(); }

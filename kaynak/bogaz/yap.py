@@ -37,6 +37,6 @@ veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['
 open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
 if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
     b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()
-    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin')})
+    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin'), 'yerler': json.load(open(os.path.join(D, 'yerler.json'), encoding='utf-8'))})
     open(sys.argv[sys.argv.index('--tek') + 1], 'w', encoding='utf-8').write(BAS + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={gomulu}</script>\n<script>{oyun}</script>'))
 print('sürüm', SURUM, 'oyun.js', len(oyun.encode()) // 1024, 'KB', v['oyun.js'], v['istanbul.bin'])

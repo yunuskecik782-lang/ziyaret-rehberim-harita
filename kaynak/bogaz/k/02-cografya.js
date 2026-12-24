@@ -2,6 +2,7 @@
 //  COĞRAFYA: gerçek enlem/boylamdan Boğaz kıyısı, tepeler, yükseklik
 // ─────────────────────────────────────────────────────────────
 const OLCEK = .62;                                  // gerçek İstanbul'un yatay ölçeği
+const LLt = (x, z) => [41.0211 - z / 111000 / OLCEK, 29.0041 + x / 83800 / OLCEK]; // LL'nin tersi
 const LL = (lat, lon) => [(lon - 29.0041) * 83800 * OLCEK, -(lat - 41.0211) * 111000 * OLCEK]; // merkez: Kız Kulesi
 // İstanbul verisi (istanbul.bin, 2. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
 // yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket2.py üretir; dizilerin sırası aşağıdadır

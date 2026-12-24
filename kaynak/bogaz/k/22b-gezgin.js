@@ -54,15 +54,12 @@ class Gezgin {
 let GEZGIN = null;
 const TUR_SIRA = ['Sultanahmet Camii', 'Ayasofya', 'Topkapı Sarayı', 'Yeni Cami', 'Süleymaniye Camii', 'Bozdoğan Kemeri', 'Fatih Camii', 'Yavuz Selim Camii', 'Eyüp Sultan Camii', 'Galata Kulesi', 'Taksim Camii', 'Dolmabahçe Sarayı', 'Ortaköy Camii', 'Rumeli Hisarı', 'Anadolu Hisarı', 'Küçüksu Kasrı', 'Büyük Çamlıca Camii', 'Kız Kulesi', 'Selimiye Kışlası', 'Haydarpaşa Garı'];
 function turSira(T) { T.i = (T.i + 1) % TUR_SIRA.length; const m = MEKAN.find(q => q.ad === TUR_SIRA[T.i]); T.m = m; O.gor['y' + m.ad] = 1; altyazi(m.ad, m.soz, 7); return m; }
+// Haritada kendiliğinden gezi; kuşta ve gemide seyir modu açılır (22g-seyir.js)
 function turGec() {
-  if (O.durum !== 'uc') return; if (O.tur) { O.tur = null; altyazi('Kumanda sizde', '', 2); } else { let i = 0, d = 1e9; TUR_SIRA.forEach((a, k) => { const m = MEKAN.find(q => q.ad === a), u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (u < d) { d = u; i = k; } }); O.tur = { i: i - 1, t: 0, k: 0 }; if (O.mod !== 'harita') { O.elle = -9; if (!D.gemi) turSira(O.tur); else altyazi('Kaptan köşkünde yardımcınız var', 'Dümene dokununca kumanda size geçer', 4); } } $('a_tur')?.setAttribute('aria-pressed', !!O.tur);
+  if (O.durum !== 'uc') return; if (!D.harita) return seyirAc(); if (O.tur) { O.tur = null; altyazi('Kumanda sizde', '', 2); } else { let i = 0, d = 1e9; TUR_SIRA.forEach((a, k) => { const m = MEKAN.find(q => q.ad === a), u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (u < d) { d = u; i = k; } }); O.tur = { i: i - 1, t: 0 }; } $('a_tur')?.setAttribute('aria-pressed', !!O.tur);
 }
-// Martı ve gemi için kendiliğinden gezi; kumandaya dokunulunca biter
-function turKomut(dt, g) {
-  if (O.elle > O.t - .1 && O.t - (O.turB || 0) > .5) { O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); altyazi('Kumanda sizde', '', 2); return g; }
-  const P = D.p; if (D.gemi) { const o = O.turY ??= ORTA.map(p => LL(...p)); let b = 0, d = 1e9; o.forEach((q, i) => { const u = Math.hypot(q[0] - P.x, q[1] - P.z); if (u < d) { d = u; b = i; } }); O.turN ??= 1; if (b >= 13) O.turN = -1; if (b <= 1) O.turN = 1; const q = o[clamp(b + O.turN, 0, o.length - 1)], e = angDiff(D.yaw, Math.atan2(-(q[0] - P.x), -(q[1] - P.z))); return { x: clamp(-e * 1.6, -1, 1), y: .62, kanat: false, fren: false }; }
-  const m = O.tur.m, dx = m.x - P.x, dz = m.z - P.z, u = Math.hypot(dx, dz); O.tur.k += u < 190 + m.h ? dt : 0; if (O.tur.k > 9) { O.tur.k = 0; turSira(O.tur); } const a = Math.atan2(dz, dx) + .95 * smooth(420, 130, u), h = _q.set(P.x + Math.cos(a) * 160, Math.max(m.y + 22, zemin(P.x + D.il.x * 60, P.z + D.il.z * 60) + 30), P.z + Math.sin(a) * 160); return otopilot(D, h, { hiz: u > 600 ? 44 : 27 });
-}
+// Gemi, Boğaz'ın orta çizgisini izleyerek kendi kendine gider
+function gemiOto(g) { const P = g.p, o = O.turY ??= ORTA.map(p => LL(...p)); let b = 0, d = 1e9; o.forEach((q, i) => { const u = Math.hypot(q[0] - P.x, q[1] - P.z); if (u < d) { d = u; b = i; } }); O.turN ??= 1; if (b >= 13) O.turN = -1; if (b <= 1) O.turN = 1; const q = o[clamp(b + O.turN, 0, o.length - 1)], e = angDiff(g.yaw, Math.atan2(-(q[0] - P.x), -(q[1] - P.z))); return { x: clamp(-e * 1.6, -1, 1), y: .62, kanat: false, fren: false }; }
 // ── seçim: gemi, mekân ya da bina ──
 let BIN = null;
 function binaBul(ex, ey) {
@@ -82,9 +79,9 @@ function sec(ex, ey) { // haritada dokunulan yeri tanır
 }
 const TEKNE_AD = { halic: ['Haliç vapuru', 'Eminönü ile Eyüp arasında, köprülerin altından gidiyor'], vapur: ['Şehir hatları vapuru', 'İki yaka arasında yolcu taşıyor'], tanker: ['Yük gemisi', 'Boğaz’dan transit geçiyor'], balikci: ['Balıkçı teknesi', 'Ağ peşinde, ağır ağır dolaşıyor'], yelkenli: ['Yelkenli', 'Rüzgârla geziyor'] };
 function kartAc(b) {
-  const K = $('kartY'), A = $('kartD'); A.innerHTML = ''; const dg = (t, f, ana) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; if (ana) e.className = 'ana'; e.onclick = () => { f(); }; A.append(e); }; let ad, soz, x, z; O.tur = null;
+  const K = $('kartY'), A = $('kartD'); A.innerHTML = ''; $('kartS').replaceChildren(); const dg = (t, f, ana) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; if (ana) e.className = 'ana'; e.onclick = () => { f(); }; A.append(e); }; let ad, soz, x, z; O.tur = null;
   if (b.tekne) { [ad, soz] = TEKNE_AD[b.tekne.tip]; const t = b.tekne; dg('Takip et', () => { D.git(t.x, t.z, clamp(t.boy * 3.4, 60, 420), undefined, .42); D.takip = t; kartKapat(); altyazi(ad, 'Takip ediliyor. Haritayı kaydırınca bırakır', 4); }, 1); }
-  else if (b.m) { ({ ad, soz, x, z } = b.m); const m = b.m, gk = ad === 'Galata Kulesi'; if (gk) dg('Tarihini aç', () => tarihAc(), 1); dg('Yaklaş', () => { D.git(x, z, clamp(m.h * 4.2 + 60, 150, 1200), undefined, .5); kartKapat(); }); dg(aracAl('marti').ile, () => { basla('marti', m); }, !gk); if (!gemiGitmez(m)) dg(aracAl('gemi').ile, () => { basla('gemi', m); }); }
+  else if (b.m) { ({ ad, soz, x, z } = b.m); const m = b.m, gk = ad === 'Galata Kulesi'; if (gk) dg('Tarihini aç', () => tarihAc(), 1); dg('Yaklaş', () => { D.git(x, z, clamp(m.h * 4.2 + 60, 150, 1200), undefined, .5); kartKapat(); }); dg(aracAl('marti').ile, () => { basla('marti', m); }, !gk); if (!gemiGitmez(m)) dg(aracAl('gemi').ile, () => { basla('gemi', m); }); if (m.soz && !m.anit) bilgiYaz(m, $('kartS'), A); }
   else { const q = b.q, s = semtAdi(q.x, q.z), T = ['konut', 'sanayi ya da depo', 'ticaret, büro ya da otel', 'okul, hastane ya da kamu binası']; x = q.x; z = q.z; const su = kiyi(x, z) < 0; ad = q.kat ? `${q.kat} katlı ${T[q.tur] || 'bina'}` : su ? 'Deniz' : 'Seçtiğiniz nokta'; soz = (s ? s + ' çevresi. ' : '') + (q.kat ? 'Kat sayısı haritada yazmıyorsa tahminîdir.' : `Yükseklik ${Math.round(Math.max(0, q.y) / DIKEY)} metre.`); const h = Math.max(12, (q.kat || 0) * KATY + 6), m = { ad: s || 'Seçilen nokta', soz: '', x, z, y: Math.max(0, yuk(x, z)) + h, h }; dg('Yaklaş', () => { D.git(x, z, 120, undefined, .5); kartKapat(); }); if (su && !gemiGitmez(m)) dg(aracAl('gemi').ile, () => basla('gemi', m), 1); else dg(aracAl('marti').ile, () => basla('marti', m), 1); }
   $('kartB').textContent = ad; $('kartA').textContent = soz; K.classList.add('acik');
 }

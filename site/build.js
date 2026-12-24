@@ -384,6 +384,11 @@ const seyirVideo = `<video class="seyir-v" muted playsinline preload="none" disa
 const seyirGor = (boyut, ek) => `<div class="seyir-gor" data-fragman="${esc(JSON.stringify(FRAGMAN.map((f) => [f[0], f[2], f[3], f[4]])))}" data-yol="${GORSEL}seyir-"><img src="${GORSEL}seyir-marti.jpg" srcset="${[640, 1280, 2560].map((g) => `${GORSEL}seyir-marti-${g}.webp ${g}w`).join(", ")}" sizes="${boyut}" alt="Geziden görüntü: Haliç’in üstünde uçan bir martı, arkada Boğaz ve Üsküdar kıyısı" width="1280" height="720" decoding="async"${ek}>${seyirVideo}${seyirVideo}</div>`;
 HARITA_SAYFALARI.push(TAM + yol.bogaz); ARA_S.push(["Boğaz gezisi (3B)", "Martı ol, tekneyi sür ya da şehre haritadan bak; İstanbul’u üç boyutlu gez.", yol.bogaz]);
 // Adresteki sürüm, tarayıcının sakladığı eski gezi sayfasının yeni kodla buluşmasını önler
+// Gezideki bilgi kartının verisi: mekân adı → durağın anahtarı, saati ve konumu; en yakın durak için raylı hat durakları. Panelden yayın yapılınca da yenilenir
+const SEYIR_DURAK = { "Eyüp Sultan Camii": "r4-1", "Edirnekapı Mihrimah Camii": "r4-2", "Yavuz Selim Camii": "r4-3", "Fatih Camii": "r4-4", "Şehzade Camii": "r4-5", "Süleymaniye Camii": "r4-6", "Rüstem Paşa Camii": "r4-7", "Yeni Cami": "r4-8", "Nuruosmaniye Camii": "r4-9", "Beyazıt Camii": "r4-10", "Sultanahmet Camii": "r4-11", "Sokullu Mehmet Paşa Camii": "r4-12", "Küçük Ayasofya Camii": "r4-13", "Topkapı Sarayı": "r5-1", "İstanbul Arkeoloji Müzesi": "r5-2", "Ayasofya": "r5-4", "At Meydanı": "r5-6", "Çemberlitaş": "r5-8", "Kapalıçarşı": "r5-9", "Mısır Çarşısı": "r5-10", "Galata Kulesi": "r5-11", "Dolmabahçe Sarayı": "r5-13", "Yedikule Hisarı": "r6-1", "Silivrikapı": "r6-2", "Mevlanakapı": "r6-3", "Topkapı Surları": "r6-4", "Edirnekapı": "r6-5", "Kariye Camii": "r6-6", "Tekfur Sarayı": "r6-7" };
+{ const ag = IC.ulasim.ag, hat = {}; for (const [k, h] of Object.entries(ag.hat)) for (const ad of h.sira) if (typeof ad === "string") (hat[ad] = hat[ad] || []).push(k);
+  const yer = {}; for (const [ad, dk] of Object.entries(SEYIR_DURAK)) { const r = D.RAW.find((q) => q[11] === dk); if (r) yer[ad] = { dk, saat: r[7] || undefined, la: r[9], lo: r[10] }; }
+  io.yaz("bogaz/yerler.json", JSON.stringify({ durak: Object.entries(ag.durak).filter(([ad]) => hat[ad]).map(([ad, k]) => [ad.replace(/ \(.*/, ""), hat[ad].join(", "), k[0], k[1]]), yer }) + "\n"); }
 const GEZI = yol.bogaz + "?s=" + JSON.parse(oku("kaynak/bogaz/surum.json")).surum;
 const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir", id: "seyir", yalin: true, renk: "#05070C", gorsel: "seyir-marti.jpg", baslik: "Seyr-i İstanbul", ozet: "İstanbul’u üç boyutlu gez: gerçek sokakların üstünde martı olup uç, teknenin dümenine geç ya da şehre haritadan bak. Tarayıcıda açılır, kurulum istemez.",
   govde: `<section class="salon" data-salon="${GEZI}" aria-label="Seyr-i İstanbul">
@@ -480,7 +485,7 @@ ${ilerleme(r, "buyuk")}
 <p class="ince" style="margin-top:14px">Bulunduğun yerden buraya nasıl gideceğini <a href="${yol.ulasim}#oneri">Ulaşım</a> sayfasındaki harita gösterir.</p></div>
 <div class="kart" id="yuruyus" data-g><h2>Duraklar arası yürüyüş</h2><p class="tarif-durum bekle" id="tarif-durum">Sokak sokak yürüyüş yolu hazırlanıyor…</p><div class="tarif" id="tarif"></div>
 <p class="ince" style="margin-top:14px">Yürüyüş yolu ve dönüşler OpenStreetMap verisiyle hesaplanır; süreler dakikada 75 metre yürüyüşe göre yaklaşıktır. Sahada tabelalara ve kapalı yollara dikkat et.</p></div>
-<div class="dugmeler" data-g><a class="btn altin" href="${yol.olustur}#rota=${r.id}">${ic("rota")}Bu rotayı haritada başlat</a><a class="btn" href="${yol.guz}">Tüm güzergâhlar</a></div>
+<div class="dugmeler" data-g><a class="btn altin" href="${yol.olustur}#rota=${r.id}">${ic("rota")}Bu rotayı haritada başlat</a>${r.id === "r6" ? `<a class="btn" href="${GEZI}&amp;gezi=surici">${ic("oynat")}Üç boyutlu gez</a>` : ""}<a class="btn" href="${yol.guz}">Tüm güzergâhlar</a></div>
 <nav class="rota-gec" data-g aria-label="Diğer rotalar">${komsu(r, -1, "Önceki rota")}${komsu(r, 1, "Sonraki rota")}</nav>
 </section></div>`;
   const yan = { ad: "Bu rotanın durakları", simge: "liste", ogeler: r.duraklar.map((d) => ["#durak-" + d.n, d.ad, d.yer, d.n, d.hon]) };
@@ -649,7 +654,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>“Ziyaret ettim” diye işaretlediğin duraklar ve işaretlediğin gün.</li>
 <li>Bu cihazda açtığın hesap: kullanıcı adın ve şifrenin geri çevrilemeyen özeti. Şifrenin kendisi saklanmaz.</li>
 <li>Görünüm ayarların, harita ve yol tarifi ayarların (katman, harita yönü, sesli yönlendirme), yazı boyutu ve kontrast seçimin, sol menünün açık ya da kapalı olması.</li>
-<li>Boğaz gezisinde seçtiğin görüntü, kumanda ve ekrandaki araç tercihlerin (ayrıntı düzeyi, 4K, 2K ya da Akıcı, görünüm, kumanda hassasiyeti, fare kilidi, mekân adları, göstergeler, görüş açısı, rüzgâr hissi, kare sayacı).</li>
+<li>Boğaz gezisinde seçtiğin görüntü, kumanda ve ekrandaki araç tercihlerin (kuş ve gemi seçimi, ayrıntı düzeyi, 4K, 2K ya da Akıcı, görünüm, kumanda hassasiyeti, fare kilidi, mekân adları, göstergeler, görüş açısı, rüzgâr hissi, kare sayacı).</li>
 <li>Daha önce çizilen yürüyüş yolları (30 gün); rota sayfaları böylece daha hızlı açılır.</li>
 </ul>
 <p><a href="${yol.haklar}">Haklarım ve verilerim</a> sayfası bunların şu an hangisinin kayıtlı olduğunu gösterir; oradan indirebilir, tek tek ya da hepsini birden silebilirsin. İndirilen dosya yalnızca senin cihazında oluşur, bize gelmez.</p>`],
