@@ -53,7 +53,7 @@ class Yagis {
   }
 }
 function yagisAdim(dt) {
-  gelenekAdim(dt);
+  gelenekAdim(dt); semtAdim(dt);
   if (!$('hvP').hidden && (O.durum !== 'uc' || O.foto || O.tarih || O.seyir)) havaPanel(false);
   const st = U.uStil.value, us = D.harita && O.durum === 'uc' && !O.tarih; const g = st || us ? 0 : Math.max(HAVA.yag, HAVA.kar); if (g > .02) HAVA.M ||= new Yagis(); if (!HAVA.M) return; HAVA.M.adim(dt, g, HAVA.kar > HAVA.yag);
   const v = HAVA.kv, p = KAM.position; if (dt > 0) { const x = (p.x - HAVA.kp.x) / dt, y = (p.y - HAVA.kp.y) / dt, z = (p.z - HAVA.kp.z) / dt, l = Math.hypot(x, y, z); if (l < 260) v.set(damp(v.x, x, 8, dt), damp(v.y, y, 8, dt), damp(v.z, z, 8, dt)); } HAVA.kp.copy(p); HAVA.M.m.uniforms.uKv.value.copy(v);
