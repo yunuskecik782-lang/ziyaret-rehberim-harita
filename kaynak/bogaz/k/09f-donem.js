@@ -29,8 +29,9 @@ const AYA_DONEM = [
   (B, m) => bazilika(B, { renk: [.66, .56, .45], nef: 5, kapi: 1 }),
   (B, m) => ayasofya(B, m, { min: [], payanda: 0, mektep: 0, kubbe: 0, kule: 27, P: AYA_TASR }),
   (B, m) => ayasofya(B, m, { min: [], payanda: 0, mektep: 0, kubbe: -1, kule: 27, P: AYA_TASR, ek: ayaYigin }),
-  (B, m) => ayasofya(B, m, { min: [], payanda: 0, mektep: 0, kule: 27, P: AYA_TASR }),
-  (B, m) => ayasofya(B, m, { min: [], payanda: 0, mektep: 0, kule: 27, P: AYA_TASR, ek: B => { const R = [.30, .19, .10]; B.torna(14, 22, 17, [[2.5, 0], [2.5, 12]], 8, AYA_TASR, 0, { duz: true }); B.torna(14, 34, 17, [[1.5, 0], [1.4, 9], [2.3, 9.6], [2.3, 10.7], [1.2, 10.7], [1.15, 14]], 10, R, MZ.BOYA); B.torna(14, 48, 17, [[1.6, 0], [.05, 6]], 10, KRS, MZ.KURSUN); B.alm(14, 53.6, 17, .7); } }),
+  (B, m) => ayasofya(B, m, { min: [], payanda: 0, mektep: 0, alem: 0, kule: 27, P: AYA_TASR }), // cami olmadan önce alem yok
+  (B, m) => ayasofya(B, m, { min: [], payanda: 2, mektep: 0, kule: 27, P: AYA_TASR, ek: B => { // 1317'den kalan iki payanda, tek ahşap minare
+    const R = [.30, .19, .10]; B.torna(14, 22, 17, [[2.5, 0], [2.5, 12]], 8, AYA_TASR, 0, { duz: true }); B.torna(14, 34, 17, [[1.5, 0], [1.4, 9], [2.3, 9.6], [2.3, 10.7], [1.2, 10.7], [1.15, 14]], 10, R, MZ.BOYA); B.torna(14, 48, 17, [[1.6, 0], [.05, 6]], 10, KRS, MZ.KURSUN); B.alm(14, 53.6, 17, .7); } }),
   (B, m) => ayasofya(B, m, { mektep: 0, P: AYA_TASR }),
   (B, m) => ayasofya(B, m, { ek: ayaSadirvan }),
   (B, m) => ayasofya(B, m, { ek: B => { ayaSadirvan(B); iskeleOr(B, 0, 41.8, -4, 18.6, 9.8, 26); for (const s of [-1, 1]) iskeleOr(B, s * 36.8, 0, 36, 2.6, 24, 6); } }),
@@ -61,7 +62,10 @@ const KIZ_DONEM = [
   B => { kizTaban(B); B.f = .8; kizSur(B, 15, 4.4, KIZR.tas); B.kutu(-4, 1.4, 0, 10, 5, 10, KIZR.sari, MZ.PENCERE); B.kirma(-4, 6.4, 0, 10, 10, 2.2); B.kutu(4, 1.4, 0, 8.4, 14.6, 8.4, KIZR.sari, MZ.PENCERE, 0); B.kutu(4, 16, 0, 9.8, .7, 9.8, TASR); kizMazgal(B, 4, 16.7, 0, 9.8, KIZR.sari); B.torna(4, 16.7, 0, [[2.6, 0], [2.6, 1.6]], 8, KIZR.sari, 0, { duz: true }); B.torna(4, 18.3, 0, [[2.1, 0], [2.1, 3]], 8, [1, .74, .40], MZ.ISIK, { duz: true }); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; B.kutu(4 + Math.cos(a) * 2.4, 18.3, Math.sin(a) * 2.4, .28, 3, .28, KIZR.ahsap, MZ.BOYA); } B.torna(4, 21.3, 0, [[3.2, 0], [2, 2], [.1, 6]], 8, [.26, .29, .33], MZ.KURSUN, { duz: true }); },
   B => kizCiz(B, { r: KIZR.sari, byr: [.62, .015, .025] }),
   B => kizCiz(B, { r: [.68, .67, .64], ek: B => { B.f = .5; B.torna(0, 1.3, 0, [[15.8, 0], [15.8, 1.6], [0, 1.6]], 14, [.50, .50, .49], MZ.BOYA, { duz: true }); B.kutu(-9.6, 1.4, -5, 7, 4.6, 7, [.58, .58, .57], MZ.PENCERE, 0); } }),
-  B => kizCiz(B, { ek: B => { B.f = .3; const C = [.46, .48, .50]; B.torna(0, 1.3, 0, [[15.8, 0], [15.8, 1.6], [0, 1.6]], 14, [.50, .50, .49], MZ.BOYA, { duz: true }); for (const y of [7, 13]) for (const s of [-1, 1]) { B.kutu(4, y, s * 4.4, 9.6, .34, .34, C, MZ.CELIK); B.kutu(4 + s * 4.4, y, 0, .34, .34, 9.6, C, MZ.CELIK); } for (const a of [-1, 1]) for (const b of [-1, 1]) { B.kutu(4 + a * 4.5, 1.4, b * 4.5, .42, 14.6, .42, C, MZ.CELIK); } for (let i = 0; i < 6; i++) { const x = -12 + i * 4.4; B.torna(x, 2.9, 9.3, [[.06, 0], [.06, 2.3]], 5, [.7, .7, .7], MZ.BOYA); B.torna(x, 4.9, 9.3, [[1.8, 0], [.05, .8]], 8, [.84, .80, .70], MZ.BOYA); } } }),
+  B => kizCiz(B, { ek: B => { B.f = .3; const C = [.24, .26, .29]; B.torna(0, 1.3, 0, [[15.8, 0], [15.8, 1.6], [0, 1.6]], 14, [.50, .50, .49], MZ.BOYA, { duz: true }); for (const y of [8.4, 12, 15.4]) for (const s of [-1, 1]) { B.kutu(4, y, s * 4.42, 9.6, .5, .4, C, MZ.CELIK); B.kutu(4 + s * 4.42, y, 0, .4, .5, 9.6, C, MZ.CELIK); }
+    for (const s of [-1, 1]) for (const t of [-1, 1]) { const e = 4.36, y0 = 12.2, y1 = 15.4, k = .22, X = (u, y) => [4 + u, y, s * e], Z = (u, y) => [4 + s * e, y, u], u = 4.2 * t; for (const F of [X, Z]) { const q = [F(-u, y0 - k), F(u, y1 - k), F(u, y1 + k), F(-u, y0 + k)]; B.dort(...q, C, MZ.CELIK); B.dort(q[1], q[0], q[3], q[2], C, MZ.CELIK); } } // çaprazlar
+    B.kutu(-1, 5.6, 9.6, 20, .22, 5.6, [.62, .64, .66], MZ.CELIK); for (let i = 0; i < 5; i++) B.kutu(-10.4 + i * 4.7, 2.6, 12, .22, 3.1, .22, C, MZ.CELIK); // avlunun çelik çatısı
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { B.kutu(4 + a * 4.5, 1.4, b * 4.5, .42, 14.6, .42, C, MZ.CELIK); } for (let i = 0; i < 6; i++) { const x = -12 + i * 4.4; B.torna(x, 2.9, 9.3, [[.06, 0], [.06, 2.3]], 5, [.7, .7, .7], MZ.BOYA); B.torna(x, 4.9, 9.3, [[1.8, 0], [.05, .8]], 8, [.84, .80, .70], MZ.BOYA); } } }),
   B => kizCiz(B),
 ];
 // Zincir: dubaların arasında sarkan baklalar; Sarayburnu yönünde uzar
