@@ -1738,7 +1738,7 @@ RE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDi
 #endif
 #if defined( RE_IndirectSpecular )
 RE_IndirectSpecular( radiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-#endif`,Rh=`#if NUM_LIGHT_PROBE_GRIDS > 0
+#endif`,wh=`#if NUM_LIGHT_PROBE_GRIDS > 0
 uniform highp sampler3D probesSH[ NUM_LIGHT_PROBE_GRIDS ];
 uniform vec3 probesMin[ NUM_LIGHT_PROBE_GRIDS ];
 uniform vec3 probesMax[ NUM_LIGHT_PROBE_GRIDS ];
