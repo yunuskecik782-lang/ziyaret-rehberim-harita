@@ -59,7 +59,7 @@ const KULE_DONEM = [
   B => { cihannuma(B).duvar(7, 46.5, 47.2, GT.acik).kemerler({ r: 7, y0: 47.2, y1: 50.6, n: 14, esik: .3, hs: 49, w: .52, der: .35, renk: GT.acik }).silme(50.6, 7, .45, .5).kulah(51.3, 7.9, 62.6).alem(0, 62.2, 0, 1.3); if (B.yakin) for (let i = 0; i < 26; i++) insan(B, hash2(i, 5) * TAU, 9.1 + hash2(i, 9) * .35, 46.52, i); },
 ];
 const KULE_ORTAK = [38, 36, 13.2, 38, 38, 32.6, 46, 46, 46]; // komşu iki dönemin aynı kaldığı en yüksek nokta
-function kuleAg(i, yakin) { const B = new Kule(yakin); KULE_DONEM[i](B); const g = B.geo(), kes = { value: new V2(-999, 9999) }, m = katman(new THREE.Mesh(g, yapiMalzemesi(3, kes)), 0, 1, 2), q = GALATA.q; m.position.set(q.x, q.y, q.z); m.scale.setScalar(GALATA.S); m.kes = kes; SAHNE.add(m); return m; }
+function kuleAg(i, yakin) { const B = new Kule(yakin); KULE_DONEM[i](B); const g = B.geo(), kes = { value: new V2(-999, 9999) }, m = katman(new THREE.Mesh(g, yapiMalzemesi(3, kes)), 0, 1, 2), q = GALATA.q; m.position.set(q.x, q.y, q.z); m.scale.setScalar(GALATA.S); m.updateMatrixWorld(true); m.kes = kes; SAHNE.add(m); return m; }
 const DOGAN_LL = [41.02125, 29.01482]; // Doğancılar Parkı: iniş için küçük bir açıklık bırakılır
 function galataKur(q) { { const [x, z] = LL(...DOGAN_LL); BOSLUK.push([x, z, 14]); const D = VERI.al('agac'), i0 = (x - G.x0) / 8, j0 = (z - G.z0) / 8; for (let j = Math.floor(j0 - 3); j <= j0 + 3; j++) for (let i = Math.floor(i0 - 3); i <= i0 + 3; i++) if (Math.hypot(i + .5 - i0, j + .5 - j0) < 2.7) D[j * AG.w + i] = 0; } GALATA.q = q; GALATA.uz = kuleAg(9, false); }
 const kuleY = h => GALATA.q.y + h * GALATA.S;
