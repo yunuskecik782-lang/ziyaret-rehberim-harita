@@ -22,7 +22,7 @@ function gostergeSec(n) { kayit.yaz('sade', ['0', '2', '1'][n]); document.body.c
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
 function sakinAdim() {
-  const bekle = gosterge() === 1 || O.durum !== 'uc' || O.dur || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar');
+  const bekle = gosterge() === 1 || O.durum !== 'uc' || O.dur || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun :focus-visible,#durB:focus-visible');
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──
@@ -38,6 +38,9 @@ function hisKur() {
   HIS.gy = dilimKur('gorS', GORUS, () => HIS.gorus, gorusSec); dilimKur('ruzS', RUZGAR, () => HIS.ruzgar, ruzgarSec); dilimKur('gosS', GOSTERGE, gosterge, gostergeSec);
   for (const [b, k] of [['zYak', 'Yakin'], ['zUzak', 'Uzak']]) { const e = $(b), ac = () => { TUS[k] = true; yaklas(k === 'Yakin' ? .86 : 1.16); }, kapa = () => { TUS[k] = false; }; e.addEventListener('pointerdown', q => { q.preventDefault(); ac(); }); for (const o of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(o, kapa); e.onclick = q => { if (!q.detail) yaklas(k === 'Yakin' ? .7 : 1.4); e.blur(); }; }
   $('gSecB').onclick = () => secenekAc($('gSec').hidden);
+  // silinmiş göstergeleri geri getiren dokunuş, altında kalan düğmeye basmış sayılmaz
+  let yut = 0; addEventListener('pointerdown', e => { yut = O.sakin && e.pointerType !== 'mouse' && !e.target.closest?.('button') ? Infinity : 0; }, { capture: true, passive: true }); for (const o of ['pointerup', 'pointercancel']) addEventListener(o, () => { if (yut) yut = performance.now() + 400; }, { capture: true, passive: true });
+  addEventListener('click', e => { if (yut > performance.now() && e.detail) { e.stopPropagation(); e.preventDefault(); } yut = 0; }, true);
   for (const t of ['keydown', 'pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin']) addEventListener(t, uyan, { passive: true, capture: true });
   addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) uyan(); }, { passive: true });
   // dizüstü dokunmatik yüzeyinde iki parmak: tarayıcı sayfayı değil, gezi görüntüyü büyütür
