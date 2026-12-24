@@ -119,7 +119,7 @@ body.dok .yardim,body.dok #nisan{display:none!important}
 @media (max-width:840px){body:not(.dok) #takim .az,body:not(.dok) #takim hr{display:none}}
 @media (min-width:1241px) and (max-width:1440px){.yardim{bottom:86px}}
 @media (max-height:700px){.yardim{display:none!important}}
-@media (max-height:400px){#gYerA span{display:none}#gBas{padding-top:50px}}
+@media (max-height:350px){#gYerA span{display:none}#gBas{padding-top:50px}}
 body.dok #takim{left:auto;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 54px);bottom:auto;transform:none;flex-direction:column;padding:4px;border-radius:14px}body.dok #takim kbd,body.dok #takim .az,body.dok #takim hr{display:none}body.dok #takim button{width:50px;height:46px}body.dok #a_mod{display:flex!important}
 body.dok #zum{flex-direction:column-reverse;height:auto;width:50px;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 322px)}body.dok #zum button{width:48px;height:46px}body.dok #zum button+button{border-left:0;border-bottom:1px solid var(--cizgi)}
 body.dok #mini{width:104px;height:104px}body.dok #miniY{font-size:9.5px;padding:0 14px;bottom:8px}body.dok #pusula{width:calc(100vw - 226px);margin-left:0;left:138px;max-width:420px;height:40px}
