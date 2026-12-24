@@ -45,7 +45,7 @@ function geziAc(ad) {
   if (IYOL?.R !== R) IYOL = isikYolu(R); IYOL.visible = true; kilitBirak(); O.gezi = { R, i: 0, n: 0, faz: 'yol', kis: AYAR.kis, kal: 0, sure: 9, oynat: true, serbest: false, son: false, t: 0, aci: 0, eg: 1, zk: 0 }; uzakSec(Math.max(1, AYAR.kis)); document.body.classList.add('geziyor'); geziYaz(); altyazi(R.ad, R.bas + '. İstediğiniz an yön verip kendiniz uçabilirsiniz', 6);
 }
 // Yüksekten geniş bakıldığı için uzak ayrıntı bir basamak sadeleşir; kapanınca eski hâline döner
-function geziKapat() { const T = O.gezi; if (!T) return; geziKamBirak(); O.gezi = null; if (AYAR.kis === 1) uzakSec(T.kis); if (IYOL) IYOL.visible = false; document.body.classList.remove('geziyor', 'gzSerbest', 'gzDur'); }
+function geziKapat() { seferKapat(true); const T = O.gezi; if (!T) return; geziKamBirak(); O.gezi = null; if (AYAR.kis === 1) uzakSec(T.kis); if (IYOL) IYOL.visible = false; document.body.classList.remove('geziyor', 'gzSerbest', 'gzDur'); }
 const geziDurak = () => O.gezi.R.D[O.gezi.i];
 function geziGit(i) { const T = O.gezi; if (!T) return; geziKamBirak(); T.i = clamp(i, 0, T.R.D.length - 1); T.faz = 'yol'; T.kal = 0; T.bek = null; T.son = false; if (T.serbest) geziDon(); geziYaz(); }
 function geziSerbest() { const T = O.gezi; if (!T || T.serbest) return; geziKamBirak(); T.bek = null; T.serbest = true; T.faz = 'yol'; T.kal = 0; geziYaz(); }

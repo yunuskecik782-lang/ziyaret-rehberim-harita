@@ -32,7 +32,7 @@ function aracYaz() {
 }
 function turSecim(mod, k) {
   O.arac[mod] = k; kayit.yaz({ marti: 'kus', gemi: 'tekne' }[mod], k); if (O.durum !== 'uc') { O.kara = Math.max(O.kara || 0, .92); tureUy(); aracSec(mod); vitrin(true); return; }
-  const a = aracAl(mod), v = D.v, h = D.hiz; tureUy(); O.kam.bq = null; O.kesme = true; if (D.gemi) { D.v = clamp(v, -2, D.T.cap); gemiYerles(); } else D.hiz = h; if (O.dur) { kamera(0); ciz(0, odakYer()); } O['ipucu' + mod + k] = 1; altyazi(a.ad, a.ip[DOK.var ? 1 : 0], 6);
+  seferKapat(true); const a = aracAl(mod), v = D.v, h = D.hiz; tureUy(); O.kam.bq = null; O.kesme = true; if (D.gemi) { D.v = clamp(v, -2, D.T.cap); gemiYerles(); } else D.hiz = h; if (O.dur) { kamera(0); ciz(0, odakYer()); } O['ipucu' + mod + k] = 1; altyazi(a.ad, a.ip[DOK.var ? 1 : 0], 6);
 }
 // Aynı düğmeye yeniden basınca sıradaki tür gelir
 function turSirada(mod) { const K = Object.keys(ARAC[mod]); turSecim(mod, K[(K.indexOf(O.arac[mod]) + 1) % K.length]); }
