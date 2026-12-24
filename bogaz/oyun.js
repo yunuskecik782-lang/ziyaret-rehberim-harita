@@ -4378,7 +4378,7 @@ void main() {
 //  Tarayıcı eski /bogaz/ sayfasını 10 dakika saklar; yeni yayından hemen sonra eski sayfa yeni kodla buluşabilir.
 //  Uymuyorsa saklanan kopyalar atılır ve sayfa yeni bir adresle (?t=) açılır. Damgayı yap.py koyar.
 // ─────────────────────────────────────────────────────────────
-const SURUM = '67a23707';
+const SURUM = '9a66f80d';
 if (window.SEYIR_SURUM !== SURUM) {
   const a = new URL(location.href), n = +a.searchParams.get('t') || 0, y = document.getElementById('yukT'), kod = document.currentScript?.src;
   if (n < 6) {
@@ -5943,10 +5943,9 @@ class Isik {
   menzil(a, b) { if (this.r[0] === a && this.r[1] === b) return; this.r[0] = a; this.r[1] = b; U.uShTex.value.set(...this.r.map(r => 2 * r / this.n)); this.ilk = true; }
   golgeler(odak, cam) {
     this.kare++; U.uGecis.value = 1; U.tShadow.value = this.bos; const d = U.uKeyDir.value, ileri = new V3(); cam.getWorldDirection(ileri); ileri.y = 0; ileri.normalize(); const n = this.n;
-    const ozSah = SAHNE.matrixWorldAutoUpdate; const ac = R.autoClear; R.autoClear = true;
+    const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true;
     for (let i = 0; i < 3; i++) {
-      if (i === 2 && !this.ilk && this.kare % 8 !== 3) continue; if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * (U.uGece.value > .5 ? 2 : 1))) continue; // ay gölgesi soluktur, gece yarı sıklıkta yenilenir
-     
+      if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue;
       const c = this.cam[i], r = this.r[i], m = i === 0 ? odak.clone() : cam.position.clone().addScaledVector(ileri, r * .72); if (i) m.y = i === 1 ? clamp(m.y, 0, 400) : 60;
       c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(d); c.up.set(0, Math.abs(d.y) > .98 ? 0 : 1, Math.abs(d.y) > .98 ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld();
       const q = c.quaternion.clone().invert(), p = m.applyQuaternion(q), t = 2 * r / n; p.x = Math.round(p.x / t) * t; p.y = Math.round(p.y / t) * t; p.applyQuaternion(c.quaternion); c.position.copy(p).addScaledVector(d, 3200); c.updateProjectionMatrix(); c.updateMatrixWorld();
@@ -7917,7 +7916,7 @@ function havaKur() {
   for (const [s, L, f] of [['.hvS', HAVALAR, havaSec], ['.mvS', MEVSIMLER, mevsimSec]]) for (const S of $$(s)) for (const k in L) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L[k].ad; b.onclick = () => { f(k); if (O.dur) ciz(0, odakYer()); }; S.append(b); }
   const h = QS.get('hava') ?? kayit.al('hava'), m = QS.get('mevsim') ?? kayit.al('mevsim'); if (Object.hasOwn(HAVALAR, h || '')) HAVA.sec = h; if (Object.hasOwn(MEVSIMLER, m || '')) HAVA.mev = m; havaYaz(); havaAdim(60); $('hvX').onclick = () => havaPanel(false);
 }
-function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; $('hvP').hidden = !a; $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
+function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; $('hvP').hidden = !a; document.body.classList.toggle('hvA', a); $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
 // Her karede: seçilen havaya yumuşak geçiş. Örtü ve ıslaklık yağıştan yavaş gelir, yavaş gider
 function havaAdim(dt) {
   const H = HAVALAR[O.eski ? 'acik' : HAVA.sec], st = U.uStil.value, d = (k, h, v) => { HAVA[k] = Math.abs(HAVA[k] - h) < .002 ? h : damp(HAVA[k], h, v, dt); };
