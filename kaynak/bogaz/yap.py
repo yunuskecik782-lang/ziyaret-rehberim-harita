@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-# Boğaz gezisini kurar: python3 kaynak/bogaz/yap.py [--tek dosya.html]
+# Boğaz gezisini kurar: python3 kaynak/bogaz/yap.py [--tek dosya.html] [--acik dosya.js]
+# Önce bir kez: cd kaynak/bogaz && npm ci (küçültme aracı esbuild, sürümü package.json'da sabit)
 # Girdi: k/*.js (ad sırasıyla birleşir), arayuz/ (yazı tipi, stil, gövde). Çıktı: /bogaz/index.html ve /bogaz/oyun.js
 # /bogaz/*.bin ve muzik.mp3 hazır durur; bu betik onları değiştirmez, yalnızca ?v= damgasını içeriklerinden hesaplar.
-import base64, glob, hashlib, json, os, sys
+import base64, glob, hashlib, json, os, subprocess, sys
 B = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(B, '..', '..', 'bogaz')
 oku = lambda *p: open(os.path.join(B, *p), encoding='utf-8').read()
 IMZA = '/*! three.js r188, (c) 2010-2026 three.js authors, MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE | Yazi tipi: Plus Jakarta Sans, SIL OFL 1.1 */\n'
 # Yayınlanan dosyadan girinti, boş satır ve yalnız başına duran açıklama satırları çıkar (yaklaşık 70 KB)
 sade = lambda s: '\n'.join(x for x in map(str.strip, s.split('\n')) if x and not x.startswith('//'))
-oyun = IMZA + ''.join(sade(oku('k', os.path.basename(f))) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
-ozet = hashlib.sha256((oyun + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + oku('arayuz', 'govde.html')).encode())
+acik = IMZA + ''.join(sade(oku('k', os.path.basename(f))) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
+ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + oku('arayuz', 'govde.html')).encode())
 for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin'): ozet.update(open(os.path.join(D, f), 'rb').read())
-SURUM = ozet.hexdigest()[:8]; assert oyun.count('@@SURUM@@') == 1; oyun = oyun.replace('@@SURUM@@', SURUM)
+SURUM = ozet.hexdigest()[:8]; assert acik.count('@@SURUM@@') == 1; acik = acik.replace('@@SURUM@@', SURUM)
+# Küçültme: değişken adları kısalır, davranış değişmez (yaklaşık 180 KB). Hata ararken --acik ile küçültülmemiş kopya alınır
+ARAC = os.path.join(B, 'node_modules', '.bin', 'esbuild')
+if not os.path.exists(ARAC): sys.exit('esbuild kurulu değil: cd kaynak/bogaz && npm ci')
+oyun = IMZA + subprocess.run([ARAC, '--minify', '--charset=utf8', '--target=es2021', '--legal-comments=none', '--log-level=warning'], input=acik, capture_output=True, check=True, encoding='utf-8').stdout
+assert oyun.count(SURUM) == 1
+if '--acik' in sys.argv: open(sys.argv[sys.argv.index('--acik') + 1], 'w', encoding='utf-8').write(acik)
 open(os.path.join(B, 'surum.json'), 'w').write(json.dumps({'surum': SURUM}) + '\n')  # site/build.js okur: gezi bağlantılarındaki ?s=
 open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
 v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin')}

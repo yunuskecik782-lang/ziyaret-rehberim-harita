@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Seyr-i İstanbul derlemesi: oyun.js küçültülür. Kurulum: npm ci",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
