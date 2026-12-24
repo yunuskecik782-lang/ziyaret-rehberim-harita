@@ -4378,7 +4378,7 @@ void main() {
 //  Tarayıcı eski /bogaz/ sayfasını 10 dakika saklar; yeni yayından hemen sonra eski sayfa yeni kodla buluşabilir.
 //  Uymuyorsa saklanan kopyalar atılır ve sayfa yeni bir adresle (?t=) açılır. Damgayı yap.py koyar.
 // ─────────────────────────────────────────────────────────────
-const SURUM = '8417870e';
+const SURUM = '1841780b';
 if (window.SEYIR_SURUM !== SURUM) {
   const a = new URL(location.href), n = +a.searchParams.get('t') || 0, y = document.getElementById('yukT'), kod = document.currentScript?.src;
   if (n < 6) {
@@ -7425,7 +7425,7 @@ function enYakinDurak(m) { let b = null, d = 1300; const L = YERBIL?.durak; if (
 // Kartın satırları ve düğmeleri; yaklaşınca çıkan kart da haritada dokunulan yerin kartı da bunu kullanır
 function bilgiYaz(m, S, B) {
   const y = YERBIL?.yer?.[m.ad], dk = y?.dk, h = bugunDurum(y?.saat), satir = (a, b, c) => { const e = document.createElement('div'); const i = document.createElement('b'); i.textContent = a; if (c) i.className = c; e.append(i); if (b) { const s = document.createElement('span'); s.textContent = b; e.append(s); } S.append(e); };
-  if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Namaz vakitleri dışında gezilir', 'Rehberimizde ayrı bir ziyaret saati yok, gitmeden doğrulayın'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
+  if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 || /doğrulayın/.test(h.s) ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Namaz vakitleri dışında gezilir', 'Rehberimizde ayrı bir ziyaret saati yok, gitmeden doğrulayın'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
   if (dk) { const b = document.createElement('button'), yz = () => { const v = rotada(dk); b.textContent = v ? 'Rotanızda ✓' : 'Rotaya ekle'; b.setAttribute('aria-pressed', v); }; b.type = 'button'; yz(); b.onclick = () => { b.blur(); const v = rotada(dk), n = rotayaEkle(dk, v); yz(); if (n < 0) return rotaOlmadi(); rotaBag(); altyazi(v ? 'Rotadan çıkarıldı' : 'Rotanıza eklendi', v ? m.ad : `${m.ad}. Rotanızda ${n} durak var`, 3); }; B.append(b); }
   const [la, lo] = LLt(m.x, m.z), a = document.createElement('a'); a.textContent = 'Yol tarifi'; a.href = `https://www.google.com/maps/dir/?api=1&destination=${(y?.la ?? la).toFixed(5)},${(y?.lo ?? lo).toFixed(5)}`; a.target = '_blank'; a.rel = 'noopener'; B.append(a);
 }
