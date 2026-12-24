@@ -4378,7 +4378,7 @@ void main() {
 //  Tarayıcı eski /bogaz/ sayfasını 10 dakika saklar; yeni yayından hemen sonra eski sayfa yeni kodla buluşabilir.
 //  Uymuyorsa saklanan kopyalar atılır ve sayfa yeni bir adresle (?t=) açılır. Damgayı yap.py koyar.
 // ─────────────────────────────────────────────────────────────
-const SURUM = '9a66f80d';
+const SURUM = '3d584e0f';
 if (window.SEYIR_SURUM !== SURUM) {
   const a = new URL(location.href), n = +a.searchParams.get('t') || 0, y = document.getElementById('yukT'), kod = document.currentScript?.src;
   if (n < 6) {
@@ -5945,7 +5945,7 @@ class Isik {
     this.kare++; U.uGecis.value = 1; U.tShadow.value = this.bos; const d = U.uKeyDir.value, ileri = new V3(); cam.getWorldDirection(ileri); ileri.y = 0; ileri.normalize(); const n = this.n;
     const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true;
     for (let i = 0; i < 3; i++) {
-      if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue;
+      if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue; if (!i && gece > 1 && !this.ilk && this.kare & 1) continue;
       const c = this.cam[i], r = this.r[i], m = i === 0 ? odak.clone() : cam.position.clone().addScaledVector(ileri, r * .72); if (i) m.y = i === 1 ? clamp(m.y, 0, 400) : 60;
       c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(d); c.up.set(0, Math.abs(d.y) > .98 ? 0 : 1, Math.abs(d.y) > .98 ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld();
       const q = c.quaternion.clone().invert(), p = m.applyQuaternion(q), t = 2 * r / n; p.x = Math.round(p.x / t) * t; p.y = Math.round(p.y / t) * t; p.applyQuaternion(c.quaternion); c.position.copy(p).addScaledVector(d, 3200); c.updateProjectionMatrix(); c.updateMatrixWorld();
