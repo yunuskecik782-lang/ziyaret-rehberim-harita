@@ -45,7 +45,7 @@ function yapiMlz(cok, kes) { // cok 5: 3'ün aynısı, kesme yüksekliği yerden
      float a=texture(tNoise,(vP.xz+vP.yx*.7)/19.).b,b=texture(tNoise,(vP.xz*.8+vP.yz)/73.).r;float g0=max(fwidth(vU.x),fwidth(vU.y));
      if(m==0||m==3||m==10){al*=.62+.5*a+.22*b;vec2 t=vU.xy/vec2(1.6,.8);t.x+=.5*mod(floor(t.y),2.);vec2 f=abs(fract(t)-.5);float dz=smoothstep(.44,.5,max(f.x,f.y*.98))*(1.-smoothstep(.1,.5,g0));al*=1.-.16*dz;al*=mix(.75,1.,smoothstep(.0,.6,texture(tNoise,vec2((vP.x+vP.z)*.06,vP.y*.009)).r));}
      if(m==28){float d=abs(fract(vU.y/1.15)-.5);al*=(.92+.12*b)*(1.-.10*smoothstep(.46,.49,d)*(1.-smoothstep(.1,.5,g0)));ro=.9;F0=vec3(.02);em+=al*uKeyCol*.085*sat(-dot(N,uKeyDir));}
-     if(m==27){al*=.55+.9*a;ro=1.;F0=vec3(.012);}
+     if(m==27){float tn=fract(al.r*97.);if(uMev.z>.02&&tn<.75){float g=min(abs(texture(tNoise,vec2(vP.x+vP.z*.7,vP.y*.42)*.37).b-.5),abs(texture(tNoise,vec2(vP.z-vP.x*.6,vP.y*.55)*.61+.3).g-.5));if(g>mix(.6,.055,uMev.z))discard;al=mix(al,vec3(.098,.086,.074),uMev.z);}al=mix(al,tn<.4?vec3(.27,.14,.025):vec3(.25,.19,.035),uMev.y*.85);al=mix(al,al*vec3(1.,1.2,.85),uMev.x);al*=.55+.9*a;ro=1.;F0=vec3(.012);}
      if(m==26){em+=al*vec3(1.,.70,.40)*gec*.15;}
      if(m==1){float s=smoothstep(.08,.0,abs(fract(vU.x/1.5)-.5))*(1.-smoothstep(.2,.7,g0));al*=(.7+.5*a)*(1.-.22*s);al*=1.12;F0=vec3(.085,.095,.11);ro=.60+.2*a;}
      if(m==2){F0=vec3(1.,.70,.28);al=vec3(0.);ro=.26;em+=vec3(1.,.6,.2)*gec*gu.x*.10;}

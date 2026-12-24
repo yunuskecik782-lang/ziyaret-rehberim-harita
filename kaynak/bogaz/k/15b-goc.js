@@ -29,20 +29,27 @@ function gocYer(t, k, o) { // k: kuşun payları; dönüşte yatış miktarı d�
 }
 // Oyuncu leylekse sürü ona en yakın tepede başlar
 function gocBasla(kuzey, yakin) { gocYolu(kuzey); GOC.kat = false; GOC.t = 12; if (yakin) { let d0 = 1e9; for (const s of GOC.S) if (s.c && s !== GOC.S[GOC.S.length - 1]) { const d = Math.hypot(s.c.x - D.p.x, s.c.z - D.p.z); if (d < d0) { d0 = d; GOC.t = s.t0 + 20; } } } }
+// Göçün yönü: ilkbaharda kuzeye (1), ağustos ve eylülde güneye (-1), öteki aylarda yok (0)
+function gocYonu() { const a = GELENEK_GUN().getMonth(); return HAVA.mev === 'oto' ? a > 1 && a < 5 ? 1 : a === 7 || a === 8 ? -1 : 0 : { bahar: 1, guz: -1 }[HAVA.mev] || 0; }
+// Leylek seçilince: göç ayı değilse mevsim ilkbahara alınır (kayıtlı seçim değişmez), sürünün yeri söylenir
+function gocTarif() {
+  if (O.durum !== 'uc' || O.tarih || O.foto || O.gezi || O.seyir || D.tur !== 'leylek' || D.gemi || GOC.kat) return; if (U.uGece.value > .55) return altyazi('Sürüyü gündüz görebilirsiniz', 'Saati Hava penceresinden değiştirin', 5); const y = GOC.yer[0]; if (y.y < 0) return; const a = angDiff(D.yaw, Math.atan2(-(y.x - D.p.x), -(y.z - D.p.z))), k = Math.abs(a); altyazi(`Göç sürüsü ${k < .5 ? 'önünüzde' : k > 2.5 ? 'arkanızda' : a > 0 ? 'solunuzda' : 'sağınızda'}, ${mesafe(Math.hypot(y.x - D.p.x, y.z - D.p.z) * METRE)}`, GOC.mevE ? 'Leylekler bu mevsimde İstanbul’dan geçmez; mevsim ilkbahara alındı' : 'Ekrandaki adını izleyip yaklaşın', 7);
+}
 function gocAdim(dt) {
-  const uc = O.durum === 'uc', ben = uc && !D.gemi && !D.harita && D.tur === 'leylek', mv = mevsim(), gor = uc && !D.harita && O.stil !== 1 && U.uGece.value < .55 && (ben || mv === 'bahar' || mv === 'guz'); if (!gor) { if (GOC.ag) GOC.ag.visible = false; GOC.kat = false; GOC.yer[0].y = -1e4; GOC.acik = false; return; }
-  if (!GOC.ag) gocKur(); const kz = mv === 'bahar'; if (!GOC.acik || GOC.yon !== (kz ? 1 : -1) || ben && !GOC.benV) { GOC.acik = true; gocBasla(kz, ben); } GOC.benV = ben; GOC.ag.visible = true; GOC.t += dt;
+  const uc = O.durum === 'uc', ben = uc && !D.gemi && !D.harita && D.tur === 'leylek'; if (ben && !GOC.benM) { if (!gocYonu()) { const e = HAVA.mev; mevsimSec('bahar', true, true); GOC.mevE = e; } sonra(gocTarif, 7600); } else if (!ben && GOC.mevE) { const e = GOC.mevE; GOC.mevE = null; mevsimSec(e, true, true); } GOC.benM = ben; if (!ben) GOC.kat = false;
+  const yn = gocYonu(), gor = uc && !D.harita && O.stil !== 1 && U.uGece.value < .55 && yn; if (!gor) { if (GOC.ag) GOC.ag.visible = false; GOC.kat = false; GOC.yer[0].y = -1e4; GOC.acik = false; return; }
+  if (!GOC.ag) gocKur(); const kz = yn > 0; if (!GOC.acik || GOC.yon !== (kz ? 1 : -1) || ben && !GOC.benV) { GOC.acik = true; gocBasla(kz, ben); } GOC.benV = ben; GOC.ag.visible = true; GOC.t += dt;
   if (GOC.t > GOC.top + 18) { if (GOC.kat) altyazi(kz ? 'Sürü kuzeye devam etti' : 'Sürü güneye devam etti', 'Siz İstanbul’da kaldınız. Yeni sürü geliyor', 5); gocBasla(kz, false); GOC.t = 0; }
   const A = GOC.A.array, B = GOC.B.array, p = GOC.p, q = GOC.q; let en = 1e9, ox = 0, oy = 0, oz = 0; GOC.K.forEach((k, i) => {
-    const t = GOC.t - k.lag, b = gocYer(t, k, p); gocYer(t + .25, k, q); const yy = Math.atan2(q.x - p.x, q.z - p.z), gz = smooth(0, 2.5, t) * (1 - smooth(GOC.top - 3, GOC.top, t)), cir = sat((1 - b) * .25 + .30 * smooth(.72, .95, Math.sin(O.t * .35 + k.p * 40))); k.f += dt * (6.4 + k.p) * (.25 + cir); const u = D.poz.distanceTo(p); if (gz > .5 && u < en) en = u; ox += p.x; oy += p.y; oz += p.z;
-    A.set([p.x, p.y + .25 * Math.sin(k.f - .8) * cir, p.z, yy + PI], i * 4); B.set([k.f, .06 + cir * .75, (b * .50 + .06 * Math.sin(O.t + k.a)), k.s * gz], i * 4);
+    const t = GOC.t - k.lag, b = gocYer(t, k, p), j = i * 4; gocYer(t + .25, k, q); const yy = Math.atan2(q.x - p.x, q.z - p.z), gz = smooth(0, 2.5, t) * (1 - smooth(GOC.top - 3, GOC.top, t)), cir = sat((1 - b) * .25 + .30 * smooth(.72, .95, Math.sin(O.t * .35 + k.p * 40))); k.f += dt * (6.4 + k.p) * (.25 + cir); const u = D.poz.distanceTo(p); if (gz > .5 && u < en) en = u; ox += p.x; oy += p.y; oz += p.z;
+    A[j] = p.x; A[j + 1] = p.y + .25 * Math.sin(k.f - .8) * cir; A[j + 2] = p.z; A[j + 3] = yy + PI; B[j] = k.f; B[j + 1] = .06 + cir * .75; B[j + 2] = b * .50 + .06 * Math.sin(O.t + k.a); B[j + 3] = k.s * gz;
   }); GOC.A.needsUpdate = GOC.B.needsUpdate = true; const n = GOC.n, y = GOC.yer[0]; y.x = ox / n; y.y = oy / n + 14; y.z = oz / n; GOC.yakin = en;
-  if (D.gemi || O.foto || O.gezi) return; const m = Math.hypot(y.x - D.p.x, y.y - D.p.y, y.z - D.p.z);
-  if (!GOC.kat && en < 34) { if (ben) { GOC.kat = true; GOC.bos = 0; olay('goc'); altyazi('Göç sürüsüne katıldınız', DOK.var ? 'Parmağınızı çekin, sürüyle birlikte süzülürsünüz' : 'Fareyi ve tuşları bırakın, sürüyle birlikte süzülürsünüz', 6); if (!O.gor.gocK) { O.gor.gocK = 1; sonra(() => GOC.kat && canliKart('goc'), 6500); } } else birKez('gocY', 'Göç eden leylekler', 'Katılmak için araçlardan leyleği seçin', 5); }
+  if (D.gemi || O.foto || O.gezi || O.tarih || O.seyir) return; const m = Math.hypot(y.x - D.p.x, y.y - D.p.y, y.z - D.p.z);
+  if (!GOC.kat && en < 34) { if (ben) { GOC.kat = true; GOC.bos = 0; olay('goc'); altyazi('Göç sürüsüne katıldınız', DOK.var ? 'Parmağınızı çekin, sürüyle birlikte süzülürsünüz' : 'Fareyi ve tuşları bırakın, sürüyle birlikte süzülürsünüz', 6); if (!O.gor.gocK) { O.gor.gocK = 1; sonra(() => GOC.kat && canliKart('goc', 1), 6500); } } else birKez('gocY', 'Göç eden leylekler', 'Katılmak için araçlardan leyleği seçin', 5); }
   if (GOC.kat && en > 150 && m > 260) { GOC.kat = false; altyazi('Sürüden ayrıldınız', 'Adını izleyip yeniden yaklaşabilirsiniz', 3.5); }
 }
 // Sürüdeyken komut verilmezse leylek kendi yerini korur
 const gocBen = { a: 1.1, r: 46, l: 9, y: 3 };
 function gocGudum(dt, g) {
-  if (!GOC.kat || D.gemi) return g; const el = Math.abs(g.x) + Math.abs(g.y) > .05 || g.kanat || g.dal || g.fren; GOC.bos = el ? 0 : GOC.bos + dt; if (GOC.bos < .8) return g; const h = new V3(); gocYer(GOC.t - 6.5, gocBen, h); return otopilot(D, h, { hiz: clamp(20 + D.p.distanceTo(h) * .25, 20, 46), yum: .9 });
+  if (!GOC.kat || D.tur !== 'leylek') return g; const el = Math.abs(g.x) + Math.abs(g.y) > .05 || g.kanat || g.dal || g.fren; GOC.bos = el ? 0 : GOC.bos + dt; if (GOC.bos < .8) return g; const h = new V3(); gocYer(GOC.t - 6.5, gocBen, h); return otopilot(D, h, { hiz: clamp(20 + D.p.distanceTo(h) * .25, 20, 46), yum: .9 });
 }

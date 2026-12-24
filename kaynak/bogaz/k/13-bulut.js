@@ -25,7 +25,7 @@ vec4 yuruyus(vec3 ro,vec3 rd,float tm,float j,int adim,float mz){
   if(!ince){if(d>0.){ince=true;bos=0;t=max(t-ds*2.05,t0);}else t+=ds*2.2;continue;}
   if(d<=.001){if(++bos>3)ince=false;t+=ds;continue;}bos=0;
   float od=0.,st=26.;vec3 q=p;for(int k=0;k<5;k++){q+=uKeyDir*st;od+=yog(q,k<2,1e4)*st;st*=1.75;}od*=.052;
-  float h=(p.y-Y0)/(Y1-Y0);vec3 L=vec3(1.,.50,.22)*uGuc*uGece*.012*(1.-h)*(1.-h);float A=1.,B=1.,C=1.;for(int k=0;k<3;k++){L+=uCloudCol*A*(hg(c,.78*C)*.65+hg(c,-.22*C)*.35)*exp(-od*B);A*=.55;B*=.32;C*=.5;}
+  float h=(p.y-Y0)/(Y1-Y0);vec3 L=vec3(1.,.76,.62)*uGuc*uGece*.0050*(1.-h)*(1.-h);float A=1.,B=1.,C=1.;for(int k=0;k<3;k++){L+=uCloudCol*A*(hg(c,.78*C)*.65+hg(c,-.22*C)*.35)*exp(-od*B);A*=.55;B*=.32;C*=.5;}
   L*=mix(1.,1.-exp(-d*26.),.55)*2.5;vec3 gk=mix(ad*.9,au*1.35,sat(h*1.35+.12));gk=mix(vec3(dot(gk,vec3(.3,.5,.2))),gk,.75);L+=gk*mix(vec3(1.),vec3(.40,.47,.60),uGece*uGece*uGece)*(.45+.55*exp(-d*3.))*.86;
   float af=exp(-pusOD(ro,rd,t)*.9-t*2.4e-5);L=mix(puf,L,af);
   float sg=d*.052*ds,tr=exp(-sg);S+=T*(1.-tr)*L;T*=tr;t+=ds;}

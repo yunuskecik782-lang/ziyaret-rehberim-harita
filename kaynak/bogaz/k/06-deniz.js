@@ -98,7 +98,7 @@ function suKur(ok, dl) {
       vec2 vh=normalize(V.xz+1e-5);float D=clamp(dist*.5,14.,700.);vec3 rf=vec3(0.);float jt=ign(gl_FragCoord.xy)-.5;
       int nR=dist>900.?${HAFIF ? 3 : 5}:${HAFIF ? 5 : 7};float wR=0.;for(int i=0;i<nR;i++){float o=(float(i)+.5+jt)*2./float(nR)-1.;vec3 n=normalize(N+vec3(vh.x,0.,vh.y)*sg*o*1.5);vec3 r=reflect(-V,n);r.y=abs(r.y)+.004;r=normalize(r);float w=exp(-o*o*1.4);vec4 y=yansi(vP,r,D);rf+=w*y.rgb;if(y.a<.99)rf+=w*(1.-y.a)*kubbe(r,1.5+sg*9.);wR+=w;}rf/=wR;
       // suyun kendi rengi
-      vec3 am=ambient(vec3(0.,1.,0.));vec3 derin=vec3(.0035,.026,.034),sig=vec3(.028,.125,.115);float sg2=exp(-dep*.28);vec3 wc=mix(derin,sig,sg2*.8+.12*smoothstep(-160.,0.,sd));wc=mix(wc,vec3(dot(wc,vec3(.25,.55,.2)))*vec3(.70,1.05,1.08),uHava.w*.62);
+      vec3 am=ambient(vec3(0.,1.,0.));vec3 derin=vec3(.0035,.026,.034),sig=vec3(.028,.125,.115);float sg2=exp(-dep*.28);vec3 wc=mix(derin,sig,sg2*.8+.12*smoothstep(-160.,0.,sd));wc=mix(wc,vec3(dot(wc,vec3(.25,.55,.2)))*vec3(.70,1.05,1.08),uHava.w*.62);wc=mix(wc,vec3(dot(wc,vec3(.25,.55,.2)))*vec3(.62,1.02,1.12),uMev.z*.45);
       vec3 up=(am+uKeyCol*max(uKeyDir.y,0.05)*sh)*wc;float tepe=sat(vP.y*.9+.15);up+=uKeyCol*sh*vec3(.012,.085,.07)*pow(sat(dot(V,-uKeyDir)*.5+.5),6.)*tepe*(.35+sat(dot(-uKeyDir.xz,sl)*2.))*sk;
       vec3 c=mix(up,rf,F);
       // güneş/ay yolu: eğim varyansından Cox–Munk

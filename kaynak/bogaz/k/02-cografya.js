@@ -46,11 +46,12 @@ function haritaKur() {
 const tuval = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const YOL = { tex: null, uTex: { value: null }, R: new V4(), mini: null, alan: null, L: [], KAL: [19, 12, 8.6, 5, 3.2, 5, 1.7, 2.6], cad: null, mez: null };
 function yolKur() {
-  const W0 = G.x1 - G.x0, H0 = G.z1 - G.z0; YOL.R.set(G.x0, G.z0, 1 / W0, 1 / H0); const L = YOL.L = Array.from({ length: 8 }, () => []); for (const [t, P] of cizgiler('yol1', 'yol2')) { P.kopru = t > 7; L[t & 7].push(P); }
+  const W0 = G.x1 - G.x0, H0 = G.z1 - G.z0; YOL.R.set(G.x0, G.z0, 1 / W0, 1 / H0); const L = YOL.L = Array.from({ length: 8 }, () => []); hisarYeri(); for (const [t, P0] of cizgiler('yol1', 'yol2')) for (const P of hisarYolu(P0)) { P.kopru = t > 7; L[t & 7].push(P); }
   const AL = cizgiler('alan1', 'alan2'), tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, yolu = (g, P, k) => { g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); g.closePath(); };
   // alanlar: park, meydan, otopark, şantiye, mezarlık
   { const k = 1 / (kaliteNo ? 4.2 : 7), c = tuval(Math.round(W0 * k), Math.round(H0 * k)), g = c.getContext('2d', { alpha: false }); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); const RN = { 1: '#f00', 2: '#c10', 4: '#0f0', 5: '#070', 6: '#007', 8: '#0f0', 9: '#006', 10: '#00f', 11: '#e00', 12: '#a02' };
     for (let i = 0; i < AL.length; i++) { const t = AL[i][0] & 15; g.fillStyle = RN[t] || '#000'; g.beginPath(); yolu(g, AL[i][1], k); g.fill(); }
+    g.fillStyle = '#000'; g.beginPath(); yolu(g, HISAR.K.flatMap(q => [q[0] - G.x0, q[1] - G.z0]), k); g.fill(); // hisarın avlusu çimendir
     const t = YOL.alan = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.onUpdate = () => { c.width = c.height = 1; };
     // mezarlık: servi dikilecek yerler (24 birimlik ızgara)
     const m = tuval(426, 526), q = m.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#f00'; for (const [t2, P] of AL) if (t2 === 2) { q.beginPath(); yolu(q, P, 1 / 24); q.fill(); } const d = q.getImageData(0, 0, 426, 526).data; YOL.mez = new Uint8Array(426 * 526); for (let i = 0; i < YOL.mez.length; i++) YOL.mez[i] = d[i * 4] > 90; }

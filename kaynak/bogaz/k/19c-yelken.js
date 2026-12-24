@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  YELKENLİ: rüzgârla gider. Rüzgâr 22h-hava.js'ten gelir (RUZ); rüzgâra karşı dar açıda yelken dolmaz
 // ─────────────────────────────────────────────────────────────
-const YELKEN_AD = ['Geri', 'İnik', 'Camadan', 'Yarım', 'Çoğu', 'Tam'];
+const YELKEN_AD = ['Geri', 'İnik', 'Az açık', 'Yarım', 'Çoğu', 'Tam'];
 const YK = { dar: .60, direk: 14.6, bumba: 5.5, W: 1.72, L: 12.4 }; // dar: rüzgâra bu açıdan (radyan) yakın gidilmez
 const ykEn = t => YK.W * Math.min(lerp(.66, 1, smooth(0, .42, t)), Math.pow(Math.max(0, 1 - Math.pow(sat((t - .42) / .58), 2.1)), .92)), ykSer = t => 1.02 + .52 * Math.pow(sat((t - .45) / .55), 1.8) + .16 * Math.pow(sat((.3 - t) / .3), 2), ykZ = t => lerp(YK.L / 2, -YK.L / 2, t);
 // yelken yüzeyi: ön kenar A→B, arka alt köşe C. bom: karnının derinliği
@@ -47,13 +47,13 @@ Object.assign(GEMI_TUR, {
     otur: { b: 5.2, k: -5.0, y: 1.8, bk: .85, yk: .45, hiz: .7 }, kam: { uz: 30, yuz: 21, y: 4.6, bak: 6.2, il: 8, yil: 5, guv: [0, 3.3, 7.4], foto: 32 } },
 });
 function yelkenIzi(D, dt, av) {
-  if (av < .5) return; const p = D.p, il = D.il, yx = -il.z, yz = il.x, k = sat(av / 13), yer = (a, b) => [p.x + il.x * a + yx * b, p.z + il.z * a + yz * b]; { const [x, z] = yer(-6.8, 0); DAL.ekle(x, z, 1.4, 2 + 5 * k); }
-  for (const s of [-1, 1]) { const [x, z] = yer(5.2, .8 * s); DAL.ekle(x, z, 1.0, 2 + 5 * k); let n = 40 * k * k * dt; for (n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); n--;) { const [X, Z] = yer(lerp(6.4, 4, Math.random()), 1.0 * s), d = 1.5 + 3 * k * Math.random(); PRC.ekle(PR.SERPINTI, X, .35, Z, D.hv.x * .5 + yx * s * d, .8 + 2 * k * Math.random(), D.hv.z * .5 + yz * s * d, .5 + Math.random() * .5, .24, 1.7, 1.1, 6, .5 * k); } }
+  if (av < 1.5) return; const p = D.p, il = D.il, yx = -il.z, yz = il.x, k = sat(av / 13), yer = (a, b) => [p.x + il.x * a + yx * b, p.z + il.z * a + yz * b]; { const [x, z] = yer(-6.8, 0); DAL.ekle(x, z, 1.2, 7 * k); }
+  for (const s of [-1, 1]) { const [x, z] = yer(5.2, .8 * s); DAL.ekle(x, z, .9, 7 * k); let n = 40 * k * k * dt; for (n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); n--;) { const [X, Z] = yer(lerp(6.4, 4, Math.random()), 1.0 * s), d = 1.5 + 3 * k * Math.random(); PRC.ekle(PR.SERPINTI, X, .35, Z, D.hv.x * .5 + yx * s * d, .8 + 2 * k * Math.random(), D.hv.z * .5 + yz * s * d, .5 + Math.random() * .5, .24, 1.7, 1.1, 6, .5 * k); } }
 }
 // ── Rüzgâr saati ── radarın yerinde durur: tekne hep yukarı bakar, kırmızı dilim gidilemeyen yöndür
 function ruzgarSaati() {
   const D = GEMI, a = D.ruzA || 0, u = Math.abs(a), der = (a / RAD).toFixed(0); $('yelO').setAttribute('transform', `rotate(${der})`); const s = D.ykS || 1; $('yelB').setAttribute('transform', `rotate(${(s * clamp((u - .42) * .66, .06, 1.38) / RAD).toFixed(0)} 0 -7)`);
-  const y = a > 0 ? 'sağdan' : 'soldan', L = u < YK.dar ? ['Rüzgâr tam önde', 'Yelken dolmaz, sağa ya da sola açılın'] : u < 1.05 ? [`Rüzgâr önden, ${y}`, 'Orsa: rüzgâra en yakın gidiş'] : u < 1.95 ? [`Rüzgâr ${y}`, 'Apaz: en hızlı gidiş'] : u < 2.7 ? [`Rüzgâr arkadan, ${y}`, 'Geniş apaz'] : ['Rüzgâr arkada', 'Pupa: yelkenler sonuna kadar açık'];
+  const y = a > 0 ? 'sağdan' : 'soldan', L = u < YK.dar ? ['Rüzgâr tam önde', 'Yelken dolmaz, sağa ya da sola açılın'] : u < 1.05 ? [`Rüzgâr önden, ${y}`, 'Orsa: rüzgâra en yakın gidiş'] : u < 1.95 ? [`Rüzgâr ${y}`, 'Apaz: en hızlı gidiş'] : u < 2.7 ? [`Rüzgâr arkadan, ${y}`, 'Geniş apaz: rahat ve hızlı gidiş'] : ['Rüzgâr arkada', 'Pupa: yelkenler sonuna kadar açık'];
   yazi('yelA', D.acik < .05 ? 'Yelken inik' : L[0]); yazi('yelN', D.acik < .05 ? 'Yelkeni açınca yola çıkarsınız' : L[1]); $('yelS').classList.toggle('dar', u < YK.dar && D.acik > .05); yazi('yelD', RUZGARLAR[RUZ.sec].ad);
 }
 function ruzgarDegis() { RUZ.sec = RUZ.sec === 'poyraz' ? 'lodos' : 'poyraz'; RUZ.guc *= .6; const R0 = RUZGARLAR[RUZ.sec]; yazi('yelD', R0.ad); altyazi(R0.ad, R0.soz, 4); }

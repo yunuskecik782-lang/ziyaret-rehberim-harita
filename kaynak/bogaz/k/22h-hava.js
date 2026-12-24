@@ -10,11 +10,16 @@ const HAVALAR = {
 };
 const MEVSIMLER = { oto: { ad: 'Bugün' }, bahar: { ad: 'İlkbahar', soz: 'Erguvanlar açtı', m: [1, 0, 0] }, yaz: { ad: 'Yaz', soz: 'Korular koyu yeşil', m: [0, 0, 0] }, guz: { ad: 'Sonbahar', soz: 'Yapraklar sarardı', m: [0, 1, 0] }, kis: { ad: 'Kış', soz: 'Çınarlar yaprağını döktü', m: [0, 0, 1] } };
 const HAVA = { sec: 'acik', mev: 'oto', ortu: .57, kapali: 0, sis: 0, yag: 0, kar: 0, ortme: 0, islak: 0, m: [0, 0, 0], poz: 1, isik: 1, kv: new V3(), kp: new V3(), M: null, ses: null };
-// Erguvan İstanbul'da nisanda açar, bazı yıl mayısa sarkar; yaprak ekimde sararır, aralıkta dökülür
-const bugunMevsim = (t = new Date()) => { const a = t.getMonth() + (t.getDate() - 1) / 31; return a >= 3 && a < 4.7 ? 'bahar' : a >= 9.3 && a < 11 ? 'guz' : a >= 11 || a < 2.4 ? 'kis' : 'yaz'; };
+// "Bugün" seçiliyken mevsimin adı aydan gelir, ağaçların rengi takvimle yavaş döner: erguvan nisan ortasında açar, yaprak ekimde sararır, aralıkta dökülür
+const bugunMevsim = (t = new Date()) => ['kis', 'kis', 'bahar', 'bahar', 'bahar', 'yaz', 'yaz', 'yaz', 'guz', 'guz', 'guz', 'kis'][t.getMonth()];
+const bugunRenk = (t = new Date()) => { const a = t.getMonth() + (t.getDate() - 1) / 31; return [smooth(3.1, 3.5, a) * (1 - smooth(4.5, 4.9, a)), smooth(9, 10, a) * (1 - smooth(10.7, 11.6, a)), Math.max(1 - smooth(2, 3.3, a), smooth(10.7, 11.6, a))]; };
+const YAZ_RENK = [0, 0, 0], mevsimRenk = () => O.eski ? YAZ_RENK : HAVA.mev === 'oto' ? HAVA.bugun ??= bugunRenk(GELENEK_GUN()) : MEVSIMLER[HAVA.mev].m;
+const mevsimSoz = () => { const k = mevsim(), r = mevsimRenk(); return k === 'bahar' && r[0] < .4 ? 'Ağaçlar yapraklanıyor' : k === 'guz' && r[1] < .4 ? 'Günler kısalıyor' : MEVSIMLER[k].soz; };
 const mevsim = () => HAVA.mev === 'oto' ? bugunMevsim(GELENEK_GUN()) : HAVA.mev;
-function havaSec(k, sessiz) { if (!Object.hasOwn(HAVALAR, k)) return; HAVA.sec = k; kayit.yaz('hava', k); havaYaz(); if (O.dur) { havaAdim(60); O.kesme = true; } if (!sessiz && O.durum === 'uc' && !O.dur && $('hvP').hidden) altyazi(HAVALAR[k].ad + ' hava', HAVALAR[k].soz, 3.4); }
-function mevsimSec(k, sessiz) { if (!Object.hasOwn(MEVSIMLER, k)) return; HAVA.mev = k; kayit.yaz('mevsim', k); havaYaz(); if (O.dur) havaAdim(60); const m = MEVSIMLER[mevsim()]; if (!sessiz && O.durum === 'uc' && !O.dur && $('hvP').hidden) altyazi(m.ad, m.soz, 3); }
+// gecici: fotoğraf görevi gibi kısa süreli seçim, ziyaretçinin kayıtlı seçimini değiştirmez
+function havaHemen() { const a = O.akan; O.akan = false; havaAdim(60); zamanAdim(30); O.akan = a; O.kesme = true; } // mola ekranında geçiş beklenmez
+function havaSec(k, sessiz, gecici) { if (!Object.hasOwn(HAVALAR, k)) return; HAVA.sec = k; if (!gecici) kayit.yaz('hava', k); havaYaz(); if (O.dur) havaHemen(); if (!sessiz && O.durum === 'uc' && !O.dur && $('hvP').hidden) altyazi(HAVALAR[k].ad + ' hava', HAVALAR[k].soz, 3.4); }
+function mevsimSec(k, sessiz, gecici) { if (!Object.hasOwn(MEVSIMLER, k)) return; HAVA.mev = k; if (!gecici) { kayit.yaz('mevsim', k); GOC.mevE = null; } havaYaz(); if (O.dur) havaHemen(); const m = MEVSIMLER[mevsim()]; if (!sessiz && O.durum === 'uc' && !O.dur && $('hvP').hidden) altyazi(m.ad, mevsimSoz(), 3); }
 function havaYaz() { for (const [s, k] of [['.hvS', HAVA.sec], ['.mvS', HAVA.mev]]) for (const e of $$(s + ' button')) e.setAttribute('aria-pressed', e.dataset.k === k); for (const e of $$('.mvS button[data-k=oto]')) e.title = 'Bugünün mevsimi: ' + MEVSIMLER[bugunMevsim(GELENEK_GUN())].ad; }
 function havaKur() {
   for (const [s, L, f] of [['.hvS', HAVALAR, havaSec], ['.mvS', MEVSIMLER, mevsimSec]]) for (const S of $$(s)) for (const k in L) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L[k].ad; b.onclick = () => { f(k); if (O.dur) ciz(0, odakYer()); }; S.append(b); }
@@ -23,9 +28,9 @@ function havaKur() {
 function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; $('hvP').hidden = !a; $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
 // Her karede: seçilen havaya yumuşak geçiş. Örtü ve ıslaklık yağıştan yavaş gelir, yavaş gider
 function havaAdim(dt) {
-  const H = HAVALAR[HAVA.sec], st = U.uStil.value, d = (k, h, v) => { HAVA[k] = Math.abs(HAVA[k] - h) < .002 ? h : damp(HAVA[k], h, v, dt); };
+  const H = HAVALAR[O.eski ? 'acik' : HAVA.sec], st = U.uStil.value, d = (k, h, v) => { HAVA[k] = Math.abs(HAVA[k] - h) < .002 ? h : damp(HAVA[k], h, v, dt); };
   d('ortu', H.ortu, .8); d('kapali', H.kapali, .55); d('sis', H.sis, .45); d('yag', H.yag, .5); d('kar', H.kar, .5); d('ortme', H.kar * (HAVA.kar > .3 ? 1 : 0), H.kar ? .30 : .30); d('islak', Math.max(HAVA.yag > .2 ? 1 : 0, 0), H.yag ? .45 : .035);
-  const m = MEVSIMLER[mevsim()].m; for (let i = 0; i < 3; i++) HAVA.m[i] = Math.abs(HAVA.m[i] - m[i]) < .002 ? m[i] : damp(HAVA.m[i], m[i], .8, dt);
+  const m = mevsimRenk(); for (let i = 0; i < 3; i++) HAVA.m[i] = Math.abs(HAVA.m[i] - m[i]) < .002 ? m[i] : damp(HAVA.m[i], m[i], .8, dt);
   const a = st ? 0 : 1; U.uHava.value.set(HAVA.yag * a, HAVA.ortme * a, HAVA.islak * a * (1 - HAVA.ortme), HAVA.kapali * a); U.uMev.value.set(HAVA.m[0], HAVA.m[1], HAVA.m[2], HAVA.kar * a);
   HAVA.isik = 1 - .62 * HAVA.kapali * a; HAVA.poz = 1 + (.55 - .25 * HAVA.ortme) * HAVA.kapali * a * (1 - U.uGece.value);
 }
@@ -59,11 +64,11 @@ function yagisAdim(dt) {
   const v = HAVA.kv, p = KAM.position; if (dt > 0) { const x = (p.x - HAVA.kp.x) / dt, y = (p.y - HAVA.kp.y) / dt, z = (p.z - HAVA.kp.z) / dt, l = Math.hypot(x, y, z); if (l < 260) v.set(damp(v.x, x, 8, dt), damp(v.y, y, 8, dt), damp(v.z, z, 8, dt)); } HAVA.kp.copy(p); HAVA.M.m.uniforms.uKv.value.copy(v);
   // suya düşen damlalar: kameranın önündeki suda küçük halkalar
   if (HAVA.yag > .3 && p.y < 40) for (let i = 0; i < 2; i++) { const a = Math.random() * TAU, r = 4 + Math.random() * 26, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; if (kiyi(x, z) < -2) DAL.ekle(x, z, .8, .9); }
-  havaSesi();
+  havaSesi(st || us ? 0 : HAVA.yag);
 }
-function havaSesi() {
+function havaSesi(yag) {
   if (!SES?.g) return; if (!HAVA.ses) { if (HAVA.yag < .05) return; const C = SES.C, s = C.createBufferSource(), a = C.createBiquadFilter(), b = C.createBiquadFilter(), g = C.createGain(); s.buffer = SES.gr; s.loop = true; a.type = 'highpass'; a.frequency.value = 700; b.type = 'lowpass'; b.frequency.value = 6200; g.gain.value = 0; s.connect(a).connect(b).connect(g).connect(SES.g); s.start(); HAVA.ses = g; }
-  HAVA.ses.gain.setTargetAtTime(HAVA.yag * .085, SES.C.currentTime, .5);
+  HAVA.ses.gain.setTargetAtTime(SES.acik ? yag * .085 : 0, SES.C.currentTime, .5);
 }
 // ── Rüzgâr ── Yağış, bayraklar ve yelken aynı rüzgâra bakar. yon: rüzgârın geldiği yön, derece; guc: metre bölü saniye
 const RUZGARLAR = { poyraz: { ad: 'Poyraz', yon: 38, guc: 8, soz: 'Karadeniz’den serin ve düzenli eser' }, lodos: { ad: 'Lodos', yon: 212, guc: 11, soz: 'Marmara’dan ılık ve bozuk eser, denizi kabartır' } };
