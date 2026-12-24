@@ -79,7 +79,7 @@ function yapilarKur() {
   // BEYLERBEYİ + ÇIRAĞAN
   for (const [la, lo, w] of [[41.04272, 29.04004, 62], [41.04347, 29.01531, 90]]) { let [x, z] = LL(la, lo); const yy = kiyiYon(x, z), d = kiyi(x, z); x -= Math.cos(yy) * (d - 26); z -= Math.sin(yy) * (d - 26); for (let i = -2; i <= 2; i++) BOSLUK.push([x - Math.sin(yy) * i * w / 5, z + Math.cos(yy) * i * w / 5, 26]); B.yer(x, 1.6, z, PI / 2 - yy); B.f = .85; B.kutu(0, -6, 0, w + 8, 7, 34, TASR); B.kutu(0, 1, 0, w, 14, 22, AKMER, MZ.PENCERE, 0); B.kutu(0, 1, 0, w * .4, 17, 26, AKMER, MZ.PENCERE, 0); B.kutu(0, 15, 0, w + 1.4, .9, 23.4, AKMER); B.kirma(0, 18, 0, w * .4, 25, 2.6, [.3, .33, .36], MZ.KURSUN, .4); B.kirma(0, 15.9, 0, w - 3, 19, 2, [.3, .33, .36], MZ.KURSUN, .2); B.f = 0; B.geri(); }
   // RUMELİ HİSARI (09e-hisar.js)
-  { hisarHazirla(); hisarKur(); const HR = [.50, .45, .37];
+  { hisarHazirla(); ayaHazirla(); hisarKur(); const HR = [.50, .45, .37];
     // ANADOLU HİSARI
     let [ax, az] = LL(41.0821, 29.06703); const y2 = kiyiYon(ax, az), d2 = kiyi(ax, az); ax -= Math.cos(y2) * (d2 - 26); az -= Math.sin(y2) * (d2 - 26); BOSLUK.push([ax, az, 34]); YER.anadoluhisari = { x: ax, y: 4, z: az }; B.yer(ax, yuk(ax, az) - 4, az, .4); B.f = .8; B.kutu(4, 0, 0, 13, 30, 13, HR); for (let i = -2; i <= 2; i++) for (const s of [-1, 1]) { B.kutu(4 + i * 3, 30, s * 6, 1.6, 1.6, .9, HR); B.kutu(4 + s * 6, 30, i * 3, .9, 1.6, 1.6, HR); } for (const c of [[-16, -14], [-16, 14], [20, -14], [20, 15]]) B.torna(c[0], 0, c[1], [[4.4, 0], [4.1, 17], [3.4, 17], [3.4, 16]], 14, HR); B.kutu(2, 0, -14, 36, 13, 2.4, HR); B.kutu(2, 0, 14, 36, 13, 2.4, HR); B.kutu(-16, 0, 0, 2.4, 13, 28, HR); B.f = 0; B.geri(); CARP.push([ax + 4, az, 10, -99, 32]); }
   // ÇAMLICA: cami + televizyon kulesi
