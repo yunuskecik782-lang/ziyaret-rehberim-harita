@@ -89,6 +89,8 @@ function yuruAralik(i, yan) {
   for (let e = a; e <= b; e++) { const c = S.C[e], q = e * 4, ax = S.X[q], az = S.X[q + 1], dx = S.X[q + 2] - ax, dz = S.X[q + 3] - az, l = Math.hypot(dx, dz) || 1, o = yan * (YOL.KAL[c] / 2 + 1), n = Math.ceil(l / 1.2); for (let j = 0; j < n; j++) { const t = j / n, y = yan && !c ? 0 : yolda(ax + dx * t - dz / l * o, az + dz * t + dx / l * o, yan ? .5 : c === 5 ? 1.4 : .7, yan ? id : -1), u = S.S[e] + l * t; if (y >= 0) { if (bas < 0) bas = u; en = Math.min(en, y); } else bitir(u); } }
   bitir(L); const R = []; let s = 0; for (const [p, r] of K) { if (p - s > 7) R.push([s, p]); s = r; } if (L - s > 7) R.push([s, L]); YAKIN.ara.set(an, R); return R;
 }
+// Aralıklar gezi sürerken boş anlarda önceden hesaplanır; yeni sokağa girince takılma olmaz
+async function yuruHazirla() { const S = YAKIN.seg; if (S) for (let i = 0; i < S.C.length; i++) { const c = S.C[i]; if (c && c < 4) { yuruAralik(i, 1); yuruAralik(i, -1); } else if (c === 5 || c === 6) yuruAralik(i, 0); if (!(i & 15)) await soluk(); } }
 function sokakKaresi(k) {
   const S = YAKIN.seg, T = YAKIN.T, q = { x: G.x0 + (Math.floor(k / 100) + .5) * T, z: G.z0 + (k % 100 + .5) * T, y: 0, m: [], y_: null }, A = [], Y = [], KA = [], KB = [], h = YAKIN.bas.get(k); q.y = yuk(q.x, q.z); if (!h) return q;
   const kesit = (L, x0, z0, x1, z1, y0, y1, s0, Lt, a, D, v, lat, sd, dol) => L.push(x0 - q.x, z0 - q.z, x1 - q.x, z1 - q.z, y0, y1, s0, Lt, a, D, v, lat, sd, dol);

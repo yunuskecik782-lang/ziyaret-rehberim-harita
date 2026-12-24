@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  GÖRÜNÜM BİÇEMİ VE HARİTA KATMANLARI
 // ─────────────────────────────────────────────────────────────
-const STIL = ['Gerçekçi', 'Harita', 'Işıklı gece'];
+const STIL = ['Gerçekçi', 'Kâğıt harita', 'Işıklı gece'];
 const KATMAN = [
   { ad: 'Sade' },
   { ad: 'Bina türü', a: [['#d8a85a', 'Konut'], ['#3a78c9', 'Ticaret, büro, otel'], ['#b8345f', 'Okul, hastane, kamu'], ['#6f6f80', 'Sanayi, depo'], ['#2aa79c', 'Cami ve anıt yapılar']], n: 'Tür bilgisi: OpenStreetMap ve Overture Maps. İşaretlenmemiş binalar konut sayılır.' },

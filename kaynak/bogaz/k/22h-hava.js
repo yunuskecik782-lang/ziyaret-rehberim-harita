@@ -25,7 +25,7 @@ function havaKur() {
   for (const [s, L, f] of [['.hvS', HAVALAR, havaSec], ['.mvS', MEVSIMLER, mevsimSec]]) for (const S of $$(s)) for (const k in L) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L[k].ad; b.onclick = () => { f(k); if (O.dur) ciz(0, odakYer()); }; S.append(b); }
   const h = QS.get('hava') ?? kayit.al('hava'), m = QS.get('mevsim') ?? kayit.al('mevsim'); if (Object.hasOwn(HAVALAR, h || '')) HAVA.sec = h; if (Object.hasOwn(MEVSIMLER, m || '')) HAVA.mev = m; havaYaz(); havaAdim(60); $('hvX').onclick = () => havaPanel(false);
 }
-function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; if (a) kesfetPanel(false); $('hvP').hidden = !a; document.body.classList.toggle('hvA', a); $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
+function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; if (a) { kilitBirak(); kesfetPanel(false); } $('hvP').hidden = !a; document.body.classList.toggle('hvA', a); $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
 // Her karede: seçilen havaya yumuşak geçiş. Örtü ve ıslaklık yağıştan yavaş gelir, yavaş gider
 function havaAdim(dt) {
   const H = HAVALAR[O.eski ? 'acik' : HAVA.sec], st = U.uStil.value, d = (k, h, v) => { HAVA[k] = Math.abs(HAVA[k] - h) < .002 ? h : damp(HAVA[k], h, v, dt); };

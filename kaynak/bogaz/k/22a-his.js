@@ -22,16 +22,16 @@ function gostergeSec(n) { kayit.yaz('sade', ['0', '2', '1'][n]); document.body.c
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
 function sakinAdim() {
-  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
+  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('hfK').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──
 const ZUM = [.45, 5];
 function yaklas(k) {
-  if (O.durum !== 'uc' || O.dur || O.olc || O.seyir) return; if (O.tarih) { O.tarih.uzh = clamp(O.tarih.uzh * k, .36, 1.9); O.tarih.el = O.t; } else if (O.foto) { if (D.harita) D.yaklas(k); else O.fk.d = clamp(O.fk.d * k, D.gemi ? 9 : 1.4, 160); }
+  if (O.durum !== 'uc' || O.dur || O.olc || O.seyir || O.oda) return; if (O.tarih) { O.tarih.uzh = clamp(O.tarih.uzh * k, .36, 1.9); O.tarih.el = O.t; } else if (O.foto) { if (D.harita) D.yaklas(k); else O.fk.d = clamp(O.fk.d * k, D.gemi ? 9 : 1.4, 160); }
   else if (D.harita) { O.elle = O.t; if (O.tur) { O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); } D.yaklas(k); } else O.kam.zh = clamp((O.kam.zh ?? 1) * k, ...ZUM); }
 const tekerlek = e => Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 6 : 1), -240, 240) * .0014);
-function yaklasAdim(dt) { const d = (TUS.Uzak ? 1 : 0) - (TUS.Yakin ? 1 : 0); if (d) yaklas(Math.exp(d * dt * 1.5)); O.kam.zum = damp(O.kam.zum ?? 1, O.kam.zh ?? 1, 9, dt); }
+function yaklasAdim(dt) { const d = (TUS.Uzak ? 1 : 0) - (TUS.Yakin ? 1 : 0); if (d) yaklas(Math.exp(d * dt * 1.5)); O.kam.zum = damp(O.kam.zum ?? 1, O.kam.zh ?? 1, O.t < O.girT ? 1.3 : 9, dt); }
 // Tuşun üstünde yazana bakılır: Türkçe klavyede + ve − başka yerdedir
 const yakTus = e => e.key === '+' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'PageUp' ? 'Yakin' : e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract' || e.code === 'PageDown' ? 'Uzak' : null;
 function hisKur() {
