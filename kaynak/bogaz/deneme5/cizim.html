@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Çizim testi: bugünkü ve yeni yöntem</title>
+<style>
+:root{color-scheme:dark;--zemin:#070b13;--yuz:#0e1521;--cizgi:#24324a;--yazi:#eef3fb;--sis:#a9b8cf;--su:#52e6d2;--mavi:#3f86ff}
+*{box-sizing:border-box}body{margin:0;background:var(--zemin);color:var(--yazi);font:17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:36px 20px 64px}h1{margin:0 0 10px;font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.03em}p{margin:0 0 14px;max-width:62ch}.sis{color:var(--sis)}
+button{min-height:52px;padding:0 26px;border:0;border-radius:12px;background:var(--mavi);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{background:#26344d;color:#9fb0c9;cursor:default}button:focus-visible{outline:3px solid var(--su);outline-offset:3px}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 0}figure{margin:0;background:var(--yuz);border:1px solid var(--cizgi);border-radius:14px;overflow:hidden}canvas{display:block;width:100%;aspect-ratio:16/9;background:#101a2a}figcaption{padding:12px 16px 14px}figcaption b{display:block;font-size:18px}figcaption span{font-variant-numeric:tabular-nums;color:var(--sis)}
+#son{margin:22px 0 0;padding:18px 20px;border:1px solid var(--cizgi);border-radius:14px;background:var(--yuz)}#son:empty{display:none}#son b{display:block;font-size:22px;line-height:1.3;margin-bottom:6px}#son p:last-child{margin:0}
+#dur{margin:14px 0 0;min-height:1.6em;color:var(--sis)}@media (max-width:640px){.iki{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Çizim testi</h1>
+<p>Fatih’in yaklaşık 8.000 binası bu sayfada iki yöntemle çizilir: Seyr-i İstanbul’un bugün kullandığı yöntem ve tarayıcıların yeni yöntemi (WebGPU). Hangisi daha kısa sürede bitirirse o öndedir.</p>
+<p class="sis">Yaklaşık yarım dakika sürer. Öteki sekmeleri kapatın, bilgisayar prize takılı olsun. Sayfa hiçbir bilgi göndermez.</p>
+<button id="b">Testi başlat</button>
+<p id="dur" role="status"></p>
+<div class="iki">
+<figure><canvas id="c1" width="960" height="540"></canvas><figcaption><b>Bugünkü yöntem</b><span id="s1">Henüz ölçülmedi</span></figcaption></figure>
+<figure><canvas id="c2" width="960" height="540"></canvas><figcaption><b>Yeni yöntem</b><span id="s2">Henüz ölçülmedi</span></figcaption></figure>
+</div>
+<div id="son" aria-live="polite"></div>
+</main>
+<script>
+const BINA64 = '@@BINA@@';
+const $ = i => document.getElementById(i), W = 1920, H = 1080, KOPYA = 4, KARE = 90, DEMET = 6, tr = (v, n = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+// Bina tabanlarından duvar ve çatı üçgenleri; 8 × 8 parçaya bölünür, her parça ayrı çizim komutudur
+function sehir() {
+  const s = atob(BINA64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); const V = new Int16Array(b.buffer), P = Array.from({ length: 64 }, () => []);
+  const R = [[.74, .66, .54], [.70, .56, .44], [.78, .74, .68], [.62, .52, .44], [.80, .70, .52]], CT = [.52, .22, .13];
+  for (let o = 0, no = 0; o < V.length; no++) {
+    const n = V[o], h = V[o + 1] * 2.1 + .6, L = []; for (let j = 0; j < n; j++) L.push([V[o + 3 + j * 2] / 8, V[o + 4 + j * 2] / 8]); o += 3 + n * 2; let al = 0, cx = 0, cz = 0; for (let j = 0; j < n; j++) { const a = L[j], c = L[(j + 1) % n]; al += a[0] * c[1] - c[0] * a[1]; cx += a[0]; cz += a[1]; } if (al > 0) L.reverse(); cx /= n; cz /= n;
+    const g = P[Math.min(7, Math.max(0, (cx + 560) / 140 | 0)) * 8 + Math.min(7, Math.max(0, (cz + 560) / 140 | 0))], r = R[no * 7 % 5], u = (a, y, N, c) => g.push(a[0], y, a[1], N[0], N[1], N[2], c[0], c[1], c[2]);
+    for (let j = 0; j < n; j++) { const a = L[j], c = L[(j + 1) % n], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, N = [-dz / l, 0, dx / l]; u(a, 0, N, r); u(c, 0, N, r); u(c, h, N, r); u(a, 0, N, r); u(c, h, N, r); u(a, h, N, r); const m = [cx, cz], N2 = [-dz / l * .5, .86, dx / l * .5]; u(a, h, N2, CT); u(c, h, N2, CT); u(m, h + 1.6, N2, CT); }
+  }
+  const Z = []; for (const [x, z, X, Q] of [[-2400, -2400, 2400, 2400]]) for (const p of [[x, z], [X, Q], [X, z], [x, z], [x, Q], [X, Q]]) Z.push(p[0], -.05, p[1], 0, 1, 0, .34, .33, .30);
+  const t = [...P, Z], bas = [], say = []; let k = 0; for (const p of t) { bas.push(k); say.push(p.length / 9); k += p.length / 9; } const D = new Float32Array(k * 9); let i = 0; for (const p of t) { D.set(p, i); i += p.length; } return { D, bas, say };
+}
+const YER = []; for (let i = 0; i < KOPYA; i++) for (let j = 0; j < KOPYA; j++) YER.push([(i - (KOPYA - 1) / 2) * 1120, (j - (KOPYA - 1) / 2) * 1120]);
+// Kamera: şehrin üstünde yavaşça döner. zo: derinlik aralığı (WebGL -1..1, WebGPU 0..1)
+function kamera(t, gpu) {
+  const a = t * .012, e = [Math.sin(a) * 900, 300, Math.cos(a) * 900], f = [-e[0], -260, -e[2]], nl = v => { const l = Math.hypot(...v); return v.map(q => q / l); }, cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], F = nl(f), S = nl(cr(F, [0, 1, 0])), U = cr(S, F), d = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const n = 2, z = 5000, k = 1 / Math.tan(.45), A = gpu ? z / (n - z) : (z + n) / (n - z), B = gpu ? z * n / (n - z) : 2 * z * n / (n - z), V = [S[0], U[0], -F[0], 0, S[1], U[1], -F[1], 0, S[2], U[2], -F[2], 0, -d(S, e), -d(U, e), d(F, e), 1], P = [k * H / W, 0, 0, 0, 0, k, 0, 0, 0, 0, A, -1, 0, 0, B, 0], M = new Float32Array(20);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let q = 0; q < 4; q++) s += P[q * 4 + r] * V[c * 4 + q]; M[c * 4 + r] = s; } M.set(e, 16); return M;
+}
+async function gl2(S) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' }); if (!g) throw Error('WebGL2 yok');
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o)); return o; }, p = g.createProgram();
+  g.attachShader(p, sh(g.VERTEX_SHADER, `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;uniform mat4 M;uniform vec2 yer;out vec3 P,N,C;void main(){P=aP+vec3(yer.x,0.,yer.y);N=aN;C=aC;gl_Position=M*vec4(P,1.);}`));
+  g.attachShader(p, sh(g.FRAGMENT_SHADER, `in vec3 P,N,C;uniform vec3 goz;out vec4 o;void main(){vec3 gun=normalize(vec3(.5,.62,.35));float nl=max(dot(N,gun),0.),u=length(P-goz);vec3 al=C;if(abs(N.y)<.1){vec2 q=vec2(dot(P.xz,vec2(-N.z,N.x))/1.7,P.y/2.1);vec2 f=abs(fract(q)-.5);al=mix(al,vec3(.10,.13,.17),step(f.x,.24)*step(f.y,.30));}vec3 c=al*(vec3(1.25,1.15,1.)*nl+vec3(.34,.40,.50)*(.6+.4*N.y));c=mix(vec3(.62,.72,.84),c,exp(-u*.00042));o=vec4(pow(c,vec3(.4545)),1.);}`)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p));
+  const vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, S.D, g.STATIC_DRAW); for (let i = 0; i < 3; i++) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 3, g.FLOAT, false, 36, i * 12); }
+  const T = g.createTexture(); g.bindTexture(g.TEXTURE_2D, T); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, W, H); const dr = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, dr); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT24, W, H); const fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, T, 0); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, dr);
+  g.useProgram(p); g.viewport(0, 0, W, H); g.enable(g.DEPTH_TEST); g.clearColor(.80, .86, .92, 1); const uM = g.getUniformLocation(p, 'M'), uG = g.getUniformLocation(p, 'goz'), uY = g.getUniformLocation(p, 'yer'), px = new Uint8Array(4), e = g.getExtension('WEBGL_debug_renderer_info');
+  return { ad: e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '', ciz(t) { const M = kamera(t, false); g.uniformMatrix4fv(uM, false, M.subarray(0, 16)); g.uniform3f(uG, M[16], M[17], M[18]); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); for (let k = 0; k < YER.length; k++) { g.uniform2f(uY, YER[k][0], YER[k][1]); for (let i = 0; i < 64; i++) if (S.say[i]) g.drawArrays(g.TRIANGLES, S.bas[i], S.say[i]); } g.uniform2f(uY, 0, 0); g.drawArrays(g.TRIANGLES, S.bas[64], S.say[64]); },
+    async bitir() { g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); if (g.isContextLost()) throw Error('ekran kartı bağlantısı koptu'); }, async goster(cv) { g.bindFramebuffer(g.READ_FRAMEBUFFER, fb); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, null); g.blitFramebuffer(0, 0, W, H, 0, 0, W, H, g.COLOR_BUFFER_BIT, g.NEAREST); cv.getContext('2d').drawImage(c, 0, 0, cv.width, cv.height); g.bindFramebuffer(g.FRAMEBUFFER, fb); }, kapat() { g.getExtension('WEBGL_lose_context')?.loseContext(); } };
+}
+async function gpu(S) {
+  if (!navigator.gpu) throw Error('yok'); const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!ad) throw Error('yok'); const d = await ad.requestDevice(); let hata = ''; d.addEventListener('uncapturederror', e => { hata ||= e.error.message; });
+  const m = d.createShaderModule({ code: `struct K{M:mat4x4f,goz:vec4f};@group(0) @binding(0) var<uniform> k:K;@group(1) @binding(0) var<uniform> yer:vec4f;struct V{@builtin(position) o:vec4f,@location(0) P:vec3f,@location(1) N:vec3f,@location(2) C:vec3f};
+   @vertex fn v(@location(0) p:vec3f,@location(1) n:vec3f,@location(2) c:vec3f)->V{var r:V;r.P=p+vec3f(yer.x,0.,yer.y);r.N=n;r.C=c;r.o=k.M*vec4f(r.P,1.);return r;}
+   @fragment fn f(i:V)->@location(0) vec4f{let gun=normalize(vec3f(.5,.62,.35));let nl=max(dot(i.N,gun),0.);let u=length(i.P-k.goz.xyz);var al=i.C;if(abs(i.N.y)<.1){let q=vec2f(dot(i.P.xz,vec2f(-i.N.z,i.N.x))/1.7,i.P.y/2.1);let f=abs(fract(q)-.5);al=mix(al,vec3f(.10,.13,.17),step(f.x,.24)*step(f.y,.30));}var c=al*(vec3f(1.25,1.15,1.)*nl+vec3f(.34,.40,.50)*(.6+.4*i.N.y));c=mix(vec3f(.62,.72,.84),c,exp(-u*.00042));return vec4f(pow(c,vec3f(.4545)),1.);}` });
+  const tampon = (v, u) => { const b = d.createBuffer({ size: v.byteLength, usage: u | GPUBufferUsage.COPY_DST }); d.queue.writeBuffer(b, 0, v); return b; }, vb = tampon(S.D, GPUBufferUsage.VERTEX), kb = d.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const bi = 'rgba8unorm', hat = d.createRenderPipeline({ layout: 'auto', vertex: { module: m, entryPoint: 'v', buffers: [{ arrayStride: 36, attributes: [0, 1, 2].map(i => ({ shaderLocation: i, offset: i * 12, format: 'float32x3' })) }] }, fragment: { module: m, entryPoint: 'f', targets: [{ format: bi }] }, primitive: { topology: 'triangle-list' }, depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' } });
+  const g0 = d.createBindGroup({ layout: hat.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: kb } }] }), G = [...YER, [0, 0]].map(y => d.createBindGroup({ layout: hat.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: tampon(new Float32Array([...y, 0, 0]), GPUBufferUsage.UNIFORM) } }] }));
+  const T = d.createTexture({ size: [W, H], format: bi, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC }), Z = d.createTexture({ size: [W, H], format: 'depth24plus', usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  // çizim komutları bir kez hazırlanır, her karede yeniden kullanılır: yeni yöntemin asıl kazancı budur
+  const be = d.createRenderBundleEncoder({ colorFormats: [bi], depthStencilFormat: 'depth24plus' }), komut = p => { p.setPipeline(hat); p.setVertexBuffer(0, vb); p.setBindGroup(0, g0); for (let k = 0; k < YER.length; k++) { p.setBindGroup(1, G[k]); for (let i = 0; i < 64; i++) if (S.say[i]) p.draw(S.say[i], 1, S.bas[i]); } p.setBindGroup(1, G[YER.length]); p.draw(S.say[64], 1, S.bas[64]); }; komut(be); const paket = be.finish();
+  const kare = (t, hedef) => { d.queue.writeBuffer(kb, 0, kamera(t, true)); const e = d.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: hedef, clearValue: [.80, .86, .92, 1], loadOp: 'clear', storeOp: 'store' }], depthStencilAttachment: { view: Z.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } }); p.executeBundles([paket]); p.end(); d.queue.submit([e.finish()]); };
+  return { ciz(t) { this.t = t; kare(t, T.createView()); }, async bitir() { await d.queue.onSubmittedWorkDone(); if (hata) throw Error(hata); }, async goster(cv) { const o = d.createBuffer({ size: W * H * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), e = d.createCommandEncoder(); e.copyTextureToBuffer({ texture: T }, { buffer: o, bytesPerRow: W * 4 }, [W, H]); d.queue.submit([e.finish()]); await o.mapAsync(GPUMapMode.READ); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(o.getMappedRange().slice(0)), W, H), 0, 0); o.destroy(); cv.getContext('2d').drawImage(c, 0, 0, cv.width, cv.height); }, kapat() { d.destroy(); } };
+}
+// Ölçüm: kareler ekrana bağlanmadan art arda çizilir, her demette ekran kartının bitirmesi beklenir
+async function olc(y) { const isin = 2; for (let i = 0; i < isin; i++) { y.ciz(i); await y.bitir(); } const L = []; let cpu = 0; for (let k = 0; k < KARE / DEMET; k++) { const t0 = performance.now(); for (let i = 0; i < DEMET; i++) y.ciz(isin + k * DEMET + i); cpu += performance.now() - t0; await y.bitir(); L.push((performance.now() - t0) / DEMET); if (k % 3 === 2) await new Promise(r => setTimeout(r, 0)); if (performance.now() - olc.bas > 40000) break; } L.sort((a, b) => a - b); return { ms: L[L.length >> 1], cpu: cpu / (L.length * DEMET) }; }
+$('b').onclick = async () => {
+  $('b').disabled = true; $('son').replaceChildren(); const yaz = t => { $('dur').textContent = t; }, r = [], bek = n => new Promise(q => setTimeout(q, n)); let S; try { yaz('Binalar hazırlanıyor.'); await bek(60); S = sehir(); } catch (e) { yaz('Binalar okunamadı: ' + e.message); return; }
+  // sıra etkisini azaltmak için iki yöntem de iki kez ölçülür: 1, 2, 2, 1
+  const Y = [null, null], hata = ['', '']; for (const [i, kur] of [[0, gl2], [1, gpu]]) try { Y[i] = await kur(S); } catch (e) { hata[i] = e.message; }
+  const O = [[], []]; for (const [n, i] of [0, 1, 1, 0].entries()) { if (!Y[i]) continue; yaz(`Ölçülüyor: ${i ? 'yeni' : 'bugünkü'} yöntem (${n + 1}/4)`); await bek(80); olc.bas = performance.now(); try { O[i].push(await olc(Y[i])); await Y[i].goster($('c' + (i + 1))); } catch (e) { hata[i] = e.message; Y[i] = null; } }
+  const en = L => L.reduce((a, b) => b.ms < a.ms ? b : a), R = O.map(L => L.length ? en(L) : null); R.forEach((q, i) => { $('s' + (i + 1)).textContent = q ? `Bir kare ${tr(q.ms, 2)} milisaniye; bunun ${tr(q.cpu, 2)} milisaniyesi işlemcide` : hata[i] === 'yok' ? 'Bu tarayıcıda yok' : 'Çalışmadı: ' + hata[i].slice(0, 120); });
+  const e = (t, m) => { const x = document.createElement(t); x.textContent = m; $('son').append(x); }; if (R[0] && R[1]) { const f = (1 - R[1].ms / R[0].ms) * 100; e('b', Math.abs(f) < 5 ? 'İki yöntem aynı hızda' : `Yeni yöntem yüzde ${tr(Math.abs(f), 0)} daha ${f > 0 ? 'kısa' : 'uzun'} sürdü`); e('p', f >= 30 ? 'Geçiş için koyduğumuz yüzde 30 koşulu bu cihazda sağlandı.' : 'Geçiş için koyduğumuz yüzde 30 koşulu bu cihazda sağlanmadı.'); } else e('b', R[0] ? 'Yeni yöntem bu tarayıcıda açılmadı' : 'Test tamamlanamadı');
+  if (Y[0]?.ad) { const p = document.createElement('p'); p.className = 'sis'; p.textContent = 'Ekran kartı: ' + Y[0].ad; $('son').append(p); } window.__sonuc = { R, hata }; Y.forEach(y => y?.kapat()); yaz('Bitti. Bu ekranın görüntüsünü gönderebilirsiniz.'); $('b').textContent = 'Yeniden ölç'; $('b').disabled = false;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+#den5{position:fixed;left:20px;top:20px;width:min(330px,calc(100vw - 20px));padding:14px 16px;z-index:6;pointer-events:auto}
+#den5 header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#den5 header b{font-size:16px}
+#d5K{width:36px;height:36px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
+#den5.kucuk #d5G{display:none}
+#d5G{display:grid;gap:10px;margin-top:8px}
+#d5Y{display:flex;flex-wrap:wrap;gap:6px}
+#d5Y[hidden]{display:none}
+#d5Y button,#d5B,#d5A,#d5Z{min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#d5Y button[aria-pressed=true]{background:rgba(255,255,255,.16)}
+#d5B,#d5A,#d5Z{background:rgba(255,255,255,.12)}
+#d5M,#d5L{margin:0;font-size:14px;line-height:1.5}
+#d5N{font-size:11.5px;line-height:1.45;opacity:.75}
+#d5N a{color:inherit}
+body.tarih #den5,body.seyir #den5{display:none}
+body.y53 #adlar,body.y53 #radarK,body.y53 #mini,body.y53 #kat,body.y53 #tBir{display:none!important}
+body.yuru #tP,body.yuru #tC{display:none}
+@media(max-width:760px){#den5{left:10px;top:calc(172px + env(safe-area-inset-top));width:calc(100vw - 92px);max-height:46vh;overflow:auto}#den5.kucuk{width:auto;padding:6px 6px 6px 14px}}
+#brlA{position:fixed;left:0;top:0;z-index:4;padding:3px 9px;border-radius:9px;background:rgba(6,10,18,.72);color:#fff;font-size:13px;pointer-events:none;white-space:nowrap}
+#brlA[hidden],#d5Z[hidden],#d5L[hidden],#d5B[hidden]{display:none}
+#yardimM,#yardimG{left:auto!important;right:20px!important;top:80px!important}
+body.yuru.yurKap #tG,body.yuru.yurKap #tD{display:none}body.yuru.yurKap #tarih header{padding-bottom:8px}

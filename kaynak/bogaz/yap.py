@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Boğaz gezisini kurar: python3 kaynak/bogaz/yap.py [--tek dosya.html] [--acik dosya.js]
+# Deneme: python3 kaynak/bogaz/yap.py --ek deneme5 --tek dosya.html → klasördeki *.js ve *.css de katılır, yalnızca tek dosya yazılır; /bogaz/ değişmez
 # Önce bir kez: cd kaynak/bogaz && npm ci (küçültme aracı esbuild, sürümü package.json'da sabit)
 # Girdi: k/*.js (ad sırasıyla birleşir), arayuz/ (yazı tipi, stil, gövde). Çıktı: /bogaz/index.html ve /bogaz/oyun.js
 # /bogaz/*.bin ve muzik.mp3 hazır durur; bu betik onları değiştirmez, yalnızca ?v= damgasını içeriklerinden hesaplar.
@@ -9,7 +10,9 @@ oku = lambda *p: open(os.path.join(B, *p), encoding='utf-8').read()
 IMZA = '/*! three.js r188, (c) 2010-2026 three.js authors, MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE | Yazi tipi: Plus Jakarta Sans, SIL OFL 1.1 */\n'
 # Yayınlanan dosyadan girinti, boş satır ve yalnız başına duran açıklama satırları çıkar (yaklaşık 70 KB)
 sade = lambda s: '\n'.join(x for x in map(str.strip, s.split('\n')) if x and not x.startswith('//'))
-acik = IMZA + ''.join(sade(oku('k', os.path.basename(f))) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
+EK = sys.argv[sys.argv.index('--ek') + 1] if '--ek' in sys.argv else None; ek = lambda u: sorted(glob.glob(os.path.join(B, EK, u))) if EK else []
+if EK and '--tek' not in sys.argv: sys.exit('--ek yalnızca --tek ile çalışır')
+acik = IMZA + ''.join(sade(open(f, encoding='utf-8').read()) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js')) + ek('*.js'), key=os.path.basename))
 ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + oku('arayuz', 'govde.html')).encode())
 for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin'): ozet.update(open(os.path.join(D, f), 'rb').read())
 SURUM = ozet.hexdigest()[:8]; assert acik.count('@@SURUM@@') == 1; acik = acik.replace('@@SURUM@@', SURUM)
@@ -19,8 +22,9 @@ if not os.path.exists(ARAC): sys.exit('esbuild kurulu değil: cd kaynak/bogaz &&
 oyun = IMZA + subprocess.run([ARAC, '--minify', '--charset=utf8', '--target=es2021', '--legal-comments=none', '--log-level=warning'], input=acik, capture_output=True, check=True, encoding='utf-8').stdout
 assert oyun.count(SURUM) == 1
 if '--acik' in sys.argv: open(sys.argv[sys.argv.index('--acik') + 1], 'w', encoding='utf-8').write(acik)
-open(os.path.join(B, 'surum.json'), 'w').write(json.dumps({'surum': SURUM}) + '\n')  # site/build.js okur: gezi bağlantılarındaki ?s=
-open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
+if not EK:
+    open(os.path.join(B, 'surum.json'), 'w').write(json.dumps({'surum': SURUM}) + '\n')  # site/build.js okur: gezi bağlantılarındaki ?s=
+    open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
 v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin')}
 T = 'Seyr-i İstanbul: üç boyutlu şehir gezisi'; A = 'https://ziyaretrehberim.com/bogaz/'
 O = 'Gerçek sokakların üstünde martı olup uç, radarlı teknenin dümenine geç ya da şehre haritadan bak. Saati ve görünümü kendin seç. Tarayıcıda açılır, kurulum istemez.'
@@ -40,10 +44,10 @@ META = f'''<meta name="description" content="{O}">
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="preload" href="{v['oyun.js']}" as="script"><link rel="preload" href="{v['tekne.bin']}" as="fetch" crossorigin><link rel="preload" href="{v['istanbul.bin']}" as="fetch" crossorigin>
 '''
-govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + '</style>\n</head>\n<body class="yukle">\n' + oku('arayuz', 'govde.html')
+govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + ''.join(open(f, encoding='utf-8').read() for f in ek('*.css')) + '</style>\n</head>\n<body class="yukle">\n' + oku('arayuz', 'govde.html')
 assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
 veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin']})
-open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
+if not EK: open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
 if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
     b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()
     gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin'), 'kuzey': b('kuzey.bin'), 'yerler': json.load(open(os.path.join(D, 'yerler.json'), encoding='utf-8'))})
