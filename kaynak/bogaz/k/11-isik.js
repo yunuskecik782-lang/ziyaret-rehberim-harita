@@ -31,7 +31,7 @@ class Isik {
     this.kare++; U.uGecis.value = 1; U.tShadow.value = this.bos; const d = U.uKeyDir.value, ileri = new V3(); cam.getWorldDirection(ileri); ileri.y = 0; ileri.normalize(); const n = this.n;
     const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true; const yu = O.tarih?.yu && !this.ilk, f = this.f ??= [];
     for (let i = 0; i < 3; i++) {
-      if (yu) { if (i ? !(this.kare & 1) || f[i]?.dot(ileri) > .95 && this.kare % (i * 24) !== 1 : this.kare & 1) continue; } // yürürken kamera yavaştır: yakın gölge iki karede bir, uzaktakiler dönünce ya da arada bir yenilenir
+      if (yu) { if (i ? !(this.kare & 1) || f.k === this.kare || f[i]?.dot(ileri) > .97 - i * .03 && this.kare % (i * 24) !== i * 12 - 11 : this.kare & 1) continue; if (i) f.k = this.kare; } // yürürken kamera yavaştır: yakın gölge iki karede bir, uzaktakiler dönünce ya da arada bir yenilenir
       else if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; else if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue; else if (!i && gece > 1 && !this.ilk && this.kare & 1) continue;
       const c = this.cam[i], r = this.r[i], m = i === 0 ? odak.clone() : cam.position.clone().addScaledVector(ileri, r * .72); if (i) m.y = i === 1 ? clamp(m.y, 0, 400) : 60;
       c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(d); c.up.set(0, Math.abs(d.y) > .98 ? 0 : 1, Math.abs(d.y) > .98 ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld();
