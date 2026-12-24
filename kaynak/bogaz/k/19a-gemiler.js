@@ -3,10 +3,10 @@
 //  Ölçüler gerçek, biçim çizimdir (rölöve değil): vapur 73,7 × 13,2 m (Paşabahçe), kayık 32 × 2,4 m (Deniz Müzesi, Abdülmecid'in köşklü kayığı)
 // ─────────────────────────────────────────────────────────────
 const GEMI_GL = {
-  // aH: dönme noktası ve tür (1 sancak küreği, 2 iskele küreği, 3 kürekçi). uKurek: evre, çekiş gücü, selam
+  // aH: dönme noktası ve tür (1 sancak küreği, 2 iskele küreği, 3 kürekçi, 4 çark). uKurek: evre, çekiş gücü, selam
   hareket: `in vec4 aH;uniform vec4 uKurek;
     void don(inout vec3 q,inout vec3 n,vec3 k,int a,float c,float s){q-=k;if(a==0){q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}else if(a==1){q.xz=vec2(q.x*c-q.z*s,q.x*s+q.z*c);n.xz=vec2(n.x*c-n.z*s,n.x*s+n.z*c);}else{q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);}q+=k;}
-    void hareket(inout vec3 q,inout vec3 n){int t=int(aH.w+.5);if(t==0)return;float f=uKurek.x,g=abs(uKurek.y),yn=uKurek.y<0.?-1.:1.,su=smoothstep(-.25,.35,sin(f));
+    void hareket(inout vec3 q,inout vec3 n){int t=int(aH.w+.5);if(t==0)return;float f=uKurek.x;if(t==4){don(q,n,aH.xyz,0,cos(f),sin(f));return;}float g=abs(uKurek.y),yn=uKurek.y<0.?-1.:1.,su=smoothstep(-.25,.35,sin(f));
       if(t==3){float a=(cos(f)*.36*g*yn+.05)*(1.-uKurek.z);don(q,n,aH.xyz,0,cos(a),sin(a));return;}
       float y=t==1?1.:-1.,b=mix(mix(-.17,mix(-.13,-.315,su),g),1.02,uKurek.z)*y,a=-cos(f)*.46*g*yn*(1.-uKurek.z)*y;don(q,n,aH.xyz,2,cos(b),sin(b));don(q,n,aH.xyz,1,cos(a),sin(a));}
     `,
@@ -117,7 +117,7 @@ function kayikIzi(D, dt, av) { const p = D.p, il = D.il, yx = -il.z, yz = il.x, 
   if (D.vurus) { D.kurekSes = 1; for (let i = 0; i < KAYIK.cift; i++) for (const s of [-1, 1]) { const zz = -(KAYIK.bas + i * KAYIK.ara + .42) * S, [x, z] = yer(zz + 1.5, 4.0 * s); DAL.ekle(x, z, .7, 3.4); for (let q = 0; q < 2; q++) PRC.ekle(PR.DAMLA, x, .15, z, D.hv.x * .5 + (Math.random() - .5) * 1.6, .9 + Math.random() * 1.3, D.hv.z * .5 + (Math.random() - .5) * 1.6, .8, .022 + .016 * Math.random(), 0, .25, 9.8, .9); } } }
 Object.assign(GEMI_TUR, {
   vapur: { ad: 'Şehir vapuru', kur: vapurKur, boy: 59, iz: 46, cap: 18.4, ses: .7, turbo: .06, iv: .13, dur: .055, geri: 4, don: [.012, .118, 11], dumen: 1.1, yat: .34, kayma: 0, sonda: [27, 14, 0, -14, -27], pay: 7, en: 6, yan: 7, ust: 14.5, iz2: vapurIzi,
-    otur: { b: 22, k: -22, y: 4.6, bk: .8, yk: .42, hiz: .28 }, kam: { uz: 84, yuz: 58, y: 9, bak: 9, il: 20, yil: 8, guv: [0, 9.6, -13.6], foto: 84 } },
+    otur: { b: 22, k: -22, y: 4.6, bk: .8, yk: .42, hiz: .28 }, kam: { uz: 84, yuz: 58, y: 9, bak: 9, il: 20, yil: 8, guv: [0, 9.6, -13.6], foto: 84 }, duduk: 1 },
   kayik: { ad: 'Saltanat kayığı', kur: kayikKur, boy: 28.8, iz: 11, cap: 10.4, turbo: .28, iv: .34, dur: .16, geri: 3, don: [.05, .30, 6], dumen: 2.0, yat: .10, kayma: 0, sonda: [13, 0, -13], pay: 5, en: 4.4, yan: 5, ust: 0, kurekli: 1, iz2: kayikIzi,
     otur: { b: 9, k: -9, y: 2, bk: .95, yk: .40, hiz: .8 }, kam: { uz: 27, yuz: 19, y: 3.1, bak: 2.4, il: 7, yil: 3, guv: [0, 3.9, 11.6], foto: 30 } },
 });

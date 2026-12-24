@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-//  GEMİ: tek sürüş, değişen gövde. Teknenin gövdesi ve sürüşü Karasu'dan; vapur ve saltanat kayığı 19a-gemiler.js'te
+//  GEMİ: tek sürüş, değişen gövde. Teknenin gövdesi ve sürüşü Karasu'dan; vapur ve saltanat kayığı 19a-gemiler.js'te, yelkenli 19c'de, kadırga ile Suhulet 19d'de
 //  ileri = −Z. Tekne boyu ≈ 11 m, uygulamada 1,3 kat
 // ─────────────────────────────────────────────────────────────
 const GEMI_OLCEK = 1.3;
@@ -66,9 +66,9 @@ class Gemi {
   koy(x, z, yaw, v = 0) { this.p.set(x, 0, z); this.yaw = yaw; this.v = this.hiz = v; this.dumen = this.yat = this.pitch = this.roll = 0; this.ilk = true; }
   adim(dt, g) { // g: x dümen (sağ+), y gaz (ileri+), kanat = turbo, fren
     const T = this.T, v = this.v; this.carpma = 0; this.kukre = Math.max(0, this.kukre - dt); this.turbo = damp(this.turbo, g.kanat ? 1 : 0, 2.2, dt); this.fren = damp(this.fren, g.fren ? 1 : 0, 5, dt);
-    const gaz = g.kanat ? 1 : clamp(g.y, -1, 1); this.gaz = damp(this.gaz, gaz, 4, dt); const cap = T.cap * (1 + T.turbo * this.turbo);
+    const gaz = g.kanat ? 1 : clamp(g.y, -1, 1); this.gaz = damp(this.gaz, gaz, 4, dt); const cap = T.cap * (1 + T.turbo * this.turbo) * (T.itis ? T.itis(this, dt, gaz) : 1);
     if (T.yelkenli) yelkenAdim(this, dt, g, gaz); else if (g.fren) this.v = damp(v, 0, 1.5, dt); else if (gaz > .05) this.v = damp(v, cap * gaz, v > cap * gaz ? T.iv * .8 : T.iv, dt); else if (gaz < -.05) this.v = damp(v, v > .5 ? -2 : T.geri * gaz, v > .5 ? T.iv * 1.77 : T.iv * 1.3, dt); else this.v = damp(v, 0, T.dur, dt);
-    if (T.kurekli) this.kurekAdim(dt, gaz);
+    if (T.kurekli) this.kurekAdim(dt, gaz); else if (T.cark) { this.kf = (this.kf - this.v * dt / T.cark + TAU) % TAU; this.kurek.value.x = this.kf; }
     const D = T.don; this.dumen = damp(this.dumen, g.x, T.dumen, dt); const av = Math.abs(this.v), yr = -this.dumen * (D[0] + D[1] * sat(av / D[2])) * (1 - .30 * sat(av / 32)) * (this.v < -.3 ? -1 : 1); this.yaw += yr * dt; this.v -= Math.abs(yr) * av * .10 * dt * Math.sign(this.v); this.yat = damp(this.yat, yr * sat(av / 16) * T.yat + (T.yelkenli ? this.yan : 0), T.kayma ? 3.2 : 1.1, dt);
     this.il.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); const p = this.p; p.x += this.il.x * this.v * dt; p.z += this.il.z * this.v * dt;
     // kıyı: burun, orta ve kıç ayrı ayrı bakılır
@@ -86,7 +86,7 @@ class Gemi {
   }
   // Kürek çekişi: f evresi 0..π suda, π..2π havada. Tekne çekişte ilerler, toparlanışta süzülür
   kurekAdim(dt, gaz) {
-    const cek = Math.abs(gaz) > .05, tm = (.36 + .22 * Math.abs(gaz) + .10 * this.turbo) * TAU, f0 = this.kf; this.selam = Math.max(0, this.selam - dt); this.kg = damp(this.kg, cek && !this.selam ? 1 : 0, 2.4, dt); this.kf = (this.kf + dt * tm * (this.kf < PI ? .92 : 1.08) * (this.kg > .04 ? 1 : 0)) % TAU;
+    const cek = Math.abs(gaz) > .05, tm = (.36 + .22 * Math.abs(gaz) + .10 * this.turbo) * TAU * (this.T.tempo || 1), f0 = this.kf; this.selam = Math.max(0, this.selam - dt); this.kg = damp(this.kg, cek && !this.selam ? 1 : 0, 2.4, dt); this.kf = (this.kf + dt * tm * (this.kf < PI ? .92 : 1.08) * (this.kg > .04 ? 1 : 0)) % TAU;
     this.vurus = this.kg > .3 && f0 > this.kf ? 1 : 0; if (this.vurus) this.kurekSes = 1; this.v *= 1 + (Math.sin(this.kf) > 0 ? .20 : -.17) * this.kg * dt; this.kurek.value.set(this.kf, this.kg * (gaz < 0 ? -1 : 1), damp(this.kurek.value.z, this.selam > 0 ? 1 : 0, 3, dt), 0);
   }
   iz(dt, av, hb) { // pruva dalgası, kıç köpüğü, serpinti
