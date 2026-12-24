@@ -8,7 +8,7 @@ function acikYon(m, r, y, bas = 0) { let b = bas, d = 1e9; for (let i = 0; i < 1
 function seyirAc() {
   if (O.durum === 'yukle' || O.olc || O.seyir) return; if (O.tarih) tarihKapat(true); if (O.durum !== 'uc') basla(O.sec.mod === 'gemi' ? 'gemi' : 'marti', O.sec.yer); else if (D.harita) basla('marti', null, true); else { duraklat(false); if (O.foto) fotoKapat(); }
   geziKapat(); gorevBirak(); O.asili = 0; kartKapat(); bilgiKapat(); O.tarihIste = 0; O.son.forEach(clearTimeout); O.son = []; clearTimeout(O.ayT); $('altyazi').classList.remove('gor'); let i = 0, d = 1e9; TUR_SIRA.forEach((a, k) => { const m = MEKAN.find(q => q.ad === a), u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (u < d) { d = u; i = k; } });
-  kilitBirak(); O.seyir = { saat: O.saat, i: i - 1, n: 0, kis: AYAR.kis, t: 0, akan: O.akan, odak: new V3(), bas: O.t, y: null }; uzakSec(Math.max(1, AYAR.kis)); if (!O.stil) O.akan = true; document.body.classList.add('seyir', 'ysol'); for (const k in TUS) TUS[k] = false; seyirCek(); $('a_tur')?.setAttribute('aria-pressed', true); O.dkn = O.t;
+  kilitBirak(); O.seyir = { saat: O.saat, i: i - 1, n: 0, kis: AYAR.kis, t: 0, akan: O.akan, odak: new V3(), bas: O.t, y: null }; uzakSec(O.seyir.kis2 = Math.max(TEL ? 2 : 1, AYAR.kis)); if (!O.stil) O.akan = true; document.body.classList.add('seyir', 'ysol'); for (const k in TUS) TUS[k] = false; seyirCek(); $('a_tur')?.setAttribute('aria-pressed', true); O.dkn = O.t;
   try { if (document.fullscreenEnabled && !document.fullscreenElement && !QS.get('w')) document.documentElement.requestFullscreen({ navigationUI: 'hide' })?.then?.(() => { if (O.seyir) O.seyir.tam = true; else document.exitFullscreen?.(); }, () => {}); } catch (e) {} ekranAcik(true);
 }
 // Ekranın kendiliğinden kararmasını önler; tarayıcı desteklemiyorsa sessizce geçilir
@@ -48,7 +48,7 @@ function seyirKamera(c, dt) {
   c.updateProjectionMatrix();
 }
 function seyirKapat() {
-  const S = O.seyir; if (!S) return; O.seyir = null; O.akan = S.akan; if (!S.akan && S.saat !== null) { O.saat = S.saat; saatYaz(); } if (AYAR.kis === 1) uzakSec(S.kis); document.body.classList.remove('seyir'); $('a_tur')?.setAttribute('aria-pressed', false); ekranAcik(false); clearTimeout(O.ayT); $('altyazi').classList.remove('gor'); for (const k in TUS) TUS[k] = false; if (S.tam && document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {});
+  const S = O.seyir; if (!S) return; O.seyir = null; O.akan = S.akan; if (!S.akan && S.saat !== null) { O.saat = S.saat; saatYaz(); } if (AYAR.kis === S.kis2) uzakSec(S.kis); document.body.classList.remove('seyir'); $('a_tur')?.setAttribute('aria-pressed', false); ekranAcik(false); clearTimeout(O.ayT); $('altyazi').classList.remove('gor'); for (const k in TUS) TUS[k] = false; if (S.tam && document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {});
   if (D === MARTI) { const c = KAM.position, f = KAM.getWorldDirection(new V3()), x = c.x + f.x * 14, z = c.z + f.z * 14; MARTI.koy(x, Math.max(c.y - 2, 14, zemin(x, z) + 16), z, Math.atan2(-f.x, -f.z)); MARTI.hiz = 26; } else { MARTI.koy(D.p.x + 30, 24, D.p.z + 40, D.yaw); kademe(1); }
   const k = O.kam, uz = KAM.position.distanceTo(D.p); k.yaw = D.yaw; k.pitch = k.roll = 0; k.bq = null; k.bx = k.by = 0; if (uz < 200) { k.gp = KAM.position.clone(); k.gq = KAM.quaternion.clone(); k.gec = 0; } else { k.gec = 1; O.kara = 1; } O.kesme = true; O.yb = O.t + 5; O.elle = -9; FARE.et = FARE.yol = 0; O.dkn = O.t; altyazi('Kumanda sizde', '', 2.4);
 }
