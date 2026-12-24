@@ -65,7 +65,7 @@ function avTacKapi(B, x, z, r, o) {
 // Yan kapı: sade mermer çerçeve, sivri kemer (İstanbul Ansiklopedisi: "Yan kapular sadedir ve bir sivri kemerle nihayetlenir")
 function avYanKapi(B, x, z, r, o) {
   const { W, H, y0, w, h, d, dip } = o, k = (W - w) / 2; B.yer(x, 0, z, r); B.f = .55; for (const s of [-1, 1]) { B.blok(s * (w + k) / 2, dip, d / 2, k, H - dip, d, AKMER, MZ.TAS, null); B.blok(s * (W / 2 - .1), dip, d + .04, .2, H - dip, .1, AKMER, MZ.BOYA, null); }
-  if (dip < y0) B.blok(0, dip, d / 2, w, y0 - dip, d, AKMER, MZ.TAS, AKMER, MZ.TAS); avKemer(B, w / 2, d / 2, -w / 2, d / 2, d, y0 + h - 1.75, y0 + h - .1, H, { k: 0, h: .5, r: [AKMER.map(q => q * .86), AKMER], dolgu: AKMER, gergi: 0 }); B.blok(0, H, d / 2 - .05, W + .4, .3, d + .5, AKMER, MZ.BOYA, KRS, MZ.KURSUN); avKanat(B, o); B.geri();
+  if (dip < y0) B.blok(0, dip, d / 2, w, y0 - dip, d, AKMER, MZ.TAS, AKMER, MZ.TAS); avKemer(B, w / 2, d / 2, -w / 2, d / 2, d, y0 + h - 1.75, y0 + h - .1, H, { k: 0, h: .5, r: [AKMER.map(q => q * .86), AKMER], dolgu: AKMER, gergi: 0 }); B.blok(0, H, d / 2 - .05, W + .4, .3, d + .5, AKMER, MZ.BOYA, KRS, MZ.KURSUN); avKanat(B, { ...o, h: h - 1.5 }); B.geri();
 }
 // Açık duran iki ahşap kanat
 function avKanat(B, { w, h, y0, t }) { for (const s of [-1, 1]) { const q = s * (w / 2 - .04); B.yer(q, 0, -t * .55, s * 1.42); B.blok(-s * w * .22, y0, 0, w * .44, h - .35, .12, AVR.ahs, MZ.BOYA, null); for (const c of [.7, 2.2, h - 1]) B.blok(-s * w * .22, y0 + c, 0, w * .44, .1, .16, AVR.dem, MZ.BOYA, null); B.geri(); } }
