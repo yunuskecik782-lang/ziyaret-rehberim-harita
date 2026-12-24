@@ -14,9 +14,7 @@
 #d5N a{color:inherit}
 body.tarih #den5,body.seyir #den5{display:none}
 body.y53 #adlar,body.y53 #radarK,body.y53 #mini,body.y53 #kat,body.y53 #tBir{display:none!important}
-body.yuru #tP,body.yuru #tC{display:none}
 @media(max-width:760px){#den5{left:10px;top:calc(172px + env(safe-area-inset-top));width:calc(100vw - 92px);max-height:46vh;overflow:auto}#den5.kucuk{width:auto;padding:6px 6px 6px 14px}}
-#yurE,#brlA{position:fixed;left:0;top:0;z-index:4;padding:3px 9px;border-radius:9px;background:rgba(6,10,18,.72);color:#fff;font-size:13px;pointer-events:none;white-space:nowrap}
-#yurE[hidden],#brlA[hidden],#d5Z[hidden],#d5L[hidden],#d5B[hidden]{display:none}
+#brlA{position:fixed;left:0;top:0;z-index:4;padding:3px 9px;border-radius:9px;background:rgba(6,10,18,.72);color:#fff;font-size:13px;pointer-events:none;white-space:nowrap}
+#brlA[hidden],#d5Z[hidden],#d5L[hidden],#d5B[hidden]{display:none}
 #yardimM,#yardimG{left:auto!important;right:20px!important;top:80px!important}
-body.yuru.yurKap #tG,body.yuru.yurKap #tD{display:none}body.yuru.yurKap #tarih header{padding-bottom:8px}

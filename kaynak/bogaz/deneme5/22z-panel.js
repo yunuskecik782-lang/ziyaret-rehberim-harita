@@ -13,5 +13,5 @@ function denYaz() {
   for (const b of $$('#d5S button')) b.onclick = () => +b.dataset.d ? y53Git(Y53.i ?? 0) : y53Ac(false); $('d5B').onclick = () => { if (O.tarih) return; const git = () => { if (YAKIN.seg && ANIT.F) tarihAc(KONULAR.yuru); else setTimeout(git, 200); }; git(); };
   $('d5A').onclick = () => birlikteAc(); $('d5Z').onclick = birlikteYanina;
   const kucult = k => { e.classList.toggle('kucuk', k); $('d5K').textContent = k ? '+' : '–'; $('d5K').setAttribute('aria-expanded', !k); $('d5K').setAttribute('aria-label', k ? 'Kutuyu aç' : 'Kutuyu küçült'); denYaz(); }, dar = () => innerWidth < 760; $('d5K').onclick = () => kucult(!e.classList.contains('kucuk')); e.addEventListener('pointerdown', () => birak()); denYaz(); if (dar()) kucult(true);
-  if (QS.get('w')) window.__den = { Y53, y53Ac, y53Git, YUR, yurKur, yurBos, yurYer, yurZemin, yurYerler, yurK, yurMerkez, yurEksen, AO, KONULAR, tarihAc, BRL, birlikteAc, birlikteYanina, birlikteAdim };
+  if (QS.get('w')) window.__den = { G, Y53, y53Ac, y53Git, YUR, yurMerkez, yurEksen, yurKur, yurBos, yurYer, yurZemin, yurYerler, yurK, AO, KONULAR, tarihAc, BRL, birlikteAc, birlikteYanina, birlikteAdim };
 }

@@ -5,7 +5,7 @@
 // Ayasofya'nın yerel ekseninde x artı güney, z eksi kıble (apsis) yönüdür
 const AYA = { q: null, o: null, K: null, D: [] }, KIZ = { q: null, uz: null, D: [] };
 // Avludaki iki alçak yapının yerine haritadaki kütlelerden apartman dikilmesin (09b-anit.js çizer)
-function ayaHazirla() { BOSLUK.push([-1212.4, 852, 10], [-1308.7, 875.7, 11]); }
+function ayaHazirla() { BOSLUK.push([-1212.4, 852, 10], [-1308.7, 875.7, 11], [-2808, 130.1, 2], [-2790, 120.9, 2]); } // son ikisi Fatih Camii haziresindeki yapılar: apartman gibi kurulmaz, hazireYapi çizer
 // Yapıcının köşelerinden, yerden yükseğe göre kesilebilen ağ. y0: yapının oturduğu yükseklik
 function donemAg(B, y0) {
   const g = B.geo(), P = g.attributes.position, Z = new Float32Array(P.count).fill(y0); if (B.ix?.length) g.setIndex(new THREE.BufferAttribute(new Uint32Array(B.ix), 1)); let boy = 0; for (let i = 0; i < P.count; i++) boy = Math.max(boy, P.getY(i) - y0); g.setAttribute('aZ', new THREE.BufferAttribute(Z, 1)); const kes = { value: new V2(-999, 9999) }, m = katman(new THREE.Mesh(g, yapiMalzemesi(5, kes)), 0, 1, 2); m.kes = kes; m.boy = boy; m.visible = false; SAHNE.add(m); return m;
