@@ -189,7 +189,7 @@ function icCiz(dt) {
 // Caminin haritadaki yeri: m kayıt, r dönüş, (x, y, z) kubbenin altı, kapı ve avlu
 let IC_YER = null;
 function icYer() {
-  if (IC_YER) return IC_YER; const m = ANIT.F?.m.find(q => q.n === 'Süleymaniye Camii'); if (!m || !m.a) return null; const [a0, a1, a2, a3] = m.a.map(v => v / 4), l = m.w[1] / 4, o = BUYUK[m.n], on = a1 - o.e, dz = Math.max(on - o.hl / 2, -l / 2 + o.hl / 2), cx = (a0 + a2) / 2, M = new M4().compose(new V3(m.x / 4, m.y, m.z / 4), new Quat().setFromAxisAngle(new V3(0, 1, 0), m.r / 1000), new V3(AO, AY, AO)), n = (x, y, z) => new V3(x, y, z).applyMatrix4(M), p = n(cx, 0, dz); return IC_YER = { r: m.r / 1000, x: p.x, y: p.y, z: p.z, kapi: n(cx, 4, on + 9), icer: n(cx, 5.5, on - 20), avlu: n(cx, 16, (a1 + a3) / 2) };
+  if (IC_YER) return IC_YER; const m = ANIT.F?.m.find(q => q.n === 'Süleymaniye Camii'); if (!m || !m.a) return null; const [a0, a1, a2, a3] = m.a.map(v => v / 4), l = m.w[1] / 4, o = BUYUK[m.n], on = a1 - o.e, dz = Math.max(on - o.hl / 2, -l / 2 + o.hl / 2), cx = (a0 + a2) / 2, M = new M4().compose(new V3(m.x / 4, m.y, m.z / 4), new Quat().setFromAxisAngle(new V3(0, 1, 0), m.r / 1000), new V3(AO, AY, AO)), n = (x, y, z) => new V3(x, y, z).applyMatrix4(M), p = n(cx, 0, dz); return IC_YER = { r: m.r / 1000, x: p.x, y: p.y, z: p.z, kapi: n(cx, 4, on + 9), icer: n(cx, 5.5, on - 20), avlu: n(cx, 10, (a1 + a3) / 2 + 6) };
 }
 // ── duraklar ── K: başlangıç yeri, bitiş yeri, bakılan yer, görüş açısı
 Object.assign(KY, { sul: ['TDV İslâm Ansiklopedisi, Süleymaniye Camii ve Külliyesi', 'https://islamansiklopedisi.org.tr/suleymaniye-camii-ve-kulliyesi'], sulen: ['İngilizce Vikipedi, Süleymaniye Mosque', 'https://en.wikipedia.org/wiki/Suleymaniye'] });
@@ -210,14 +210,14 @@ const IC_BOS = { visible: true };
 function icBitir() { icSok(); O.kesme = true; ISIK.ilk = true; IC_U.uIcH.value.z = 0; }
 // ── adım ── önce kamera avludan kapıya süzülür, karanlıkta içerisi kurulur; sonra duraklar arasında yürünür
 function icAdim(dt) {
-  const T = O.tarih, N = T.ic ??= { icte: false, dis: T.gp ? 2 : .5, ds: T.gp ? 2 : .5, i: -1, t: 1, s: 1, bx: 0, by: 0, ser: null, gec: 0 }, F = SON.F; if (T.sonra !== null) { T.i = T.sonra; T.sonra = null; } F.uHiz.value = F.uRuz.value = F.uIslak.value = 0; O.islak = 0;
-  if (!N.icte) { N.dis -= dt; O.kara = Math.max(smooth(N.ds * .5, .12, N.dis), T.gp ? 0 : .6); CN.guncelle(dt, MARTI, SU.material.uniforms); CN.duduk = null; CN.yunusGeldi = false; PRC.guncelle(dt); if (N.dis <= 0) { if (N.son) { icKur(); N.icte = true; O.kara = 1; O.kesme = true; AYAR.bek = 12; O.saatH = T.K.S[T.hedef].sa; document.body.classList.add('icte'); } N.son = true; O.kara = 1; } else ISIK.menzil(58, 430); }
-  else { T.uz = damp(T.uz, T.uzh, 7, dt); if (T.oynat && N.t >= 1 && !N.ser) tarihIlerle(dt); O.kara = damp(O.kara ?? 0, 0, 1.6, dt); }
+  const T = O.tarih, N = T.ic ??= { icte: false, dis: T.gp ? 3.6 : .5, ds: T.gp ? 3.6 : .5, i: -1, t: 1, s: 1, bx: 0, by: 0, ser: null, gec: 0 }, F = SON.F; if (T.sonra !== null) { T.i = T.sonra; T.sonra = null; } F.uHiz.value = F.uRuz.value = F.uIslak.value = 0; O.islak = 0;
+  if (!N.icte) { N.dis -= dt; O.kara = Math.max(smooth(N.ds * .36, .3, N.dis), T.gp ? 0 : .6); CN.guncelle(dt, MARTI, SU.material.uniforms); CN.duduk = null; CN.yunusGeldi = false; PRC.guncelle(dt); if (N.dis <= 0) { if (N.son) { icKur(); N.icte = true; O.kara = 1; O.kesme = true; AYAR.bek = 12; O.saatH = T.K.S[T.hedef].sa; document.body.classList.add('icte'); } N.son = true; O.kara = 1; } else ISIK.menzil(58, 430); }
+  else { if (!N.ser && (TUS.KeyW || TUS.KeyA || TUS.KeyS || TUS.KeyD)) icSerbest(); T.uz = damp(T.uz, T.uzh, 7, dt); if (T.oynat && N.t >= 1 && !N.ser) tarihIlerle(dt); O.kara = damp(O.kara ?? 0, 0, 1.6, dt); }
   zamanAdim(dt); kamera(dt); F.uKara.value = O.kara < .004 ? 0 : Math.min(1, O.kara); SES?.guncelle(dt, N.icte ? { hiz: 0, irt: 90, alt: 500, gunduz: 0, motor: null, ruz: 0, ic: 1 } : { hiz: 14, irt: 60, alt: 200, gunduz: 0, motor: null, ruz: ruz(), yat: 0 }); return dt;
 }
 function icKamera(c, dt) {
   const T = O.tarih, N = T.ic, dik = c.aspect < 1, eu = _icE; c.up.set(0, 1, 0); if (!N) return;
-  if (!N.icte) { const Y = icYer(); if (!T.gp) return; const u = 1 - sat(N.dis / N.ds), e = u * u * (3 - 2 * u), h = Y.avlu, k = 1 - u; c.position.set(0, 0, 0).addScaledVector(T.gp, k * k).addScaledVector(_ic.set(h.x, Math.max(h.y, T.gp.y), h.z), 2 * k * u).addScaledVector(Y.kapi, u * u); c.lookAt(Y.icer); const q = c.quaternion.clone(); c.quaternion.slerpQuaternions(T.gq, q, smooth(0, .55, u)); c.near = .5; c.fov = lerp(O.kam.fov || 60, 58, e); c.updateProjectionMatrix(); return; }
+  if (!N.icte) { const Y = icYer(); if (!T.gp) return; const u = 1 - sat(N.dis / N.ds), e = u * u * (3 - 2 * u), h = Y.avlu, k = 1 - e; c.position.set(0, 0, 0).addScaledVector(T.gp, k * k * k).addScaledVector(_ic.set(h.x, Math.max(h.y, T.gp.y), h.z), 3 * k * k * e).addScaledVector(h, 3 * k * e * e).addScaledVector(Y.kapi, e * e * e); c.lookAt(Y.icer); const q = c.quaternion.clone(); c.quaternion.slerpQuaternions(T.gq, q, smooth(0, .55, u)); c.near = .5; c.fov = lerp(O.kam.fov || 60, 58, e); c.updateProjectionMatrix(); return; }
   c.near = .06; const g = IC.kam;
   if (N.i !== T.hedef) { const ilk = N.i < 0; N.i = T.hedef; N.p0 = c.position.clone(); N.q0 = c.quaternion.clone(); N.f0 = c.fov; N.ser = null; N.gec = 0; N.bx = N.by = 0; IC_U.uIcH.value.z = 0; const K = T.K.S[N.i].K; N.s = clamp(Math.hypot(K[0][0] - N.p0.x, K[0][2] - N.p0.z) / 4, 2.2, 6.5); N.t = ilk || AZ < 1 ? 1 : 0; if (AZ < 1 && !ilk) O.kara = .7; }
   if (N.ser) return icYuru(c, dt);
@@ -239,4 +239,4 @@ function icYuru(c, dt) {
 }
 function icBak(dx, dy) { const N = O.tarih.ic; if (!N?.icte) return; const k = KAM.fov * RAD / innerHeight * 1.15; if (N.ser) { N.ser.yaw += dx * k; N.ser.pit = clamp(N.ser.pit + dy * k, -1.35, 1.5); } else { N.bx += dx * k; N.by += dy * k; } }
 // Yere dokununca oraya yürünür
-function icDokun(x, y) { const N = O.tarih.ic; if (!N?.icte) return; const d = new V3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(); if (d.y > -.02) return; const t = -KAM.position.y / d.y, p = KAM.position.clone().addScaledVector(d, Math.min(t, 40)); icIt(p); const S = icSerbest(); S.hd = p; S.dur = 0; IC_U.uIcH.value.set(p.x, p.z, 0); }
+function icDokun(x, y) { const N = O.tarih.ic; if (!N?.icte) return; KAM.updateMatrixWorld(); const d = new V3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(); if (d.y > -.02) return; const t = -KAM.position.y / d.y, p = KAM.position.clone().addScaledVector(d, Math.min(t, 40)); icIt(p); const S = icSerbest(); S.hd = p; S.dur = 0; IC_U.uIcH.value.set(p.x, p.z, 0); }
