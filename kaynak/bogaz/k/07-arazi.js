@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-//  ARAZİ + RIHTIM
+//  ARAZİ (rıhtım 07b-rihtim.js'te)
 // ─────────────────────────────────────────────────────────────
 // katmanlar: 0 ana görüntü · 1 gölge düşüren · 2 suda yansıyan
 function katman(m, ...l) { m.layers.disableAll(); for (const k of l) m.layers.enable(k); return m; }
@@ -69,18 +69,7 @@ function araziKur() {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = px(i), z = oz + (j - (n - 1) / 2) * s, q = j * n + i, d = D[q], h = araziYuk(d, EL[q]); H[q] = ic(x, z, 60) ? -60 : h - (ic(x, z, -260) ? 1.5 : 0); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i, I = clamp(i, 1, n - 2), J = clamp(j, 1, n - 2); const a = clamp((H[J * n + I - 1] - H[J * n + I + 1]) / (2 * s), -.5, .5), b = clamp((H[(J - 1) * n + I] - H[(J + 1) * n + I]) / (2 * s), -.5, .5), L = 1 / Math.hypot(a, 1, b); const x = px(i), z = oz + (j - (n - 1) / 2) * s; p.push(x, H[q], z); no.push(a * L, L, b * L); const pk = Math.max(smooth(.5, .62, fbm(x / 900, z / 900, 3)), smooth(-8200, -9800, z) * .9); ge.push(D[q], pk, D[q] > 30 && z > -11000 ? (1 - pk) * .8 : 0); if (i < n - 1 && j < n - 1 && Math.max(H[q], H[q + 1], H[q + n], H[q + n + 1]) > -20) ix.push(q, q + n, q + 1, q + 1, q + n, q + n + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.Float32BufferAttribute(ge, 3)); g.setIndex(ix); const m = katman(new THREE.Mesh(g, mat), 0, 2); m.frustumCulled = false; m.renderOrder = 3; grup.add(m); }
-  // rıhtım: kıyı eş yükselti çizgisinden çıkarılan taş set
-  { const p = [], no = [], uv = []; const { nx, nz, c, x0, z0 } = G; const gr = (x, z) => { const e = 10, a = kiyi(x + e, z) - kiyi(x - e, z), b = kiyi(x, z + e) - kiyi(x, z - e), L = 1 / (Math.hypot(a, b) || 1); return [a * L, b * L]; };
-    const Hh = 2.35, W = 7.5; const quad = (A, B, C2, D2, n, k) => { for (const q of [A, B, C2, B, D2, C2]) { p.push(...q); no.push(...n); uv.push(k); } };
-    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-      const q = j * nx + i, a = SD[q], b = SD[q + 1], d = SD[q + nx], e = SD[q + nx + 1]; const m = (a > 0) + (b > 0) + (d > 0) + (e > 0); if (m === 0 || m === 4) continue; const x = x0 + i * c, z = z0 + j * c, P = [];
-      if ((a > 0) !== (b > 0)) P.push([x + c * a / (a - b), z]); if ((d > 0) !== (e > 0)) P.push([x + c * d / (d - e), z + c]); if ((a > 0) !== (d > 0)) P.push([x, z + c * a / (a - d)]); if ((b > 0) !== (e > 0)) P.push([x + c, z + c * b / (b - e)]);
-      for (let k = 0; k + 1 < P.length; k += 2) { const A = P[k], B = P[k + 1], ga = gr(...A), gb = gr(...B); const n = [-(ga[0] + gb[0]) / 2, 0, -(ga[1] + gb[1]) / 2]; const o = (Q2, g2, t, y) => [Q2[0] + g2[0] * t, y, Q2[1] + g2[1] * t];
-        quad(o(A, ga, 0, -3), o(B, gb, 0, -3), o(A, ga, .25, Hh), o(B, gb, .25, Hh), n, 0); quad(o(A, ga, .25, Hh), o(B, gb, .25, Hh), o(A, ga, W, Hh), o(B, gb, W, Hh), [0, 1, 0], 1); quad(o(A, ga, W, Hh), o(B, gb, W, Hh), o(A, ga, W + .1, 0), o(B, gb, W + .1, 0), [-n[0], 0, -n[2]], 0); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(uv, 1));
-    const m = katman(new THREE.Mesh(g, malzeme({ side: THREE.DoubleSide, vertexShader: `in float aK;out vec3 vP,vN;out float vK;void main(){vP=position;vN=normal;vK=aK;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-      fragmentShader: GL.fragBas + `in vec3 vN;in float vK;void main(){GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);float b=texture(tNoise,vP.xz/11.).b,c=texture(tNoise,vP.xz/90.).r;vec3 al=mix(vec3(.23,.21,.18),vec3(.34,.31,.27),b)*(.7+.5*c);float isl=vK<.5?smoothstep(1.3,-.3,vP.y):0.;al=mix(al,vec3(.045,.055,.035),isl);
-       float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,mix(.85,.35,isl),vec3(.04),.9,sh);vec2 gu=sehirGucu(vP.xz);float s=texture(tNoise,vP.xz/170.).g;r+=al*vec3(1.,.6,.27)*(gu.x*uGece*(.06+.9*s*s*s*s)+gu.y*uGece*1.4);if(uGecis==2.){float d=distance(uCam,vP);r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,d)*.6));}oC=vec4(r,1.);}` })), 0, 2); grup.add(m); }
+  rihtimKur(grup);
   SAHNE.add(grup);
   return { mat, lod(x, z) { for (const o of obekler) { let y = false; for (const q of o.L) { q.ma.visible = Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) < 1700; if (q.ma.visible) y = true; } o.m.visible = !y; for (const q of o.L) q.mb.visible = y && !q.ma.visible; } } };
 }

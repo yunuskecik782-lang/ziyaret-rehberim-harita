@@ -57,5 +57,6 @@ function semtAdim(dt) {
   cal('g', w.g * gun * (1 - yag), 1.6, 3.4, (v, p) => Math.random() < .16 ? SES.havalanis(.36 * v, p) : SES.guvercin(.20 * v, p)); const kis = mevsim() === 'kis';
   cal('o', w.o * gun * (1 - yag) * (kis ? .35 : 1), .7, 2.2, (v, p) => SES.otucu(.14 * v, p)); if (mevsim() === 'yaz') cal('b', w.o * U.uGece.value * (1 - yag), 1.9, .8, (v, p) => SES.circir(.13 * v, p));
   cal('c', w.c * gun, 4, 7, (v, p) => SES.cekic(.10 * v, p)); cal('t', w.t * Math.max(gun, .3), 9, 14, (v, p) => SES.can(.085 * v, p));
+  statSes();
 }
 const _kv3 = new V3();
