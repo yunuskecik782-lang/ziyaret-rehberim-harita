@@ -6,7 +6,9 @@ import base64, glob, hashlib, json, os, sys
 B = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(B, '..', '..', 'bogaz')
 oku = lambda *p: open(os.path.join(B, *p), encoding='utf-8').read()
 IMZA = '/*! three.js r188, (c) 2010-2026 three.js authors, MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE | Yazi tipi: Plus Jakarta Sans, SIL OFL 1.1 */\n'
-oyun = IMZA + ''.join(oku('k', os.path.basename(f)) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
+# Yayınlanan dosyadan girinti, boş satır ve yalnız başına duran açıklama satırları çıkar (yaklaşık 70 KB)
+sade = lambda s: '\n'.join(x for x in map(str.strip, s.split('\n')) if x and not x.startswith('//'))
+oyun = IMZA + ''.join(sade(oku('k', os.path.basename(f))) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
 ozet = hashlib.sha256((oyun + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + oku('arayuz', 'govde.html')).encode())
 for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin'): ozet.update(open(os.path.join(D, f), 'rb').read())
 SURUM = ozet.hexdigest()[:8]; assert oyun.count('@@SURUM@@') == 1; oyun = oyun.replace('@@SURUM@@', SURUM)
