@@ -3,8 +3,9 @@
 //  Durak anahtarları, saatler ve ulaşım durakları /bogaz/yerler.json dosyasından gelir; onu site/build.js site verisinden üretir
 // ─────────────────────────────────────────────────────────────
 let YERBIL = null, YERSOZ = null;
-// Dosya gelmezse ya da eski sürümü gelirse söz bırakılmaz; bir sonraki istek yeniden dener
-const yerBilgiAl = () => YERSOZ ||= (async () => { const k = new AbortController(), z = setTimeout(() => k.abort(), 8000); try { YERBIL = window.SEYIR_VERI?.yerler || await (await fetch('/bogaz/yerler.json', { cache: 'no-cache', signal: k.signal })).json(); rehberKur(); } catch (e) { YERBIL ||= {}; } clearTimeout(z); if (!REHBER.R.length) YERSOZ = null; })();
+// Dosya gelmezse ya da eski sürümü gelirse söz bırakılmaz: birkaç saniye sonra kendiliğinden, sonra da her istekte yeniden denenir
+let yerDene = 0;
+const yerBilgiAl = () => YERSOZ ||= (async () => { const k = new AbortController(), z = setTimeout(() => k.abort(), 15000); try { YERBIL = window.SEYIR_VERI?.yerler || await (await fetch('/bogaz/yerler.json', { cache: 'no-cache', signal: k.signal })).json(); rehberKur(); } catch (e) { YERBIL ||= {}; } clearTimeout(z); if (!REHBER.R.length) { YERSOZ = null; if (yerDene++ < 4) setTimeout(yerBilgiAl, 4000); } })();
 // Sitenin "rota taslağı": aynı sekmede rota sayfası açılınca duraklar oradan okunur (kaynak/app.js, TASLAK)
 const TASLAK_AD = 'zr.taslak.1';
 const taslakOku = () => { try { const v = JSON.parse(sessionStorage.getItem(TASLAK_AD) || 'null'); if (!v || !Array.isArray(v.k) || !(Date.now() - v.t < 12 * 3600e3)) return null; if (typeof v.n !== 'string') v.n = ''; return v; } catch (e) { return null; } };

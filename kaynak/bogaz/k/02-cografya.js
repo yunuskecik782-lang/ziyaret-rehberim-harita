@@ -92,7 +92,7 @@ function orn(A, x, z) { // çift doğrusal örnekleme
   const fx = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), fz = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * G.nx + i;
   return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + G.nx] * (1 - u) + A[k + G.nx + 1] * u) * v;
 }
-const yuk = (x, z) => orn(HM, x, z), kiyi = (x, z) => orn(SD, x, z);
+const kiyi = (x, z) => orn(SD, x, z), yuk = (x, z) => { const h = orn(HM, x, z); return h < 2.3 && h > -6 && kiyi(x, z) > 5 ? 2.3 : h; }; // kıyı karesinde ara değer suya doğru çöker; rıhtımın arkası düzdür
 function engel(x, z) { const i = clamp(Math.round((x - G.x0) / G.c), 0, G.nx - 1), j = clamp(Math.round((z - G.z0) / G.c), 0, G.nz - 1); return OBS[j * G.nx + i]; }
 function engelYaz(x, z, r, h) { const a = Math.ceil(r / G.c), ci = Math.round((x - G.x0) / G.c), cj = Math.round((z - G.z0) / G.c); for (let j = cj - a; j <= cj + a; j++) for (let i = ci - a; i <= ci + a; i++) if (i >= 0 && j >= 0 && i < G.nx && j < G.nz && Math.hypot(i - ci, j - cj) * G.c <= r + G.c * .6) { const k = j * G.nx + i; if (h > OBS[k]) OBS[k] = h; } }
 function kiyiYon(x, z) { const e = 14, dx = kiyi(x + e, z) - kiyi(x - e, z), dz = kiyi(x, z + e) - kiyi(x, z - e); return Math.atan2(dz, dx); } // karaya bakan yön
