@@ -34,7 +34,7 @@ function mahyaKur() {
 // ── Ramazan ── şerefe ışıkları Sultanahmet'ten dalga dalga yayılır; meydanda iftar sofraları
 function ramazanKur() {
   const L = new Isiklar(), g = new THREE.Group(), [mx, mz] = [YER.sultanahmet.x, YER.sultanahmet.z]; for (const [x, y, z, r] of MINARE) { const n = r > 2 ? 9 : r > 1.3 ? 7 : 4, gec = .6 + Math.min(13, Math.hypot(x - mx, z - mz) / 420) + hash2(x | 0, z | 0) * .8; for (let i = 0; i < n; i++) { const a = i / n * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; L.ekle([X, y, Z], [3.4, 2.15, .82], .30, { b: [X + gec, y, Z] }); } }
-  const lm = L.mesh({ sira: GEL.sira }); lm.frustumCulled = false; g.add(lm, mahyaKur(), sofraKur()); SAHNE.add(g); return g;
+  const lm = L.mesh({ sira: GEL.sira, en: .62 }); lm.frustumCulled = false; g.add(lm, mahyaKur(), sofraKur()); SAHNE.add(g); return g;
 }
 function sofraKur() {
   const B = new Yapici(), L = new Isiklar(), a = LL(41.0050, 28.97455), b = LL(41.00705, 28.97645), h = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / h, uz = (b[1] - a[1]) / h, yw = Math.atan2(-uz, ux), bez = [.80, .78, .74], ah = [.36, .24, .14]; let n = 0;

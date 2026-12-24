@@ -46,7 +46,7 @@ function yapiMlz(cok, kes) { // cok 5: 3'ün aynısı, kesme yüksekliği yerden
      if(m==0||m==3||m==10){al*=.62+.5*a+.22*b;vec2 t=vU.xy/vec2(1.6,.8);t.x+=.5*mod(floor(t.y),2.);vec2 f=abs(fract(t)-.5);float dz=smoothstep(.44,.5,max(f.x,f.y*.98))*(1.-smoothstep(.1,.5,g0));al*=1.-.16*dz;al*=mix(.75,1.,smoothstep(.0,.6,texture(tNoise,vec2((vP.x+vP.z)*.06,vP.y*.009)).r));}
      if(m==28){float d=abs(fract(vU.y/1.15)-.5);al*=(.92+.12*b)*(1.-.10*smoothstep(.46,.49,d)*(1.-smoothstep(.1,.5,g0)));ro=.9;F0=vec3(.02);em+=al*uKeyCol*.085*sat(-dot(N,uKeyDir));}
      if(m==27){al*=.55+.9*a;ro=1.;F0=vec3(.012);}
-     if(m==26){em+=al*vec3(1.,.70,.40)*gec*.62;}
+     if(m==26){em+=al*vec3(1.,.70,.40)*gec*.15;}
      if(m==1){float s=smoothstep(.08,.0,abs(fract(vU.x/1.5)-.5))*(1.-smoothstep(.2,.7,g0));al*=(.7+.5*a)*(1.-.22*s);al*=1.12;F0=vec3(.085,.095,.11);ro=.60+.2*a;}
      if(m==2){F0=vec3(1.,.70,.28);al=vec3(0.);ro=.26;em+=vec3(1.,.6,.2)*gec*gu.x*.10;}
      if(m==3){vec2 c=vec2(3.6,5.4),g=vU.xy/c,f=fract(g);float e=max(g0/c.x*.8,.012),cz=smoothstep(.25,.8,g0/c.x);float w=kem(f,.20,.55,e);float ce=kem(f,.27,.56,e)-w;w=mix(w,.22,cz);al=mix(al*(1.+.25*ce*(1.-cz)),vec3(.03,.035,.04),w);F0=mix(F0,vec3(.09),w);ro=mix(ro,.2,w);em+=vec3(1.,.62,.26)*w*gec*(.05+gu.x*.42);}
@@ -94,9 +94,9 @@ class Isiklar {
   ekle(a, renk, boy = .35, o = {}) { const b = o.b || a; this.a.push(a[0], a[1], a[2], boy); this.b.push(b[0] - a[0], b[1] - a[1], b[2] - a[2], o.hiz || 0); this.c.push(renk[0], renk[1], renk[2], o.t ?? Math.random()); return this; }
   mesh(o = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(this.a.length / 4 * 3), 3)); g.setAttribute('iA', new THREE.Float32BufferAttribute(this.a, 4)); g.setAttribute('iB', new THREE.Float32BufferAttribute(this.b, 4)); g.setAttribute('iC', new THREE.Float32BufferAttribute(this.c, 4));
-    const m = malzeme({ uniforms: { uPx: Teller.px, uAc: o.ac || { value: 1 }, uSira: o.sira || { value: 1e9 } }, vertexShader: GL.temel + `uniform sampler2D tGeo;uniform vec4 uGeoR;uniform float uGuc,uPx,uTime,uGece,uAc,uSira;uniform vec3 uCam;in vec4 iA,iB,iC;out vec4 vC;
+    const m = malzeme({ uniforms: { uPx: Teller.px, uAc: o.ac || { value: 1 }, uSira: o.sira || { value: 1e9 }, uEn: { value: o.en || .10 } }, vertexShader: GL.temel + `uniform sampler2D tGeo;uniform vec4 uGeoR;uniform float uGuc,uPx,uTime,uGece,uAc,uSira,uEn;uniform vec3 uCam;in vec4 iA,iB,iC;out vec4 vC;
        void main(){float t=fract(iC.w+uTime*iB.w);vec3 p=iA.xyz+iB.xyz*(iB.w!=0.?t:0.);p=(modelMatrix*vec4(p,1.)).xyz;float g=uGuc;
-       vec4 v=viewMatrix*vec4(p,1.);float D=max(-v.z,.1),r=iA.w,px=2.*r/(uPx*D),q=max(px,1.9);float e=min(1.,px*px/(q*q)*2.+.10);vC=vec4(iC.rgb*e*uAc*smoothstep(.0,.55,uGece)*g*(iB.w==0.?(.85+.15*sin(uTime*7.+iC.w*99.))*smoothstep(iB.x,iB.x+.4,uSira):1.),1.);gl_Position=projectionMatrix*v;gl_PointSize=q;if(vC.r+vC.g+vC.b<.002)gl_Position=vec4(2.,2.,2.,1.);}`,
+       vec4 v=viewMatrix*vec4(p,1.);float D=max(-v.z,.1),r=iA.w,px=2.*r/(uPx*D),q=max(px,uEn>.2?2.6:1.9);float e=min(1.,px*px/(q*q)*2.+uEn/(1.+D*D*2e-7));vC=vec4(iC.rgb*e*uAc*smoothstep(.0,.55,uGece)*g*(iB.w==0.?(.85+.15*sin(uTime*7.+iC.w*99.))*smoothstep(iB.x,iB.x+.4,uSira):1.),1.);gl_Position=projectionMatrix*v;gl_PointSize=q;if(vC.r+vC.g+vC.b<.002)gl_Position=vec4(2.,2.,2.,1.);}`,
       fragmentShader: GL.temel + `layout(location=0) out vec4 oC;in vec4 vC;void main(){vec2 q=gl_PointCoord*2.-1.;if(dot(q,q)>1.)discard;oC=vC;}` });
     const s = katman(new THREE.Points(g, m), 0, 2); s.frustumCulled = false; return s;
   }

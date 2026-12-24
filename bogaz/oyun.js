@@ -4378,7 +4378,7 @@ void main() {
 //  Tarayıcı eski /bogaz/ sayfasını 10 dakika saklar; yeni yayından hemen sonra eski sayfa yeni kodla buluşabilir.
 //  Uymuyorsa saklanan kopyalar atılır ve sayfa yeni bir adresle (?t=) açılır. Damgayı yap.py koyar.
 // ─────────────────────────────────────────────────────────────
-const SURUM = 'ccf1a0f2';
+const SURUM = '41913515';
 if (window.SEYIR_SURUM !== SURUM) {
   const a = new URL(location.href), n = +a.searchParams.get('t') || 0, y = document.getElementById('yukT'), kod = document.currentScript?.src;
   if (n < 6) {
@@ -4973,7 +4973,7 @@ function yapiMlz(cok, kes) { // cok 5: 3'ün aynısı, kesme yüksekliği yerden
      if(m==0||m==3||m==10){al*=.62+.5*a+.22*b;vec2 t=vU.xy/vec2(1.6,.8);t.x+=.5*mod(floor(t.y),2.);vec2 f=abs(fract(t)-.5);float dz=smoothstep(.44,.5,max(f.x,f.y*.98))*(1.-smoothstep(.1,.5,g0));al*=1.-.16*dz;al*=mix(.75,1.,smoothstep(.0,.6,texture(tNoise,vec2((vP.x+vP.z)*.06,vP.y*.009)).r));}
      if(m==28){float d=abs(fract(vU.y/1.15)-.5);al*=(.92+.12*b)*(1.-.10*smoothstep(.46,.49,d)*(1.-smoothstep(.1,.5,g0)));ro=.9;F0=vec3(.02);em+=al*uKeyCol*.085*sat(-dot(N,uKeyDir));}
      if(m==27){al*=.55+.9*a;ro=1.;F0=vec3(.012);}
-     if(m==26){em+=al*vec3(1.,.70,.40)*gec*.62;}
+     if(m==26){em+=al*vec3(1.,.70,.40)*gec*.15;}
      if(m==1){float s=smoothstep(.08,.0,abs(fract(vU.x/1.5)-.5))*(1.-smoothstep(.2,.7,g0));al*=(.7+.5*a)*(1.-.22*s);al*=1.12;F0=vec3(.085,.095,.11);ro=.60+.2*a;}
      if(m==2){F0=vec3(1.,.70,.28);al=vec3(0.);ro=.26;em+=vec3(1.,.6,.2)*gec*gu.x*.10;}
      if(m==3){vec2 c=vec2(3.6,5.4),g=vU.xy/c,f=fract(g);float e=max(g0/c.x*.8,.012),cz=smoothstep(.25,.8,g0/c.x);float w=kem(f,.20,.55,e);float ce=kem(f,.27,.56,e)-w;w=mix(w,.22,cz);al=mix(al*(1.+.25*ce*(1.-cz)),vec3(.03,.035,.04),w);F0=mix(F0,vec3(.09),w);ro=mix(ro,.2,w);em+=vec3(1.,.62,.26)*w*gec*(.05+gu.x*.42);}
@@ -5021,9 +5021,9 @@ class Isiklar {
   ekle(a, renk, boy = .35, o = {}) { const b = o.b || a; this.a.push(a[0], a[1], a[2], boy); this.b.push(b[0] - a[0], b[1] - a[1], b[2] - a[2], o.hiz || 0); this.c.push(renk[0], renk[1], renk[2], o.t ?? Math.random()); return this; }
   mesh(o = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(this.a.length / 4 * 3), 3)); g.setAttribute('iA', new THREE.Float32BufferAttribute(this.a, 4)); g.setAttribute('iB', new THREE.Float32BufferAttribute(this.b, 4)); g.setAttribute('iC', new THREE.Float32BufferAttribute(this.c, 4));
-    const m = malzeme({ uniforms: { uPx: Teller.px, uAc: o.ac || { value: 1 }, uSira: o.sira || { value: 1e9 } }, vertexShader: GL.temel + `uniform sampler2D tGeo;uniform vec4 uGeoR;uniform float uGuc,uPx,uTime,uGece,uAc,uSira;uniform vec3 uCam;in vec4 iA,iB,iC;out vec4 vC;
+    const m = malzeme({ uniforms: { uPx: Teller.px, uAc: o.ac || { value: 1 }, uSira: o.sira || { value: 1e9 }, uEn: { value: o.en || .10 } }, vertexShader: GL.temel + `uniform sampler2D tGeo;uniform vec4 uGeoR;uniform float uGuc,uPx,uTime,uGece,uAc,uSira,uEn;uniform vec3 uCam;in vec4 iA,iB,iC;out vec4 vC;
        void main(){float t=fract(iC.w+uTime*iB.w);vec3 p=iA.xyz+iB.xyz*(iB.w!=0.?t:0.);p=(modelMatrix*vec4(p,1.)).xyz;float g=uGuc;
-       vec4 v=viewMatrix*vec4(p,1.);float D=max(-v.z,.1),r=iA.w,px=2.*r/(uPx*D),q=max(px,1.9);float e=min(1.,px*px/(q*q)*2.+.10);vC=vec4(iC.rgb*e*uAc*smoothstep(.0,.55,uGece)*g*(iB.w==0.?(.85+.15*sin(uTime*7.+iC.w*99.))*smoothstep(iB.x,iB.x+.4,uSira):1.),1.);gl_Position=projectionMatrix*v;gl_PointSize=q;if(vC.r+vC.g+vC.b<.002)gl_Position=vec4(2.,2.,2.,1.);}`,
+       vec4 v=viewMatrix*vec4(p,1.);float D=max(-v.z,.1),r=iA.w,px=2.*r/(uPx*D),q=max(px,uEn>.2?2.6:1.9);float e=min(1.,px*px/(q*q)*2.+uEn/(1.+D*D*2e-7));vC=vec4(iC.rgb*e*uAc*smoothstep(.0,.55,uGece)*g*(iB.w==0.?(.85+.15*sin(uTime*7.+iC.w*99.))*smoothstep(iB.x,iB.x+.4,uSira):1.),1.);gl_Position=projectionMatrix*v;gl_PointSize=q;if(vC.r+vC.g+vC.b<.002)gl_Position=vec4(2.,2.,2.,1.);}`,
       fragmentShader: GL.temel + `layout(location=0) out vec4 oC;in vec4 vC;void main(){vec2 q=gl_PointCoord*2.-1.;if(dot(q,q)>1.)discard;oC=vC;}` });
     const s = katman(new THREE.Points(g, m), 0, 2); s.frustumCulled = false; return s;
   }
@@ -7974,7 +7974,7 @@ function mahyaKur() {
 // ── Ramazan ── şerefe ışıkları Sultanahmet'ten dalga dalga yayılır; meydanda iftar sofraları
 function ramazanKur() {
   const L = new Isiklar(), g = new THREE.Group(), [mx, mz] = [YER.sultanahmet.x, YER.sultanahmet.z]; for (const [x, y, z, r] of MINARE) { const n = r > 2 ? 9 : r > 1.3 ? 7 : 4, gec = .6 + Math.min(13, Math.hypot(x - mx, z - mz) / 420) + hash2(x | 0, z | 0) * .8; for (let i = 0; i < n; i++) { const a = i / n * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; L.ekle([X, y, Z], [3.4, 2.15, .82], .30, { b: [X + gec, y, Z] }); } }
-  const lm = L.mesh({ sira: GEL.sira }); lm.frustumCulled = false; g.add(lm, mahyaKur(), sofraKur()); SAHNE.add(g); return g;
+  const lm = L.mesh({ sira: GEL.sira, en: .62 }); lm.frustumCulled = false; g.add(lm, mahyaKur(), sofraKur()); SAHNE.add(g); return g;
 }
 function sofraKur() {
   const B = new Yapici(), L = new Isiklar(), a = LL(41.0050, 28.97455), b = LL(41.00705, 28.97645), h = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / h, uz = (b[1] - a[1]) / h, yw = Math.atan2(-uz, ux), bez = [.80, .78, .74], ah = [.36, .24, .14]; let n = 0;
@@ -8144,7 +8144,7 @@ async function kur() {
       if (O.kaydet) { O.kaydet = false; const e = dinOlcek; dinOlcek = 1; boyutla(); for (let i = 0; i < 6; i++) ciz(0, odakYer()); dinOlcek = e; AYAR.bek = 8; setTimeout(boyutla, 0); try { fotoOlay(cv); } catch (h) {} cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'seyr-i-istanbul.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); }
     }; requestAnimationFrame(don);
   }
-  if (QS.get('w')) window.__seyir = { SSES, semtUgultu, get RDR() { return RDR; }, HAVA, RUZ, GOC, gocAdim, canliKart, KESIF, GOREV, gorevGit, kesifAc, kesifKapat, fotoOlay, fotoGec, olay, GEL, MINARE, gunSec, bugunOzel, havaSec, mevsimSec, havaPanel, KUZEY, BINA, engelF: engel, odakYer, GEZILER, geziAc, geziGit, geziKapat, geziDon, geziSerbest, seyirAc, seyirKapat, seyirCek, kiyiF: kiyi, bilgiAc, bugunDurum, gemiYerles, turSecim, Grid: G, TARIH, tarihAc, tarihSec, tarihKapat, tarihOynat, tarihAdim, tarihOdakYer, hezarfenBasla, GALATA, HISAR, KONULAR, KULE_DONEM, kuleAg, KOPRULER, CARP, get CN() { return CN; }, ANIT, anitGuncelle, SEHIR, SAHNE, YAKIN, yuk, yakinGuncelle, YOL, VERI, Q, O, get D() { return D; }, DOK, MARTI, GEMI, GEZGIN, stilSec, katmanSec, sec, kademe, turGec, fotoGec, olcumBasla, olcumBitir, cekimAc, yerSec, aracSec, modSec, get RDR() { return RDR; }, binaBul, goruntuSec, Ses, get SES() { return SES; }, get olcek() { return dinOlcek; }, AYAR, ayarla, boyutla, ISIK, U, SON, TUS, OKY, kukret, adim, ciz, basla, girise, duraklat, CN, MEKAN, KAM, R, DAL, PRC, ARAZI, YER, HIS, gorusSec, ruzgarSec, gostergeSec, secenekAc, yaklas, uyan, SU, CEKIM, saatYaz, kiyi, Dalga, kare: () => kare }; const birak = function () { this.array = null; }; let kk = SAHNE; kk.traverse(m => { const g = m.geometry; if (!g) return; if (!g.boundingSphere && m.frustumCulled && g.attributes.position) g.computeBoundingSphere(); for (const a of [...Object.values(g.attributes), g.index]) if (a && a.array && a.usage === THREE.StaticDrawUsage && a.array.length > 600 && !a.isInterleavedBufferAttribute) a.onUpload(birak); });
+  if (QS.get('w')) window.__seyir = { LL, SSES, semtUgultu, get RDR() { return RDR; }, HAVA, RUZ, GOC, gocAdim, canliKart, KESIF, GOREV, gorevGit, kesifAc, kesifKapat, fotoOlay, olay, GEL, MINARE, gunSec, bugunOzel, havaSec, mevsimSec, havaPanel, KUZEY, BINA, engelF: engel, odakYer, GEZILER, geziAc, geziGit, geziKapat, geziDon, geziSerbest, seyirAc, seyirKapat, seyirCek, kiyiF: kiyi, bilgiAc, bugunDurum, gemiYerles, turSecim, Grid: G, TARIH, tarihAc, tarihSec, tarihKapat, tarihOynat, tarihAdim, tarihOdakYer, hezarfenBasla, GALATA, HISAR, KONULAR, KULE_DONEM, kuleAg, KOPRULER, CARP, get CN() { return CN; }, ANIT, anitGuncelle, SEHIR, SAHNE, YAKIN, yuk, yakinGuncelle, YOL, VERI, Q, O, get D() { return D; }, DOK, MARTI, GEMI, GEZGIN, stilSec, katmanSec, sec, kademe, turGec, fotoGec, olcumBasla, olcumBitir, cekimAc, yerSec, aracSec, modSec, get RDR() { return RDR; }, binaBul, goruntuSec, Ses, get SES() { return SES; }, get olcek() { return dinOlcek; }, AYAR, ayarla, boyutla, ISIK, U, SON, TUS, OKY, kukret, adim, ciz, basla, girise, duraklat, CN, MEKAN, KAM, R, DAL, PRC, ARAZI, YER, HIS, gorusSec, ruzgarSec, gostergeSec, secenekAc, yaklas, uyan, SU, CEKIM, saatYaz, kiyi, Dalga, kare: () => kare }; const birak = function () { this.array = null; }; let kk = SAHNE; kk.traverse(m => { const g = m.geometry; if (!g) return; if (!g.boundingSphere && m.frustumCulled && g.attributes.position) g.computeBoundingSphere(); for (const a of [...Object.values(g.attributes), g.index]) if (a && a.array && a.usage === THREE.StaticDrawUsage && a.array.length > 600 && !a.isInterleavedBufferAttribute) a.onUpload(birak); });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); O.kayip = true; if (O.tarih) tarihKapat(true); if (O.durum === 'uc' && !O.dur) duraklat(true); const b = $('devam'); b.textContent = 'Yeniden aç'; b.onclick = () => yenile(); $('durK').querySelector('h2').textContent = 'Görüntü kesildi'; }); cv.addEventListener('webglcontextrestored', () => { if (O.durum !== 'uc') yenile(); });
   window.__hazir = true;
 }
