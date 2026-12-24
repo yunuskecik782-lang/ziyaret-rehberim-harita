@@ -2,8 +2,8 @@
 //  BİLGİ KARTI: yaklaşılan mekânın kısa bilgisi, bugün açık olup olmadığı, en yakın durak, "Rotaya ekle"
 //  Durak anahtarları, saatler ve ulaşım durakları /bogaz/yerler.json dosyasından gelir; onu site/build.js site verisinden üretir
 // ─────────────────────────────────────────────────────────────
-let YERBIL = null;
-async function yerBilgiAl() { if (YERBIL) return; YERBIL = {}; try { const g = window.SEYIR_VERI?.yerler; YERBIL = g || await (await fetch('/bogaz/yerler.json')).json(); } catch (e) { YERBIL = {}; } }
+let YERBIL = null, YERSOZ = null;
+const yerBilgiAl = () => YERSOZ ||= (async () => { try { YERBIL = window.SEYIR_VERI?.yerler || await (await fetch('/bogaz/yerler.json')).json(); rehberKur(); } catch (e) { YERBIL ||= {}; } })();
 // Sitenin "rota taslağı": aynı sekmede rota sayfası açılınca duraklar oradan okunur (kaynak/app.js, TASLAK)
 const TASLAK_AD = 'zr.taslak.1';
 const taslakOku = () => { try { const v = JSON.parse(sessionStorage.getItem(TASLAK_AD) || 'null'); return v && Array.isArray(v.k) && Date.now() - v.t < 12 * 3600e3 ? v : null; } catch (e) { return null; } };
@@ -20,14 +20,15 @@ function bugunDurum(s, gun = HAFTA[(new Date(Date.now() + 3 * 3600e3)).getUTCDay
 function enYakinDurak(m) { let b = null, d = 1300; const L = YERBIL?.durak; if (!L) return null; for (const [ad, hat, la, lo] of L) { const [x, z] = LL(la, lo), u = Math.hypot(x - m.x, z - m.z) * METRE; if (u < d) { d = u; b = { ad, hat, m: u }; } } return b; }
 // Kartın satırları ve düğmeleri; yaklaşınca çıkan kart da haritada dokunulan yerin kartı da bunu kullanır
 function bilgiYaz(m, S, B) {
-  const y = YERBIL?.yer?.[m.ad], dk = y?.dk, h = bugunDurum(y?.saat), satir = (a, b, c) => { const e = document.createElement('div'); const i = document.createElement('b'); i.textContent = a; if (c) i.className = c; e.append(i); if (b) { const s = document.createElement('span'); s.textContent = b; e.append(s); } S.append(e); };
+  const y = m.rhb || YERBIL?.yer?.[m.ad], dk = y?.dk, h = bugunDurum(y?.saat), satir = (a, b, c) => { const e = document.createElement('div'); const i = document.createElement('b'); i.textContent = a; if (c) i.className = c; e.append(i); if (b) { const s = document.createElement('span'); s.textContent = b; e.append(s); } S.append(e); };
+  if (m.rhb?.m) { const e = document.createElement('p'); e.textContent = m.rhb.m + (m.rhb.yak ? ' Yeri yaklaşıktır.' : ''); S.append(e); } if (dk) rotaSatiri(dk, S);
   if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 || /doğrulayın/.test(h.s) ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Namaz vakitleri dışında gezilir', 'Rehberimizde ayrı bir ziyaret saati yok, gitmeden doğrulayın'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
   if (dk) { const b = document.createElement('button'), yz = () => { const v = rotada(dk); b.textContent = v ? 'Rotanızda ✓' : 'Rotaya ekle'; b.setAttribute('aria-pressed', v); }; b.type = 'button'; yz(); b.onclick = () => { b.blur(); const v = rotada(dk), n = rotayaEkle(dk, v); yz(); if (n < 0) return rotaOlmadi(); rotaBag(); altyazi(v ? 'Rotadan çıkarıldı' : 'Rotanıza eklendi', v ? m.ad : `${m.ad}. Rotanızda ${n} durak var`, 3); }; B.append(b); }
   const [la, lo] = LLt(m.x, m.z), a = document.createElement('a'); a.textContent = 'Yol tarifi'; a.href = `https://www.google.com/maps/dir/?api=1&destination=${(y?.la ?? la).toFixed(5)},${(y?.lo ?? lo).toFixed(5)}`; a.target = '_blank'; a.rel = 'noopener'; B.append(a);
 }
 function rotaBag() { const n = taslakOku()?.k.length || 0, e = $('rotaB'); e.hidden = !n; e.textContent = `Rotamı aç (${n})`; }
 function bilgiAc(m, s = 15) {
-  if (O.durum !== 'uc' || O.tarih || O.foto || O.olc) return; const K = $('bilgi'); K._m = m; $('bilB').textContent = m.ad; $('bilA').textContent = /^\d{3,4}$/.test(m.soz) ? m.soz + ' yapımı' : m.soz; const S = $('bilS'), B = $('bilD'); S.replaceChildren(); B.replaceChildren(); const tk = tarihKonu(m.ad); if (tk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ana'; b.textContent = tk.bl || 'Tarihini aç'; b.onclick = () => tarihAc(tk); B.append(b); } bilgiYaz(m, S, B); K.classList.add('acik'); K.inert = false; O.bilT = O.t + s;
+  if (O.durum !== 'uc' || O.tarih || O.foto || O.olc) return; const K = $('bilgi'); K._m = m; $('bilB').textContent = m.rhb?.tam || m.ad; $('bilA').textContent = /^\d{3,4}$/.test(m.soz) ? m.soz + ' yapımı' : m.soz; const S = $('bilS'), B = $('bilD'); S.replaceChildren(); B.replaceChildren(); const tk = tarihKonu(m.ad); if (tk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ana'; b.textContent = tk.bl || 'Tarihini aç'; b.onclick = () => tarihAc(tk); B.append(b); } bilgiYaz(m, S, B); K.classList.add('acik'); K.inert = false; O.bilT = O.t + s;
 }
 function bilgiKapat() { const K = $('bilgi'); K.classList.remove('acik'); K.inert = true; O.bilT = 0; }
 // Kart açıkken üstünde durulursa ya da odak içindeyse kapanmaz; mekândan uzaklaşınca kapanır
@@ -43,4 +44,4 @@ function canliKart(t, ustun) {
   for (const [a, b] of [...C.L, ['', C.not]]) { const e = document.createElement('div'); if (a) { const i = document.createElement('b'); i.textContent = a; e.append(i); } const s = document.createElement('span'); s.textContent = b; e.append(s); S.append(e); } const a = document.createElement('a'); a.textContent = 'Kaynak: ' + C.k[0]; a.href = C.k[1]; a.target = '_blank'; a.rel = 'noopener'; B.append(a); K.classList.add('acik'); K.inert = false; O.bilT = O.t + 16; O.yb = Math.max(O.yb || 0, O.t + 17);
 }
 // I tuşu: en yakın mekânın kartı
-function bilgiEnYakin() { if ($('bilgi').classList.contains('acik')) return bilgiKapat(); if (D.harita) return; let b = null, d = 900; for (const m of MEKAN) { const u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (u < d) { d = u; b = m; } } if (b) bilgiAc(b, 30); else altyazi('Yakınınızda tanıtılan bir mekân yok', '', 2.4); }
+function bilgiEnYakin() { if ($('bilgi').classList.contains('acik')) return bilgiKapat(); if (D.harita) return; let b = null, d = 900; for (const m of [...MEKAN, ...REHBER.ad]) { const u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (u < d) { d = u; b = m; } } if (b) bilgiAc(b, 30); else altyazi('Yakınınızda tanıtılan bir mekân yok', '', 2.4); }

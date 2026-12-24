@@ -1300,10 +1300,11 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
   .salon-isik { width: 170vw; height: 120%; transform: translate(-50%, -8%); } .salon-yansi { display: none; }
   .salon-perde { padding: 24px 20px; background: linear-gradient(0deg, rgba(2,3,7,.94) 30%, rgba(2,3,7,.5) 52%, rgba(2,3,7,0) 74%); } .salon-perde h1 { font-size: clamp(2.3rem, 11.5vw, 4rem); } .salon-perde .btn { width: 100%; justify-content: center; }
   .salon-not { position: relative; z-index: 1; padding: 10px 14px 12px; font-size: .75rem; }
+  .salon-not > a, .salon-kay summary { padding: 14px 8px; margin: -14px -8px; } .salon-not > * + a { margin-left: 8px; }
 }
 @media (max-width: 960px) and (max-height: 560px) {
   .salon { min-height: 250px; padding-top: 10px; } .salon-perde { padding: 14px 18px; } .salon-perde p { display: none; } .salon-perde h1 { font-size: clamp(2rem, 11vh, 3rem); }
-  .salon-perde .btn { width: auto; min-height: 48px; margin-top: 14px; padding: 0 24px; } .salon-not { padding: 6px 14px 8px; font-size: .7rem; }
+  .salon-perde .btn { width: auto; min-height: 48px; margin-top: 14px; padding: 0 24px; } .salon-not { padding: 6px 14px 8px; font-size: .7rem; } .salon-kay p { left: auto; right: calc(154px - 50vw); transform: none; width: min(46vw, 400px); padding: 12px 16px; }
 }
 @media (max-width: 781px) {
   .kapak-ic.duyuru.seyir-sahne { display: flex; flex-direction: row; align-items: flex-end; min-height: min(640px, calc(100svh - var(--ust-h) - var(--sekme-h) - 70px)); padding: 22px 18px; background: #04060A; }
