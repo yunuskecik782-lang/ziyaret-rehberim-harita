@@ -24,16 +24,20 @@ const cocukSira = () => SORU.find(q => !COCUK.Y.has(q.ad)), cocukBos = () => O.d
 function cocukSec(v) {
   COCUK.ac = v; kayit.yaz('cocuk', v ? '1' : '0'); COCUK.h = COCUK.yan = 0; COCUK.bek = O.t + 6; if (!v) cocukBirak(); document.documentElement.toggleAttribute('data-cocuk', v); $('gCocuk').setAttribute('aria-pressed', v); COCUK.gy?.(); if (v) { bilgiKapat(); O.tarihIste = 0; } cocukYaz();
 }
-// Kolay kumanda: yön ver yeter. Önündeki en yüksek yapının üstünden aşar, çok yüksekse yanından dolanır
+// Kolay kumanda: yön ver yeter. Önündeki en yüksek yapının üstünden aşar, çok yüksekse yanından dolanır; köprünün üstüne yetişemiyorsa altından geçer
 function cocukKomut(dt, g) {
   if (!COCUK.ac || O.foto) return g; const P = D.p, S = COCUK.s;
   if (D.gemi) { if (S) return { ...g, x: 0, y: 0, kanat: false }; return kiyi(P.x + D.il.x * 90, P.z + D.il.z * 90) > -14 ? { ...g, y: Math.min(g.y, .25), kanat: false } : g; }
   if (S) { const m = S.m, a = O.t * .16, r = Math.max(46, (m.tani || 200) * .3); g = otopilot(D, _sf.set(m.x + Math.cos(a) * r, Math.max(m.y + 10, 40), m.z + Math.sin(a) * r), { hiz: 24 }); }
   const v = Math.max(D.hiz, 22), ux = -Math.sin(D.yaw), uz = -Math.cos(D.yaw); let h = 13, yan = 0, yk = 1e9;
-  for (const t of [0, .5, 1, 1.6, 2.3, 3.1, 4]) h = Math.max(h, zemin(P.x + ux * v * t, P.z + uz * v * t) + 13);
+  let tavan = 1e9;
+  for (const t of [0, .5, 1, 1.6, 2.3, 3.1, 4]) {
+    const x = P.x + ux * v * t, z = P.z + uz * v * t; h = Math.max(h, zemin(x, z) + 13);
+    for (const k of KOPRULER) { const q = k.y.bul(x, z, 8); if (!q || q.y - q.zm < 2) continue; if (P.y < q.y - 1 && q.y - q.zm > 24 && q.y + 8 - P.y > 24 * t) tavan = Math.min(tavan, q.y - 12); else h = Math.max(h, q.y + 10); }
+  }
   for (const c of CARP) { if (c[4] < P.y - 9) continue; const dx = c[0] - P.x, dz = c[1] - P.z, il = dx * ux + dz * uz; if (il < -c[2] - 3 || il > v * 4 + c[2]) continue; const ya = dx * uz - dz * ux; if (Math.abs(ya) > c[2] + 10) continue; if (c[4] - P.y > 55) { if (il < yk) { yk = il; yan = Math.sign(ya) || 1; } } else h = Math.max(h, c[4] + 9); }
-  COCUK.yan = damp(COCUK.yan, yan, 5, dt); COCUK.h = damp(COCUK.h, clamp((h - P.y) * 1.3, 0, 34), 6, dt); P.y += COCUK.h * dt; const k = S ? 1 : .62;
-  let y = g.y * (S ? 1 : .5); if (P.y < h) y = Math.max(y, .22); if (P.y > 280) y = Math.min(y, -.25); return { x: clamp(g.x * k + COCUK.yan * 1.1, -1, 1), y, kanat: D.hiz < 26, dal: false, fren: g.fren || D.hiz > 40 };
+  COCUK.yan = damp(COCUK.yan, yan, 5, dt); COCUK.h = damp(COCUK.h, P.y > tavan ? clamp((tavan - P.y) * 2.4, -34, 0) : clamp((Math.min(h, tavan) - P.y) * 1.3, 0, 34), 6, dt); P.y += COCUK.h * dt; const k = S ? 1 : .62;
+  let y = g.y * (S ? 1 : .5); if (P.y < h) y = Math.max(y, .22); if (P.y > 280) y = Math.min(y, -.25); if (P.y > tavan - 6) y = Math.min(y, -.2); return { x: clamp(g.x * k + COCUK.yan * 1.1, -1, 1), y, kanat: D.hiz < 26, dal: false, fren: g.fren || D.hiz > 40 };
 }
 // ── Soru ──
 function cocukSor(q) {
