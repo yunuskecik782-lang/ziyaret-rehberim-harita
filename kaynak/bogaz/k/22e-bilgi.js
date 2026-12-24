@@ -30,6 +30,7 @@ function bilgiYaz(m, S, B) {
 function rotaBag() { const n = taslakOku()?.k.length || 0, e = $('rotaB'); e.hidden = !n; e.textContent = `Rotamı aç (${n})`; }
 function bilgiAc(m, s = 15) {
   if (O.durum !== 'uc' || O.tarih || O.foto || O.olc) return; const K = $('bilgi'); K._m = m; $('bilB').textContent = m.rhb?.tam || m.ad; $('bilA').textContent = /^\d{3,4}$/.test(m.soz) ? m.soz + ' yapımı' : m.soz; const S = $('bilS'), B = $('bilD'); S.replaceChildren(); B.replaceChildren(); const tk = tarihKonu(m.ad); if (tk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ana'; b.textContent = tk.bl || 'Tarihini aç'; b.onclick = () => tarihAc(tk); B.append(b); } bilgiYaz(m, S, B); K.classList.add('acik'); K.inert = false; O.bilT = O.t + s; { const p = S.querySelector('p'), v = S.querySelector('.dvm'); if (v && p.scrollHeight <= p.clientHeight + 2) v.remove(); S.scrollTop = 0; }
+  if (!YERBIL?.yer) yerBilgiAl().then(() => { if (YERBIL?.yer && K._m === m && O.bilT > O.t) bilgiAc(m, O.bilT - O.t); }); // rehber bilgisi geç gelirse kart kendini tamamlar
 }
 function bilgiKapat() { const K = $('bilgi'); K.classList.remove('acik'); K.inert = true; O.bilT = 0; }
 // Kart açıkken üstünde durulursa ya da odak içindeyse kapanmaz; mekândan uzaklaşınca kapanır
