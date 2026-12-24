@@ -83,8 +83,8 @@ function tarihAc(K = KONULAR.galata, i = 0) {
   O.akan = false; if (!yk) { O.kara = 1; O.kesme = true; } for (const k in TUS) TUS[k] = false; stilUygula(0); O.saatH = (O.saatH + 24) % 24; document.body.classList.add('tarih'); document.body.classList.remove('sakin'); O.sakin = false; O.gor['y' + K.ad] = 1; tarihSec(i, true); setTimeout(() => $('tP').focus({ preventScroll: true }), 60); // Boşluk oynatır, durdurur
 }
 function tarihKapat(sessiz) {
-  const T = O.tarih; if (!T) return; hezarfenBitir(); O.tarih = null; T.K.kapat(); uzakSec(Math.max(T.kis, AYAR.kis - 1)); O.saat = T.saat; O.akan = T.akan; document.body.classList.remove('tarih', 'suz', 'indi'); stilUygula(O.stil); if (O.stil) O.saatH = [0, 10.6, 22.4][O.stil]; document.activeElement?.blur();
-  if (sessiz) return; if (T.yer && D === MARTI) { MARTI.koy(...T.yer); MARTI.hiz = 24; } if (!T.ys) { document.body.classList.remove('ysol'); sonra(() => ipucu(O.mod), 900); sonra(() => document.body.classList.add('ysol'), 20000); } const k = O.kam, uzak = KAM.position.distanceTo(D.harita ? D.odak : D.p) > 900; if (uzak) { O.kara = 1; k.gec = 1; } else { k.gp = KAM.position.clone(); k.gq = KAM.quaternion.clone(); k.gec = 0; } k.yaw = D.yaw; k.bq = null; O.kesme = true; O.dkn = O.t; O.yb = O.t + 6; FARE.x = FARE.y = FARE.et = 0; for (const q in TUS) TUS[q] = false; saatYaz(); kilitle();
+  const T = O.tarih; if (!T) return; hezarfenBitir(); O.tarih = null; T.K.kapat(); uzakSec(Math.max(T.kis, AYAR.kis - 1)); O.saat = T.saat; O.akan = T.akan; document.body.classList.remove('tarih', 'suz', 'indi', 'icte'); stilUygula(O.stil); if (O.stil) O.saatH = [0, 10.6, 22.4][O.stil]; document.activeElement?.blur();
+  if (sessiz) return; if (T.yer && D === MARTI) { MARTI.koy(...T.yer); MARTI.hiz = 24; } if (!T.ys) { document.body.classList.remove('ysol'); sonra(() => ipucu(O.mod), 900); sonra(() => document.body.classList.add('ysol'), 20000); } const k = O.kam, uzak = !!T.K.ic || KAM.position.distanceTo(D.harita ? D.odak : D.p) > 900; if (uzak) { O.kara = 1; k.gec = 1; } else { k.gp = KAM.position.clone(); k.gq = KAM.quaternion.clone(); k.gec = 0; } k.yaw = D.yaw; k.bq = null; O.kesme = true; O.dkn = O.t; O.yb = O.t + 6; FARE.x = FARE.y = FARE.et = 0; for (const q in TUS) TUS[q] = false; saatYaz(); kilitle();
 }
 // Döneme geç. kendi: anlatı kendiliğinden ilerliyor
 function tarihSec(i, kendi) {
@@ -105,17 +105,19 @@ function tarihKule(dt) {
   if (T.faz === 1) { const u = sat(T.t / T.s1), e = u * u * (3 - 2 * u), y = lerp(T.y0, T.g, e); T.m.kes.value.y = y; T.bir = (T.bir || 0) + dt * 60; const n = T.bir | 0; T.bir -= n; top(y, n, 0); if (T.duman) { T.dum = (T.dum || 0) + dt * 72; top(y + 1, T.dum | 0, 1); T.dum %= 1; } if (u >= 1) { T.m.visible = false; T.m.kes.value.set(-999, 9999); T.m = T.b; T.m.visible = true; T.m.kes.value.y = T.g; T.faz = 2; T.t = 0; } }
   else { const u = sat(T.t / T.s2), e = u * u * (3 - 2 * u), y = lerp(T.g, T.y1, e); T.m.kes.value.y = y; if (Math.random() < dt * 22) top(y, 1, 0); if (u >= 1) { T.m.kes.value.set(-999, 9999); T.i = T.gid; T.faz = 0; } }
 }
-// adim() yerine: gezi durur, şehir yaşamayı sürdürür
+// Yazının okunma süresi dolunca sıradakine geçer
+function tarihIlerle(dt) { const T = O.tarih; T.kal += dt; $('tC').style.transform = `scaleX(${sat(T.kal / T.sure).toFixed(3)})`; if (T.kal > T.sure) { if (T.i < T.K.S.length - 1) tarihSec(T.i + 1, true); else tarihOynat(false); } }
+// adim() yerine: gezi durur, şehir yaşamayı sürdürür. Süleymaniye'nin içi (22l-ic.js) kendi adımını ve kamerasını kullanır
 function tarihAdim(dt) {
-  const T = O.tarih, K = T.K, q = K.q(); galataGuncelle(KAM.position); ISIK.menzil(T.ucus ? 58 : K.isik, 430); tarihKule(dt); T.sars = Math.max(0, (T.sars || 0) - dt * .45);
-  if (T.ucus) hezarfenAdim(dt); else { T.uz = damp(T.uz, T.uzh, 7, dt); if (O.t - T.el > 2) T.aci += dt * .055 * (AZ < 1 ? 0 : 1); if (T.oynat && T.faz === 0 && T.sonra === null && T.bek <= 0) { T.kal += dt; $('tC').style.transform = `scaleX(${sat(T.kal / T.sure).toFixed(3)})`; if (T.kal > T.sure) { if (T.i < K.S.length - 1) tarihSec(T.i + 1, true); else tarihOynat(false); } } }
+  const T = O.tarih, K = T.K, q = K.q(); if (K.adim) return K.adim(dt); galataGuncelle(KAM.position); ISIK.menzil(T.ucus ? 58 : K.isik, 430); tarihKule(dt); T.sars = Math.max(0, (T.sars || 0) - dt * .45);
+  if (T.ucus) hezarfenAdim(dt); else { T.uz = damp(T.uz, T.uzh, 7, dt); if (O.t - T.el > 2) T.aci += dt * .055 * (AZ < 1 ? 0 : 1); if (T.oynat && T.faz === 0 && T.sonra === null && T.bek <= 0) tarihIlerle(dt); }
   const a = O.t * .22; if (!T.ucus) MARTI.adim(dt, otopilot(MARTI, new V3(q.x + Math.cos(a + .5) * K.marti[0], q.y + K.marti[1] * 1.12 + 9 * Math.sin(O.t * .3), q.z + Math.sin(a + .5) * K.marti[0]), { hiz: 26 }));
   CN.guncelle(dt, MARTI, SU.material.uniforms); CN.duduk = null; CN.yunusGeldi = false; PRC.guncelle(dt); zamanAdim(dt); U.uSis.value.x *= T.ucus ? 1.4 : 3.2; const F = SON.F; F.uHiz.value = F.uRuz.value = F.uIslak.value = 0; ruzgarAdim(dt, false); O.kara = damp(O.kara ?? 0, 0, 1.9, dt); kamera(dt); F.uKara.value = O.kara < .004 ? 0 : O.kara;
   SES?.guncelle(dt, { hiz: T.ucus ? 58 : 14, irt: 60, alt: 60, gunduz: 1 - U.uGece.value, motor: null, ruz: ruz(), yat: 0 }); return dt;
 }
 const TARIH_GORUS = [0, .2]; // kameradan yapıya giden çizgide engel aranan yerler
 function tarihKamera(c, dt) {
-  const T = O.tarih, K = T.K, q = K.q(), dik = c.aspect < 1; c.up.set(0, 1, 0); if (T.ucus) hezarfenKamera(c, dt); else {
+  const T = O.tarih, K = T.K, q = K.q(), dik = c.aspect < 1; if (K.kamera) return K.kamera(c, dt); c.up.set(0, 1, 0); if (T.ucus) hezarfenKamera(c, dt); else {
     const r = K.dz[dik ? 1 : 0] * T.uz, e = T.eg, by = q.y + K.by, x = q.x + Math.sin(T.aci) * Math.cos(e) * r, z = q.z + Math.cos(T.aci) * Math.cos(e) * r; let y = by + Math.sin(e) * r; T.zy = damp(T.zy ?? 0, Math.max(0, ...(K.gorus || TARIH_GORUS).map(f => (engel(lerp(x, q.x, f), lerp(z, q.z, f)) + 7 - (K.gorus ? lerp(y, by, f) : y)) / (K.gorus ? 1 - f : 1))), 4, dt); y += T.zy; const s = T.sars * T.sars * .5, by2 = by + (T.uz < .7 ? (.7 - T.uz) * 46 : 0);
     kadraj(c, [x + Math.sin(O.t * 43) * s, y + Math.sin(O.t * 37) * s, z], [q.x, by2, q.z], dik ? 0 : -.30, dik ? .44 : .02, 45);
   }
@@ -166,7 +168,7 @@ function tarihTus(e) {
 }
 // Pencere hangi yapının tarihini anlatıyorsa başlığı, notu ve dönem düğmeleri ona göre yazılır
 function tarihKonuYaz(K) {
-  const Z = $('tZ'); if (Z._k === K) return; Z._k = K; $('tKon').textContent = K.ad; $('tarih').setAttribute('aria-label', K.ad + ', dönem dönem'); $('tNot').textContent = K.not; Z.replaceChildren(...K.S.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = s.e; b.setAttribute('aria-label', s.y + ', ' + s.ad); b.onclick = () => { if (O.tarih?.hedef !== i) tarihSec(i); }; return b; }));
+  const Z = $('tZ'); if (Z._k === K) return; Z._k = K; $('tKon').textContent = K.ad; $('tarih').setAttribute('aria-label', K.et || K.ad + ', dönem dönem'); Z.setAttribute('aria-label', K.ic ? 'Duraklar' : 'Dönemler'); $('tNot').textContent = K.not; Z.replaceChildren(...K.S.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = s.e; b.setAttribute('aria-label', s.y + ', ' + s.ad); b.onclick = () => { if (O.tarih?.hedef !== i) tarihSec(i); }; return b; }));
 }
 function tarihDinle() {
   const Z = $('tZ'), cv = $('tuval'), P = new Map(); let iki = 0; 
@@ -174,9 +176,9 @@ function tarihDinle() {
   let cek = false; Z.addEventListener('pointerdown', () => { cek = true; }); addEventListener('pointerup', () => { cek = false; }); addEventListener('pointercancel', () => { cek = false; }); Z.addEventListener('pointermove', e => { if (!cek || !O.tarih) return; const r = Z.getBoundingClientRect(), i = clamp(Math.floor((e.clientX - r.left) / r.width * O.tarih.K.S.length), 0, O.tarih.K.S.length - 1); if (i !== O.tarih.hedef) tarihSec(i); });
   $('tX').onclick = () => tarihKapat(); $('tO').onclick = () => tarihSec(O.tarih.hedef - 1); $('tS').onclick = () => tarihSec(O.tarih.hedef + 1); $('tP').onclick = () => tarihOynat(!O.tarih.oynat); $('tH').onclick = hezarfenBasla; $('tV').onclick = () => { hezarfenBitir(); tarihSec(4); }; $('tS1').onclick = () => { hezarfenBitir(); tarihSec(4); }; $('tS2').onclick = hezarfenBasla;
   $('tS3').onclick = () => { const p = O.tarih.ucus.p.clone(), y = O.tarih.ucus.yaw; tarihKapat(true); basla('marti', { ad: '', soz: '', h: 20, x: p.x, z: p.z, y: p.y + 20 }); }; $('tBir').onclick = () => tarihAc($('tBir')._v || undefined);
-  cv.addEventListener('pointerdown', e => { const T = O.tarih; if (!T) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (h) {} P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); iki = 0; });
-  addEventListener('pointermove', e => { const T = O.tarih, q = P.get(e.pointerId); if (!T || !q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; if (T.ucus) { T.ucus.sx = clamp((q.x - q.x0) / 90, -1, 1); T.ucus.sy = clamp((q.y0 - q.y) / 90, -1, 1); return; } T.el = O.t; if (P.size === 1) { T.aci -= dx * .006; T.eg = clamp(T.eg + dy * .004, -.05, 1.15); } else { const [a, b] = [...P.values()], u = Math.hypot(a.x - b.x, a.y - b.y); if (iki) yaklas(iki / Math.max(u, 20)); iki = u; } });
-  const son = e => { if (P.delete(e.pointerId)) iki = 0; if (O.tarih?.ucus && !P.size) O.tarih.ucus.sx = O.tarih.ucus.sy = 0; }; addEventListener('pointerup', son); addEventListener('pointercancel', son);
+  cv.addEventListener('pointerdown', e => { const T = O.tarih; if (!T) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (h) {} P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, tek: !P.size }); if (P.size > 1) for (const q of P.values()) q.tek = false; iki = 0; });
+  addEventListener('pointermove', e => { const T = O.tarih, q = P.get(e.pointerId); if (!T || !q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; if (T.ucus) { T.ucus.sx = clamp((q.x - q.x0) / 90, -1, 1); T.ucus.sy = clamp((q.y0 - q.y) / 90, -1, 1); return; } T.el = O.t; if (P.size === 1 && T.K.bak) T.K.bak(dx, dy); else if (P.size === 1) { T.aci -= dx * .006; T.eg = clamp(T.eg + dy * .004, -.05, 1.15); } else { const [a, b] = [...P.values()], u = Math.hypot(a.x - b.x, a.y - b.y); if (iki) yaklas(iki / Math.max(u, 20)); iki = u; } });
+  const son = e => { const q = P.get(e.pointerId); if (P.delete(e.pointerId)) iki = 0; if (q?.tek && e.type === 'pointerup' && e.timeStamp - q.t < 400 && Math.hypot(e.clientX - q.x0, e.clientY - q.y0) < 9) O.tarih?.K.dokun?.(e.clientX, e.clientY); if (O.tarih?.ucus && !P.size) O.tarih.ucus.sx = O.tarih.ucus.sy = 0; }; addEventListener('pointerup', son); addEventListener('pointercancel', son);
   $('tG').addEventListener('scroll', tarihDevam, { passive: true }); $('tDev').onclick = () => $('tG').scrollBy({ top: $('tG').clientHeight * .8, behavior: AZ < 1 ? 'auto' : 'smooth' }); addEventListener('resize', () => { if (O.tarih) requestAnimationFrame(tarihDevam); });
 }
 // Kuleye yaklaşınca çıkan düğme; kule listeden ya da başlangıçta seçildiyse tarih bir kez kendiliğinden açılır
