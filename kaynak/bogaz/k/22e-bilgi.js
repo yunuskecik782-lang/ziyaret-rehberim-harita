@@ -32,5 +32,14 @@ function bilgiAc(m, s = 15) {
 function bilgiKapat() { const K = $('bilgi'); K.classList.remove('acik'); K.inert = true; O.bilT = 0; }
 // Kart açıkken üstünde durulursa ya da odak içindeyse kapanmaz; mekândan uzaklaşınca kapanır
 function bilgiAdim() { if (!O.bilT) return; const K = $('bilgi'), m = K._m; if (K.matches(':hover') || K.contains(document.activeElement)) O.bilT = Math.max(O.bilT, O.t + 4); const u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (O.t > O.bilT || O.tarih || O.foto || u > Math.max(m.tani * 1.9, 420) + 160) bilgiKapat(); }
+// Canlı kartı: Boğaz'ın hayvanlarını anlatır. Aynı kart bilgi kartının yerinde açılır
+const CANLI = {
+  yunus: { ad: 'Boğaz’ın yunusları', alt: 'Üç tür yaşar, her mevsim görülür', L: [['Afalina', '2,5 ile 3 metre. Gri, iri gövdeli'], ['Tırtak', '2 ile 2,5 metre. Yanında krem renkli “V” deseni'], ['Mutur', '1,5 metreye kadar. Kendini pek göstermez']], not: 'İlkbaharda ve sonbaharda balık göçüyle daha sık görülürler. Hızını ve yönünü birden değiştiren küçük tekneler onlar için tehlikelidir.', k: ['TRT Haber, Doç. Dr. Arda Tonay', 'https://www.trthaber.com/haber/cevre/istanbul-bogazindaki-yunuslari-ne-kadar-taniyoruz-856394.html'] },
+  goc: { ad: 'Leylek göçü', alt: 'Sürüyle birliktesiniz', L: [['871 bin leylek', '2018’de 1 Ağustos ile 30 Eylül arasında Büyükçekmece’de sayıldı'], ['On leylekten dokuzu', 'Avrupa’da üreyen leyleklerin yüzde 90’ı İstanbul Boğazı’ndan geçer']], not: 'Buradaki sürü ve yolu temsilîdir.', k: ['CNN Türk, 2018', 'https://www.cnnturk.com/turkiye/istanbuldan-gecen-leylekleri-tek-tek-saydilar'] },
+};
+function canliKart(t) {
+  const C = CANLI[t]; if (!C || O.durum !== 'uc' || O.tarih || O.foto || O.olc || O.gezi || O.bilT || D.harita) return; const K = $('bilgi'), S = $('bilS'), B = $('bilD'); K._m = { ad: C.ad, x: D.p.x, z: D.p.z, tani: 700 }; $('bilB').textContent = C.ad; $('bilA').textContent = C.alt; S.replaceChildren(); B.replaceChildren();
+  for (const [a, b] of [...C.L, ['', C.not]]) { const e = document.createElement('div'); if (a) { const i = document.createElement('b'); i.textContent = a; e.append(i); } const s = document.createElement('span'); s.textContent = b; e.append(s); S.append(e); } const a = document.createElement('a'); a.textContent = 'Kaynak: ' + C.k[0]; a.href = C.k[1]; a.target = '_blank'; a.rel = 'noopener'; B.append(a); K.classList.add('acik'); K.inert = false; O.bilT = O.t + 16;
+}
 // I tuşu: en yakın mekânın kartı
 function bilgiEnYakin() { if ($('bilgi').classList.contains('acik')) return bilgiKapat(); if (D.harita) return; let b = null, d = 900; for (const m of MEKAN) { const u = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (u < d) { d = u; b = m; } } if (b) bilgiAc(b, 30); else altyazi('Yakınınızda tanıtılan bir mekân yok', '', 2.4); }

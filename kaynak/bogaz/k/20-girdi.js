@@ -11,7 +11,8 @@ function kollar() { if (!oyunKolu) return []; try { return navigator.getGamepads
 // Makine kolu: -1 tornistan, 0 dur, 1 ağır yol, 2 yarım yol, 3 yol, 4 tam yol
 const KADEME = [['Tornistan', -.6], ['Dur', 0], ['Ağır yol', .3], ['Yarım yol', .55], ['Yol', .8], ['Tam yol', 1]];
 function kademe(k) { k = clamp(Math.round(k), -1, 4); if (k === O.kademe) return; O.kademe = k; SES?.tik?.(); kolYaz(); }
-function kolYaz() { const k = O.kademe ?? 0, y = $('kolS'); if (!y) return; $('kolA').textContent = KADEME[k + 1][0]; for (const e of $$('#kolS button')) e.setAttribute('aria-pressed', +e.dataset.k === k); }
+const kolAdlari = () => GEMI.T.kurekli ? KUREK_AD : GEMI.T.yelkenli ? YELKEN_AD : KADEME.map(q => q[0]);
+function kolYaz() { const k = O.kademe ?? 0, y = $('kolS'); if (!y) return; $('kolA').textContent = kolAdlari()[k + 1]; for (const e of $$('#kolS button')) e.setAttribute('aria-pressed', +e.dataset.k === k); }
 const olu = (v, d) => { const a = Math.abs(v); return a < d ? 0 : Math.sign(v) * Math.min(1, (a - d) / (1 - d)); };
 function girdi(dt) {
   const t = k => TUS[k] ? 1 : 0, gemi = O.mod === 'gemi', ts = TERS ? -1 : 1; let x = t('KeyD') + t('ArrowRight') - t('KeyA') - t('ArrowLeft'), y = 0, kanat = false, dal = false, fren = false;

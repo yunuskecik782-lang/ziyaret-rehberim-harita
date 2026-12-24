@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  YAPICI: simge yapıları, tekneleri kuran küçük mimari dil
 // ─────────────────────────────────────────────────────────────
-const MZ = { TAS: 0, KURSUN: 1, ALTIN: 2, KEMER: 3, CAM: 4, ISIK: 5, CELIK: 6, YOL: 7, KIREMIT: 8, ALEV: 9, PENCERE: 10, BOYA: 11, SOFRA: 26, YAPRAK: 27 };
+const MZ = { TAS: 0, KURSUN: 1, ALTIN: 2, KEMER: 3, CAM: 4, ISIK: 5, CELIK: 6, YOL: 7, KIREMIT: 8, ALEV: 9, PENCERE: 10, BOYA: 11, SOFRA: 26, YAPRAK: 27, YELKEN: 28 };
 class Yapici {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.M = new M4(); this.N = new M4(); this.y = []; this.f = 0; this.k = null; this.h = []; }
   yer(x, y, z, r = 0, s = 1) { this.y.push(this.M.clone()); this.M.multiply(new M4().compose(new V3(x, y, z), new Quat().setFromAxisAngle(new V3(0, 1, 0), r), new V3(s, s, s))); return this; }
@@ -44,6 +44,7 @@ function yapiMlz(cok, kes) { // cok 5: 3'ün aynısı, kesme yüksekliği yerden
     void main(){${cok === 3 ? (zem ? 'float yks=vP.y-vZ;' : 'float yks=vP.y;') + 'if(yks>uKes.y||yks<uKes.x)discard;' : ''}GOLGE_CIK vec3 N=normalize(vN),V=uCam-vP;float dist=length(V);V/=dist;if(!gl_FrontFacing)N=-N;int m=int(vU.z+.5);vec3 al=vC,em=vec3(0.),F0=vec3(.04);float ro=.85,ao=1.;vec2 gu=sehirGucu(vP.xz);float gec=smoothstep(.05,.8,uGece);
      float a=texture(tNoise,(vP.xz+vP.yx*.7)/19.).b,b=texture(tNoise,(vP.xz*.8+vP.yz)/73.).r;float g0=max(fwidth(vU.x),fwidth(vU.y));
      if(m==0||m==3||m==10){al*=.62+.5*a+.22*b;vec2 t=vU.xy/vec2(1.6,.8);t.x+=.5*mod(floor(t.y),2.);vec2 f=abs(fract(t)-.5);float dz=smoothstep(.44,.5,max(f.x,f.y*.98))*(1.-smoothstep(.1,.5,g0));al*=1.-.16*dz;al*=mix(.75,1.,smoothstep(.0,.6,texture(tNoise,vec2((vP.x+vP.z)*.06,vP.y*.009)).r));}
+     if(m==28){float d=abs(fract(vU.y/1.15)-.5);al*=(.92+.12*b)*(1.-.10*smoothstep(.46,.49,d)*(1.-smoothstep(.1,.5,g0)));ro=.9;F0=vec3(.02);em+=al*uKeyCol*.085*sat(-dot(N,uKeyDir));}
      if(m==27){al*=.55+.9*a;ro=1.;F0=vec3(.012);}
      if(m==26){em+=al*vec3(1.,.70,.40)*gec*.62;}
      if(m==1){float s=smoothstep(.08,.0,abs(fract(vU.x/1.5)-.5))*(1.-smoothstep(.2,.7,g0));al*=(.7+.5*a)*(1.-.22*s);al*=1.12;F0=vec3(.085,.095,.11);ro=.60+.2*a;}
