@@ -31,7 +31,7 @@ function aracYaz() {
   const kr = GEMI.T.kurekli, ye = GEMI.T.yelkenli; $('kol').firstElementChild.textContent = kr ? 'Kürek temposu' : ye ? 'Yelken' : 'Makine kolu'; for (const b of $$('#kolS button')) b.textContent = kolAdlari()[+b.dataset.k + 1]; kolYaz(); for (const e of $$('#yardimG [data-y]')) { e._n ??= e.textContent; e.textContent = ye ? e.dataset.y : e._n; } if (u) $('dSes').textContent = O.mod !== 'gemi' ? 'Seslen' : kr ? 'Selam' : ye ? 'Rüzgâr' : 'Korna';
 }
 function turSecim(mod, k) {
-  O.arac[mod] = k; if (mod === 'gemi') O.gemiE = null; kayit.yaz({ marti: 'kus', gemi: 'tekne' }[mod], k); if (O.durum !== 'uc') { O.kara = Math.max(O.kara || 0, .92); tureUy(); aracSec(mod); vitrin(true); return; }
+  O.arac[mod] = k; if (mod === 'gemi') { O.gemiE = null; if (O.sefer) O.sefer.eski = null; } kayit.yaz({ marti: 'kus', gemi: 'tekne' }[mod], k); if (O.durum !== 'uc') { O.kara = Math.max(O.kara || 0, .92); tureUy(); aracSec(mod); vitrin(true); return; }
   seferKapat(true); const a = aracAl(mod), v = D.v, h = D.hiz; tureUy(); O.kam.bq = null; O.kesme = true; if (D.gemi) { D.v = clamp(v, -2, D.T.cap); gemiYerles(); } else D.hiz = h; if (O.dur) { kamera(0); ciz(0, odakYer()); } O['ipucu' + mod + k] = 1; altyazi(a.ad, a.ip[DOK.var ? 1 : 0], 6);
 }
 // Aynı düğmeye yeniden basınca sıradaki tür gelir

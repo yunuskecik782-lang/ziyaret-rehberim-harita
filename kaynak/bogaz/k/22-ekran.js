@@ -216,7 +216,7 @@ function basla(mod, m, yerinde) {
   const ik = 'ipucu' + mod + (O.arac[mod] || ''); if (!uc0 || !O[ik]) { O[ik] = 1; sonra(() => ipucu(mod, m && m.soz && m.ad), uc0 ? 500 : 1300); } else if (m && m.ad) altyazi(m.ad, mekanSoz(m), 5); sonra(() => document.body.classList.add('ysol'), 20000);
 }
 // Sefer, seçili gemiyi geçici olarak değiştirir; bitince ziyaretçinin kendi seçtiği gemi geri gelir
-function gemiGeri() { if (O.gemiE) { O.arac.gemi = O.gemiE; O.gemiE = null; } }
+function gemiGeri() { const e = O.sefer?.eski || O.gemiE; if (e) { O.arac.gemi = e; O.gemiE = null; if (O.sefer) O.sefer.eski = null; } }
 function girise() { sifirla(); gemiGeri(); O.durum = 'giris'; O.dur = false; D = MARTI; O.sec.mod = O.mod; O.mod = 'marti'; tureUy(); SES?.sus(false); document.body.className = 'giris' + (DOK.var ? ' dok' : ''); GEMI.goster(true); GEMI.koy(-170, 60, PI, 12); MARTI.koy(260, 70, -260, 1.4); O.kara = 1; aracSec(O.sec.mod); yerSec(null, true); cekimAc(O.cekim + 1); saatYaz(); birak(); }
 function birak() { try { document.exitPointerLock?.(); } catch (e) {} }
 // Rehberli gezide ve seyir modunda fare serbesttir, düğmelere uzanır

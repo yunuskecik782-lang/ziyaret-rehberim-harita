@@ -59,11 +59,11 @@ function seferEkip(tip) {
 }
 const _sf = new V3(), _sfY = new V3(0, 1, 0);
 function halatGer(m, a, b) { m.visible = true; _sf.subVectors(b, a); const l = _sf.length(); m.position.copy(a); m.quaternion.setFromUnitVectors(_sfY, _sf.divideScalar(l || 1)); m.scale.set(1, l, 1); m.updateMatrixWorld(true); }
-// Işıklı yol kıyıya fazla yaklaşan yerde açığa itilir, sonra yumuşatılır; iki ucu iskelede kalır
+// Işıklı yol kıyıya fazla yaklaşan yerde açığa itilir, sonra yumuşatılır; iki ucu iskeleye kırılmadan bağlanır
 function seferYolu(N) {
-  const n = N.length, L = N[n - 1].u; for (let k = 0; k < 90; k++) {
+  const n = N.length, L = N[n - 1].u, N0 = N.map(q => [q.x, q.z]); for (let k = 0; k < 90; k++) {
     for (let i = 2; i < n - 3; i++) { const q = N[i], e = Math.min(q.u, L - q.u), a = kiyi(q.x, q.z) + Math.min(34, 16 + e * .085); if (a > 0) { const y = kiyiYon(q.x, q.z), s = Math.min(5, a * .6); q.x -= Math.cos(y) * s; q.z -= Math.sin(y) * s; } }
-    for (let i = 2; i < n - 3; i++) { const p = N[i - 1], q = N[i], r = N[i + 1]; q.x += ((p.x + r.x) / 2 - q.x) * .5; q.z += ((p.z + r.z) / 2 - q.z) * .5; }
+    for (let i = 2; i < n - 3; i++) { const p = N[i - 1], q = N[i], r = N[i + 1]; q.x += ((p.x + r.x) / 2 - q.x) * .5; q.z += ((p.z + r.z) / 2 - q.z) * .5; const w = (1 - smooth(10, 130, Math.min(q.u, L - q.u))) ** 2 * .5; q.x += (N0[i][0] - q.x) * w; q.z += (N0[i][1] - q.z) * w; }
   }
   for (let i = 1; i < n; i++) N[i].u = N[i - 1].u + N[i - 1].distanceTo(N[i]);
 }
@@ -79,7 +79,7 @@ function seferAc(ad, yakin) {
   MARTI.koy(GEMI.p.x + 30, 24, GEMI.p.z + 40, GEMI.yaw); O.kam.yaw = GEMI.yaw; O.kam.gec = 1; O.kara = 1; O.kesme = true; O.kademe = null; kademe(yakin ? 1 : 2); document.body.classList.add('sefer', 'ysol'); seferDugme(); seferYaz(true); if (!yakin) sonra(() => { if (O.sefer === S) { kukret(); altyazi(R.yol, R.soz, 6.5); } }, 900); else altyazi('Yanaşma denemesi', V.tip === 'yan' ? 'Ağır ağır gelin, iskeleyle yan yana durun' : 'Ağır ağır gelin, burnunuzu rampaya dayayın', 5);
 }
 function seferKapat(sessiz) {
-  const S = O.sefer; if (!S) return; O.sefer = null; O.gemiE = S.eski; for (const K of S.K) iskeleSil(K); PRC.sahne.remove(S.isik); S.isik.geometry.dispose(); S.isik.material.dispose(); for (const k in SF_KISI) for (const e of SF_KISI[k].G.children) e.visible = false; seferArabalar(null); document.body.classList.remove('sefer', 'sfYak', 'sfSon'); if (S.faz === 'indi') { const k = O.kam; k.gp = KAM.position.clone(); k.gq = KAM.quaternion.clone(); k.gec = 0; k.yaw = D.yaw; k.bx = k.by = 0; } if (!sessiz && O.durum === 'uc' && D.gemi) kademe(1);
+  const S = O.sefer; if (!S) return; O.sefer = null; O.gemiE = S.eski || null; for (const K of S.K) iskeleSil(K); PRC.sahne.remove(S.isik); S.isik.geometry.dispose(); S.isik.material.dispose(); for (const k in SF_KISI) for (const e of SF_KISI[k].G.children) e.visible = false; seferArabalar(null); document.body.classList.remove('sefer', 'sfYak', 'sfSon'); if (S.faz === 'indi') { const k = O.kam; k.gp = KAM.position.clone(); k.gq = KAM.quaternion.clone(); k.gec = 0; k.yaw = D.yaw; k.bx = k.by = 0; } if (!sessiz && O.durum === 'uc' && D.gemi) kademe(1);
 }
 // ── gemi adımının içinden: iskeleye değme, halatla çekilme ──
 function seferGemi(G, dt, vur) {
@@ -97,9 +97,9 @@ function seferKaptan(S, q) {
 }
 // Kaptana verilen gemi iskeleyi geçmişse ya da yolda kaldıysa iskelenin önüne alınır
 function seferKaptanAl() {
-  const S = O.sefer, q = seferDurum(S), yn = S.V.tip === 'yan'; if (q.d < 260 && (yn ? q.a * S.ys < -20 || q.bb < 30 && Math.abs(q.fb) > .75 : q.bb < 26 && Math.abs(q.a) > 9 || q.bb < -3) || S.uz > 190) return seferYeniden(); S.oto = true; S.kdm = O.kademe; S.kb = 1e9; S.kt = 0; S.tt = -9; seferDugme();
+  const S = O.sefer, q = seferDurum(S), yn = S.V.tip === 'yan'; if (q.d < 260 && (yn ? q.a * S.ys < -20 || q.bb < 30 && Math.abs(q.fb) > .75 : q.bb < 26 && Math.abs(q.a) > 9 || q.bb < -3) || S.uz > 190 && q.d < 420) return seferYeniden(); if (S.uz > 190) { const i = Math.min(S.n, S.N.length - 2), a = S.N[i], b = S.N[i + 1]; GEMI.koy(a.x, a.z, Math.atan2(a.x - b.x, a.z - b.z), 5); O.kam.yaw = GEMI.yaw; O.kam.gec = 1; O.kara = 1; O.kesme = true; S.uz = 0; S.ns = 'Gemi yeniden ışıklı yola alındı.'; S.nt = S.t + 6; } S.oto = true; S.kdm = O.kademe; S.kb = 1e9; S.kt = 0; S.tt = -9; seferDugme();
 }
-function seferYeniden() { const S0 = O.sefer; seferAc(S0.ad, true); const S = O.sefer; S.oto = true; S.kdm = O.kademe; S.kb = 1e9; S.kt = 0; seferDugme(); altyazi('Dümen kaptanda', 'Gemi yeniden iskelenin önüne alındı', 5); }
+function seferYeniden() { const S0 = O.sefer; seferAc(S0.ad, true); const S = O.sefer; S.oto = true; S.kdm = O.kademe; S.kb = 1e9; S.kt = 0; seferDugme(); S.ns = 'Gemi iskelenin önüne alındı.'; S.nt = S.t + 6; altyazi('Dümen kaptanda', 'Gemi iskelenin önüne alındı', 5); }
 function seferKomut(dt, g) {
   const S = O.sefer; if (O.foto) return g; S.t += dt; const G = GEMI, N = S.N, q = seferDurum(S); { let b = S.n, d = 1e9; for (let i = Math.max(0, S.n - 6); i < Math.min(N.length, S.n + 14); i++) { const u = Math.hypot(N[i].x - G.p.x, N[i].z - G.p.z); if (u < d) { d = u; b = i; } } if (d > 160) N.forEach((p, i) => { const u = Math.hypot(p.x - G.p.x, p.z - G.p.z); if (u < d) { d = u; b = i; } }); S.n = b; S.u = N[b].u; S.uz = d; const u = S.isik.material.uniforms; u.uGuc3.value = damp(u.uGuc3.value, S.faz === 'yol' ? 1 : 0, 1.2, dt); u.uSu.value = S.u; }
   S.dy = damp(S.dy || 0, dt ? (q.d - (S.d0 ?? q.d)) / dt : 0, 1.5, dt); S.d0 = q.d; S.yk = damp(S.yk, S.faz === 'yol' ? smooth(230, 110, q.d) : 1, 1.4, dt);
@@ -112,7 +112,7 @@ function seferKomut(dt, g) {
   document.body.classList.toggle('sfYak', S.faz !== 'yol' || q.d < 190); { const b = S.boy - S.u > 420 || S.kac; if (b !== S.bas) { S.bas = b; seferDugme(); } } if ((S.yz = (S.yz || 0) - dt) <= 0) { S.yz = .15; seferYaz(); } return g;
 }
 function seferTavsiye(S, q) {
-  const yn = S.V.tip === 'yan', d = q.d, v = q.v, ad = S.V.ad, r = kiyi(GEMI.p.x + GEMI.il.x * 60, GEMI.p.z + GEMI.il.z * 60) > -9; if (S.oto) return d < 190 ? 'Kaptan ağır ağır yanaşıyor.' : 'Dümen kaptanda. Yön verdiğiniz an size geçer.'; if (d > 260 && S.uz > 130) return (S.kac = true), 'Yoldan açıldınız, ışıklı yola dönün.'; if (d > 260 && r && S.u > 170) return 'Kıyıya yaklaşıyorsunuz, dümeni kırın.'; if (d > 620) return v < 3 ? 'Makineyi açın, ışıklı yolu izleyin.' : 'Işıklı yolu izleyin.'; if (v > d * .05 + 3.4) return d < 90 ? 'Hızlısınız: tornistan verin.' : 'Yavaşlayın: makineyi durdurun, gemi süzülsün.'; if (d > 230) return ad + ' önünüzde. Az sonra yavaşlayacağız.';
+  const yn = S.V.tip === 'yan', d = q.d, v = q.v, ad = S.V.ad, r = kiyi(GEMI.p.x + GEMI.il.x * 60, GEMI.p.z + GEMI.il.z * 60) > -9; if (S.oto) return S.t < S.nt ? S.ns : d < 190 ? 'Kaptan ağır ağır yanaşıyor.' : 'Dümen kaptanda. Yön verdiğiniz an size geçer.'; if (d > 260 && S.uz > 130) return (S.kac = true), 'Yoldan açıldınız, ışıklı yola dönün.'; if (d > 260 && r && S.u > 170) return 'Kıyıya yaklaşıyorsunuz, dümeni kırın.'; if (d > 620) return v < 3 ? 'Makineyi açın, ışıklı yolu izleyin.' : 'Işıklı yolu izleyin.'; if (v > d * .05 + 3.4) return d < 90 ? 'Hızlısınız: tornistan verin.' : 'Yavaşlayın: makineyi durdurun, gemi süzülsün.'; if (d > 230) return ad + ' önünüzde. Az sonra yavaşlayacağız.';
   if (yn && q.a * S.ys < -24 || !yn && q.bb < -3) return (S.kac = true), 'İskeleyi geçtiniz, geri gelin.'; if (yn) { if (d < 130 && Math.abs(q.fb) > .5) return 'İskeleye paralel dönün.'; if (Math.abs(q.a) < 30 && q.bb > 9) return 'Biraz daha yanaşın.'; } else if (d < 90) { if (q.fb > -.93) return 'Burnunuzu rampaya çevirin.'; if (Math.abs(q.a) > 5.5) return q.a > 0 ? 'Biraz sola alın.' : 'Biraz sağa alın.'; } if (v < .7 && !S.uy) return 'Ağır yol verin.'; return S.uy ? 'Çok az kaldı, iyice yavaşlayın.' : S.dy > .3 ? 'İskele arkada kalıyor, dümeni çevirin.' : 'Güzel, böyle ağır ağır gelin.';
 }
 function seferYaz(ilk) {

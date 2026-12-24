@@ -93,8 +93,8 @@ function icAg() {
 // Halkaları taşıyan ince demir askılar
 function icAski() { const P = [], K = [], ek = (a, b) => { for (const [u, w, s] of [[a, b, 1], [a, b, -1], [b, a, 1], [a, b, -1], [b, a, 1], [b, a, -1]]) { P.push(...u); K.push(...w, u === a ? s : -s); } }; for (const [x, z, r, y] of IC_HALKA) { const n = r > 10 ? 20 : r > 6 ? 12 : r > 4 ? 8 : 4; for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU, c = Math.cos(a), s = Math.sin(a), g = !x && !z ? (r > 10 ? [12.6, 37.6] : r > 6 ? [8.4, 49] : [2.4, 51.6]) : x ? [r + .4, 17.4 + 4.5 * .8] : [r * .8, 34.5]; ek([x + r * c, y + .06, z + r * s], [x + g[0] * c, g[1], z + g[0] * s * (z && !x ? .6 : 1)]); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(K, 4)); return g; }
 // ── gölgelendirici ──
-// uIcG güneşin gölge kamerası · tIcG derinliği, tIcR camın rengi · uIcI: güneşin rengi · uIcY: güneşin yönü (caminin eksenine çevrilmiş) · uIcD: cos, sin (yerelden dünyaya) · uIcK: kandilin gücü · uIcH: yürünecek yer (x, z, görünürlük)
-const IC_U = { uIcG: { value: new M4() }, tIcG: { value: null }, tIcR: { value: null }, uIcY: { value: new V3(0, 1, 0) }, uIcI: { value: new V3() }, uIcD: { value: new V2(1, 0) }, uIcK: { value: 0 }, uIcH: { value: new V3() }, tKub: { value: null }, tCin: { value: null }, tHal: { value: null }, tMad: { value: null }, tBor: { value: null }, tVit: { value: null } };
+// uIcG güneşin gölge kamerası · tIcG derinliği, tIcR camın rengi · uIcI: güneşin rengi · uIcY: güneşin yönü (caminin eksenine çevrilmiş) · uIcD: cos, sin (yerelden dünyaya) · uIcK: kandilin gücü · uIcH: yürünecek yer (x, z, görünürlük) · uIcA: dört ayağı belirten ışık
+const IC_U = { uIcG: { value: new M4() }, tIcG: { value: null }, tIcR: { value: null }, uIcY: { value: new V3(0, 1, 0) }, uIcI: { value: new V3() }, uIcD: { value: new V2(1, 0) }, uIcK: { value: 0 }, uIcH: { value: new V3() }, uIcA: { value: 0 }, tKub: { value: null }, tCin: { value: null }, tHal: { value: null }, tMad: { value: null }, tBor: { value: null }, tVit: { value: null } };
 const IC_GL = /* glsl */`uniform mat4 uIcG;uniform sampler2DShadow tIcG;uniform sampler2D tIcR;uniform vec3 uIcY,uIcI;uniform float uIcK;
   vec3 icGun(vec3 p,float r,float j){vec3 q=(uIcG*vec4(p,1.)).xyz;float s=0.;if(r<=0.)s=texture(tIcG,q);else{float a=j*6.2831;for(int i=0;i<6;i++){float b=a+float(i)*2.39996;s+=texture(tIcG,vec3(q.xy+vec2(cos(b),sin(b))*r*sqrt((float(i)+.5)/6.),q.z));}s/=6.;}return s>0.?s*textureLod(tIcR,q.xy,0.).rgb:vec3(0.);}`;
 function icMalzeme() {
@@ -102,7 +102,7 @@ function icMalzeme() {
   return malzeme({
     side: THREE.DoubleSide, uniforms: IC_U,
     vertexShader: `in vec3 aC;in vec4 aU,aH;out vec3 vP,vN,vC;out vec4 vU;flat out vec4 vH;void main(){vP=position;vN=normal;vC=aC;vU=aU;vH=aH;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: GL.temel + GL.gok + IC_GL + /* glsl */`uniform float uGecis;uniform vec2 uIcD;uniform vec3 uIcH;uniform sampler2D tKub,tCin,tHal,tMad,tBor,tVit;in vec3 vP,vN,vC;in vec4 vU;flat in vec4 vH;out vec4 oC;
+    fragmentShader: GL.temel + GL.gok + IC_GL + /* glsl */`uniform float uGecis;uniform vec2 uIcD;uniform vec3 uIcH;uniform float uIcA;uniform sampler2D tKub,tCin,tHal,tMad,tBor,tVit;in vec3 vP,vN,vC;in vec4 vU;flat in vec4 vH;out vec4 oC;
     // pencere açıklığı: içi eksi. h: göz eni, yarı en, alt, üst. Kemer iki merkezlidir
     float acik(vec2 p,float t){vec4 h=vH;p.x=abs(p.x);if(t>1.5&&t<2.5)return max(max(p.x-h.y,p.y-h.w),h.z-p.y);float k=h.y*.25,s=h.w-h.y*1.2247;return max(p.y<s?p.x-h.y:length(vec2(p.x+k,p.y-s))-h.y-k,h.z-p.y);}
     vec3 dunya(vec3 d){return vec3(uIcD.x*d.x+uIcD.y*d.z,d.y,uIcD.x*d.z-uIcD.y*d.x);}
@@ -148,6 +148,7 @@ function icMalzeme() {
      if(m==12){vec3 w=-V;float t=(48.-vP.z)/max(w.z,.02);vec3 q=vP+w*t;if(q.y<0.){t=-vP.y/min(w.y,-.001);q=vP+w*t;c=vec3(.62,.60,.56)*(.85+.2*texture(tNoise,q.xz*.05).r)*(S*2.2+uIcI*.12);}else if(q.y<8.6){float x=abs(fract(q.x/5.)-.5)*5.,o=q.y<4.6?x-1.9:length(vec2(x+.5,q.y-4.6))-2.4;c=mix(vec3(.05),vec3(.62,.58,.51),smoothstep(-.05,.05,o))*(S*2.+uIcI*.10);}else c=gokIc(w);}
      if(m==11){float t=sat(vU.y/.4);c=S*.25*vec3(.9,.95,1.)+vec3(1.,.60,.25)*uIcK*(.35+1.6*smoothstep(.0,.5,t)*smoothstep(1.,.55,t));}
      if(m==17)c=vec3(1.,.55,.2)*uIcK*3.;
+     if(uIcA>.004){vec2 q=abs(abs(vP.xz)-15.9);if(max(q.x,q.y)<2.98&&vP.y<24.5)c=mix(c,c*vec3(.72,1.10,1.06)+S*vec3(.05,.27,.24)*(.26+1.5*smoothstep(2.3,2.7,min(q.x,q.y))),uIcA);}
      oC=vec4(min(c+em,vec3(60.)),1.);}`
   });
 }
@@ -194,8 +195,8 @@ function icYer() {
 // ── duraklar ── K: başlangıç yeri, bitiş yeri, bakılan yer, görüş açısı
 Object.assign(KY, { sul: ['TDV İslâm Ansiklopedisi, Süleymaniye Camii ve Külliyesi', 'https://islamansiklopedisi.org.tr/suleymaniye-camii-ve-kulliyesi'], sulen: ['İngilizce Vikipedi, Süleymaniye Mosque', 'https://en.wikipedia.org/wiki/Suleymaniye'] });
 const IC_DURAK = [
-  { e: 'Kapı', y: 'Kapı', ad: 'Eşikten içeri', sa: 10.3, m: 'Caminin temeli 1550’de atıldı; TDV 13 Haziran’ı olası gün sayar. İbadete 15 Ekim 1557’de açıldı. İçerisi yaklaşık 58,5 × 57,5 metredir. Bakmak için sürükleyin, yürümek için halıya dokunun.', k: ['sul', 'sulen'], K: [[0, 2.3, 27], [0, 2.0, 17], [0, 9.5, -14], 72] },
-  { e: 'Ayaklar', y: 'Dört ayak', ad: 'Kubbeyi taşıyanlar', sa: 11.4, m: 'Ortadaki kubbe dört büyük ayağa oturur. Mihrap ve avlu yönünde ona iki yarım kubbe yaslanır. Ayakların kubbeye bakan iç köşelerinde birer mermer kürsü vardır.', k: ['sul'], K: [[-9, 1.8, 9], [-7.5, 1.8, 6.5], [13.6, 7.6, -13.6], 66] },
+  { e: 'Kapı', y: 'Kapı', ad: 'Eşikten içeri', sa: 10.3, m: 'Caminin temeli 1550’de atıldı; TDV’ye göre 13 Haziran temel atma günü olarak kabul edilebilir. Cami 15 Ekim 1557’de ibadete açıldı. İçerisi yaklaşık 58,5 × 57,5 metredir.', k: ['sul', 'sulen'], K: [[0, 2.3, 27], [0, 2.0, 17], [0, 9.5, -14], 72] },
+  { e: 'Ayaklar', y: 'Dört ayak', ad: 'Kubbeyi taşıyanlar', sa: 11.4, m: 'Ortadaki kubbe dört büyük ayağa oturur. Mihrap ve avlu yönünde ona iki yarım kubbe yaslanır. Ayakların kubbeye bakan iç köşelerinde birer mermer kürsü vardır. Burada ayaklar ışıkla belirtildi.', k: ['sul'], isa: 1, K: [[0, 1.8, 8], [0, 1.8, 6], [-9, 11, -15.9], 78], Kd: [[5, 1.8, -5], [4, 1.8, -4], [-14.5, 11, 14.5], 70] },
   { e: 'Kubbe', y: 'Kubbe', ad: 'Elli metre yukarıda', sa: 12.6, m: 'Kubbenin çevresine ağzı içeri bakan 64 küp yerleştirildi; ses camiye eşit dağılsın diye. İçindeki süsleme, 19. yüzyıl onarımlarının Avrupa tarzını yansıtır.', iki: [['TDV’ye göre', 'Çapı 27,40 metre, yüksekliği 50 metreyi biraz geçer.'], ['Vikipedi’ye göre', 'Çapı 26,5 metre, yüksekliği 53 metredir.']], k: ['sul', 'sulen'], K: [[0, 1.8, 14.5], [0, 1.8, 12.8], [0, 40, -3], 70] },
   { e: 'Sütunlar', y: 'Sütunlar', ad: 'Tek parça taşlar', sa: 15.6, m: 'Yan bölümleri ortadaki mekândan ikişer büyük sütun ayırır. Her biri tek parça taştır. Yapımı anlatan belgeler onların uzak ülkelerden getirildiğini yazar. Arkalarındaki kubbeler farklı büyüklüktedir.', k: ['sul'], K: [[-3.5, 1.8, 7], [-1.5, 1.8, 5.4], [16.5, 6.0, -3.4], 62] },
   { e: 'Kandiller', y: 'Kandiller', ad: 'Gece ve is odası', sa: 21.2, m: 'Geceleri camiyi ince demir askılardaki yağ kandilleri aydınlatırdı. Kandillerin isi, giriş kapısının üstünde “is odası” denilen yerde toplanırdı.', k: ['sul'], K: [[0, 1.8, -12], [0, 1.9, -9], [0, 7.6, 14], 66] },
@@ -207,7 +208,7 @@ KONULAR.ic = {
   ad: 'Süleymaniye Camii', dg: 'Caminin içine gir', bl: 'İçeri gir', et: 'Süleymaniye’nin içi, durak durak', S: IC_DURAK, bugun: 0, ol: 'ic', ic: 1, not: 'Bakmak için sürükleyin, yürümek için yere dokunun. Ölçüler kaynaktan alındı; yerleşim ve süsler temsilîdir. Hat yazılarının yerine çiçekli bezeme kondu.', q: icYer, al: () => IC_BOS, ayni: () => true, yakin: [250, 0], otur: 0, aci: 0, eg: 0, by: 6, kapat: icBitir, adim: icAdim, kamera: icKamera, bak: icBak, dokun: icDokun, ciz: dt => IC && O.tarih.ic?.icte ? (icCiz(dt), true) : false,
 };
 const IC_BOS = { visible: true };
-function icBitir() { icSok(); O.kesme = true; ISIK.ilk = true; IC_U.uIcH.value.z = 0; }
+function icBitir() { icSok(); O.kesme = true; ISIK.ilk = true; IC_U.uIcH.value.z = IC_U.uIcA.value = 0; }
 // ── adım ── önce kamera avludan kapıya süzülür, karanlıkta içerisi kurulur; sonra duraklar arasında yürünür
 function icAdim(dt) {
   const T = O.tarih, N = T.ic ??= { icte: false, dis: T.gp ? 3.6 : .5, ds: T.gp ? 3.6 : .5, i: -1, t: 1, s: 1, bx: 0, by: 0, ser: null, gec: 0 }, F = SON.F; if (T.sonra !== null) { T.i = T.sonra; T.sonra = null; } F.uHiz.value = F.uRuz.value = F.uIslak.value = 0; O.islak = 0;
@@ -215,13 +216,14 @@ function icAdim(dt) {
   else { if (!N.ser && (TUS.KeyW || TUS.KeyA || TUS.KeyS || TUS.KeyD)) icSerbest(); T.uz = damp(T.uz, T.uzh, 7, dt); if (T.oynat && N.ser) N.i = 99; /* yürüyüşten anlatıma dönülür */ if (T.oynat && N.t >= 1 && !N.ser) tarihIlerle(dt); O.kara = damp(O.kara ?? 0, 0, 1.6, dt); }
   zamanAdim(dt); kamera(dt); F.uKara.value = O.kara < .004 ? 0 : Math.min(1, O.kara); SES?.guncelle(dt, N.icte ? { hiz: 0, irt: 90, alt: 500, gunduz: 0, motor: null, ruz: 0, ic: 1 } : { hiz: 14, irt: 60, alt: 200, gunduz: 0, motor: null, ruz: ruz(), yat: 0 }); return dt;
 }
+const icBakis = (s, dik) => dik && s.Kd || s.K; // dik ekranda dar açı başka yöne bakabilir
 function icKamera(c, dt) {
   const T = O.tarih, N = T.ic, dik = c.aspect < 1, eu = _icE; c.up.set(0, 1, 0); if (!N) return;
   if (!N.icte) { const Y = icYer(); if (!T.gp) return; const u = 1 - sat(N.dis / N.ds), e = u * u * (3 - 2 * u), h = Y.avlu, k = 1 - e; c.position.set(0, 0, 0).addScaledVector(T.gp, k * k * k).addScaledVector(_ic.set(h.x, Math.max(h.y, T.gp.y), h.z), 3 * k * k * e).addScaledVector(h, 3 * k * e * e).addScaledVector(Y.kapi, e * e * e); c.lookAt(Y.icer); const q = c.quaternion.clone(); c.quaternion.slerpQuaternions(T.gq, q, smooth(0, .55, u)); c.near = .5; c.fov = lerp(O.kam.fov || 60, 58, e); c.updateProjectionMatrix(); return; }
   c.near = .06; const g = IC.kam;
-  if (N.i !== T.hedef) { const ilk = N.i < 0; N.i = T.hedef; N.p0 = c.position.clone(); N.q0 = c.quaternion.clone(); N.f0 = c.fov; N.ser = null; N.gec = 0; N.bx = N.by = 0; IC_U.uIcH.value.z = 0; const K = T.K.S[N.i].K; N.s = clamp(Math.hypot(K[0][0] - N.p0.x, K[0][2] - N.p0.z) / 4, 2.2, 6.5); N.t = ilk || AZ < 1 ? 1 : 0; if (AZ < 1 && !ilk) O.kara = .7; }
-  if (N.ser) return icYuru(c, dt);
-  N.t = Math.min(1, N.t + dt / N.s); if (N.t >= 1) N.gec += dt; const K = T.K.S[N.i].K, w = AZ < 1 ? .5 : 1 - Math.exp(-N.gec / 7), p = K[0].map((v, i) => lerp(v, K[1][i], w)); g.aspect = c.aspect; kadraj(g, p, K[2], dik ? 0 : -.26, dik ? .42 : -.02, K[3] * (dik ? 1.02 : 1)); const e = N.t * N.t * N.t * (N.t * (N.t * 6 - 15) + 10);
+  if (N.i !== T.hedef) { const ilk = N.i < 0; N.i = T.hedef; N.p0 = c.position.clone(); N.q0 = c.quaternion.clone(); N.f0 = c.fov; N.ser = null; N.gec = 0; N.bx = N.by = 0; IC_U.uIcH.value.z = 0; const K = icBakis(T.K.S[N.i], dik); N.s = clamp(Math.hypot(K[0][0] - N.p0.x, K[0][2] - N.p0.z) / 4, 2.2, 6.5); N.t = ilk || AZ < 1 ? 1 : 0; if (AZ < 1 && !ilk) O.kara = .7; }
+  IC_U.uIcA.value = damp(IC_U.uIcA.value, !N.ser && T.K.S[N.i].isa && N.t > .5 ? 1 : 0, 1.6, dt); if (N.ser) return icYuru(c, dt);
+  N.t = Math.min(1, N.t + dt / N.s); if (N.t >= 1) N.gec += dt; const K = icBakis(T.K.S[N.i], dik), w = AZ < 1 ? .5 : 1 - Math.exp(-N.gec / 7), p = K[0].map((v, i) => lerp(v, K[1][i], w)); g.aspect = c.aspect; kadraj(g, p, K[2], dik ? 0 : -.26, dik ? .42 : -.02, K[3] * (dik ? 1.02 : 1)); const e = N.t * N.t * N.t * (N.t * (N.t * 6 - 15) + 10);
   if (N.t < 1) { c.position.lerpVectors(N.p0, g.position, e); c.quaternion.slerpQuaternions(N.q0, g.quaternion, e); c.fov = lerp(N.f0, g.fov, e); } else { c.position.copy(g.position); c.quaternion.copy(g.quaternion); c.fov = g.fov; }
   if (N.bx || N.by) { eu.setFromQuaternion(c.quaternion, 'YXZ'); c.quaternion.setFromEuler(eu.set(clamp(eu.x + N.by, -1.35, 1.5), eu.y + N.bx, 0, 'YXZ')); } c.fov = clamp(c.fov * (.45 + .55 * T.uz), 18, 84); c.updateProjectionMatrix();
 }
