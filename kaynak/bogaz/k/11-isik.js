@@ -32,7 +32,7 @@ class Isik {
     const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true; const yu = O.tarih?.yu && !this.ilk, f = this.f ??= [];
     for (let i = 0; i < 3; i++) {
       if (yu) { if (i ? !(this.kare & 1) || f.k === this.kare || f[i]?.dot(ileri) > .97 - i * .03 && this.kare % (i * 24) !== i * 12 - 11 : this.kare & 1) continue; if (i) f.k = this.kare; } // yürürken kamera yavaştır: yakın gölge iki karede bir, uzaktakiler dönünce ya da arada bir yenilenir
-      else if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; else if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue; else if (!i && gece > 1 && !this.ilk && this.kare & 1) continue;
+      else if (i === 2 && !this.ilk && this.kare % (8 * gece * (AYAR.yuk > 1 ? 3 : AYAR.yuk ? 2 : 1)) !== 3) continue; else if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece * (AYAR.yuk ? 2 : 1))) continue; else if (!i && (gece > 1 || AYAR.yuk > 2) && !this.ilk && this.kare & 1) continue;
       const c = this.cam[i], r = this.r[i], m = i === 0 ? odak.clone() : cam.position.clone().addScaledVector(ileri, r * .72); if (i) m.y = i === 1 ? clamp(m.y, 0, 400) : 60;
       c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(d); c.up.set(0, Math.abs(d.y) > .98 ? 0 : 1, Math.abs(d.y) > .98 ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld();
       const q = c.quaternion.clone().invert(), p = m.applyQuaternion(q), t = 2 * r / n; p.x = Math.round(p.x / t) * t; p.y = Math.round(p.y / t) * t; p.applyQuaternion(c.quaternion); c.position.copy(p).addScaledVector(d, 3200); c.updateProjectionMatrix(); c.updateMatrixWorld();
@@ -45,6 +45,8 @@ class Isik {
     const p = this.kp || (this.kp = [new THREE.Object3D(), new V4(), new V4()]), n = new V3(0, 1, 0).transformDirection(y.matrixWorldInverse), o = new V3(0, -.15, 0).applyMatrix4(y.matrixWorldInverse), k = p[1].set(n.x, n.y, n.z, -o.dot(n)), e = y.projectionMatrix.elements, q = p[2];
     q.set((Math.sign(k.x) + e[8]) / e[0], (Math.sign(k.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); k.multiplyScalar(2 / k.dot(q)); e[2] = k.x; e[6] = k.y; e[10] = k.z + 1; e[14] = k.w;
   }
+  // Çok zorlanan cihazda yansıma kapanır: boş harita, denizin gökyüzünü yansıtması demektir
+  yansimaSil(rt) { R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); }
   yansit(cam, rt, su) {
     const y = this.yc; y.projectionMatrix.copy(cam.projectionMatrix); y.projectionMatrixInverse.copy(cam.projectionMatrixInverse); const f = new V3(); cam.getWorldDirection(f); const u = new V3(0, 1, 0).applyQuaternion(cam.quaternion);
     y.position.set(cam.position.x, -cam.position.y, cam.position.z); y.up.set(-u.x, u.y, -u.z); y.lookAt(y.position.x + f.x, y.position.y - f.y, y.position.z + f.z); y.updateMatrixWorld();

@@ -13,7 +13,8 @@ sade = lambda s: '\n'.join(x for x in map(str.strip, s.split('\n')) if x and not
 EK = sys.argv[sys.argv.index('--ek') + 1] if '--ek' in sys.argv else None; ek = lambda u: sorted(glob.glob(os.path.join(B, EK, u))) if EK else []
 if EK and '--tek' not in sys.argv: sys.exit('--ek yalnızca --tek ile çalışır')
 acik = IMZA + ''.join(sade(open(f, encoding='utf-8').read()) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js')) + ek('*.js'), key=os.path.basename))
-ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + oku('arayuz', 'govde.html')).encode())
+GOVDE = oku('arayuz', 'govde.html').replace('@@UFUK@@', oku('arayuz', 'ufuk.svg').strip())  # silüeti arayuz/ufuk.py çizer
+ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + GOVDE).encode())
 for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin'): ozet.update(open(os.path.join(D, f), 'rb').read())
 SURUM = ozet.hexdigest()[:8]; assert acik.count('@@SURUM@@') == 1; acik = acik.replace('@@SURUM@@', SURUM)
 # Küçültme: değişken adları kısalır, davranış değişmez (yaklaşık 180 KB). Hata ararken --acik ile küçültülmemiş kopya alınır
@@ -44,7 +45,7 @@ META = f'''<meta name="description" content="{O}">
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="preload" href="{v['oyun.js']}" as="script"><link rel="preload" href="{v['tekne.bin']}" as="fetch" crossorigin><link rel="preload" href="{v['istanbul.bin']}" as="fetch" crossorigin>
 '''
-govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + ''.join(open(f, encoding='utf-8').read() for f in ek('*.css')) + '</style>\n</head>\n<body class="yukle">\n' + oku('arayuz', 'govde.html')
+govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + ''.join(open(f, encoding='utf-8').read() for f in ek('*.css')) + '</style>\n</head>\n<body class="yukle">\n' + GOVDE
 assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
 veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin']})
 if not EK: open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))

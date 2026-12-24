@@ -394,12 +394,12 @@ const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir"
   govde: `<section class="salon" data-salon="${GEZI}" aria-label="Seyr-i İstanbul">
 <canvas class="salon-isik" width="64" height="40" aria-hidden="true"></canvas><i class="salon-tup sol" aria-hidden="true"></i><i class="salon-tup sag" aria-hidden="true"></i>
 <div class="salon-ekran"><div class="salon-cam">${seyirGor(TAM_BOY, ' fetchpriority="high"')}
-<div class="salon-perde"><h1>${seyirAd()}</h1><i class="seyir-cizgi" aria-hidden="true"></i>
-<p>Martı olup uç, teknenin dümenine geç ya da şehre haritadan bak.</p>
+<div class="salon-perde"><h1>Seyr-i İstanbul</h1>
+<p>Bir martının kanadında, gerçek sokakların üstünde.</p>
 <a class="btn seyir-btn" href="${GEZI}" data-seyir-git>${ic("oynat")}Ziyarete başla</a></div></div>
 <div class="salon-cene"><i class="salon-led" aria-hidden="true"></i><button type="button" class="salon-tam" hidden>${ic("tamekran")}Tam ekran</button></div></div>
 <canvas class="salon-yansi" width="64" height="16" aria-hidden="true"></canvas>
-<p class="salon-not">Çizimdir, fotoğraf değildir. Veri: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıda bulunanlar</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>, <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta ve WRI</a>, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>. <a href="${yol.gizlilik}">Gizlilik</a></p></section>` });
+<div class="salon-not"><span>© 2026 Ziyaret Rehberim</span><details class="salon-kay"><summary>Kaynaklar</summary><p>Şehir, herkese açık harita verisinden çizildi. Binalar ve yollar: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıda bulunanlar</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a>. Ağaçlar: <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta ve World Resources Institute</a>. Tepeler: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>.</p></details><a href="${yol.gizlilik}">Gizlilik</a></div></section>` });
 
 /* ——— Ana sayfa ——— */
 const katSay = (liste) => ROTALAR.filter((r) => liste.split(",").includes(r.concept)).reduce((n, r) => n + r.duraklar.length, 0);

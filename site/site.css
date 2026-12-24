@@ -1273,16 +1273,16 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .salon-cam:fullscreen { border-radius: 0; aspect-ratio: auto; width: 100%; height: 100%; }
 .salon-cam .seyir-gor { z-index: 0; } .salon.oto .seyir-gor, .js .salon:not(.elle) .seyir-gor { opacity: 0; } .salon .seyir-gor { transition: opacity 1s linear; }
 .salon-perde { position: absolute; inset: 0; z-index: 2; display: grid; align-content: end; justify-items: start; padding: clamp(20px, 4.4vw, 68px); background: linear-gradient(75deg, rgba(2,3,7,.9) 6%, rgba(2,3,7,.55) 38%, rgba(2,3,7,0) 68%); }
-.salon-perde h1 { font-size: clamp(3.4rem, calc(var(--g) * .105), 10rem); } .salon-perde p { max-width: 30rem; font-size: 1.15rem; color: #D9E6F5; } .salon-perde .btn { margin-top: 24px; }
-.salon.oto .salon-perde { align-content: center; justify-items: center; background: none; } .salon.oto .seyir-cizgi { transform-origin: 50% 50%; } .salon.oto .salon-perde :is(p, .btn) { display: none; }
+.salon-perde h1 { font-size: clamp(2.3rem, calc(var(--g) * .05), 4.6rem); font-weight: 750; text-shadow: 0 0 30px rgba(3,6,12,.8); } .salon-perde p { max-width: 30rem; margin-top: 10px; font-size: 1.15rem; color: #D9E6F5; } .salon-perde .btn { margin-top: 24px; }
+.salon.oto .salon-perde { opacity: 0; pointer-events: none; }
 .salon-cene { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 6px 0 10px; }
 .salon-led { width: 8px; height: 8px; border-radius: 50%; background: #29313F; } .salon.yanik .salon-led { background: #7CF7D4; box-shadow: 0 0 10px 1px #2CE0A8; }
 .salon-tam { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #C9D7E8; font: 650 .92rem/1 var(--fd); cursor: pointer; } .salon-tam[hidden] { display: none; } .salon-tam:hover { background: rgba(150,190,240,.12); color: #fff; } .salon-tam .ic { width: 18px; height: 18px; }
-.salon-not { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; padding: 0 20px; text-align: center; font-size: .8rem; line-height: 1.45; color: #93A4BA; text-shadow: 0 0 6px #030408, 0 0 2px #030408; } .salon-not a { color: #B9CAE0; text-decoration: underline; text-underline-offset: 2px; }
+.salon-not { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; padding: 0 20px; text-align: center; font-size: .8rem; line-height: 1.45; color: #93A4BA; text-shadow: 0 0 6px #030408, 0 0 2px #030408; } .salon-not a { color: #B9CAE0; text-decoration: underline; text-underline-offset: 2px; } .salon-not > *, .salon-not summary { display: inline-block; } .salon-not > * + * { margin-left: 16px; } .salon-kay summary { cursor: pointer; color: #B9CAE0; text-decoration: underline; text-underline-offset: 2px; list-style: none; } .salon-kay summary::-webkit-details-marker { display: none; } .salon-kay p { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: min(540px, calc(100vw - 32px)); margin: 0; padding: 16px 20px; border-radius: 14px; background: #0A101C; border: 1px solid rgba(140,180,240,.24); box-shadow: 0 0 60px rgba(3,4,8,.9); color: #D6E1F2; font-size: .9rem; line-height: 1.55; text-align: left; text-shadow: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-hareket="az"]) .seyir-sahne.acik .harfler i, html:not([data-hareket="az"]) .salon-perde .harfler i { animation: seyir-yan .7s linear both; animation-delay: calc(.25s + var(--h) * 58ms); }
-  html:not([data-hareket="az"]) .seyir-sahne.acik .seyir-cizgi, html:not([data-hareket="az"]) .salon-perde .seyir-cizgi { animation: seyir-ciz .9s var(--yay) .95s both; }
+  html:not([data-hareket="az"]) .seyir-sahne.acik .harfler i { animation: seyir-yan .7s linear both; animation-delay: calc(.25s + var(--h) * 58ms); }
+  html:not([data-hareket="az"]) .seyir-sahne.acik .seyir-cizgi, html:not([data-hareket="az"]) .salon-perde h1 { animation: seyir-ciz .9s var(--yay) .95s both; }
   html:not([data-hareket="az"]) .seyir-sahne.acik :is(.seyir-yazi p, .dugmeler, .seyir-fr) { animation: seyir-gel .7s var(--yay) .8s both; }
   html:not([data-hareket="az"]) .salon-tup { animation: tup-yan .75s linear .1s both; } html:not([data-hareket="az"]) .salon-tup.sag { animation-delay: .38s; }
   html:not([data-hareket="az"]) .salon-cam::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #DDF6FF; animation: ekran-ac .62s cubic-bezier(.6,0,.2,1) .3s both; }
@@ -1298,12 +1298,12 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
   .salon-ekran { padding: 6px; border-radius: 24px; height: 100%; } .salon-cam { aspect-ratio: auto; height: 100%; border-radius: 19px; } .salon-cene { display: none; }
   .salon-tup { width: 3px; top: 7%; bottom: 24%; } .salon-tup.sol { left: 5px; } .salon-tup.sag { right: 5px; } .salon-tup::after { display: none; }
   .salon-isik { width: 170vw; height: 120%; transform: translate(-50%, -8%); } .salon-yansi { display: none; }
-  .salon-perde { padding: 24px 20px; background: linear-gradient(0deg, rgba(2,3,7,.94) 30%, rgba(2,3,7,.5) 52%, rgba(2,3,7,0) 74%); } .salon-perde h1 { font-size: clamp(3.2rem, 18vw, 6rem); } .salon-perde .btn { width: 100%; justify-content: center; }
+  .salon-perde { padding: 24px 20px; background: linear-gradient(0deg, rgba(2,3,7,.94) 30%, rgba(2,3,7,.5) 52%, rgba(2,3,7,0) 74%); } .salon-perde h1 { font-size: clamp(2.3rem, 11.5vw, 4rem); } .salon-perde .btn { width: 100%; justify-content: center; }
   .salon-not { position: relative; z-index: 1; padding: 10px 14px 12px; font-size: .75rem; }
 }
 @media (max-width: 960px) and (max-height: 560px) {
-  .salon { min-height: 250px; padding-top: 10px; } .salon-perde { padding: 14px 18px; } .salon-perde p { display: none; } .salon-perde h1 { font-size: clamp(2rem, 13vh, 3.2rem); } .salon-perde .seyir-cizgi { margin: 12px 0 0; }
-  .salon-perde .harfler, .salon-perde .harfler > span { display: inline; } .salon-perde .harfler .sz0 { font-size: 1em; margin: 0; letter-spacing: inherit; } .salon-perde .btn { width: auto; min-height: 48px; margin-top: 14px; padding: 0 24px; } .salon-not { padding: 6px 14px 8px; font-size: .7rem; }
+  .salon { min-height: 250px; padding-top: 10px; } .salon-perde { padding: 14px 18px; } .salon-perde p { display: none; } .salon-perde h1 { font-size: clamp(2rem, 11vh, 3rem); }
+  .salon-perde .btn { width: auto; min-height: 48px; margin-top: 14px; padding: 0 24px; } .salon-not { padding: 6px 14px 8px; font-size: .7rem; }
 }
 @media (max-width: 781px) {
   .kapak-ic.duyuru.seyir-sahne { display: flex; flex-direction: row; align-items: flex-end; min-height: min(640px, calc(100svh - var(--ust-h) - var(--sekme-h) - 70px)); padding: 22px 18px; background: #04060A; }

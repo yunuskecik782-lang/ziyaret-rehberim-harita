@@ -28,11 +28,24 @@ const KALITE = [
   { ad: 'Yüksek', pr: 1,   msaa: 4, sh: 2048, fft: 256, bulut: .58, bAdim: 96, yans: .50, evMenzil: 1,   agac: 1,   sis: 18, suHalka: 280, suDilim: 400 },
   { ad: 'Ultra',  pr: 1,   msaa: 4, sh: 3072, fft: 256, bulut: .75, bAdim: 128, yans: .75, evMenzil: 1.5, agac: 1,  sis: 26, suHalka: 320, suDilim: 480 },
 ];
-let EKRAN_KARTI = '';
-function kaliteSec() { // ekran kartına bakıp güvenli bir başlangıç seçer; oyun içinde değiştirilebilir
-  try { if (matchMedia('(pointer:coarse)').matches) return 0; const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'), a = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); EKRAN_KARTI = (a.match(/(Apple [^,)(]*|(NVIDIA|GeForce|AMD|Radeon|Intel)[^,(]*)/i)?.[0] || a).replace(/ANGLE Metal Renderer:|Direct3D.*|OpenGL.*/g, '').trim().slice(0, 40); if (/swiftshader|llvmpipe|basic render|mali|adreno|powervr/i.test(a)) return 0; return /nvidia|geforce|radeon (rx|pro)|apple m\d+ (pro|max|ultra)/i.test(a) ? 2 : 1; } catch (e) { return 1; }
+let EKRAN_KARTI = '', GUC = 0, YAZILIM = false;
+const sakla = { al(k) { try { return localStorage.getItem('zr.bogaz.' + k); } catch (e) { return null; } }, yaz(k, v) { try { localStorage.setItem('zr.bogaz.' + k, v); } catch (e) { /* gizli pencere */ } } };
+// Ekran kartının gerçek hızı, saniyede milyar işlem: küçük bir yüzeye uzun bir hesap çizdirip süresini ölçer. Kartın adı güvenilir değildir (Safari her Mac'te yalnız "Apple GPU" der).
+// Tarayıcı saati milisaniyeye yuvarladığı için iş, en az 12 ms sürene kadar ikiye katlanır; bu sırada kart da uyanır.
+function gucOlc(g) {
+  const p = g.createProgram(); for (const [t, m] of [[g.VERTEX_SHADER, 'void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;out vec4 o;void main(){vec4 a=fract(gl_FragCoord.xyxy*.013),b=a.wzyx*.6;for(int i=0;i<128;i++){a=a*b+vec4(.1);b=b*vec4(.7)+a.yzwx*vec4(.2);}o=a+b;}']]) { const s = g.createShader(t); g.shaderSource(s, '#version 300 es\n' + m); g.compileShader(s); g.attachShader(p, s); }
+  g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return 0; const N = 256, x = g.createTexture(); g.bindTexture(g.TEXTURE_2D, x); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, N, N); g.bindFramebuffer(g.FRAMEBUFFER, g.createFramebuffer()); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, x, 0); g.viewport(0, 0, N, N); g.useProgram(p);
+  const c = new Uint8Array(4), sure = n => { const t = performance.now(); for (let i = 0; i < n; i++) g.drawArrays(g.TRIANGLES, 0, 3); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, c); return performance.now() - t; };
+  sure(1); const bos = Math.min(sure(0), sure(0)); let n = 1, t = sure(1); while (t < 12 && n < 512) t = sure(n *= 2); for (let i = 0; i < 2 && t < 60; i++) t = Math.min(t, sure(n));
+  return Math.round(N * N * 128 * 16 * n / Math.max(t - bos, .5) / 1e6);
+}
+function kaliteSec() { // güvenli bir başlangıç seçer; ziyaretçinin kendi seçimi her zaman öne geçer
+  try { const tel = matchMedia('(pointer:coarse)').matches, g = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), a = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); YAZILIM = /swiftshader|llvmpipe|basic render|software/i.test(a); EKRAN_KARTI = (a.match(/(Apple [^,)(]*|(NVIDIA|GeForce|AMD|Radeon|Intel)[^,(]*)/i)?.[0] || a).replace(/ANGLE Metal Renderer:|Direct3D.*|OpenGL.*/g, '').trim().slice(0, 40); if (!tel && !YAZILIM && QS.get('q') === null) { const o = (sakla.al('guc') || '').split('|'); if (o[1] === EKRAN_KARTI && Date.now() - o[2] < 12096e5) GUC = +o[0]; else { GUC = gucOlc(g); sakla.yaz('guc', `${GUC}|${EKRAN_KARTI}|${Date.now()}`); } }
+    g.getExtension('WEBGL_lose_context')?.loseContext(); if (tel || YAZILIM || /mali|adreno|powervr/i.test(a)) return 0; const guclu = /nvidia|geforce|radeon (rx|pro)|apple m\d+ (pro|max|ultra)/i.test(a); if (!GUC) return guclu ? 2 : 1;
+    return GUC < 500 ? 0 : GUC > (guclu ? 2400 : 4200) ? 2 : 1; } catch (e) { return 1; }
 }
 let kaliteNo = kaliteSec();
-try { const k = QS.get('q') ?? localStorage.getItem('zr.bogaz.kalite'); if (k !== null && KALITE[+k]) kaliteNo = +k; } catch (e) {}
+// Kendi seçimi yoksa ve son gezide cihaz zorlandıysa bir ay boyunca hafif sürüm açılır
+const KALITE_ELLE = QS.get('q') || sakla.al('kalite'); if (KALITE_ELLE && KALITE[+KALITE_ELLE]) kaliteNo = +KALITE_ELLE; else { const [k, t] = (sakla.al('hafif') || '').split('|'); if (k && Date.now() - t < 2592e6) kaliteNo = Math.min(kaliteNo, +k); }
 const Q = KALITE[kaliteNo];
 const HAFIF = kaliteNo < 2; // düşük ve orta: bulut iki karede bir, sis daha seyrek, hareket bulanıklığı yok

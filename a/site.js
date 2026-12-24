@@ -113,7 +113,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     let renk = ""; const boya = (a, b) => { if (renk === a + b) return; renk = a + b; salon.style.setProperty("--sol", a); salon.style.setProperty("--sag", b); };
     // Boruların rengi gezideki saate ve görünüme uyar: güneşin yüksekliği (derece) ve görünüm (0 gerçekçi, 1 harita, 2 ışıklı gece)
     const saatRengi = (g, s) => (s === 2 ? ["#19C9FF", "#FF4FA8"] : s === 1 ? ["#4AB8FF", "#FFC46B"] : g < -6 ? ["#2F6BFF", "#8A62FF"] : g < 9 ? ["#FF7D45", "#FF5C86"] : g < 24 ? ["#FFB868", "#55B4FF"] : ["#38BDFF", "#52E6CF"]);
-    let fr = null, cerceve = null; const t0 = performance.now();
+    let fr = null, cerceve = null;
     // Gezi, karesinin 32 × 20 piksellik özetini verir (alttan üste sıralı); eski sürüm tuvalin kendisini verirdi
     const oz = document.createElement("canvas"); let oc = null;
     const ozet = (k) => { if (!k.data) return k; if (!oc) { oz.width = k.width; oz.height = k.height; oc = oz.getContext("2d"); } const m = oc.createImageData(k.width, k.height), sr = k.width * 4; for (let y = 0; y < k.height; y++) m.data.set(k.data.subarray(y * sr, y * sr + sr), (k.height - 1 - y) * sr); oc.putImageData(m, 0, 0); return oz; };
@@ -125,11 +125,11 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     odadaAc = () => {
       if (cerceve) return; salon.classList.remove("elle"); salon.classList.add("oto"); if (fr) { fr.bitir(); fr = null; }
       cerceve = document.createElement("iframe"); cerceve.title = "Seyr-i İstanbul: üç boyutlu gezi"; cerceve.allow = "fullscreen; autoplay; gamepad"; cerceve.src = salon.dataset.salon + location.search.replace("?", "&");
-      cerceve.addEventListener("load", () => setTimeout(() => { cerceve.classList.add("yuklu"); cam.querySelector(".salon-perde").inert = true; tam.hidden = !cam.requestFullscreen; }, Math.max(0, 2100 - (performance.now() - t0))), { once: true });
-      cam.append(cerceve);
+      cerceve.addEventListener("load", () => { tam.hidden = !cam.requestFullscreen; }, { once: true }); cam.querySelector(".salon-perde").inert = true;
+      cam.append(cerceve); requestAnimationFrame(() => cerceve.classList.add("yuklu")); // gezinin kendi açılışı ilk andan görünür
     };
     tam.addEventListener("click", () => cam.requestFullscreen().then(() => cerceve.focus()).catch(() => {}));
-    if (masa && !tutumlu && !azH && (navigator.deviceMemory || 8) >= 4) { salon.classList.add("oto"); setTimeout(odadaAc, 900); }
+    if (masa && !tutumlu && !azH && (navigator.deviceMemory || 8) >= 4) { salon.classList.add("oto"); setTimeout(odadaAc, 450); }
     else { salon.classList.add("elle"); const im = $("img", kutu), ilk = () => { if (!salon.classList.contains("yanik")) isik(im); }; boya("#FFB36B", "#5FB2FF"); if (im.complete && im.naturalWidth) ilk(); else im.addEventListener("load", ilk, { once: true });
       if (!tutumlu && !azH) acildi(() => { fr = fragman(kutu, { kare(v, f) { if (v) isik(v); else boya(f[1], f[2]); } }); }); }
     addEventListener("pagehide", () => { if (cerceve && document.fullscreenElement) document.exitFullscreen().catch(() => {}); });

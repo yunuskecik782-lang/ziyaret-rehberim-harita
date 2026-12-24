@@ -55,5 +55,5 @@ class Bulutlar {
     fsCiz(this.kubM, this.kub); this.dilim = (this.dilim + 1) % n; }
   guncelle(depth, cam, pvp, kare) {
     const u = this.K; u.uKar.value = kare % 64; u.uInvP.value.copy(cam.projectionMatrixInverse); u.uCamW.value.copy(cam.matrixWorld); u.uNF.value.set(cam.near, cam.far); u.uPVP.value.copy(pvp);
-    const atla = HAFIF && this.sira++ & 1 && !u.uSifir.value; u.uAtla.value = atla ? 1 : 0; u.tDepth.value = depth; if (!atla) fsCiz(this.mat, this.ham); u.tDepth.value = this.ham.texture; u.tGec.value = this.g0.texture; fsCiz(this.tem, this.g1);[this.g0, this.g1] = [this.g1, this.g0]; u.uSifir.value = 0; }
+    const atla = (HAFIF || AYAR.yuk) && this.sira++ & 1 && !u.uSifir.value; u.uAtla.value = atla ? 1 : 0; u.tDepth.value = depth; if (!atla) fsCiz(this.mat, this.ham); u.tDepth.value = this.ham.texture; u.tGec.value = this.g0.texture; fsCiz(this.tem, this.g1);[this.g0, this.g1] = [this.g1, this.g0]; u.uSifir.value = 0; }
 }
