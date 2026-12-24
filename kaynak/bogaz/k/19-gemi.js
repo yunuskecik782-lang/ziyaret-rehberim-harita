@@ -86,7 +86,7 @@ class Gemi {
   // Kürek çekişi: f evresi 0..π suda, π..2π havada. Tekne çekişte ilerler, toparlanışta süzülür
   kurekAdim(dt, gaz) {
     const cek = Math.abs(gaz) > .05, tm = (.36 + .22 * Math.abs(gaz) + .10 * this.turbo) * TAU, f0 = this.kf; this.selam = Math.max(0, this.selam - dt); this.kg = damp(this.kg, cek && !this.selam ? 1 : 0, 2.4, dt); this.kf = (this.kf + dt * tm * (this.kf < PI ? .92 : 1.08) * (this.kg > .04 ? 1 : 0)) % TAU;
-    this.vurus = this.kg > .3 && f0 > this.kf ? 1 : 0; this.v *= 1 + (Math.sin(this.kf) > 0 ? .20 : -.17) * this.kg * dt; this.kurek.value.set(this.kf, this.kg * (gaz < 0 ? -1 : 1), damp(this.kurek.value.z, this.selam > 0 ? 1 : 0, 3, dt), 0);
+    this.vurus = this.kg > .3 && f0 > this.kf ? 1 : 0; if (this.vurus) this.kurekSes = 1; this.v *= 1 + (Math.sin(this.kf) > 0 ? .20 : -.17) * this.kg * dt; this.kurek.value.set(this.kf, this.kg * (gaz < 0 ? -1 : 1), damp(this.kurek.value.z, this.selam > 0 ? 1 : 0, 3, dt), 0);
   }
   iz(dt, av, hb) { // pruva dalgası, kıç köpüğü, serpinti
     if (av < .6) return; const S = GEMI_OLCEK, p = this.p, r = () => Math.random() - .5, il = this.il, yx = -il.z, yz = il.x, k = sat(av / 20), yer = (a, b) => [p.x + il.x * a * S + yx * b * S, p.z + il.z * a * S + yz * b * S];
