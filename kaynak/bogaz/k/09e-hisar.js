@@ -51,5 +51,4 @@ const HISAR_DONEM = [
 function hisarAg(i) {
   const B = new Hisar(true); HISAR_DONEM[i](B); const g = B.geo(), P = g.attributes.position, Z = new Float32Array(P.count); let boy = 0; for (let k = 0; k < P.count; k++) { Z[k] = Math.max(0, yuk(P.getX(k), P.getZ(k))); boy = Math.max(boy, P.getY(k) - Z[k]); } g.setAttribute('aZ', new THREE.BufferAttribute(Z, 1)); const kes = { value: new V2(-999, 9999) }, m = katman(new THREE.Mesh(g, yapiMalzemesi(5, kes)), 0, 1, 2); m.kes = kes; m.boy = boy; SAHNE.add(m); return m;
 }
-const HISAR_BAYRAK = () => HK.map(([, u, v, r, h]) => { const p = hisarYer(u, v); return [p[0], yuk(...p) + h + 9, p[1], 3.4]; });
 function hisarKur() { HISAR.uz = hisarAg(6); }

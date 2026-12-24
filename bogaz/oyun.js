@@ -4378,7 +4378,7 @@ void main() {
 //  Tarayıcı eski /bogaz/ sayfasını 10 dakika saklar; yeni yayından hemen sonra eski sayfa yeni kodla buluşabilir.
 //  Uymuyorsa saklanan kopyalar atılır ve sayfa yeni bir adresle (?t=) açılır. Damgayı yap.py koyar.
 // ─────────────────────────────────────────────────────────────
-const SURUM = '41913515';
+const SURUM = '4d7de8c5';
 if (window.SEYIR_SURUM !== SURUM) {
   const a = new URL(location.href), n = +a.searchParams.get('t') || 0, y = document.getElementById('yukT'), kod = document.currentScript?.src;
   if (n < 6) {
@@ -4538,7 +4538,7 @@ const U = { // bütün malzemelerin paylaştığı değerler
   uCam: { value: new V3() }, uKeyDir: { value: new V3(0, 1, 0) }, uKeyCol: { value: new V3(1, 1, 1) },
   uSunDir: { value: new V3(0, 1, 0) }, uMoonDir: { value: new V3(0, 1, 0) }, uSunCol: { value: new V3() }, uCloudCol: { value: new V3() }, uCirrusCol: { value: new V3() },
   uYakin: { value: new V4(0, 0, 0, 1) }, uStil: { value: 0 }, uKatman: { value: 0 }, uTakip: { value: new V4() },
-  uGuc: { value: 0 }, uHava: { value: new V4() }, uMev: { value: new V4() }, uOzel: { value: new V4() }, // hava: yağmur, kar örtüsü, ıslaklık, kapalılık · mevsim: bahar, güz, kış, yağan kar
+  uGuc: { value: 0 }, uHava: { value: new V4() }, uMev: { value: new V4() }, // hava: yağmur, kar örtüsü, ıslaklık, kapalılık · mevsim: bahar, güz, kış, yağan kar
   tSky: { value: null }, tAmb: { value: null }, tDome: { value: null }, tNoise: { value: null }, tGeo: { value: null }, tShadow: { value: null },
   uShM: { value: [new M4(), new M4(), new M4()] }, uShTex: { value: new V3(.05, .4, 3) },
   uGeoR: { value: new V4() }, uBulut: { value: new V4(.62, 0, 0, 1) }, uSis: { value: new V4(1 / 9000, 260, 0, 0) },
@@ -4556,7 +4556,7 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 float remap(float x,float a,float b,float c,float d){return c+(x-a)/(b-a)*(d-c);}
 `;
 GL.gok = /* glsl */`
-uniform sampler2D tSky,tAmb,tDome,tNoise; uniform vec3 uCam,uKeyDir,uKeyCol,uSunDir,uMoonDir,uSunCol,uCloudCol,uCirrusCol; uniform float uTime,uGece; uniform vec4 uBulut,uSis,uHava,uMev,uOzel;
+uniform sampler2D tSky,tAmb,tDome,tNoise; uniform vec3 uCam,uKeyDir,uKeyCol,uSunDir,uMoonDir,uSunCol,uCloudCol,uCirrusCol; uniform float uTime,uGece; uniform vec4 uBulut,uSis,uHava,uMev;
 vec2 skyUV(vec3 d){float a=atan(d.x,-d.z)/(2.*PI)+.5,e=asin(clamp(d.y,-1.,1.));return vec2(a,.5+.5*sign(e)*sqrt(abs(e)/(PI*.5)));}
 vec3 gokRenk(vec3 d){vec3 c=textureLod(tSky,skyUV(d),0.).rgb;return uHava.w>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(.97,1.,1.04),uHava.w*.85):c;}
 vec2 domeUV(vec3 d){float a=atan(d.x,-d.z)/(2.*PI)+.5,e=asin(clamp(d.y,0.,1.));return vec2(a,clamp(sqrt(e/(PI*.5)),.01,.99));}
@@ -5009,7 +5009,7 @@ class Teller {
   mesh() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(this.d, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(this.k, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.ix); g.computeBoundingSphere(); g.boundingSphere.radius += 5;
     const m = Teller.m ??= malzeme({ side: THREE.DoubleSide, uniforms: { uPx: Teller.px }, vertexShader: GL.temel + `uniform vec3 uCam;uniform float uPx,uGecis;in vec3 aD,aC;in vec4 aS;out vec3 vP,vN,vC;out vec3 vE;void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 d=normalize(mat3(modelMatrix)*aD),v=uGecis==1.?vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):uCam*vec3(1.,uGecis==2.?-1.:1.,1.)-w.xyz;float D=length(v);v/=D;vec3 s=normalize(cross(d,v)+1e-5);float r0=aS.y,r=uGecis==1.?r0:max(r0,uPx*D*.62);vP=w.xyz+s*aS.x*r;vN=s*aS.x*.9+v*.45;vC=aC;vE=vec3(aS.z*r0/r,aS.w,r0/r);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-      fragmentShader: GL.fragBas + `in vec3 vN,vC,vE;void main(){GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);float sh=golge(vP,vec3(0.,1.,0.),gl_FragCoord.xy);vec3 r=isikla(vP,N,V,vC,.5,vec3(.06),1.,sh);if(vE.x>0.){vec2 gu=sehirGucu(vP.xz);float t=vE.y*3.-uTime*.35;vec3 k=mix(vec3(.10,.25,1.),vec3(1.,.06,.12),smoothstep(-.35,.35,sin(t)));k=mix(k,vec3(.65,.2,1.),smoothstep(.5,1.,sin(t*1.7+uTime*.2))*.7);if(uOzel.x>.01)k=mix(k,mix(vec3(1.4,.03,.05),vec3(1.05,1.,.95),smoothstep(-.15,.15,sin(vE.y*14.-uTime*.8)))*1.25,uOzel.x);r+=k*vE.x*smoothstep(.05,.8,uGece)*max(gu.x,gu.y)*2.2;}
+      fragmentShader: GL.fragBas + `in vec3 vN,vC,vE;void main(){GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);float sh=golge(vP,vec3(0.,1.,0.),gl_FragCoord.xy);vec3 r=isikla(vP,N,V,vC,.5,vec3(.06),1.,sh);if(vE.x>0.){vec2 gu=sehirGucu(vP.xz);float t=vE.y*3.-uTime*.35;vec3 k=mix(vec3(.10,.25,1.),vec3(1.,.06,.12),smoothstep(-.35,.35,sin(t)));k=mix(k,vec3(.65,.2,1.),smoothstep(.5,1.,sin(t*1.7+uTime*.2))*.7);r+=k*vE.x*smoothstep(.05,.8,uGece)*max(gu.x,gu.y)*2.2;}
       if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,distance(uCam,vP))*.6));oC=vec4(r,1.);}` });
     return katman(new THREE.Mesh(g, m), 0, 1, 2);
   }
@@ -5599,7 +5599,6 @@ const HISAR_DONEM = [
 function hisarAg(i) {
   const B = new Hisar(true); HISAR_DONEM[i](B); const g = B.geo(), P = g.attributes.position, Z = new Float32Array(P.count); let boy = 0; for (let k = 0; k < P.count; k++) { Z[k] = Math.max(0, yuk(P.getX(k), P.getZ(k))); boy = Math.max(boy, P.getY(k) - Z[k]); } g.setAttribute('aZ', new THREE.BufferAttribute(Z, 1)); const kes = { value: new V2(-999, 9999) }, m = katman(new THREE.Mesh(g, yapiMalzemesi(5, kes)), 0, 1, 2); m.kes = kes; m.boy = boy; SAHNE.add(m); return m;
 }
-const HISAR_BAYRAK = () => HK.map(([, u, v, r, h]) => { const p = hisarYer(u, v); return [p[0], yuk(...p) + h + 9, p[1], 3.4]; });
 function hisarKur() { HISAR.uz = hisarAg(6); }
 
 // ─────────────────────────────────────────────────────────────
@@ -7521,8 +7520,8 @@ const KONULAR = {
     kapat() { HISAR.D.forEach(m => m && tarihAt(m)); HISAR.D = []; HISAR.uz.kes.value.set(-999, 9999); HISAR.uz.visible = true; }, toz: y => { const a = Math.random() * TAU, k = HK[Math.random() * 3 | 0], [x, z] = Math.random() < .5 ? hisarYer(k[1] + Math.cos(a) * (k[3] + 1), k[2] + Math.sin(a) * (k[3] + 1)) : hisarYer(...HB[Math.random() * HB.length | 0]); return [x, yuk(x, z) + y, z, a]; } },
 };
 const tarihAt = m => { SAHNE.remove(m); m.geometry.dispose(); m.material.dispose(); };
-// Galata Kulesi seçilince her zaman, Rumeli Hisarı yalnızca 29 Mayıs'ta bir kez kendiliğinden açılır
-const kendiAcilir = m => { const K = m && tarihKonu(m.ad); return K && !O.tarihGor?.has(K) && (K === KONULAR.galata || GEL.sec === 'fetih') ? K : null; };
+// Galata Kulesi seçilince bir kez kendiliğinden açılır; Rumeli Hisarı'nınki düğmeyle
+const kendiAcilir = m => { const K = m && tarihKonu(m.ad); return K && !O.tarihGor?.has(K) && K === KONULAR.galata ? K : null; };
 const tarihKonu = ad => Object.values(KONULAR).find(k => k.ad === ad);
 const tarihYakin = () => { if (O.durum !== 'uc' || O.dur || O.foto || O.olc || O.tarih || O.tur || D.harita) return null; return Object.values(KONULAR).find(k => { const q = k.q(); return Math.hypot(D.p.x - q.x, D.p.z - q.z) < k.yakin[D.gemi ? 1 : 0]; }) || null; };
 
@@ -7939,25 +7938,22 @@ const RUZ = { sec: 'poyraz', yon: 38, guc: 8, v: new V3(), t: 0 };
 function ruzgarVer(dt) { const R0 = RUZGARLAR[RUZ.sec]; RUZ.t += dt; const lod = RUZ.sec === 'lodos', es = 1 + (lod ? .34 : .16) * (vnoise(RUZ.t * (lod ? .22 : .12), 3) * 2 - 1); RUZ.yon += angDiff(RUZ.yon * RAD, (R0.yon + (lod ? 14 : 7) * (vnoise(RUZ.t * .07, 9) * 2 - 1)) * RAD) / RAD * Math.min(1, dt * .8); RUZ.guc = damp(RUZ.guc, R0.guc * es, 1.2, dt); const a = RUZ.yon * RAD; RUZ.v.set(-Math.sin(a) * RUZ.guc, 0, Math.cos(a) * RUZ.guc); }
 
 // ─────────────────────────────────────────────────────────────
-//  GELENEK: takvimdeki özel günler (Ramazan akşamı, 29 Mayıs, 29 Ekim)
+//  GELENEK: Ramazan-ı Şerif akşamı
 // ─────────────────────────────────────────────────────────────
-// ?gun=2027-05-29 deneme içindir: uygulama o günü bugün sayar
+// ?gun=2027-02-20 deneme içindir: uygulama o günü bugün sayar
 const GELENEK_GUN = () => { const g = QS.get('gun'), t = g && /^\d{4}-\d\d-\d\d$/.test(g) ? new Date(g + 'T12:00:00') : null; return t && !isNaN(t) ? t : new Date(); };
 const OZEL = {
   yok: { ad: 'Olağan gün' },
-  ramazan: { ad: 'Ramazan akşamı', sa: 19.62, soz: 'Minarelerin ışıkları yanıyor', alt: 'İki minare arasında ışıkla yazılan yazıya mahya denir. Bilinen en eski resmi 1578’den.', git: ['Sultanahmet Camii', 'Sultanahmet’e git'], not: 'Minare ışıkları, mahya ve meydanda iftar sofraları.' },
-  fetih: { ad: '29 Mayıs', sa: 10.4, soz: '29 Mayıs 1453, İstanbul’un fethi', alt: 'Kuşatma yaklaşık yedi hafta sürdü. Rumeli Hisarı bir yıl önce, 1452’de yapıldı.', git: ['Rumeli Hisarı', 'Rumeli Hisarı’na git'], not: 'Surlarda ve hisarda bayraklar; Rumeli Hisarı’nın 1452’deki yapılışı.' },
-  cumhuriyet: { ad: '29 Ekim', sa: 19.62, soz: '29 Ekim 1923, Cumhuriyet’in ilanı', alt: 'Ankara’daki ilan 101 pare top atışıyla duyuruldu. 1925’te bayram ilan edildi.', git: ['Ortaköy Camii', 'Işıklı köprüyü gör'], not: 'Köprüler kırmızı beyaz, meydanlarda bayraklar.' },
+  ramazan: { ad: 'Ramazan-ı Şerif', sa: 19.62, soz: 'Minarelerin ışıkları yanıyor', alt: 'İki minare arasında ışıkla yazılan yazıya mahya denir. Bilinen en eski resmi 1578’den.', git: ['Sultanahmet Camii', 'Sultanahmet’e git'], not: 'Minare ışıkları, mahya ve meydanda iftar sofraları.' },
 };
 // Ramazan ayı tarayıcının Ümmülkura takviminden bulunur; Diyanet takvimiyle bir gün oynayabilir, bu yüzden bilinen yıllar elle yazılır (son gün arife)
 const RAMAZAN = { 2027: ['2027-02-08', '2027-03-08'] };
 function bugunOzel(t = GELENEK_GUN()) {
-  const a = t.getMonth() + 1, g = t.getDate(), y = t.getFullYear(); if (a === 5 && g === 29) return 'fetih'; if (a === 10 && g === 29) return 'cumhuriyet';
-  const s = `${y}-${String(a).padStart(2, '0')}-${String(g).padStart(2, '0')}`, r = RAMAZAN[y]; if (r) return s >= r[0] && s <= r[1] ? 'ramazan' : 'yok'; try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).format(t).startsWith('9') ? 'ramazan' : 'yok'; } catch (e) { return 'yok'; }
+  const a = t.getMonth() + 1, g = t.getDate(), y = t.getFullYear(), s = `${y}-${String(a).padStart(2, '0')}-${String(g).padStart(2, '0')}`, r = RAMAZAN[y]; if (r) return s >= r[0] && s <= r[1] ? 'ramazan' : 'yok'; try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).format(t).startsWith('9') ? 'ramazan' : 'yok'; } catch (e) { return 'yok'; }
 }
 // Mahya yalnız Ramazan'da yanar. İki yazı da TDV İslâm Ansiklopedisi'nin mahya maddesinden
 const MAHYA = [['HOŞ GELDİN', 'YA RAMAZAN'], ['ON BİR AYIN SULTANI']];
-const GEL = { sec: 'yok', t: 1e3, k: 0, sira: { value: 1e9 }, ram: null, mah: [], bay: null, yon: { value: new V2(1, 0) }, yer: [] };
+const GEL = { sec: 'yok', t: 1e3, k: 0, sira: { value: 1e9 }, ram: null, mah: [], yer: [] };
 const MINARE = []; // [x, y, z, yarıçap]: her şerefenin dünyadaki yeri
 // ── Mahya ── iki minare arasına ışıkla yazı: q {M, x0, x1, y, z} yazının asıldığı yer; satırlar üstten alta
 function mahyaYaz(L, q, satirlar, gec, ters) {
@@ -7986,21 +7982,8 @@ function sofraKur() {
   }
   const m = katman(new THREE.Mesh(B.geo(), yapiMalzemesi()), 0, 1), g = new THREE.Group(); g.add(m, L.mesh({ sira: GEL.sira })); g.n = n; g.orta = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return GEL.sofra = g;
 }
-// ── Bayraklar ── bütün bayraklar rüzgârla aynı yöne döner
-function bayrakDizi(P) {
-  const g0 = new THREE.PlaneGeometry(1.5, 1, 14, 6); g0.translate(.75, 0, 0); const g = new THREE.InstancedBufferGeometry(); g.index = g0.index; for (const k of ['position', 'uv']) g.setAttribute(k, g0.attributes[k]); g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(P.flat()), 4)); g.instanceCount = P.length; const T = new Teller(), G2 = new THREE.Group();
-  const m = malzeme({ side: THREE.DoubleSide, uniforms: { uYon: GEL.yon }, vertexShader: `in vec4 iA;uniform float uTime;uniform vec2 uYon;out vec3 vP,vN;out vec2 vQ;void main(){vQ=uv*vec2(1.5,1.);float x=position.x,g=length(uYon),f=x*4.2-uTime*(4.+g*3.)+iA.x*3.7+iA.z,a=.13*x;vec2 d=uYon/max(g,.01);float s=sin(f)*a;vec3 l=vec3(x*(1.-.03*x),position.y-(1.-min(g,1.))*x*x*.16,s);vec4 w=vec4(iA.xyz+iA.w*vec3(d.x*l.x-d.y*l.z,l.y,d.y*l.x+d.x*l.z),1.);vec3 n=normalize(vec3(-cos(f)*a*4.2,0.,1.));vP=w.xyz;vN=vec3(d.x*n.x-d.y*n.z,0.,d.y*n.x+d.x*n.z);gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: BAYRAK_FRAG });
-  const b = katman(new THREE.Mesh(g, m), 0, 1, 2); b.frustumCulled = false; for (const [x, y, z, h] of P) T.ekle([x, Math.max(y - h * 3.1, Math.max(0, yuk(x, z))), z], [x, y + h * .6, z], .06 * h, [.7, .7, .68]); G2.add(b, T.mesh()); SAHNE.add(G2); return G2;
-}
-function bayrakYerleri(k) {
-  const P = [], ek = (x, z, h, y) => { const q = y ?? Math.max(0, yuk(x, z)); P.push([x, q + h * 3.1, z, h]); }, sira = (la, lo, a, n, ara, h) => { const [x, z] = LL(la, lo); for (let i = 0; i < n; i++) { const t = (i - (n - 1) / 2) * ara, X = x + Math.cos(a) * t, Z = z + Math.sin(a) * t; if (kiyi(X, Z) > .5 && engel(X, Z) < yuk(X, Z) + 1) ek(X, Z, h); } };
-  const gk = KOPRULER.find(q => q.ad === 'Galata Köprüsü'); if (gk) for (let i = 1; i < 14; i++) for (const s of [-1, 1]) { const a = gk.pt(i / 14, s * (gk.y.w / 2 - .3), 0); ek(a[0], a[2], 2.1, a[1]); }
-  for (const [la, lo, a, n] of [[41.0369, 28.9851, .6, 9], [41.0419, 29.0063, 0, 7], [41.0473, 29.0269, .4, 6], [41.0268, 29.0150, 1.2, 7], [40.9907, 29.0236, .8, 7], [41.0170, 28.9722, .3, 7], [41.0060, 28.9756, .9, 8], [41.0392, 28.9968, .5, 7]]) sira(la, lo, a, n, 8, 2.6);
-  if (k === 'fetih') { for (const [x, y, z, h] of HISAR_BAYRAK()) P.push([x, y, z, h]); for (const [la, lo] of [[41.0291, 28.9358], [41.0190, 28.9245], [41.0215, 28.9279], [41.0136, 28.9226], [41.0058, 28.9216], [40.9932, 28.9228]]) { const [x, z] = LL(la, lo), y = engel(x, z); ek(x, z, 3, Math.max(y, yuk(x, z))); } }
-  return P;
-}
 function gunSec(k, o = {}) {
-  if (!Object.hasOwn(OZEL, k)) return; const S = OZEL[k]; GEL.sec = k; GEL.t = o.oto ? 1e3 : 0; gunYaz(); if (GEL.bay) { SAHNE.remove(GEL.bay); GEL.bay.traverse(m => { m.geometry?.dispose(); if (m.material && m.material !== Teller.m) m.material.dispose(); }); GEL.bay = null; } if (k === 'fetih' || k === 'cumhuriyet') GEL.bay = bayrakDizi(bayrakYerleri(k)); if (k === 'ramazan') GEL.ram ||= ramazanKur(); if (GEL.ram) GEL.ram.visible = k === 'ramazan';
+  if (!Object.hasOwn(OZEL, k)) return; const S = OZEL[k]; GEL.sec = k; GEL.t = o.oto ? 1e3 : 0; gunYaz(); if (k === 'ramazan') GEL.ram ||= ramazanKur(); if (GEL.ram) GEL.ram.visible = k === 'ramazan';
   if (S.sa && !o.oto && !O.stil) { O.akan = false; O.saat = S.sa; saatYaz(); } if (O.dur) gelenekAdim(0); if (S.soz && !o.sessiz && O.durum === 'uc' && !O.dur) altyazi(S.soz, S.alt, 9);
 }
 function gunYaz() { const S = OZEL[GEL.sec]; for (const b of $$('.ozS button')) b.setAttribute('aria-pressed', b.dataset.k === GEL.sec); for (const e of $$('.ozN')) { e.hidden = !S.git; if (S.git) { e.firstElementChild.textContent = S.not; e.lastElementChild.textContent = S.git[1]; } } }
@@ -8009,8 +7992,8 @@ function gelenekKur() {
   for (const e of $$('.ozN button')) e.onclick = () => { const m = MEKAN.find(q => q.ad === OZEL[GEL.sec].git?.[0]); if (!m) return; havaPanel(false); if (O.dur) duraklat(false); basla(O.mod, m); }; const q = bugunOzel(); GEL.oto = q; if (q !== 'yok') gunSec(q, { oto: 1, sessiz: 1 }); else gunYaz();
 }
 function gelenekAdim(dt) {
-  const k = GEL.sec, gece = U.uGece.value; if (k === 'ramazan' && gece > .12) GEL.t += dt; else if (gece < .05 && GEL.t < 900) GEL.t = 0; GEL.sira.value = k === 'ramazan' ? GEL.t : 1e9; U.uOzel.value.x = damp(U.uOzel.value.x, k === 'cumhuriyet' ? 1 : 0, 1.2, dt || 9);
-  const v = RUZ.v, g = Math.max(.3, Math.min(1.4, RUZ.guc / 8)), l = Math.hypot(v.x, v.z) || 1; GEL.yon.value.set(v.x / l * g, v.z / l * g); if (k === 'ramazan') { const s = GEL.sofra, p = KAM.position; for (const m of GEL.mah) { const o = (p.x - m.a.x) * m.n.x + (p.z - m.a.z) * m.n.z > 0; m.y[0].visible = !o; m.y[1].visible = o; } s.visible = k === 'ramazan' && ISIK.el < 4 && Math.hypot(p.x - s.orta[0], p.z - s.orta[1]) < 900; }
+  const k = GEL.sec, gece = U.uGece.value; if (k === 'ramazan' && gece > .12) GEL.t += dt; else if (gece < .05 && GEL.t < 900) GEL.t = 0; GEL.sira.value = k === 'ramazan' ? GEL.t : 1e9;
+  if (k === 'ramazan') { const s = GEL.sofra, p = KAM.position; for (const m of GEL.mah) { const o = (p.x - m.a.x) * m.n.x + (p.z - m.a.z) * m.n.z > 0; m.y[0].visible = !o; m.y[1].visible = o; } s.visible = ISIK.el < 4 && Math.hypot(p.x - s.orta[0], p.z - s.orta[1]) < 900; }
 }
 
 // ─────────────────────────────────────────────────────────────

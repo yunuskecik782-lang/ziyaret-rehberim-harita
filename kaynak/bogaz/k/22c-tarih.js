@@ -43,8 +43,8 @@ const KONULAR = {
     kapat() { HISAR.D.forEach(m => m && tarihAt(m)); HISAR.D = []; HISAR.uz.kes.value.set(-999, 9999); HISAR.uz.visible = true; }, toz: y => { const a = Math.random() * TAU, k = HK[Math.random() * 3 | 0], [x, z] = Math.random() < .5 ? hisarYer(k[1] + Math.cos(a) * (k[3] + 1), k[2] + Math.sin(a) * (k[3] + 1)) : hisarYer(...HB[Math.random() * HB.length | 0]); return [x, yuk(x, z) + y, z, a]; } },
 };
 const tarihAt = m => { SAHNE.remove(m); m.geometry.dispose(); m.material.dispose(); };
-// Galata Kulesi seçilince her zaman, Rumeli Hisarı yalnızca 29 Mayıs'ta bir kez kendiliğinden açılır
-const kendiAcilir = m => { const K = m && tarihKonu(m.ad); return K && !O.tarihGor?.has(K) && (K === KONULAR.galata || GEL.sec === 'fetih') ? K : null; };
+// Galata Kulesi seçilince bir kez kendiliğinden açılır; Rumeli Hisarı'nınki düğmeyle
+const kendiAcilir = m => { const K = m && tarihKonu(m.ad); return K && !O.tarihGor?.has(K) && K === KONULAR.galata ? K : null; };
 const tarihKonu = ad => Object.values(KONULAR).find(k => k.ad === ad);
 const tarihYakin = () => { if (O.durum !== 'uc' || O.dur || O.foto || O.olc || O.tarih || O.tur || D.harita) return null; return Object.values(KONULAR).find(k => { const q = k.q(); return Math.hypot(D.p.x - q.x, D.p.z - q.z) < k.yakin[D.gemi ? 1 : 0]; }) || null; };
 
