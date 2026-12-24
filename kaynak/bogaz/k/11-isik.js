@@ -29,13 +29,14 @@ class Isik {
   menzil(a, b) { if (this.r[0] === a && this.r[1] === b) return; this.r[0] = a; this.r[1] = b; U.uShTex.value.set(...this.r.map(r => 2 * r / this.n)); this.ilk = true; }
   golgeler(odak, cam) {
     this.kare++; U.uGecis.value = 1; U.tShadow.value = this.bos; const d = U.uKeyDir.value, ileri = new V3(); cam.getWorldDirection(ileri); ileri.y = 0; ileri.normalize(); const n = this.n;
-    const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true;
+    const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true; const yu = O.tarih?.yu && !this.ilk, f = this.f ??= [];
     for (let i = 0; i < 3; i++) {
-      if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue; if (!i && gece > 1 && !this.ilk && this.kare & 1) continue;
+      if (yu) { if (i ? !(this.kare & 1) || f[i]?.dot(ileri) > .95 && this.kare % (i * 24) !== 1 : this.kare & 1) continue; } // yürürken kamera yavaştır: yakın gölge iki karede bir, uzaktakiler dönünce ya da arada bir yenilenir
+      else if (i === 2 && !this.ilk && this.kare % (8 * gece) !== 3) continue; else if (i === 1 && !this.ilk && this.kare % ([4, 3, 2, 2][kaliteNo] * gece)) continue; else if (!i && gece > 1 && !this.ilk && this.kare & 1) continue;
       const c = this.cam[i], r = this.r[i], m = i === 0 ? odak.clone() : cam.position.clone().addScaledVector(ileri, r * .72); if (i) m.y = i === 1 ? clamp(m.y, 0, 400) : 60;
       c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(d); c.up.set(0, Math.abs(d.y) > .98 ? 0 : 1, Math.abs(d.y) > .98 ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld();
       const q = c.quaternion.clone().invert(), p = m.applyQuaternion(q), t = 2 * r / n; p.x = Math.round(p.x / t) * t; p.y = Math.round(p.y / t) * t; p.applyQuaternion(c.quaternion); c.position.copy(p).addScaledVector(d, 3200); c.updateProjectionMatrix(); c.updateMatrixWorld();
-      const ox = i === 1 ? n : 0, oy = i === 2 ? n : 0; this.rt.viewport.set(ox, oy, n, n); this.rt.scissor.set(ox, oy, n, n); R.setRenderTarget(this.rt); if (!i) golgeKis(odak, 1); R.render(SAHNE, c); if (!i) golgeKis(odak, 0);
+      const ox = i === 1 ? n : 0, oy = i === 2 ? n : 0; this.rt.viewport.set(ox, oy, n, n); this.rt.scissor.set(ox, oy, n, n); R.setRenderTarget(this.rt); if (!i) golgeKis(odak, 1); R.render(SAHNE, c); if (!i) golgeKis(odak, 0); f[i] = ileri.clone();
       U.uShM.value[i].copy(this.B).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     } this.ilk = false; U.uGecis.value = 0; U.tShadow.value = this.dt; R.autoClear = ac;
   }

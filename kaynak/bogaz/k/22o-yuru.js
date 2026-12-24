@@ -3,7 +3,7 @@
 //  Duvarlar, yakın ayrıntılı modelin üçgenlerinden ve binaların ayak izlerinden çıkarılan ızgarayla durdurur.
 //  Ayrıntılı avlu (09g-avlu.js) yalnızca yürüyüş süresince kurulur; kapanınca model ve ızgara bellekten atılır.
 // ─────────────────────────────────────────────────────────────
-const YUR = { N: 768, c: .4, boy: 1.27, R: 150, z: null, d: null, m: null, x0: 0, z0: 0 };
+const YUR = { N: 768, c: .4, enCok: 700, boy: 1.27, R: 150, z: null, d: null, m: null, x0: 0, z0: 0 };
 const yurMerkez = () => YUR.m ??= (() => { const m = ANIT.F?.m.find(q => q.n === 'Fatih Camii'); return m && { x: m.x / 4, y: m.y, z: m.z / 4, r: m.r / 1000, w: m.w[0] / 4, l: m.w[1] / 4, a: m.a }; })();
 // Caminin karesini yeniden kurdurur: ac doğruysa açık revaklı avluyla
 function yurModel(ac) { if (!!ANIT.yur === ac) return; ANIT.yur = ANIT.acele = ac; const q = YUR.q ??= ANIT.K.find(k => k.l.some(e => e.o.n === 'Fatih Camii')); if (ANIT.is?.q === q) ANIT.is = null; if (q.yk) { SAHNE.remove(q.yk); q.yk.geometry.dispose(); q.yk = null; q.uz.visible = true; q.uz.layers.mask = 7; } }
@@ -32,11 +32,26 @@ function yurBos(x, z, y) { const M = yurMerkez(); if (Math.hypot(x - M.x, z - M.
 // Verilen yere en yakın boş nokta
 function yurYer(x, z) { for (let r = 0; r < 30; r += .5) for (let i = 0; i < Math.max(1, r * 8); i++) { const a = i / Math.max(1, r * 8) * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, y = yurZemin(X, Z); if (yurBos(X, Z, y)) return new V3(X, y, Z); } return new V3(x, yurZemin(x, z), z); }
 // ── İnsanlar ── yolları duvarda ve basamakta kesilir; 40 birimden yakındakiler yuvarlak gövdeli ve gölgeli, ayrı bir ağda
-function yurInsan(ac) { YAKIN.ara = ac ? yurAralik : null; YAKIN.ek = ac ? yurKisiler : null; YAKIN.uIns.value = 0; if (YUR.im) yakinSil([YUR.im]); YUR.im = null; YUR.ik = null; for (const q of YAKIN.kare.values()) yakinSil(q.m); YAKIN.kare.clear(); }
+function yurInsan(ac) { YAKIN.ara = ac ? yurAralik : null; YAKIN.ek = ac ? yurKisiler : null; YAKIN.uIns.value = 0; yakinSil(YUR.im || []); YUR.im = YUR.ik = null; for (const q of YAKIN.kare.values()) yakinSil(q.m); YAKIN.kare.clear(); }
+// Çevredeki yol parçaları; on birim yürüyünce ya da yeni kare gelince yeniden toplanır
 function yurInsanYakin(p) {
-  let n = 0; for (const q of YAKIN.kare.values()) if (q.Y) n++; const e = YUR.ik; if (!n || e && e.n === n && Math.hypot(e.x - p.x, e.z - p.z) < 10) return; const x = Math.round(p.x), z = Math.round(p.z), L = [], r = 56; YUR.ik = { n, x: p.x, z: p.z };
+  let n = 0; for (const q of YAKIN.kare.values()) if (q.Y) n++; const e = YUR.ik; if (!n || e && e.n === n && Math.hypot(e.x - p.x, e.z - p.z) < 10) return; const x = Math.round(p.x), z = Math.round(p.z), L = [], R = kaliteNo ? 42 : 26, r = R + 14;
   for (const q of YAKIN.kare.values()) { const Y = q.Y, dx = q.x - x, dz = q.z - z; if (!Y || Math.abs(dx) > YAKIN.T || Math.abs(dz) > YAKIN.T) continue; for (let i = 0; i < Y.length; i += 14) { const ax = Y[i] + dx, az = Y[i + 1] + dz, bx = Y[i + 2] + dx, bz = Y[i + 3] + dz, u = bx - ax, v = bz - az, t = clamp(-(ax * u + az * v) / (u * u + v * v || 1), 0, 1); if (Math.hypot(ax + u * t, az + v * t) < r) { L.push(ax, az, bx, bz); for (let k = 4; k < 14; k++) L.push(Y[i + k]); } } }
-  if (YUR.im) yakinSil([YUR.im]); YUR.im = sokakInst(YUR.gi ??= insanGeo(), L, YUR.mi ??= YAKIN.yaya(1), { x, y: p.y, z }, [0, 1], 14); YAKIN.uIns.value = YUR.im ? 42 : 0;
+  YUR.ik = { n, x: p.x, z: p.z, X: x, Z: z, L: new Float32Array(L), R }; YAKIN.uIns.value = R;
+  YUR.im ??= [0, 1].map(kat => { const g0 = YUR.gi ??= insanGeo(), g = new THREE.InstancedBufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); for (const [k, b] of YUR_OZ) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(YUR.enCok * b), b).setUsage(THREE.DynamicDrawUsage)); const m = katman(new THREE.Mesh(g, YUR.mi ??= YAKIN.yaya(1)), kat); m.frustumCulled = m.matrixAutoUpdate = false; SAHNE.add(m); return m; });
+  for (const m of YUR.im) yerlestir(m, x, 0, z);
+}
+// Her karede yalnızca o an kesitinde bulunan ve ekrana giren kişiler çizilir; gölge ağına çevredekilerin hepsi girer
+const YUR_OZ = [['iA', 4], ['iB', 4], ['iC', 4], ['iD', 2]], _yurV = new M4();
+function yurInsanCiz(dt) {
+  const e = YUR.ik; if (!e || !YUR.im) return; const L = e.L, t = U.uTime.value + dt, P = _yurV.multiplyMatrices(KAM.projectionMatrix, KAM.matrixWorldInverse.copy(KAM.matrixWorld).invert()).elements, j = KAM.projectionMatrix.elements, kx = Math.hypot(1, j[0]), ky = Math.hypot(1, j[5]), cx = KAM.position.x - e.X, cz = KAM.position.z - e.Z, say = [0, 0], A = YUR.im.map(m => m.geometry.attributes);
+  const koy = (h, i) => { const n = say[h]; if (n >= YUR.enCok) return; say[h]++; let o = i; for (const [k, b] of YUR_OZ) { const a = A[h][k].array; for (let q = 0; q < b; q++) a[n * b + q] = L[o++]; } };
+  for (let i = 0; i < L.length; i += 14) {
+    const ax = L[i], az = L[i + 1], u = L[i + 2] - ax, v = L[i + 3] - az, l = Math.hypot(u, v) || .01, D = L[i + 9]; let a = L[i + 8], b = a; if (D > 0) { const q = (L[i + 6] - L[i + 10] * t) / D; a = (a - q + Math.floor(q)) * D; b = a + .62 * D; if (b < -.3 || a > l + .3) continue; a = Math.max(a, 0); b = Math.min(b, l); }
+    const s = (a + b) / 2 / l, yr = Math.abs(b - a) / 2 + 1, x = ax + u * s - v / l * L[i + 11], z = az + v * s + u / l * L[i + 11], d = Math.hypot(x - cx, z - cz) - yr; if (d > e.R) continue; if (d < 28) koy(1, i);
+    const X = x + e.X, Z = z + e.Z, y = L[i + 4] + .7, w = P[3] * X + P[7] * y + P[11] * Z + P[15]; if (w > -yr && Math.abs(P[0] * X + P[4] * y + P[8] * Z + P[12]) < w + yr * kx && Math.abs(P[1] * X + P[5] * y + P[9] * Z + P[13]) < w + yr * ky) koy(0, i);
+  }
+  YUR.im.forEach((m, h) => { m.geometry.instanceCount = say[h]; m.visible = say[h] > 0; for (const [k] of YUR_OZ) A[h][k].needsUpdate = true; });
 }
 // Yol parçasının açık aralıkları: [başlangıç, bitiş], 0-1
 function yurAralik(x0, z0, x1, z1, lat) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / .4) || 1, ux = (x1 - x0) / l, uz = (z1 - z0) / l, bos = t => { const x = lerp(x0, x1, t), z = lerp(z0, z1, t); for (const o of [-.65, 0, .65]) { const X = x - uz * (lat + o), Z = z + ux * (lat + o), k = yurK(X, Z); if (k >= 0 && (YUR.d[k] || YUR.z[k] - yuk(X, Z) > .15)) return false; } return true; }, L = []; let b = -1; for (let i = 0; i <= n; i++) { const g = i < n && bos((i + .5) / n); if (g && b < 0) b = i; if (!g && b >= 0) { if ((i - b) * l / n > 2) L.push([b / n, i / n]); b = -1; } } return L; }
@@ -60,14 +75,14 @@ const YUR_DURAK = [
 ];
 KONULAR.yuru = {
   ad: 'Fatih Camii', dg: 'Avluda yürü', bl: 'Yürüyerek gez', et: 'Fatih Camii’nde yürüyüş, durak durak', S: YUR_DURAK, bugun: 0, ol: 'yuru', ic: 1, yur: 1, not: 'Yapıların yeri haritadan, sütun ve kubbe sayıları kaynaktan alındı. Taş işçiliği, kapılar ve cepheler temsilîdir. Yazıların yeri boş bırakıldı.', q: () => O.tarih?.yu ? O.tarih.yu.p : yurMerkez(), al: () => IC_BOS, ayni: () => true, yakin: [150, 0], otur: 0, aci: 0, eg: 0, by: 2,
-  kapat() { document.body.classList.remove('yuru', 'yurKap'); yurModel(false); yurInsan(false); YUR.z = YUR.d = null; O.kesme = true; }, adim: yurAdim, kamera: yurKamera, ciz: () => false,
+  kapat() { document.body.classList.remove('yuru', 'yurKap'); yurModel(false); yurInsan(false); YUR.z = YUR.d = null; O.kesme = true; }, adim: yurAdim, kamera: yurKamera, ciz(dt) { KAM.updateMatrixWorld(); yurInsanCiz(dt); return false; },
   bak(dx, dy) { yurKatla(); const S = O.tarih.yu, k = KAM.fov * RAD / innerHeight * 1.15; if (S) { S.yaw += dx * k; S.pit = clamp(S.pit + dy * k, -1.2, 1.45); } },
   dokun(x, y) { yurKatla(); const S = O.tarih.yu; if (!S) return; KAM.updateMatrixWorld(); const d = new V3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(), p = KAM.position.clone(); for (let t = 0; t < 60; t += .25) { p.addScaledVector(d, .25); if (p.y < yurZemin(p.x, p.z)) { S.hd = p.clone(); S.dur = 0; return; } } const l = Math.hypot(d.x, d.z) || 1; S.hd = new V3(S.p.x + d.x / l * 9, 0, S.p.z + d.z / l * 9); S.dur = 0; }, // göğe ya da kubbeye dokunulduysa o yöne birkaç adım
 };
 // Telefonda yazı kutusu yeri örter: ilk dokunuşta yalnızca başlığı kalır, başlığa dokununca yeniden açılır
 function yurKatla(k = true) { if (innerWidth < 760) document.body.classList.toggle('yurKap', k); }
 $('tarih').querySelector('header div').addEventListener('click', () => { if (O.tarih?.yu) yurKatla(!document.body.classList.contains('yurKap')); });
-function yurBasla(i) { yurKatla(false); const T = O.tarih, M = yurMerkez(), q = YUR.yer?.[i] || [M.x, M.z, 0], S = T.yu, p = yurYer(q[0], q[1]); S.p.copy(p); S.y = p.y; S.yaw = q[2]; S.pit = q[3] ?? .12; S.vx = S.vz = 0; S.hd = null; O.kara = 1; O.kesme = true; YAKIN.ax = 1e9; }
+function yurBasla(i) { yurKatla(false); const T = O.tarih, M = yurMerkez(), q = YUR.yer?.[i] || [M.x, M.z, 0], S = T.yu, p = yurYer(q[0], q[1]); S.p.copy(p); S.y = p.y; S.yaw = q[2]; S.pit = q[3] ?? .12; S.vx = S.vz = 0; S.hd = null; O.kara = 1; ISIK.ilk = true; YAKIN.ax = 1e9; }
 function yurAdim(dt) {
   const T = O.tarih, F = SON.F; F.uHiz.value = F.uRuz.value = F.uIslak.value = 0; O.islak = 0; if (!YUR.z) { yurModel(true); yurKur(); yurYerler(); yurInsan(true); } if (!T.yu) { T.yu = { p: new V3(), y: 0, yaw: 0, pit: 0, vx: 0, vz: 0, hd: null, dur: 0, ad: 0 }; T.oynat = false; document.body.classList.add('yuru'); }
   if (T.sonra !== null) { T.i = T.sonra; T.sonra = null; yurBasla(T.i); } const S = T.yu, i = (TUS.KeyW ? 1 : 0) - (TUS.KeyS ? 1 : 0), y = (TUS.KeyD ? 1 : 0) - (TUS.KeyA ? 1 : 0), s = Math.sin(S.yaw), k = Math.cos(S.yaw), hz = TUS.ShiftLeft || TUS.ShiftRight ? 5.6 : 2.9; let vx = 0, vz = 0;
