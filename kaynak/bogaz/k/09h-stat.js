@@ -6,6 +6,8 @@ const STAT_YER = [
   { ad: 'besiktas', x: -503, z: -1262, r: -.87, w: 128, d: 100, c: [[.022, .022, .026], [.72, .72, .70], [.30, .31, .33]], kol: [.05, .05, .055], on: [[.80, .80, .78], [.45, .05, .05]] },
   { ad: 'kadikoystat', x: 1707, z: 2303, r: -1.13, w: 124, d: 100, c: [[.018, .040, .16], [.78, .60, .045], [.55, .56, .58]], kol: [.03, .06, .22], on: [[.78, .60, .045], [.10, .32, .14]] },
 ];
+// Statların oturduğu yer düzdür: yamaç sahanın içine girmesin
+function statDuz() { for (const S of STAT_YER) { const y = yuk(S.x, S.z), R = 104, n = Math.ceil(R / G.c), ci = Math.round((S.x - G.x0) / G.c), cj = Math.round((S.z - G.z0) / G.c); for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { const k = j * G.nx + i, u = Math.hypot(G.x0 + i * G.c - S.x, G.z0 + j * G.c - S.z); if (u < R) HM[k] = OBS[k] = lerp(y - .3, HM[k], smooth(70, R, u)); } } }
 // çanağın basamakları: [en payı, boy payı, yükseklik]
 const STAT_KAT = [[[.665, .605, 1.7], [.80, .775, 8.6]], [[.80, .775, 11.2], [.955, .95, 20.2]]], STAT_SAHA = [36.7, 23.8];
 const statNok = (S, t, k) => { const u = Math.cos(t), v = Math.sin(t), g = Math.pow(Math.pow(Math.abs(u), 3.4) + Math.pow(Math.abs(v), 3.4), -1 / 3.4); return [u * g * k[0] * S.w / 2, k[2], v * g * k[1] * S.d / 2]; };

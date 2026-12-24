@@ -40,6 +40,7 @@ function haritaKur() {
     HM[k] = OBS[k] = araziYuk(d, e);
     const x2 = Math.min(i / 2, ew - 1.001), y2 = Math.min(j / 2, eh - 1.001), xi = x2 | 0, yi = y2 | 0, uu = x2 - xi, vv = y2 - yi, q = yi * ew + xi, P = Ye, g = z => (P[z] & 15) / 15 + (P[z] >> 4) / 15 * .42; const p = Math.min(1, (g(q) * (1 - uu) + g(q + 1) * uu) * (1 - vv) + (g(q + ew) * (1 - uu) + g(q + ew + 1) * uu) * vv);
     PM[k] = p; DN[k] = d > 4 ? sat(ikili(Yo, yw, yh, i / 4, j / 4) / 40 * 1.9) * (1 - p * .7) : 0; } }
+  statDuz();
 }
 // Zemin haritaları. YOL.tex her pikselde "en yakın yola, yaya yoluna, duvara kaç birim var" bilgisini tutar; kenarlar bu yüzden yakından da keskin kalır.
 // kırmızı: taşıt yolu, yeşil: ana yol, mavi: yaya yolu, alfa: bina duvarı. YOL.alan: kırmızı yeşil alan, yeşil taş döşeme, mavi toprak ve su
