@@ -61,7 +61,7 @@ const KULE_DONEM = [
 const KULE_ORTAK = [38, 36, 13.2, 38, 38, 32.6, 46, 46, 46]; // komşu iki dönemin aynı kaldığı en yüksek nokta
 function kuleAg(i, yakin) { const B = new Kule(yakin); KULE_DONEM[i](B); const g = B.geo(), kes = { value: new V2(-999, 9999) }, m = katman(new THREE.Mesh(g, yapiMalzemesi(3, kes)), 0, 1, 2), q = GALATA.q; m.position.set(q.x, q.y, q.z); m.scale.setScalar(GALATA.S); m.updateMatrixWorld(true); m.kes = kes; SAHNE.add(m); return m; }
 const DOGAN_LL = [41.02125, 29.01482]; // Doğancılar Parkı: iniş için küçük bir açıklık bırakılır
-function galataKur(q) { { const [x, z] = LL(...DOGAN_LL); BOSLUK.push([x, z, 14]); const D = VERI.al('agac'), i0 = (x - G.x0) / 8, j0 = (z - G.z0) / 8; for (let j = Math.floor(j0 - 3); j <= j0 + 3; j++) for (let i = Math.floor(i0 - 3); i <= i0 + 3; i++) if (Math.hypot(i + .5 - i0, j + .5 - j0) < 2.7) D[j * AG.w + i] = 0; } GALATA.q = q; GALATA.uz = kuleAg(9, false); }
+function galataKur(q) { { const [x, z] = LL(...DOGAN_LL); BOSLUK.push([x, z, 14]); const D = VERI.agac, i0 = (x - G.x0) / 8, j0 = (z - G.z0) / 8; for (let j = Math.floor(j0 - 3); j <= j0 + 3; j++) for (let i = Math.floor(i0 - 3); i <= i0 + 3; i++) if (Math.hypot(i + .5 - i0, j + .5 - j0) < 2.7) D[j * AG.w + i] = 0; } GALATA.q = q; GALATA.uz = kuleAg(9, false); }
 const kuleY = h => GALATA.q.y + h * GALATA.S;
 // Yakın ayrıntı yaklaşınca kurulur, uzaklaşınca saklanır
 function galataGuncelle(k) { const q = GALATA.q, d = Math.hypot(k.x - q.x, k.z - q.z), R1 = [170, 330, 480, 620][kaliteNo], tr = O.tarih; if (tr) { GALATA.uz.visible = false; return; } const ac = d < R1 + (GALATA.yk?.visible ? 40 : 0); if (ac && !GALATA.yk) GALATA.yk = kuleAg(9, true); GALATA.uz.visible = !ac; if (GALATA.yk) GALATA.yk.visible = ac; }

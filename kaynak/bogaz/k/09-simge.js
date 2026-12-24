@@ -23,7 +23,7 @@ function cami(B, o) { // o: r kubbe yarıçapı, h gövde yüksekliği, min: [[x
 // Semt camileri: haritadaki 900'den fazla cami, gerçek yerinde; sade model, hepsi kıbleye döner
 const KIBLE = -2.42;
 function camilerKur() {
-  const c = VERI.al('cami').slice(), u = new Uint16Array(c.buffer), n = VERI.n[2], B = new Yapici(), P = [.58, .53, .44]; B.f = .55;
+  const c = VERI.al('cami').slice(), u = new Uint16Array(c.buffer), n = VERI.cami, B = new Yapici(), P = [.58, .53, .44]; B.f = .55;
   B.kutu(0, -7, 0, 14.6, 8, 14.6, TASR); B.kutu(0, 1, 0, 13, 7.4, 13, P, MZ.KEMER, 0); B.kutu(0, 8.4, 0, 10.6, 2.6, 10.6, P, MZ.PENCERE, 0); B.torna(0, 11, 0, [[5.1, 0], [5.1, 1.7]], 12, P, MZ.KEMER); B.torna(0, 12.7, 0, [[5.2, 0], [4.9, 1.7], [3.7, 3.3], [1.9, 4.2], [0, 4.5]], 12, [.30, .33, .37], MZ.KURSUN, { yum: true }); B.kutu(0, 1, 8.6, 13, 4.6, 4.2, P, MZ.KEMER, MZ.KURSUN);
   B.torna(7.2, 0, 5.6, [[1.5, 0], [1.5, 6], [.92, 7.6], [.88, 22], [1.5, 22.9], [1.5, 24], [.74, 24], [.7, 29]], 7, P, MZ.TAS); B.torna(7.2, 29, 5.6, [[.95, 0], [.06, 6.8]], 7, [.27, .30, .34], MZ.KURSUN); B.f = 0;
   const g0 = B.geo(), D = new Map(); const tam = [];
@@ -33,7 +33,7 @@ function camilerKur() {
 }
 // Haritada yüksekliği yazan 40 metreden yüksek binalar: gerçek yerinde, gerçek boyunda cam kuleler
 function gokdelenler(B, T, L, gr, CR) {
-  const V = binaCoz(); for (let i = 0; i < V.n; i++) { const k = V.kat[i]; if (k < 128) continue; const hm = (k - 128) * 2.5, h = hm * .78; if (Math.round(hm / 3.1) <= 17) continue;
+  for (const V of [binaCoz(VERI.kule), ortaBina()]) for (let i = 0; i < V.n; i++) { const k = V.kat[i]; if (k < 128) continue; const hm = (k - 128) * 2.5, h = hm * .78; if (Math.round(hm / 3.1) <= 17) continue;
     const x = V.x[i], z = V.z[i]; if (!bosMu(x, z, 0)) continue; const sd = gr(), c = CR[Math.floor(sd * 4.99)], m = sd < .72 || h > 120 ? MZ.CAM : MZ.PENCERE, rk = m === MZ.CAM ? c : AKMER.map(v => v * (.8 + sd * .2)), np = V.ilk[i + 1] - V.ilk[i], y = yuk(x, z); let en = null;
     for (let p = V.ilk[i]; p < V.ilk[i + 1]; p++) { const E = eksenBul(V.k, V.po[p], V.pn[p]).slice(), w = E[4] / 4, d = E[5] / 4, co = Math.cos(V.aci[i]), si = Math.sin(V.aci[i]), px = x + (E[0] * co - E[1] * si) / 4, pz = z + (E[0] * si + E[1] * co) / 4, r = -(V.aci[i] + Math.atan2(E[3], E[2])), kis = np > 1 && p > V.ilk[i] ? .99 : 1; if (w < 3 || d < 2) continue; if (!en || w * d > en) en = w * d;
       B.yer(px, y - 6, pz, r); B.kutu(0, 0, 0, w, (h + 6) * kis, d, rk, m, 0); if (p === V.ilk[i]) { if (w > 9 && d > 7) B.kutu(0, h + 6, 0, w * .55, 3.4, d * .55, rk, 0); if (h > 125) T.ekle(new V3(0, h + 8, 0).applyMatrix4(B.M).toArray(), new V3(0, h * 1.13 + 8, 0).applyMatrix4(B.M).toArray(), .35, [.6, .6, .6]); if (h > 80) L.ekle([px, y + h + 5, pz], [6, .3, .2], .8); } B.geri(); CARP.push([px, pz, Math.max(w, d) * .5, -99, y + h]); engelYaz(px, pz, Math.max(w, d) * .5, y + h); } }

@@ -15,12 +15,12 @@ const SAKIN = [0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23]; /
 const ESKI = [[-2990, -900, 260, .55, .06], [-2830, -560, 250, .55, .08], [-2560, -330, 170, .30, .14], [-2460, 60, 150, .22, .26], [-2230, 270, 170, .16, .28], [-1210, 1130, 210, .32, .20], [-1640, 1180, 190, .26, .16], [-2100, 1130, 190, .26, .10], [-3700, 1470, 240, .24, .12], [-4060, 1820, 240, .24, .10], [-3340, -640, 190, .30, .14]], _es = [0, 0, 0];
 function eskiSemt(x, z) { _es[0] = _es[1] = _es[2] = 0; for (const [a, b, r, k, h] of ESKI) { const e = sat(1.35 - Math.hypot(x - a, z - b) / r); if (e > _es[0]) { _es[0] = e; _es[1] = e * k; _es[2] = e * h; } } return _es[0]; }
 // Uzun işler ekranı dondurmasın: ara ara tarayıcıya soluk verir
-let sonSoluk = 0; const soluk = async (ms = 12) => { const t = performance.now(); if (t - sonSoluk > ms) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); sonSoluk = performance.now(); } };
-// Paketteki binaları tek geçişte açar. Köşeler binanın kendi ekseninde, çeyrek birim
-let BINA;
-function binaCoz() {
-  if (BINA) return BINA; const A = VERI.al, n = VERI.n[0], np = VERI.n[1], st = new Uint16Array(A('satir').slice().buffer), X = A('x'), Zz = A('z'), T = A('tur'), Ac = A('aci'), Wb = A('w'), Db = A('d'), pu = A('pu'), pv = A('pv'), mk = A('maske'), kt = A('kat');
-  const B = BINA = { n, x: new Float32Array(n), z: new Float32Array(n), aci: new Float32Array(n), kat: kt, tur: new Uint8Array(n), ilk: new Uint32Array(n + 1), pn: new Uint8Array(np), po: new Uint32Array(np), pm: new Uint16Array(np), k: new Int16Array(np * 6 + pu.length * 2) };
+let sonSoluk = 0, solukMs = 12; const soluk = async (ms = solukMs) => { const t = performance.now(); if (t - sonSoluk > ms) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); sonSoluk = performance.now(); } };
+// Bir bölgenin binalarını tek geçişte açar. Köşeler binanın kendi ekseninde, çeyrek birim. i0: bölgeden önceki bina sayısı (renk ve biçim sıra numarasından türer)
+const BINA = []; const ortaBina = () => BINA[0] || (BINA[0] = binaCoz(VERI.orta));
+function binaCoz({ A: P, n, np, i0 }) {
+  const A = k => P[k], st = new Uint16Array(A('satir').slice().buffer), X = A('x'), Zz = A('z'), T = A('tur'), Ac = A('aci'), Wb = A('w'), Db = A('d'), pu = A('pu'), pv = A('pv'), mk = A('maske'), kt = A('kat');
+  const B = { n, i0, x: new Float32Array(n), z: new Float32Array(n), aci: new Float32Array(n), kat: kt, tur: new Uint8Array(n), ilk: new Uint32Array(n + 1), pn: new Uint8Array(np), po: new Uint32Array(np), pm: new Uint16Array(np), k: new Int16Array(np * 6 + pu.length * 2) };
   let xo = 0, i = 0, p = 0, w = 0, u = 0, v = 0, m = 0, o = 0, ac = 0; const vz = (b, q) => { let r = 0, s = 0, c; do { c = b[q.i++]; r |= (c & 127) << s; s += 7; } while (c > 127); return r & 1 ? -(r + 1 >> 1) : r >> 1; }, qu = { i: 0 }, qv = { i: 0 };
   for (let s = 0; s < st.length; s++) { let xq = 0; for (let e = i + st[s]; i < e; i++) { let q; do { q = X[xo++]; xq += q; } while (q === 255); B.x[i] = G.x0 + xq / 2; B.z[i] = G.z0 + s * 16 + Zz[i] / 4 + .125; ac = (ac + Ac[i]) % 180; B.aci[i] = ac / 360 * PI; B.tur[i] = T[p] >> 5; B.ilk[i] = p;
     do { const t = T[p], c = t & 15; B.po[p] = o; if (!c) { const a = Wb[w] / 2, b = Db[w] / 2; w++; B.pn[p] = 4; B.k.set([-a, -b, a, -b, a, b, -a, b], o); o += 8; } else { B.pn[p] = c; let x = 0, y = 0; for (let j = 0; j < c; j++) { x += vz(pu, qu); y += vz(pv, qv); B.k[o++] = x; B.k[o++] = y; } B.pm[p] = mk[m] | mk[m + 1] << 8; m += 2; } p++; } while (p < np && T[p] & 16); } }
@@ -46,21 +46,27 @@ function agacGeo(d) {
 const inst = (taban, at, n, kure, mat, kat = [0, 1, 2]) => { const g = new THREE.InstancedBufferGeometry(); for (const k in taban.attributes) g.setAttribute(k, taban.attributes[k]); if (taban.index) g.setIndex(taban.index); for (const k in at) g.setAttribute(k, at[k]); g.instanceCount = n; g.boundingSphere = kure; const m = katman(new THREE.Mesh(g, mat), ...kat); m.matrixAutoUpdate = false; SAHNE.add(m); return m; };
 const yerlestir = (m, x, y, z, s = 1, sy = 1) => { m.matrix.makeScale(s, sy, s).setPosition(x, y, z); m.matrixWorld.copy(m.matrix); };
 const SEHIR = { eM: null, aM: null, parca: new Map(), agacN: 0 };
-async function sehirKur() {
-  const B = binaCoz(), pni = Math.ceil((G.x1 - G.x0) / PB), pk = (x, z) => Math.floor((x - G.x0) / PB) * 100 + Math.floor((z - G.z0) / PB), L = new Map(); await soluk();
+async function sehirKur() { SEHIR.eM = evMalzemesi(); SEHIR.aM = agacMalzemesi(); SEHIR.gY = kenarGeo(true); SEHIR.gU = kenarGeo(false); uzaklikHaritasi(await bolgeKur(ortaBina())); await soluk(); await agacKur(KUZEY.kare, 1e9); }
+// Boğaz'ın kuzeyi: gezi açıldıktan sonra iner, kısa dilimlerle kurulur
+const KUZEY = { kare: 10, z: G.z0 + 10 * PB, hazir: false, hata: 0 };
+async function kuzeyKur() {
+  for (;;) try { const { bas: [n, np], b } = paketAc(await veri('kuzey').then(ac)); await soluk(); const B = BINA[1] = binaCoz(kumeAl(b, 0, n, np, 0)); VERI.agac.set(b[11]); const d = await bolgeKur(B); YOL.duvarEkle(d); await soluk(); await agacKur(0, KUZEY.kare); KUZEY.hazir = true; return; } catch (e) { if (BINA[1] || ++KUZEY.hata > 4) { console.warn('Kuzey bölgesi kurulamadı', e); return; } await new Promise(r => setTimeout(r, 2000 * 2 ** KUZEY.hata)); }
+}
+async function bolgeKur(B) {
+  const pni = Math.ceil((G.x1 - G.x0) / PB), pk = (x, z) => Math.floor((x - G.x0) / PB) * 100 + Math.floor((z - G.z0) / PB), L = new Map(); await soluk();
   // simge yapıların boş bıraktığı yer için kaba arama ızgarası
   const bz = new Map(); BOSLUK.forEach(b => { for (let i = Math.floor((b[0] - b[2] - 14) / 80); i <= Math.floor((b[0] + b[2] + 14) / 80); i++) for (let j = Math.floor((b[1] - b[2] - 14) / 80); j <= Math.floor((b[1] + b[2] + 14) / 80); j++) { const k = i * 4096 + j; let l = bz.get(k); if (!l) bz.set(k, l = []); l.push(b); } }); const bos = (x, z, p) => { const l = bz.get(Math.floor(x / 80) * 4096 + Math.floor(z / 80)); if (l) for (const b of l) if ((x - b[0]) ** 2 + (z - b[1]) ** 2 < (b[2] + p) ** 2) return false; return true; };
   // 1. geçiş: hangi bina hangi karede, kaç kenar, ne kadar büyük
   const al = new Float32Array(B.n); for (let i = 0; i < B.n; i++) { let k = B.kat[i]; if (k > 127 && Math.round((k - 128) * 2.5 / 3.1) > 17) continue; let a = 0, e = 0, r = 0; for (let p = B.ilk[i]; p < B.ilk[i + 1]; p++) { const o = B.po[p], n = B.pn[p]; e += n; for (let j = 0; j < n; j++) { const q = (j + 1) % n; a += B.k[o + j * 2] * B.k[o + q * 2 + 1] - B.k[o + q * 2] * B.k[o + j * 2 + 1]; } } a /= 32; if (!bos(B.x[i], B.z[i], Math.min(6, Math.sqrt(a) * .35)) || SUR_KAPI.some(q => Math.hypot(q[0] - B.x[i], q[1] - B.z[i]) < 21)) continue; al[i] = a; const c = pk(B.x[i], B.z[i]); let q = L.get(c); if (!q) L.set(c, q = { i: c / 100 | 0, j: c % 100, b: [], e: 0 }); q.b.push(i); q.e += e; if (!(i & 4095)) await soluk(); }
   const cad = (x, z) => YOL.cad[clamp(Math.round((z - G.z0) / 12), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / 12), 0, G.nx - 1)], U4 = new Float32Array(64), duv = [], K = B.k;
-  SEHIR.eM = evMalzemesi(); SEHIR.aM = agacMalzemesi(); const gY = SEHIR.gY = kenarGeo(true), gU = kenarGeo(false);
+  const { gY, gU } = SEHIR;
   for (const c of L.values()) {
     c.b.sort((a, b) => al[b] - al[a]); const x0 = G.x0 + (c.i + .5) * PB, z0 = G.z0 + (c.j + .5) * PB, iA = new Int16Array(c.e * 4), iR = new Int16Array(c.e * 4), iH = new Uint16Array(c.e * 4), iC = new Uint8Array(c.e * 4), ilk = new Uint32Array(c.b.length + 1); let e = 0, bi = 0, ty = 0;
     for (const i of c.b) {
-      ilk[bi++] = e; const h1 = hash2(i, 7), h2 = hash2(i, 31), h3 = hash2(i, 59), x = B.x[i], z = B.z[i], co = Math.cos(B.aci[i]), si = Math.sin(B.aci[i]), a = al[i], tur = B.tur[i]; let k = B.kat[i], mn = 1e9, mx = -1e9; if (k > 127) k = Math.round((k - 128) * 2.5 / 3.1); const kd = kiyi(x, z);
+      ilk[bi++] = e; const no = i + B.i0, h1 = hash2(no, 7), h2 = hash2(no, 31), h3 = hash2(no, 59), x = B.x[i], z = B.z[i], co = Math.cos(B.aci[i]), si = Math.sin(B.aci[i]), a = al[i], tur = B.tur[i]; let k = B.kat[i], mn = 1e9, mx = -1e9; if (k > 127) k = Math.round((k - 128) * 2.5 / 3.1); const kd = kiyi(x, z);
       for (let p = B.ilk[i]; p < B.ilk[i + 1]; p++) for (let j = 0, o = B.po[p]; j < B.pn[p]; j++, o += 2) { const y = yuk(x + (K[o] * co - K[o + 1] * si) / 4, z + (K[o] * si + K[o + 1] * co) / 4); if (y < mn) mn = y; if (y > mx) mx = y; }
-      if (mn < .65) mn = .65; const yali = kd < 30 && z < -900 && x > -400 && k < 5 && a < 700 && tur === 0, fth = fatihMi(x, z), eski = fth && k < 6 && a < 320 && tur !== 1 ? eskiSemt(x, z) : 0, ahsap = eski > 0 && k < 5 && a < 190 && hash2(i, 83) < _es[2], tarihi = x < -900 && z > -300 || fth, sanayi = tur === 1, y0 = mn - .6, H = k * KATY + .95 + Math.min((mx - mn) * .7, 7) + (sanayi ? 1.4 : 0), duz = !yali && (sanayi && a > 90 || k > 7 || a > 560 || tur === 2 && k > 4 || h1 < (tarihi ? .18 : .34)), dk = !sanayi && !yali && (tur === 2 || cad(x, z) > 0 && h2 < .82 || h2 < .16);
-      const renk = yali ? 24 + Math.floor(h3 * 6.99) : sanayi ? h3 < .6 ? 31 : Math.floor(h3 * 24) : ahsap ? 44 + Math.floor(h3 * 3.99) : fth && (a > 170 || tur > 1) ? SAKIN[Math.floor(h3 * 16.99)] : eski > 0 && hash2(i, 97) < _es[1] ? 32 + Math.floor(h3 * 11.99) : Math.floor(h3 * 24), hq = Math.round(H * 64), yq = Math.round(y0 * 64); if (y0 + H > ty) ty = y0 + H; engelYaz(x, z, Math.sqrt(a) * .45, y0 + H + 2);
+      if (mn < .65) mn = .65; const yali = kd < 30 && z < -900 && x > -400 && k < 5 && a < 700 && tur === 0, fth = fatihMi(x, z), eski = fth && k < 6 && a < 320 && tur !== 1 ? eskiSemt(x, z) : 0, ahsap = eski > 0 && k < 5 && a < 190 && hash2(no, 83) < _es[2], tarihi = x < -900 && z > -300 || fth, sanayi = tur === 1, y0 = mn - .6, H = k * KATY + .95 + Math.min((mx - mn) * .7, 7) + (sanayi ? 1.4 : 0), duz = !yali && (sanayi && a > 90 || k > 7 || a > 560 || tur === 2 && k > 4 || h1 < (tarihi ? .18 : .34)), dk = !sanayi && !yali && (tur === 2 || cad(x, z) > 0 && h2 < .82 || h2 < .16);
+      const renk = yali ? 24 + Math.floor(h3 * 6.99) : sanayi ? h3 < .6 ? 31 : Math.floor(h3 * 24) : ahsap ? 44 + Math.floor(h3 * 3.99) : fth && (a > 170 || tur > 1) ? SAKIN[Math.floor(h3 * 16.99)] : eski > 0 && hash2(no, 97) < _es[1] ? 32 + Math.floor(h3 * 11.99) : Math.floor(h3 * 24), hq = Math.round(H * 64), yq = Math.round(y0 * 64); if (y0 + H > ty) ty = y0 + H; engelYaz(x, z, Math.sqrt(a) * .45, y0 + H + 2);
       for (let p = B.ilk[i]; p < B.ilk[i + 1]; p++) { const n = B.pn[p], o = B.po[p], E = eksenBul(K, o, n), Lm = Math.max(0, (E[4] - E[5]) / 2), ch = duz ? 0 : Math.min(3.4, E[5] / 8 * (.40 + .22 * h2)), m = B.pm[p];
         for (let j = 0; j < n; j++) { const u = K[o + j * 2], v = K[o + j * 2 + 1], t = clamp((u - E[0]) * E[2] + (v - E[1]) * E[3], -Lm, Lm), ru = E[0] + t * E[2], rv = E[1] + t * E[3], q = j * 4; U4[q] = x - x0 + (u * co - v * si) / 4; U4[q + 1] = z - z0 + (u * si + v * co) / 4; U4[q + 2] = x - x0 + (ru * co - rv * si) / 4; U4[q + 3] = z - z0 + (ru * si + rv * co) / 4; }
         for (let j = 0; j < n; j++) { const q = j * 4, r = (j + 1) % n * 4, f = e * 4; iA[f] = Math.round(U4[q] * 32); iA[f + 1] = Math.round(U4[q + 1] * 32); iA[f + 2] = Math.round(U4[r] * 32); iA[f + 3] = Math.round(U4[r + 1] * 32); iR[f] = Math.round(U4[q + 2] * 32); iR[f + 1] = Math.round(U4[q + 3] * 32); iR[f + 2] = Math.round(U4[r + 2] * 32); iR[f + 3] = Math.round(U4[r + 3] * 32);
@@ -70,28 +76,29 @@ async function sehirKur() {
     ilk[bi] = e; const kure = new THREE.Sphere(new V3(0, 80, 0), 520), A = new THREE.InstancedBufferAttribute(iA, 4), at = { iA: A, iR: new THREE.InstancedBufferAttribute(iR, 4), iH: new THREE.InstancedBufferAttribute(iH, 4), iC: new THREE.InstancedBufferAttribute(iC, 4) }; const q = parcaAl(c.i, c.j);
     q.eY = inst(gY, at, e, kure, SEHIR.eM, [0]); q.eU = inst(gU, at, e, kure, SEHIR.eM); yerlestir(q.eY, x0, 0, z0, 1, 2); yerlestir(q.eU, x0, 0, z0); q.ne = e; duv.push({ a: A, n: e, x: x0, z: z0 }); if (kaliteNo) q.ayr = { iA, iH, iC, ilk }; await soluk();
   }
-  uzaklikHaritasi(duv); await soluk(); await agacKur();
+  return duv;
 }
 function parcaAl(i, j) { const k = i * 100 + j; let q = SEHIR.parca.get(k); if (!q) { SEHIR.parca.set(k, q = { i, j, x: G.x0 + (i + .5) * PB, z: G.z0 + (j + .5) * PB }); PARCA.push(q); } return q; }
 // ── Ağaçlar ── 8 birimlik (gerçekte 13 m) her hücrede haritanın gördüğü en yüksek ağaç
 const AG = { w: 1275, h: 1575, b: 8, BOY: [0, 2.8, 4.1, 5.8, 8, 11, 15, 18.5] };
 function agacAt(i, j, o) { // hücrenin ağacını o dizisine yazar: x, z, y, dönüş, r, h, t, tip, renk×3, rasgele
-  const D = VERI.al('agac'), q = D[j * AG.w + i]; if (!q) return false; const s = q & 7, d = q >> 3, h = hash2(i, j), h2 = hash2(i + 7000, j), h3 = hash2(i, j + 9000), dolu = !d && i && j && i < AG.w - 1 && j < AG.h - 1 && D[j * AG.w + i - 1] && D[j * AG.w + i + 1] && D[(j - 1) * AG.w + i] && D[(j + 1) * AG.w + i];
+  const D = VERI.agac, q = D[j * AG.w + i]; if (!q) return false; const s = q & 7, d = q >> 3, h = hash2(i, j), h2 = hash2(i + 7000, j), h3 = hash2(i, j + 9000), dolu = !d && i && j && i < AG.w - 1 && j < AG.h - 1 && D[j * AG.w + i - 1] && D[j * AG.w + i + 1] && D[(j - 1) * AG.w + i] && D[(j + 1) * AG.w + i];
   const x = G.x0 + (i + (dolu ? .5 + (h2 - .5) * .7 : (d & 1 ? .75 : .25) + (h2 - .5) * .22)) * 8, z = G.z0 + (j + (dolu ? .5 + (h3 - .5) * .7 : (d & 2 ? .75 : .25) + (h3 - .5) * .22)) * 8, mz = YOL.mez[clamp((z - G.z0) / 24 | 0, 0, 525) * 426 + clamp((x - G.x0) / 24 | 0, 0, 425)]; let H = AG.BOY[s] * (.88 + .26 * h), r, t, tip = 0, c0, c1, c2 = .016;
   const g = vnoise(x / 150 + 9, z / 150); if (mz ? h2 < .72 : h2 < .035 && s < 6) { tip = 1; H *= 1.15; r = .75 + H * .055; t = .5; c0 = .012; c1 = .030; c2 = .012; } else if (h2 > .93 && s > 3 && !mz) { tip = 2; r = Math.min(5, 1.6 + H * .22); t = H * .55; c0 = .022; c1 = .052; } else if (!mz && s < 5 && g > .60 && h3 < .42) { tip = 3; r = 1 + H * .27; t = H * .22; const u = h > .5; c0 = u ? .33 : .40; c1 = u ? .095 : .15; c2 = u ? .20 : .27; } else { r = Math.min(4.8, .7 + H * .30); if (dolu && r < 4.2) r = 4.2 + h; t = H * (dolu ? .16 : .26); const m = h3 * .7 + g * .3; c0 = lerp(.026, .085, m * m); c1 = lerp(.058, .105, m); }
   const ch = tip === 1 ? (H - t) / 1.9 : (H - t) / 1.6; o[0] = x; o[1] = z; o[2] = h * TAU; o[3] = r; o[4] = ch; o[5] = t; o[6] = tip; o[7] = c0; o[8] = c1; o[9] = c2; o[10] = h2; return true;
 }
 const _ag = new Float32Array(12);
 function agacYaz(a, b, r, k, x0, z0) { const o = _ag, f = k * 4; a[f] = Math.round((o[0] - x0) * 32); a[f + 1] = Math.round((yuk(o[0], o[1]) - .3) * 64); a[f + 2] = Math.round((o[1] - z0) * 32); a[f + 3] = o[2] * 5000; b[f] = o[3] * 40; b[f + 1] = Math.min(255, o[4] * 16); b[f + 2] = Math.min(255, o[5] * 16); b[f + 3] = o[6]; r[f] = Math.sqrt(o[7]) * 340; r[f + 1] = Math.sqrt(o[8]) * 340; r[f + 2] = Math.sqrt(o[9]) * 340; r[f + 3] = o[10] * 255; }
-async function agacKur() {
-  const D = VERI.al('agac'), sey = [.5, .22, 0, 0][kaliteNo], g0 = agacGeo(0), g1 = kaliteNo ? agacGeo(1) : null, gu = agacGeo(-1), nb = PB / 8; let top = 0;
-  for (let I = 0; I < Math.ceil(AG.w / nb); I++) for (let J = 0; J < Math.ceil(AG.h / nb); J++) {
+let agacTaban;
+async function agacKur(J0, J1) {
+  const D = VERI.agac, sey = [.5, .22, 0, 0][kaliteNo], [g0, g1, gu] = agacTaban ||= [agacGeo(0), kaliteNo ? agacGeo(1) : null, agacGeo(-1)], nb = PB / 8; let top = 0;
+  for (let I = 0; I < Math.ceil(AG.w / nb); I++) for (let J = J0; J < Math.min(J1, Math.ceil(AG.h / nb)); J++) {
     const L = []; for (let j = J * nb; j < Math.min(AG.h, (J + 1) * nb); j++) for (let i = I * nb; i < Math.min(AG.w, (I + 1) * nb); i++) if (D[j * AG.w + i] && hash2(i + 333, j + 77) >= sey) L.push(j * AG.w + i); if (!L.length) continue;
     const q = parcaAl(I, J), n = L.length, a = new Int16Array(n * 4), b = new Uint8Array(n * 4), rk = new Uint8Array(n * 4); for (let i = n - 1; i > 0; i--) { const j = Math.floor(hash2(L[i], i) * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } let k = 0; for (const c of L) { if (!agacAt(c % AG.w, c / AG.w | 0, _ag)) continue; if (!bosMu2(_ag[0], _ag[1])) continue; agacYaz(a, b, rk, k++, q.x, q.z); const y = yuk(_ag[0], _ag[1]); if (_ag[3] > 2.5) engelYaz(_ag[0], _ag[1], 3, y + _ag[5] + _ag[4] * 1.4); if (!(k & 511)) await soluk(); }
     if (!k) continue; const at = { iA: new THREE.InstancedBufferAttribute(a, 4), iB: new THREE.InstancedBufferAttribute(b, 4), iC: new THREE.InstancedBufferAttribute(rk, 4) }, kure = new THREE.Sphere(new V3(0, 80, 0), 500);
     q.aY = inst(g0, at, k, kure, SEHIR.aM); if (g1) { q.aO = inst(g1, at, k, kure, SEHIR.aM, [0]); yerlestir(q.aO, q.x, 0, q.z); } q.aU = inst(gu, at, k, kure, SEHIR.aM); yerlestir(q.aY, q.x, 0, q.z); q.na = k; top += k; await soluk();
   }
-  SEHIR.agacN = top;
+  SEHIR.agacN += top;
 }
 const bosMu2 = (() => { let bz; return (x, z) => { if (!bz) { bz = new Map(); BOSLUK.forEach(b => { for (let i = Math.floor((b[0] - b[2]) / 80); i <= Math.floor((b[0] + b[2]) / 80); i++) for (let j = Math.floor((b[1] - b[2]) / 80); j <= Math.floor((b[1] + b[2]) / 80); j++) { const k = i * 4096 + j; let l = bz.get(k); if (!l) bz.set(k, l = []); l.push(b); } }); } const l = bz.get(Math.floor(x / 80) * 4096 + Math.floor(z / 80)); if (l) for (const b of l) if ((x - b[0]) ** 2 + (z - b[1]) ** 2 < (b[2] * .82) ** 2) return false; return true; }; })();
 function evMalzemesi() {

@@ -8,11 +8,11 @@ oku = lambda *p: open(os.path.join(B, *p), encoding='utf-8').read()
 IMZA = '/*! three.js r188, (c) 2010-2026 three.js authors, MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE | Yazi tipi: Plus Jakarta Sans, SIL OFL 1.1 */\n'
 oyun = IMZA + ''.join(oku('k', os.path.basename(f)) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js'))))
 ozet = hashlib.sha256((oyun + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + oku('arayuz', 'govde.html')).encode())
-for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin'): ozet.update(open(os.path.join(D, f), 'rb').read())
+for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin'): ozet.update(open(os.path.join(D, f), 'rb').read())
 SURUM = ozet.hexdigest()[:8]; assert oyun.count('@@SURUM@@') == 1; oyun = oyun.replace('@@SURUM@@', SURUM)
 open(os.path.join(B, 'surum.json'), 'w').write(json.dumps({'surum': SURUM}) + '\n')  # site/build.js okur: gezi bağlantılarındaki ?s=
 open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
-v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin')}
+v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin')}
 T = 'Seyr-i İstanbul: üç boyutlu şehir gezisi'; A = 'https://ziyaretrehberim.com/bogaz/'
 O = 'Gerçek sokakların üstünde martı olup uç, radarlı teknenin dümenine geç ya da şehre haritadan bak. Saati ve görünümü kendin seç. Tarayıcıda açılır, kurulum istemez.'
 BAS = f'''<!doctype html>
@@ -33,10 +33,10 @@ META = f'''<meta name="description" content="{O}">
 '''
 govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + '</style>\n</head>\n<body class="yukle">\n' + oku('arayuz', 'govde.html')
 assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
-veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin']})
+veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin']})
 open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
 if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
     b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()
-    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin'), 'yerler': json.load(open(os.path.join(D, 'yerler.json'), encoding='utf-8'))})
+    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin'), 'kuzey': b('kuzey.bin'), 'yerler': json.load(open(os.path.join(D, 'yerler.json'), encoding='utf-8'))})
     open(sys.argv[sys.argv.index('--tek') + 1], 'w', encoding='utf-8').write(BAS + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={gomulu}</script>\n<script>{oyun}</script>'))
 print('sürüm', SURUM, 'oyun.js', len(oyun.encode()) // 1024, 'KB', v['oyun.js'], v['istanbul.bin'])

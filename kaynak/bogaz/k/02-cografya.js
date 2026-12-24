@@ -4,14 +4,17 @@
 const OLCEK = .62;                                  // gerçek İstanbul'un yatay ölçeği
 const LLt = (x, z) => [41.0211 - z / 111000 / OLCEK, 29.0041 + x / 83800 / OLCEK]; // LL'nin tersi
 const LL = (lat, lon) => [(lon - 29.0041) * 83800 * OLCEK, -(lat - 41.0211) * 111000 * OLCEK]; // merkez: Kız Kulesi
-// İstanbul verisi (istanbul.bin, 2. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
-// yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket2.py üretir; dizilerin sırası aşağıdadır
+// İstanbul verisi (istanbul.bin ve kuzey.bin, 3. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
+// yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket.py ve bolge.py üretir; dizilerin sırası aşağıdadır.
+// Şehir bölge bölge kurulur: gezi, orta ve güney bölge hazır olunca açılır; Boğaz'ın kuzeyi (z < -2700) arkadan iner ve yerine dizilir
 let VERI;
-const VB = Object.fromEntries('satir x z tur aci w d pu pv maske kat yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac anit'.split(' ').map((k, i) => [k, i]));
+const KUME = 'satir x z tur aci w d pu pv maske kat'.split(' '), VB = Object.fromEntries('yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac anit'.split(' ').map((k, i) => [k, i]));
 function paketAc(buf) {
-  const dv = new DataView(buf), u = o => dv.getUint32(o, true); if (u(0) !== 0x32545349) throw Error('İstanbul verisi okunamadı'); const n = u(16), b = []; let o = 20 + 4 * n; for (let i = 0; i < n; i++) { const l = u(20 + 4 * i); b.push(new Uint8Array(buf, o, l)); o += l; }
-  VERI = { n: [u(4), u(8), u(12)], b, al: k => b[VB[k]] };
+  const dv = new DataView(buf), u = o => dv.getUint32(o, true); if (u(0) !== 0x33545349) throw Error('İstanbul verisi okunamadı'); const m = u(4), bas = Array.from({ length: m }, (_, i) => u(8 + 4 * i)), h = 8 + 4 * m, n = u(h), b = []; let o = h + 4 + 4 * n; for (let i = 0; i < n; i++) { const l = u(h + 4 + 4 * i); b.push(new Uint8Array(buf, o, l)); o += l; }
+  return { bas, b };
 }
+const kumeAl = (b, o, n, np, i0) => ({ A: Object.fromEntries(KUME.map((k, i) => [k, b[o + i]])), n, np, i0 });
+function sehirAc(buf) { const { bas: [kuz, kn, kp, n, np, cami, satir], b } = paketAc(buf), al = k => b[22 + VB[k]], agac = new Uint8Array(AG.w * AG.h); agac.set(al('agac'), satir * AG.w); VERI = { cami, al, agac, kule: kumeAl(b, 0, kn, kp, 0), orta: kumeAl(b, 11, n, np, kuz) }; }
 // Çizgi ve alanlar: her biri [tür, Int16Array(x, z, x, z…)], köşeler ızgaranın sol üstünden birim cinsinden
 function cizgiler(k1, k2) {
   const a = VERI.al(k1), b = VERI.al(k2), S = []; let o = 0, x = 0, z = 0; const v = () => { let r = 0, s = 0, q; do { q = b[o++]; r |= (q & 127) << s; s += 7; } while (q > 127); return r & 1 ? -(r + 1 >> 1) : r >> 1; };
@@ -28,7 +31,7 @@ const G = { x0: -5100, z0: -8700, c: 12, nx: 851, nz: 1051 };
 G.x1 = G.x0 + (G.nx - 1) * G.c; G.z1 = G.z0 + (G.nz - 1) * G.c;
 let HM, SD, PM, DN, OBS;         // yükseklik, kıyıya uzaklık, yeşillik, yapı yoğunluğu, engel yüksekliği
 function haritaKur() {
-  const { nx, nz } = G, N = nx * nz, B = VERI.b, A = VERI.al, yk = duzlem(A('yakin'), nx, nz, .5), uw = 171, uh = 211, uz = duzlem(A('uzak'), uw, uh, 2), ew = 426, eh = 526, el = duzlem(A('yuk'), ew, eh, .25), yw = 213, yh = 263;
+  const { nx, nz } = G, N = nx * nz, A = VERI.al, yk = duzlem(A('yakin'), nx, nz, .5), uw = 171, uh = 211, uz = duzlem(A('uzak'), uw, uh, 2), ew = 426, eh = 526, el = duzlem(A('yuk'), ew, eh, .25), yw = 213, yh = 263;
   HM = new Float32Array(N); SD = yk; PM = new Float32Array(N); DN = new Float32Array(N); OBS = new Float32Array(N);
   const Ye = A('yesil'), Yo = A('yog'), E = (i, j) => el[clamp(j, 0, eh - 1) * ew + clamp(i, 0, ew - 1)], kb = (a, b, c, d) => (9 * (b + c) - a - d) / 16;
   for (let j = 0; j < nz; j++) { const J = j >> 1; for (let i = 0; i < nx; i++) {
@@ -78,8 +81,10 @@ function uzaklikHaritasi(duvarlar) {
   const yerde = YOL.yerde = (P, alti = kopruAlti) => { if (!P.kopru) return [P]; const C = []; let c = null; for (let i = 2; i < P.length; i += 2) { const n = Math.ceil(Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]) / 14); for (let j = 0; j < n; j++) { const x = lerp(P[i - 2], P[i], (j + .5) / n), z = lerp(P[i - 1], P[i + 1], (j + .5) / n); if (alti(x + G.x0, z + G.z0)) { c = null; continue; } if (!c) C.push(c = [lerp(P[i - 2], P[i], j / n), lerp(P[i - 1], P[i + 1], j / n)]); c.push(lerp(P[i - 2], P[i], (j + 1) / n), lerp(P[i - 1], P[i + 1], (j + 1) / n)); } } return C; };
   YOL.L.forEach((l, s) => { if (s === 7) return; l = l.flatMap(P => yerde(P)); let n = 0; for (const P of l) n += P.length / 2 - 1; const a = new Int16Array(n * 4); let o = 0; for (const P of l) for (let i = 2; i < P.length; i += 2) { a[o++] = P[i - 2]; a[o++] = P[i - 1]; a[o++] = P[i]; a[o++] = P[i + 1]; } n = o / 4; if (n) ciz(new THREE.InstancedBufferAttribute(a, 4), n, 0, 0, 1, YOL.KAL[s] / 2, s > 4 ? 8 : 16, .5, s > 4 ? [0, 0, 1, 0] : s < 3 ? [1, 1, 0, 0] : [1, 0, 0, 0]); });
   for (const q of duvarlar) ciz(q.a, q.n, q.x - G.x0, q.z - G.z0, 1 / 32, 0, 6, 1, [0, 0, 0, 1]);
-  rt.texture.generateMipmaps = gen; mesh.geometry = kare4 && new THREE.BufferGeometry(); mesh.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); R.render(sah, cam); // mip katmanlarını üretmek için boş çizim
-  R.setRenderTarget(null); R.setClearColor(0, 1); R.autoClear = ac; YOL.tex = YOL.uTex.value = rt.texture; mat.dispose();
+  const bitir = () => { rt.texture.generateMipmaps = gen; mesh.geometry = new THREE.BufferGeometry(); mesh.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); R.render(sah, cam); R.setRenderTarget(null); R.setClearColor(0, 1); R.autoClear = ac; }; bitir(); // boş çizim mip katmanlarını üretir
+  YOL.tex = YOL.uTex.value = rt.texture;
+  // sonradan inen bölgenin duvarları aynı haritaya eklenir
+  YOL.duvarEkle = L => { R.setRenderTarget(rt); R.autoClear = false; rt.texture.generateMipmaps = false; for (const q of L) ciz(q.a, q.n, q.x - G.x0, q.z - G.z0, 1 / 32, 0, 6, 1, [0, 0, 0, 1]); bitir(); mat.dispose(); };
 }
 function orn(A, x, z) { // çift doğrusal örnekleme
   const fx = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), fz = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * G.nx + i;
