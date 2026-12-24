@@ -9,6 +9,7 @@ const TASLAK_AD = 'zr.taslak.1';
 const taslakOku = () => { try { const v = JSON.parse(sessionStorage.getItem(TASLAK_AD) || 'null'); return v && Array.isArray(v.k) && Date.now() - v.t < 12 * 3600e3 ? v : null; } catch (e) { return null; } };
 const rotada = dk => !!taslakOku()?.k.includes(dk);
 function rotayaEkle(dk, cikar) { const v = taslakOku() || { k: [], n: '', b: null }; v.k = v.k.filter(k => k !== dk); if (!cikar) v.k.push(dk); v.t = Date.now(); try { if (v.k.length) sessionStorage.setItem(TASLAK_AD, JSON.stringify(v)); else sessionStorage.removeItem(TASLAK_AD); return v.k.length; } catch (e) { return -1; } }
+const rotaOlmadi = () => altyazi('Rota kaydedilemedi', 'Tarayıcınız bu sayfanın kayıt tutmasına izin vermiyor', 4);
 // Rehberdeki saat yazısından bugünün durumu. Yazı kesin değilse durum söylenmez, yazının kendisi gösterilir
 const HAFTA = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];
 function bugunDurum(s, gun = HAFTA[(new Date(Date.now() + 3 * 3600e3)).getUTCDay()]) {
@@ -20,8 +21,8 @@ function enYakinDurak(m) { let b = null, d = 1300; const L = YERBIL?.durak; if (
 // Kartın satırları ve düğmeleri; yaklaşınca çıkan kart da haritada dokunulan yerin kartı da bunu kullanır
 function bilgiYaz(m, S, B) {
   const y = YERBIL?.yer?.[m.ad], dk = y?.dk, h = bugunDurum(y?.saat), satir = (a, b, c) => { const e = document.createElement('div'); const i = document.createElement('b'); i.textContent = a; if (c) i.className = c; e.append(i); if (b) { const s = document.createElement('span'); s.textContent = b; e.append(s); } S.append(e); };
-  if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Cami', 'Namaz vakitlerinde ziyareti kısa tutun'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
-  if (dk) { const b = document.createElement('button'), yz = () => { const v = rotada(dk); b.textContent = v ? 'Rotanızda ✓' : 'Rotaya ekle'; b.setAttribute('aria-pressed', v); }; b.type = 'button'; yz(); b.onclick = () => { b.blur(); const v = rotada(dk), n = rotayaEkle(dk, v); yz(); if (n < 0) return altyazi('Rota kaydedilemedi', 'Tarayıcınız bu sayfanın kayıt tutmasına izin vermiyor', 4); rotaBag(); altyazi(v ? 'Rotadan çıkarıldı' : 'Rotanıza eklendi', v ? m.ad : `${m.ad}. Rotanızda ${n} durak var`, 3); }; B.append(b); }
+  if (h) satir(h.a || 'Ziyaret saati', h.s + (h.d === 0 ? '' : ' · gitmeden doğrulayın'), ['kapali', 'acikG'][h.d]); else if (/Camii$|^Yeni Cami$/.test(m.ad)) satir('Namaz vakitleri dışında gezilir', 'Rehberimizde ayrı bir ziyaret saati yok, gitmeden doğrulayın'); const u = enYakinDurak(m); if (u) satir(`${u.hat} ${u.ad}`, `en yakın durak, kuş uçuşu ${mesafe(u.m)}`);
+  if (dk) { const b = document.createElement('button'), yz = () => { const v = rotada(dk); b.textContent = v ? 'Rotanızda ✓' : 'Rotaya ekle'; b.setAttribute('aria-pressed', v); }; b.type = 'button'; yz(); b.onclick = () => { b.blur(); const v = rotada(dk), n = rotayaEkle(dk, v); yz(); if (n < 0) return rotaOlmadi(); rotaBag(); altyazi(v ? 'Rotadan çıkarıldı' : 'Rotanıza eklendi', v ? m.ad : `${m.ad}. Rotanızda ${n} durak var`, 3); }; B.append(b); }
   const [la, lo] = LLt(m.x, m.z), a = document.createElement('a'); a.textContent = 'Yol tarifi'; a.href = `https://www.google.com/maps/dir/?api=1&destination=${(y?.la ?? la).toFixed(5)},${(y?.lo ?? lo).toFixed(5)}`; a.target = '_blank'; a.rel = 'noopener'; B.append(a);
 }
 function rotaBag() { const n = taslakOku()?.k.length || 0, e = $('rotaB'); e.hidden = !n; e.textContent = `Rotamı aç (${n})`; }

@@ -4,12 +4,12 @@
 // ad, gözünden, kısa söz, hikâye (yalnız kaynağı görülmüş bilgi), ipucu
 const ARAC = {
   marti: {
-    marti: { ad: 'Martı', goz: 'Martının gözünden', ile: 'Martıyla git', kisa: 'Çevik kuş', hik: 'İstanbul’un her günkü kuşu. Dar yere girer, havada asılı kalır, birden dalar.', bas: 'Rüzgâr arkanızda', ip: ['Fareyi uçmak istediğiniz yöne götürün. W hızlandırır, S havada tutar.', 'Ekranın solunda parmağınızı kaydırın: martı o yana döner.'] },
-    leylek: { ad: 'Leylek', goz: 'Leyleğin gözünden', ile: 'Leylekle git', kisa: 'Süzülen kuş', hik: 'Kanadı iki metreyi bulur, az çırpar, sıcak havayla yükselir. 2006 ilkbaharında Boğaz’da tek noktadan 51.958 leylek sayıldı.', bas: 'Göç yolundasınız', ip: ['Gündüz karanın üstünde sıcak hava sizi kaldırır. Kanat çırpmadan süzülün.', 'Gündüz karanın üstünde sıcak hava sizi kaldırır. Parmağınızı kaydırıp süzülün.'] },
-    yelkovan: { ad: 'Yelkovan', goz: 'Yelkovanın gözünden', ile: 'Yelkovanla git', kisa: 'Suyu sıyıran kuş', hik: 'Boğaz’da suya değecek gibi, sürüyle uçar. Şubat 2011’de Rumeli Hisarı önünden dört saatte 54 bin yelkovan geçti.', bas: 'Suyun hemen üstünde', ip: ['Denize alçalın: yelkovan suyu sıyırarak kendiliğinden düz gider.', 'Denize alçalın, parmağınızı bırakın: yelkovan suyu sıyırarak düz gider.'] },
+    marti: { ad: 'Martı', goz: 'Martının gözünden', ile: 'Martıyla git', kisa: 'Çevik kuş', hik: 'İstanbul’un her günkü kuşu. Dar yere girer, havada asılı kalır, birden dalar.', bas: 'Rüzgâr arkanızda', ip: ['Fareyi uçmak istediğiniz yöne götürün. W hızlandırır, S havada tutar. Boşluk yükseltir, Shift daldırır.', 'Ekranın solunda parmağınızı kaydırın: martı o yana döner.'] },
+    leylek: { ad: 'Leylek', goz: 'Leyleğin gözünden', ile: 'Leylekle git', kisa: 'Süzülen kuş', hik: 'Kanat açıklığı iki metreyi bulur, sıcak havayla yükselir. 2006 ilkbaharında Boğaz’da tek noktadan 51.958 leylek sayıldı.', bas: 'Göç yolundasınız', ip: ['Gündüz karanın üstünde sıcak hava sizi kaldırır. Kanat çırpmadan süzülün.', 'Gündüz karanın üstünde sıcak hava sizi kaldırır. Parmağınızı kaydırıp süzülün.'] },
+    yelkovan: { ad: 'Yelkovan', goz: 'Yelkovanın gözünden', ile: 'Yelkovanla git', kisa: 'Suyu sıyıran kuş', hik: 'Boğaz’da suya değecek gibi, sürüyle uçar. Şubat 2011’de Rumeli Hisarı önünden dört saatte 54 bin yelkovan geçti.', bas: 'Yolunuz deniz', ip: ['Denize alçalın: yelkovan suyu sıyırarak kendiliğinden düz gider.', 'Denize alçalın, parmağınızı bırakın: yelkovan suyu sıyırarak düz gider.'] },
   },
   gemi: {
-    tekne: { ad: 'Tekne', goz: 'Üst güverteden', ile: 'Tekneyle git', kisa: 'Hızlı ve çevik', hik: 'Boğaz’ın ve Haliç’in her köprüsünün altından geçer. En hızlı ve en çabuk dönen gemi budur.', bas: 'Dümen sizde, kaptan', ip: ['W ve S makine kolunu, A ve D dümeni oynatır.', 'Soldan dümeni çevirin, sağdaki koldan hızı seçin.'] },
+    tekne: { ad: 'Tekne', goz: 'Üst güverteden', ile: 'Tekneyle git', kisa: 'Hızlı ve çevik', hik: 'Boğaz’ın ve Haliç’in her köprüsünün altından geçer. Buradaki üç geminin en hızlısı ve en çabuk döneni.', bas: 'Dümen sizde, kaptan', ip: ['W ve S makine kolunu, A ve D dümeni oynatır.', 'Soldan dümeni çevirin, sağdaki koldan hızı seçin.'] },
     vapur: { ad: 'Şehir vapuru', kis: 'Vapur', goz: 'Kaptan köşkünden', ile: 'Vapurla git', kisa: 'Ağır ve geniş', hik: 'Örneği Paşabahçe vapuru: 1952’de Taranto’da yapıldı, boyu 73,7 metre. İki yıllık onarımdan sonra 2022’de sefere döndü.', bas: 'Kaptan köşkündesiniz', ip: ['Ağır gemi: dümeni erken kırın, yavaşlamaya erken başlayın. E düdük çalar.', 'Ağır gemi: dümeni erken kırın, yavaşlamaya erken başlayın.'] },
     kayik: { ad: 'Saltanat kayığı', kis: 'Kayık', goz: 'Köşkten', ile: 'Kayıkla git', kisa: '26 kürekli', hik: 'Örneği Sultan Abdülmecid’in 13 çifte köşklü kayığı: boyu 32 metre, eni 2,40. Aslı Beşiktaş’taki Deniz Müzesi’nde.', bas: 'Kürekler suda', ip: ['W ve S kürek temposunu, A ve D yönü değiştirir. E küreklerle selam verir.', 'Soldan yön verin, sağdan kürek temposunu seçin.'] },
   },
@@ -17,7 +17,7 @@ const ARAC = {
 const KUREK_AD = ['Geri', 'Dur', 'Ağır', 'Orta', 'Hızlı', 'En hızlı'];
 O.arac = { marti: 'marti', gemi: 'tekne' };
 const aracAl = mod => ARAC[mod]?.[O.arac[mod]], kisAd = a => a.kis || a.ad;
-{ const q = QS.get('tur'); for (const [m, k] of [['marti', 'kus'], ['gemi', 'tekne']]) { const v = kayit.al(k); if (ARAC[m][v]) O.arac[m] = v; if (ARAC[m][q]) { O.arac[m] = q; O.turMod = m; } } }
+{ const q = QS.get('tur'); for (const [m, k] of [['marti', 'kus'], ['gemi', 'tekne']]) { const v = kayit.al(k); if (Object.hasOwn(ARAC[m], v)) O.arac[m] = v; if (Object.hasOwn(ARAC[m], q)) { O.arac[m] = q; O.turMod = m; } } }
 // Gemiyle gidilemeyen yer: kıyıdan uzaksa ya da vapur Haliç'in alçak köprülerini geçecekse. Nedenini yazı olarak döner
 function gemiGitmez(m) { return kiyi(m.x, m.z) > 330 ? 'Kıyıdan uzak, oraya kuşla gidilir' : O.arac.gemi === 'vapur' && halicte(m.x, m.z) ? 'Şehir vapuru Haliç köprülerinin altına sığmaz' : ''; }
 const halicte = (x, z) => x < -1640 && z < 400;

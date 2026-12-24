@@ -39,7 +39,7 @@ function hisKur() {
   for (const [b, k] of [['zYak', 'Yakin'], ['zUzak', 'Uzak']]) { const e = $(b), ac = () => { TUS[k] = true; yaklas(k === 'Yakin' ? .86 : 1.16); }, kapa = () => { TUS[k] = false; }; e.addEventListener('pointerdown', q => { q.preventDefault(); ac(); }); for (const o of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(o, kapa); e.onclick = q => { if (!q.detail) yaklas(k === 'Yakin' ? .7 : 1.4); e.blur(); }; }
   $('gSecB').onclick = () => secenekAc($('gSec').hidden);
   // silinmiş göstergeleri geri getiren dokunuş, altında kalan düğmeye basmış sayılmaz
-  let yut = 0; addEventListener('pointerdown', e => { yut = O.sakin && e.pointerType !== 'mouse' && !e.target.closest?.('button') ? Infinity : 0; }, { capture: true, passive: true }); for (const o of ['pointerup', 'pointercancel']) addEventListener(o, () => { if (yut) yut = performance.now() + 400; }, { capture: true, passive: true });
+  let yut = 0; addEventListener('pointerdown', e => { yut = O.sakin && e.pointerType !== 'mouse' && !e.target.closest?.('button,a,#bilgi,#kartY,#gz') ? Infinity : 0; }, { capture: true, passive: true }); for (const o of ['pointerup', 'pointercancel']) addEventListener(o, () => { if (yut) yut = performance.now() + 400; }, { capture: true, passive: true });
   addEventListener('click', e => { if (yut > performance.now() && e.detail) { e.stopPropagation(); e.preventDefault(); } yut = 0; }, true);
   for (const t of ['keydown', 'pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin']) addEventListener(t, uyan, { passive: true, capture: true });
   addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) uyan(); }, { passive: true });
