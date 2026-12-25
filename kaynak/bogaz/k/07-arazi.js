@@ -6,9 +6,9 @@ function katman(m, ...l) { m.layers.disableAll(); for (const k of l) m.layers.en
 let PUL;
 function araziKur() {
   const grup = new THREE.Group();
-  const mat = malzeme({ uniforms: { tYol: YOL.uTex, tAlan: { value: YOL.alan }, uYolR: { value: YOL.R } },
+  const mat = malzeme({ uniforms: { tYol: YOL.uTex, tAlan: { value: YOL.alan }, uYolR: { value: YOL.R }, ...CIB.u },
     vertexShader: `in vec3 aGeo;out vec3 vP,vN,vG;void main(){vP=position;vN=normal;vG=aGeo;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vG;uniform sampler2D tYol,tAlan;uniform vec4 uYolR;
+    fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vG;uniform sampler2D tYol,tAlan;uniform vec4 uYolR;CIB_UNI
     void main(){GOLGE_CIK vec3 N=normalize(vN),V=uCam-vP;float dist=length(V);V/=dist;vec2 x=vP.xz;float sd=vG.x,park=vG.y,yogun=vG.z;
      float a=texture(tNoise,x/137.).r,b=texture(tNoise,x/23.).b,c=texture(tNoise,x/760.).r;
      vec2 yu=(x-uYolR.xy)*uYolR.zw;bool ice=yu.x>0.&&yu.y>0.&&yu.x<1.&&yu.y<1.;vec4 yo=ice?texture(tYol,yu):vec4(0.);vec3 an=ice?texture(tAlan,yu).rgb:vec3(0.);
@@ -36,13 +36,14 @@ function araziKur() {
        float bo=smoothstep(-.42-s1,-.42+s1,dY);al=mix(al,vec3(.40,.385,.36)*(.8+.3*b),bo*yk*smoothstep(500.,150.,dist));
        float ro=smoothstep(-s1*.8,s1*.8,dY);float an_=smoothstep(-.6,.6,dA);vec3 as=mix(vec3(.088,.087,.087),vec3(.060,.062,.066),an_)*(.72+.52*b);as*=mix(1.,.82+.34*d_,yak);as=mix(as,vec3(.125,.118,.108)*(.75+.5*e_),(1.-an_)*smoothstep(.56,.62,c)*.7);as=mix(as,as*.72,smoothstep(.9,.1,dY)*.6);
        float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*an_;as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro); }
+     CIB_ZEMIN
      // duvar dibi koyulaşır: binalar zemine oturur
      float dip=mix(1.,mix(.58,1.,smoothstep(0.,3.4,dD)),yk*smoothstep(1800.,500.,dist));vec2 yol=vec2(smoothstep(-.4,.4,dY),smoothstep(-.4,.4,dA));vec3 stE=vec3(0.);STIL_ZEMIN
      float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,.93,vec3(.03),mix(1.,.66,yk)*dip,sh)+stE;
      // sokak lambaları
      vec2 gu=sehirGucu(x);vec2 sg=x/34.;vec2 sid=floor(sg);vec2 sf=fract(sg)-.5-(h22(sid)-.5)*.6;float sl=exp(-dot(sf,sf)*70.)*2.6+.07;vec3 lr=mix(vec3(1.,.50,.17),vec3(1.,.74,.42),step(.6,h12(sid)));
      r+=al*lr*sl*yk*(gu.x*uGece*.85)+lr*gu.y*yk*.35*uGece*(.2+sl*.3);{float n=texture(tNoise,x/61.).r;n*=n;vec3 uz=vec3(1.,.60,.24)*(yol.g*(.10+.34*n)+yol.r*.030),yk3=al*vec3(1.,.70,.40)*(yol.g*(.36+1.25*n)+yol.r*.32+smoothstep(-6.,0.,dY)*.24);r+=mix(uz,yk3,smoothstep(1300.,280.,dist))*uGece*gu.x;} // uzaktan ışıklı yol ağı, yakından lambanın aydınlattığı asfalt
-     if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(r,1.);}`.replace('STIL_ZEMIN', GL.stilZemin)
+     if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(r,1.);}`.replace('CIB_UNI', GL.cibUni).replace('CIB_ZEMIN', GL.cibZemin).replace('STIL_ZEMIN', GL.stilZemin)
   });
   const C = 50, kur = (ci, cj, ad) => {
     const n = C / ad + 1, tot = n * n + n * 4, p = new Float32Array(tot * 3), no = new Float32Array(tot * 3), ge = new Float32Array(tot * 3), ix = []; let mx = -1e9, mn = 1e9, k = 0;

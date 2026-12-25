@@ -58,7 +58,7 @@ function yapilarKur() {
   // TARİHİ YARIMADA: camiler, saray ve surlar 09b-anit.js'te; burada yalnızca oyunun kullandığı noktalar
   for (const [ad, la, lo] of [['sultanahmet', 41.00538, 28.97665], ['ayasofya', 41.00851, 28.97996], ['suleymaniye', 41.01624, 28.96382], ['yenicami', 41.01695, 28.97208], ['fatih', 41.01975, 28.94976], ['yavuz', 41.02661, 28.9513], ['topkapi', 41.0122, 28.9837], ['rustem', 41.01767, 28.96872], ['beyazit', 41.01028, 28.9653], ['nuruosmaniye', 41.01034, 28.97039], ['sehzade', 41.01388, 28.95709], ['kapalicarsi', 41.0107, 28.9681], ['misir', 41.01648, 28.9714], ['ayairini', 41.00988, 28.9811], ['bozdogan', 41.016, 28.9558]]) kon(ad, la, lo, 0);
   // BOĞAZ'IN BAŞYAPITLARI
-  basYerlestir(kon); semtYerlestir(kon); basKur(); // 09i-saray.js, 09j-semt.js
+  basYerlestir(kon); semtYerlestir(kon); cibYerlestir(); basKur(); // 09i-saray.js, 09j-semt.js
   // RUMELİ HİSARI (09e-hisar.js)
   { hisarHazirla(); ayaHazirla(); hisarKur(); }
   // ÇAMLICA: cami + televizyon kulesi
