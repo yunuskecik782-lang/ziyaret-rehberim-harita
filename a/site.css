@@ -77,8 +77,11 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 .acilir:hover > button .ic, .acilir.acik > button .ic { transform: rotate(180deg); }
 /* Güzergâhlar listesi: üst şeridin altında, ekranın ortasında açılan geniş pano. Her rota gerçek durak konumlarından çizilmiş küçük bir haritayla. */
 .acilir-kutu { position: fixed; z-index: 61; top: calc(var(--ust-h) - 2px); left: 50%; width: min(700px, calc(100vw - 32px)); padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--cizgi); box-shadow: 0 2px 4px rgba(16,36,66,.06), 0 30px 60px -24px rgba(16,36,66,.42); display: grid; gap: 10px; opacity: 0; visibility: hidden; transform: translate(-50%, -6px); transition: opacity .2s, transform .3s var(--yay), visibility 0s .3s; }
-.acilir-kutu::before { content: ""; position: absolute; left: 0; right: 0; top: -26px; height: 26px; }
+/* Düğmeden kutuya inen köprü yalnızca düğmenin altındadır: kutu boyunca uzanırsa yandaki başlıkların alt yarısını örter, liste kapanmaz ve tıklama geçmez. */
+.acilir::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc((var(--ust-h) - 100%) / 2); min-height: 18px; visibility: hidden; } .acilir:hover::after { visibility: visible; }
 .acilir:hover .acilir-kutu, .acilir.acik .acilir-kutu { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+/* Fare başlığın üstünden yalnızca geçiyorsa liste açılmaz */
+.acilir:hover:not(.acik) .acilir-kutu { transition-delay: .12s; }
 .guz-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 2px 8px; }
 .guz-bas b { display: block; font: 800 1.02rem/1.2 var(--fd); color: var(--ink); }
 .guz-bas small { display: block; margin-top: 3px; font: 600 .78rem/1.2 var(--ft); color: var(--soluk); }
@@ -1368,11 +1371,32 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 }
 
 /* ——— Yapay zekâ asistanı (site/asistan.js) ——— */
-.as-ac { position: fixed; z-index: 57; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 24px; background: var(--koyu); color: #fff; font: 700 .92rem/1 var(--fd); cursor: pointer; box-shadow: 0 10px 24px -10px rgba(16,36,66,.6); }
-.as-ac:hover { background: var(--koyu2); }
-.as-ac .ic { width: 20px; height: 20px; }
+.as-ac { position: fixed; z-index: 57; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border: 0; border-radius: 20px; background: var(--koyu); color: #fff; font: 700 .84rem/1 var(--fd); cursor: pointer; box-shadow: 0 8px 20px -10px rgba(16,36,66,.6); transition: transform .25s var(--yay); animation: asGel .5s .6s var(--yay) backwards; }
+.as-ac[hidden] { display: none; }
+.as-ac:hover { background: var(--koyu2); transform: translateY(-2px); }
+.as-ac:active { transform: scale(.96); }
+.as-ac .ic { width: 18px; height: 18px; }
+/* Hareketler yalnızca transform ve opacity kullanır ve birkaç turdan sonra durur (Hız kuralı). Üstüne gelince yıldız yeniden döner. */
+.as-ac .ic { animation: asYildiz 4.5s 1.4s 4 var(--yay); }
+.as-ac:hover .ic { animation: asYildiz2 .8s var(--yay); }
+.as-ac::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--koyu); opacity: 0; pointer-events: none; animation: asHalka 4.5s 1.4s 4 ease-out; }
+@keyframes asGel { from { opacity: 0; transform: translateY(16px) scale(.9); } }
+@keyframes asYildiz { 0%, 24%, 100% { transform: none; } 8% { transform: rotate(90deg) scale(1.28); } 16% { transform: rotate(180deg) scale(1); } 23.9% { transform: rotate(360deg); } }
+@keyframes asYildiz2 { from { transform: none; } 50% { transform: rotate(180deg) scale(1.28); } to { transform: rotate(360deg); } }
+@keyframes asHalka { 0% { opacity: .4; transform: none; } 28%, 100% { opacity: 0; transform: scale(1.22, 1.55); } }
+.as-selam { position: fixed; z-index: 57; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(68px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; max-width: 250px; background: #fff; border: 1px solid var(--cizgi2); border-radius: 12px 12px 4px 12px; box-shadow: 0 14px 30px -16px rgba(16,36,66,.5); animation: asGel .4s var(--yay); }
+.as-selam button { border: 0; background: none; color: var(--ink); cursor: pointer; min-height: 44px; }
+.as-selam button:first-child { padding: 9px 0 9px 13px; font: 600 .84rem/1.35 var(--ft); text-align: left; }
+.as-selam button:last-child { flex: none; width: 40px; display: grid; place-items: center; color: var(--soluk); }
+.as-selam .ic { width: 16px; height: 16px; }
+.as-acik .as-selam, .menu-acik .as-selam { display: none; }
+.as { animation: asAc .28s var(--yay); transform-origin: 100% 100%; }
+@keyframes asAc { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.as-m:last-child { animation: asMesaj .28s var(--yay); }
+@keyframes asMesaj { from { opacity: 0; transform: translateY(6px); } }
+.as-oneri { display: block; width: 100%; height: 52px; margin-top: 8px; border: 0; }
 .as-acik .as-ac { visibility: hidden; }
-.as { position: fixed; z-index: 120; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 20px; width: 392px; height: min(620px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--kagit); border: 1px solid var(--cizgi2); border-radius: 16px; box-shadow: 0 30px 60px -28px rgba(10,24,46,.55), 0 2px 8px rgba(10,24,46,.12); overflow: hidden; }
+.as { position: fixed; z-index: 610; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 20px; width: 392px; height: min(620px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--kagit); border: 1px solid var(--cizgi2); border-radius: 16px; box-shadow: 0 30px 60px -28px rgba(10,24,46,.55), 0 2px 8px rgba(10,24,46,.12); overflow: hidden; }
 .as[hidden] { display: none; }
 .as-bas { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-bottom: 1px solid var(--cizgi); }
 .as-sim { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--yan-h); color: var(--koyu); }
@@ -1402,6 +1426,7 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .as-bekle i { width: 7px; height: 7px; border-radius: 50%; background: var(--soluk); animation: asBekle 1.1s infinite; }
 .as-bekle i:nth-child(2) { animation-delay: .15s; } .as-bekle i:nth-child(3) { animation-delay: .3s; }
 @keyframes asBekle { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+.as-ariyor { font-size: .86rem; color: var(--soluk); margin-right: 6px; }
 .as-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 6px; border-top: 1px solid var(--cizgi); }
 .as-form textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 120px; padding: 11px 12px; border: 1px solid var(--cizgi2); border-radius: 10px; background: #fff; color: var(--ink); font: 400 16px/1.3 var(--ft); resize: none; }
 .as-form button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--koyu); color: #fff; cursor: pointer; }
@@ -1410,14 +1435,15 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .as-ince { margin: 0; padding: 0 14px 11px; font-size: .74rem; line-height: 1.4; color: var(--soluk); }
 .as-ince a { color: inherit; }
 @media (max-width: 899px) {
-  .as-ac { right: 14px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
-  .as-ac .ic { width: 24px; height: 24px; }
+  .as-ac { right: 14px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; padding: 0; justify-content: center; border-radius: 50%; }
+  .as-ac .ic { width: 21px; height: 21px; }
+  .as-selam { right: 14px; bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
   .as-ac span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .menu-acik .as-ac { visibility: hidden; }
   .as { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
 }
-@media (prefers-reduced-motion: reduce) { .as-bekle i { animation: none; opacity: .6; } }
-@media print { .as, .as-ac { display: none; } }
+@media (prefers-reduced-motion: reduce) { .as-bekle i { animation: none; opacity: .6; } .as, .as-ac, .as-ac .ic, .as-ac:hover .ic, .as-ac::before, .as-selam, .as-m:last-child { animation: none; } }
+@media print { .as, .as-ac, .as-selam { display: none; } }
 
 /* ——— Zemin deseni (site/build.js üretir): Selçuklu yıldızı ve şemse karoları ——— */
 .z-desen, .do-yildiz { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cstyle%3E*{fill:none;stroke:rgba(96,116,146,.42);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.y{fill:rgba(96,116,146,.055)}.i{stroke-width:.8}%3C/style%3E%3Cpath class='y' d='M200.0 100.0L170.7 129.3L170.7 170.7L129.3 170.7L100.0 200.0L70.7 170.7L29.3 170.7L29.3 129.3L0.0 100.0L29.3 70.7L29.3 29.3L70.7 29.3L100.0 0.0L129.3 29.3L170.7 29.3L170.7 70.7Z'/%3E%3Cpath class='i' d='M188.0 100.0L162.2 125.8L162.2 162.2L125.8 162.2L100.0 188.0L74.2 162.2L37.8 162.2L37.8 125.8L12.0 100.0L37.8 74.2L37.8 37.8L74.2 37.8L100.0 12.0L125.8 37.8L162.2 37.8L162.2 74.2Z'/%3E%3Cpath d='M150.0 100.0L135.4 114.6L135.4 135.4L114.6 135.4L100.0 150.0L85.4 135.4L64.6 135.4L64.6 114.6L50.0 100.0L64.6 85.4L64.6 64.6L85.4 64.6L100.0 50.0L114.6 64.6L135.4 64.6L135.4 85.4Z'/%3E%3Cpath class='y' d='M100.0 100.0Q117.2 92.9 130.0 100.0Q117.2 107.1 100.0 100.0M100.0 100.0Q117.2 107.1 121.2 121.2Q107.1 117.2 100.0 100.0M100.0 100.0Q107.1 117.2 100.0 130.0Q92.9 117.2 100.0 100.0M100.0 100.0Q92.9 117.2 78.8 121.2Q82.8 107.1 100.0 100.0M100.0 100.0Q82.8 107.1 70.0 100.0Q82.8 92.9 100.0 100.0M100.0 100.0Q82.8 92.9 78.8 78.8Q92.9 82.8 100.0 100.0M100.0 100.0Q92.9 82.8 100.0 70.0Q107.1 82.8 100.0 100.0M100.0 100.0Q107.1 82.8 121.2 78.8Q117.2 92.9 100.0 100.0'/%3E%3Cpath class='i' d='M15.7 6.5L9.2 9.2L6.5 15.7L0.0 13.0L-6.5 15.7L-9.2 9.2L-15.7 6.5L-13.0 0.0L-15.7 -6.5L-9.2 -9.2L-6.5 -15.7L-0.0 -13.0L6.5 -15.7L9.2 -9.2L15.7 -6.5L13.0 -0.0ZM0.0 0.0Q3.9 -3.9 9.0 0.0Q3.9 3.9 0.0 0.0M0.0 0.0Q3.9 3.9 0.0 9.0Q-3.9 3.9 0.0 0.0M0.0 0.0Q-3.9 3.9 -9.0 0.0Q-3.9 -3.9 0.0 0.0M0.0 0.0Q-3.9 -3.9 -0.0 -9.0Q3.9 -3.9 0.0 0.0M215.7 6.5L209.2 9.2L206.5 15.7L200.0 13.0L193.5 15.7L190.8 9.2L184.3 6.5L187.0 0.0L184.3 -6.5L190.8 -9.2L193.5 -15.7L200.0 -13.0L206.5 -15.7L209.2 -9.2L215.7 -6.5L213.0 -0.0ZM200.0 0.0Q203.9 -3.9 209.0 0.0Q203.9 3.9 200.0 0.0M200.0 0.0Q203.9 3.9 200.0 9.0Q196.1 3.9 200.0 0.0M200.0 0.0Q196.1 3.9 191.0 0.0Q196.1 -3.9 200.0 0.0M200.0 0.0Q196.1 -3.9 200.0 -9.0Q203.9 -3.9 200.0 0.0M15.7 206.5L9.2 209.2L6.5 215.7L0.0 213.0L-6.5 215.7L-9.2 209.2L-15.7 206.5L-13.0 200.0L-15.7 193.5L-9.2 190.8L-6.5 184.3L-0.0 187.0L6.5 184.3L9.2 190.8L15.7 193.5L13.0 200.0ZM0.0 200.0Q3.9 196.1 9.0 200.0Q3.9 203.9 0.0 200.0M0.0 200.0Q3.9 203.9 0.0 209.0Q-3.9 203.9 0.0 200.0M0.0 200.0Q-3.9 203.9 -9.0 200.0Q-3.9 196.1 0.0 200.0M0.0 200.0Q-3.9 196.1 -0.0 191.0Q3.9 196.1 0.0 200.0M215.7 206.5L209.2 209.2L206.5 215.7L200.0 213.0L193.5 215.7L190.8 209.2L184.3 206.5L187.0 200.0L184.3 193.5L190.8 190.8L193.5 184.3L200.0 187.0L206.5 184.3L209.2 190.8L215.7 193.5L213.0 200.0ZM200.0 200.0Q203.9 196.1 209.0 200.0Q203.9 203.9 200.0 200.0M200.0 200.0Q203.9 203.9 200.0 209.0Q196.1 203.9 200.0 200.0M200.0 200.0Q196.1 203.9 191.0 200.0Q196.1 196.1 200.0 200.0M200.0 200.0Q196.1 196.1 200.0 191.0Q203.9 196.1 200.0 200.0'/%3E%3C/svg%3E"); }

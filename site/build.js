@@ -703,7 +703,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
     ...(AS_ACIK ? [["asistan", "Yapay zekâ asistanı", `<ul class="yalin-liste">
 <li>“Rehbere sor” penceresine yazdığın soru, o sohbetteki son mesajlar ve sitenin ilgili bilgileri Google’ın Gemini hizmetine gönderilir; cevap oradan gelir. Pencereyi açmazsan hiçbir şey gönderilmez.</li>
 ${AS.ucretsiz ? "<li>Google, yazılanları hizmetini geliştirmek için kullanabilir ve görevlileri okuyabilir. Adını, telefonunu, sağlık bilgini ya da başka kişisel bilgini yazma.</li>" : "<li>Adını, telefonunu, sağlık bilgini ya da başka kişisel bilgini yazma.</li>"}
-<li>Kötüye kullanımı önlemek için pencere açılınca Google reCAPTCHA çalışır; IP adresin ve tarayıcı bilgin Google’a görünür.</li>
+${AS.arama === "vikipedi" ? "<li>Tarih ve mimari sorularında yapay zekâ, sorundan çıkardığı arama sözcüklerini tarayıcın üzerinden Vikipedi’ye (tr.wikipedia.org) sorar; IP adresin Vikipedi’ye görünür.</li>\n" : ""}<li>Kötüye kullanımı önlemek için pencere açılınca Google reCAPTCHA çalışır; IP adresin ve tarayıcı bilgin Google’a görünür.</li>
 <li>Konumun ve hesap bilgin gönderilmez. Sohbet bize gelmez; yalnızca bu sekmede tutulur, sekme kapanınca ya da “Yeni sohbet” deyince silinir.</li>
 <li>Cevaplar yapay zekâ ile üretilir ve yanlış olabilir. Saat ve ücretleri ilgili kurumdan doğrula.</li>
 </ul>`]] : []),
@@ -873,13 +873,14 @@ if (AS_ACIK) {
   ekle("Havalimanından ulaşım", yol.ulasim, T.hava.metin);
   for (const a of IC.adab.gruplar) ekle("Ziyaret âdâbı: " + a.baslik, yol.adab, a.maddeler.map((x) => `${x[1]}: ${x[2]}`).join(" "));
   for (const b of YARDIM) for (const x of b[2]) ekle(x[0], yol.yardim + "#" + b[0], x[1]);
+  for (const x of IC.asistan) ekle(x[0], x[2], x[1]);
   ekle("Seyr-i İstanbul", yol.seyir, "Üç boyutlu Boğaz gezisi: tarayıcıda martı ya da kaptan olarak İstanbul Boğazı gezilir.");
   ekle("İletişim", yol.iletisim, "İstek, öneri, şikâyet ve hata bildirimi için form.");
   const ozetM = ROTALAR.map((r) => `Rota ${r.no} ${r.name} (${r.duraklar.length} durak, ${r.km}, ${r.sure}): ${r.duraklar.map((d) => [d.ad, d.yer, d.saat].filter(Boolean).join(" · ")).join("; ")}`).join("\n");
   io.yaz("a/asistan.json", JSON.stringify({ ozet: duz(ozetM.replace(/\n/g, " ¶ ")).replace(/ ¶ /g, "\n"), parca }));
   io.kopya("kaynak/vendor/firebase/firebase-ai.mjs", "a/firebase-ai.mjs");
-  dosyalar["asistan.js"] = `const ZR_AS = ${JSON.stringify({ ...AS, apiKey: oku("kaynak/hesap.js").match(/const FB_API = "([^"]*)"/)[1], sdk: KOK + "a/firebase-ai.mjs?v=13.5.1", gizlilik: yol.gizlilik, ic: { spark: ICON.spark, x: ICON.x, fwd: ICON.fwd },
-    ornek: ["Süleymaniye Camii saat kaçta açık?", "Pazartesi hangi türbeler kapalı?", "Yarım günde hangi rotayı gezebilirim?"] })};\n` + oku("site/asistan.js");
+  dosyalar["asistan.js"] = `const ZR_AS = ${JSON.stringify({ ...AS, apiKey: oku("kaynak/hesap.js").match(/const FB_API = "([^"]*)"/)[1], sdk: KOK + "a/firebase-ai.mjs?v=13.5.1", gizlilik: yol.gizlilik, ucret: yol.ucret, ic: { spark: ICON.spark, x: ICON.x, fwd: ICON.fwd },
+    ornek: ["Eyüp Sultan’a nasıl giderim?", "Pazartesi hangi türbeler kapalı?", "Yarım günde hangi rotayı gezebilirim?"] })};\n` + oku("site/asistan.js");
 }
 SURUM = ozet8(Object.values(dosyalar).join("\n"));
 for (const [ad, ic2] of Object.entries(dosyalar)) io.yaz("a/" + ad, ic2);

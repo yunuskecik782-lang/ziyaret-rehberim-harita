@@ -1,6 +1,11 @@
 /* Sitenin düzenlenebilir metinleri. Bir maddeyi değiştirmek, eklemek ya da çıkarmak için yalnızca bu dosya düzenlenir;
    sonra "node site/build.js" çalıştırılır. Rota açıklamaları site/rota-metin.json dosyasında, durak bilgileri kaynak/data.js dosyasındadır. */
 module.exports = {
+  /* ——— Yalnızca yapay zekâ asistanının bildiği ek bilgiler: [soru başlığı, cevap bilgisi, ilgili sayfa] ———
+     Asistanın yanlış cevapladığı bir soru olursa doğrusu, kaynağına bakılarak buraya eklenir. */
+  asistan: [
+    ["İstanbul'un en eski camisi", "Kısa cevap: fetihten sonra cami olarak yapılan en eski büyük cami Eyüp Sultan Camii'dir (1458); bugünkü yapısı III. Selim döneminde yenilenmiştir. İlk yapıldığı hâliyle ayakta kalan en eski padişah camisi Beyazıt Camii'dir (1501-1506); Fatih Camii 1766 depreminden sonra yeniden yapılmıştır. Camiye çevrilen en eski yapı Ayasofya'dır (537'de kilise olarak tamamlandı, 1453'te cami oldu). Galata'daki Arap Camii'nin 717'de yapıldığı rivayettir; yapı 1325 tarihli bir kiliseden 1475-1478 yıllarında camiye çevrilmiştir.", "/guzergahlar/tarihi-camiler/"],
+  ],
   /* ——— Ziyaret Âdâbı ——— */
   adab: {
     ozet: "Manevî mekânlarda huzuru ve saygıyı koruyan incelikler. Yola çıkmadan bir kez okumak yeterli.",

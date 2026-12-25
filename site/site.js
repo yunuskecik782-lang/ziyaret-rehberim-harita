@@ -1156,6 +1156,17 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     asD.hidden = !!ZR_YER.asUcretsiz && ucretsizDisi;
     const ac = () => globalThis.ZR_ASISTAN ? ZR_ASISTAN.ac() : new Promise((ol, olmaz) => { const s = document.createElement("script"); s.src = ZR_YER.kok + "a/asistan.js" + new URL($('script[src*="/a/site.js"]').src).search; s.onload = ol; s.onerror = () => { s.remove(); olmaz(); }; document.head.append(s); }).then(() => ZR_ASISTAN.ac(), () => bildir("Asistan şu an açılamadı. İnternetini denetleyip yeniden dene."));
     asD.addEventListener("click", ac);
+    // Oturumda bir kez, sayfa yerleştikten sonra kısa bir davet çıkar; kendiliğinden kaybolur, odağı almaz.
+    let selamVar = asD.hidden; try { selamVar = selamVar || !!sessionStorage.getItem("zr.asistan.selam"); } catch (e) { selamVar = true; }
+    if (!selamVar) setTimeout(() => {
+      if (document.hidden || document.documentElement.classList.contains("as-acik")) return;
+      try { sessionStorage.setItem("zr.asistan.selam", "1"); } catch (e) {}
+      const k = document.createElement("div"); k.className = "as-selam";
+      k.innerHTML = `<button type="button">Aklına takılanı bana sor, hemen cevaplayayım</button><button type="button" aria-label="Kapat">${ic("x")}</button>`;
+      const sil = () => k.remove(), t = setTimeout(sil, 9000);
+      k.firstChild.addEventListener("click", () => { clearTimeout(t); sil(); ac(); }); k.lastChild.addEventListener("click", sil); asD.addEventListener("click", sil, { once: true });
+      document.body.append(k);
+    }, 5000);
   }
 
   /* ——— İletişim formu ———
