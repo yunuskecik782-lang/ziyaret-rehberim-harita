@@ -41,7 +41,7 @@ function araziKur() {
      float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,.93,vec3(.03),mix(1.,.66,yk)*dip,sh)+stE;
      // sokak lambaları
      vec2 gu=sehirGucu(x);vec2 sg=x/34.;vec2 sid=floor(sg);vec2 sf=fract(sg)-.5-(h22(sid)-.5)*.6;float sl=exp(-dot(sf,sf)*70.)*2.6+.07;vec3 lr=mix(vec3(1.,.50,.17),vec3(1.,.74,.42),step(.6,h12(sid)));
-     r+=al*lr*sl*yk*(gu.x*uGece*.85)+lr*gu.y*yk*.35*uGece*(.2+sl*.3);r+=vec3(1.,.60,.24)*uGece*gu.x*(yol.g*(.10+.34*pow(texture(tNoise,x/61.).r,2.))+yol.r*.030);
+     r+=al*lr*sl*yk*(gu.x*uGece*.85)+lr*gu.y*yk*.35*uGece*(.2+sl*.3);{float n=texture(tNoise,x/61.).r;n*=n;vec3 uz=vec3(1.,.60,.24)*(yol.g*(.10+.34*n)+yol.r*.030),yk3=al*vec3(1.,.70,.40)*(yol.g*(.36+1.25*n)+yol.r*.32+smoothstep(-6.,0.,dY)*.24);r+=mix(uz,yk3,smoothstep(1300.,280.,dist))*uGece*gu.x;} // uzaktan ışıklı yol ağı, yakından lambanın aydınlattığı asfalt
      if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(r,1.);}`.replace('STIL_ZEMIN', GL.stilZemin)
   });
   const C = 50, kur = (ci, cj, ad) => {
