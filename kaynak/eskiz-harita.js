@@ -1,4 +1,4 @@
-/* Kapaktaki ve kartlardaki eskiz haritalar: siyah beyaz, deniz kıyıya paralel ince çizgilerle dolu (eski deniz haritalarındaki gibi).
+/* Kapaktaki ve kartlardaki eskiz haritalar: kara siyah beyaz, deniz açık mavi ve kıyıya paralel ince mavi çizgilerle dolu (eski deniz haritalarındaki gibi).
    node kaynak/eskiz-harita.js [r1 r3 …]   (Playwright; Python'da numpy, scipy, Pillow; karolar OpenFreeMap'ten iner)
    Harita gerçektir, yalnızca çizimi değişir. Duraklar ve rota çizgisi görsele basılmaz: görselin ölçeği eskiz.json'a yazılır, site/build.js durakların
    yerini ondan hesaplayıp SVG olarak üstüne koyar (net kalır, canlanır, durak değişse de doğru kalır). Rotaya uzak bir durak eklenip görselin dışında
@@ -9,7 +9,7 @@ const { chromium } = require("playwright"), fs = require("fs"), os = require("os
 const D = require("./data.js"), K = __dirname, CIKTI = path.join(K, "..", "onizleme"), JSN = path.join(K, "eskiz.json"), oku = (f) => fs.readFileSync(path.join(K, f), "utf8");
 // en, boy (CSS pikseli), çözünürlük katı, kenar payı (üst, sağ, alt, sol), genişlikler
 const BOY = { "": [760, 720, 3, [116, 84, 88, 84], [760, 1140, 1520, 2280]], "-y": [560, 315, 4, [62, 46, 40, 46], [640, 960, 1600, 2240]] };
-const KAGIT = "#FBFAF6", MUREKKEP = "#2B3038";
+const KAGIT = "#FBFAF6", MUREKKEP = "#2B3038", SU_YAZI = "#1F5D8C", SU_HALE = "#D3E5F1";
 function bicim({ kagit, murekkep, kat, noktalar }) {
   const L = [], ad = ["coalesce", ["get", "name:tr"], ["get", "name"]], sinif = (...l) => ["match", ["get", "class"], l, true, false], cizgi = ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false];
   const g = (...a) => ["interpolate", ["exponential", 1.4], ["zoom"], ...a], ekle = (id, type, k, o) => L.push({ id, type, source: "ofm", "source-layer": k, ...o }), yuv = { "line-cap": "round", "line-join": "round" };
@@ -30,9 +30,9 @@ function bicim({ kagit, murekkep, kat, noktalar }) {
       for (const [id, l, w, z] of YOL) ekle(ust + id, "line", "transportation", { minzoom: z, filter: ["all", cizgi, sinif(...l), f], layout: yuv, paint: { "line-color": kagit, "line-width": w } });
     }
   } else {
-    const yazi = (id, k, f, font, boy, o = {}) => ekle(id, "symbol", k, { filter: f, layout: { "text-field": ad, "text-font": [font], "text-size": boy, "text-max-width": 7, "text-padding": 6, ...o }, paint: { "text-color": murekkep, "text-halo-color": kagit, "text-halo-width": 2 } });
+    const yazi = (id, k, f, font, boy, o = {}, renk = murekkep, hale = kagit) => ekle(id, "symbol", k, { filter: f, layout: { "text-field": ad, "text-font": [font], "text-size": boy, "text-max-width": 7, "text-padding": 6, ...o }, paint: { "text-color": renk, "text-halo-color": hale, "text-halo-width": 2 } });
     const BUYUK = { "text-transform": "uppercase", "text-letter-spacing": .16 };
-    yazi("su-c", "water_name", cizgi, "Noto Sans Italic", 14, { "symbol-placement": "line", "text-letter-spacing": .22 }); yazi("su-n", "water_name", ["!", cizgi], "Noto Sans Italic", 14, { "text-letter-spacing": .22 });
+    yazi("su-c", "water_name", cizgi, "Noto Sans Italic", 14, { "symbol-placement": "line", "text-letter-spacing": .22 }, SU_YAZI, SU_HALE); yazi("su-n", "water_name", ["!", cizgi], "Noto Sans Italic", 14, { "text-letter-spacing": .22 }, SU_YAZI, SU_HALE);
     yazi("mahalle", "place", sinif("neighbourhood", "quarter"), "Noto Sans Italic", 11.5); yazi("semt", "place", sinif("suburb", "village", "town"), "Noto Sans Regular", 12, BUYUK);
     // Görünmez noktalar: yer adları durak numaralarının altında kalmasın
     L.push({ id: "bos", type: "symbol", source: "durak", layout: { "text-field": "●", "text-font": ["Noto Sans Regular"], "text-size": 30, "text-allow-overlap": true }, paint: { "text-opacity": 0 } });
@@ -77,12 +77,16 @@ for ad,k,boy in isler:
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32); K=[yy+n()*k*1.1,xx+n()*k*1.1]; kay=lambda a: map_coordinates(a,K,order=1,mode="nearest")
     A=np.stack([kay(A[...,i]) for i in range(3)],-1); yolA=kay(yolA.astype(np.float32)); d=kay(d); kara=kay(kara); ye=kay(ye)
     ink=np.array([43,48,56],np.float32); koy=np.zeros((H,W),np.float32)
+    mavi=np.array([36,104,158],np.float32); sig=np.array([219,234,244],np.float32); derin=np.array([190,216,234],np.float32)
+    # deniz: kıyıda açık, açıkta bir ton koyu mavi; köprü ve yollar boyanmaz
+    t=(1-np.exp(-d/70))[...,None]; ort=(np.clip(d*k,0,1)*(1-yolA))[...,None]; A=A*(1-ort)+(sig*(1-t)+derin*t)*ort
     cz=lambda u,en: np.clip(en/2+.5/k-u,0,1/k)*k
     kiyi=2.6; ara=2.6; s=0
     while kiyi<150:
-        koy=np.maximum(koy,cz(np.abs(d-kiyi),.75)*max(.16,.62*np.exp(-kiyi/34))); ara=min(ara*1.13,9); kiyi+=ara; s+=1
-    tara=np.abs(((xx+yy)/k)%7-3.5); koy=np.maximum(koy,cz(tara,.6)*.26*ye*(kara>0))
+        koy=np.maximum(koy,cz(np.abs(d-kiyi),.85)*max(.30,.80*np.exp(-kiyi/40))); ara=min(ara*1.13,9); kiyi+=ara; s+=1
     koy*=1-yolA                       # köprü ve yollar çizgilerin üstünde
+    A=A*(1-koy[...,None])+mavi*koy[...,None]; koy[:]=0
+    tara=np.abs(((xx+yy)/k)%7-3.5); koy=np.maximum(koy,cz(tara,.6)*.26*ye*(kara>0))*(1-yolA)
     koy=np.maximum(koy,cz(np.abs(d-kara+(d>0)*.0),1.5)*.95*(1-yolA))
     A=A*(1-koy[...,None])+ink*koy[...,None]
     im=Image.fromarray(np.clip(A,0,255).astype(np.uint8)); ya=ac("yazi","RGBA"); im.paste(ya,(0,0),ya)

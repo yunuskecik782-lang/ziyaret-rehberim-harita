@@ -1247,7 +1247,7 @@ html:not(.js) .kapak-kon { display: none; }
 /* Eskiz harita: kâğıt rengi görselin zemini ile aynıdır, harita yazının durduğu yere doğru kâğıtta kaybolur. Tek renk mürekkep; rota renkleri burada kullanılmaz. */
 .eskiz-yol { position: absolute; inset: 0; width: 100%; height: 100%; } .eskiz-yol path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .eskiz-yol .em { stroke: #fff; stroke-width: 14; stroke-dasharray: 1 1; } .eskiz-yol .ey { stroke: #1D3557; stroke-width: 3; stroke-dasharray: .1 7; } .eskiz-yol.y .ey { stroke-width: 2.4; stroke-dasharray: .1 5.6; }
-.eskiz-yol circle { fill: #fff; stroke: #1D3557; stroke-width: 1.6; } .eskiz-yol text { text-anchor: middle; fill: #1D3557; font: 700 12px var(--fd); } .eskiz-yol.y text { font-size: 9.5px; }
+.eskiz-yol circle { fill: #1D3557; stroke: #fff; stroke-width: 2.4; } .eskiz-yol text { text-anchor: middle; fill: #fff; font: 800 13.5px var(--fd); } .eskiz-yol.y circle { stroke-width: 1.8; } .eskiz-yol.y text { font-size: 10.2px; }
 .rkart-g > i { right: 5px; top: 5px; bottom: auto; padding: 2px 5px; border-radius: 4px; background: rgba(251,250,246,.9); font-weight: 500; font-size: .6rem; } .rkart-g .eskiz-yol { transition: transform 1.2s var(--yay); } .rkart:hover .rkart-g .eskiz-yol { transform: scale(1.07); }
 
 /* Ana sayfa: rota slaytları. Solda yazı, sağda harita; telefonda harita üstte. */
