@@ -114,14 +114,14 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     return () => { L.forEach((x) => x.cancel()); kat.remove(); };
   }
 
-  /* ——— Tanıtım videoları ve oda ışıkları (ana sayfanın ilk slaytı, /seyr-i-istanbul/) ———
+  /* ——— Tanıtım videoları ve oda ışıkları (/seyr-i-istanbul/) ———
      Videolar sayfa tamamen açıldıktan sonra sırayla iner, ekrandan çıkınca durur. Veri tasarrufunda, yavaş bağlantıda ve hareketi azaltan cihazda hiç inmez; yerinde görüntü kalır. */
   const ag = navigator.connection || {}, tutumlu = ag.saveData || /2g|3g/.test(ag.effectiveType || ""), azH = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
   const masa = matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)").matches;
   const bosta = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 900)), acildi = (f) => (document.readyState === "complete" ? bosta(f) : addEventListener("load", () => bosta(f), { once: true }));
   function fragman(kutu, { sekme = [], kare } = {}) {
     const L = JSON.parse(kutu.dataset.fragman), V = $$("video", kutu); let su = -1, on = 0, gorunur = false, bitti = false, sayac = 0;
-    const kaynak = (v, i) => { const u = kutu.dataset.yol + L[i][0] + (innerWidth < 782 ? "-k" : "") + ".mp4?v=2"; if (v.dataset.u !== u) { v.dataset.u = u; v.src = u; v.style.objectPosition = (innerWidth < innerHeight ? L[i][3] : 50) + "% 50%"; } };
+    const kaynak = (v, i) => { const u = kutu.dataset.yol + L[i][0] + (innerWidth < 600 ? "-k" : "") + ".mp4?v=2"; if (v.dataset.u !== u) { v.dataset.u = u; v.src = u; v.style.objectPosition = (innerWidth < innerHeight ? L[i][3] : 50) + "% 50%"; } };
     const uygula = () => { const v = V[on]; if (su < 0) return; if (gorunur && !bitti && !document.hidden) v.play().catch(() => {}); else V.forEach((x) => x.pause()); };
     const oynat = (i) => {
       su = i; on ^= 1; const v = V[on]; kaynak(v, i); v.currentTime = 0; sekme.forEach((b, j) => { if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); b.firstElementChild.style.transform = ""; }); if (kare) kare(null, L[i]); uygula();
@@ -141,8 +141,24 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
   // Gezinin dosyaları önceden iner: düğmenin üstüne gelince. Adresleri (?v=) gezinin kendi sayfasından okunur.
   let indi = false;
   const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
-  const sahne = $(".seyir-sahne[data-seyir]");
-  if (sahne && !tutumlu && !azH) { const k = $(".seyir-fr", sahne); k.hidden = false; acildi(() => fragman($("[data-fragman]", sahne), { sekme: $$("button", k) })); }
+  /* Ana sayfadaki tanıtım filmi: tek dosya. Slayt açılınca baştan oynar, görünmeyince durur; bölüm düğmeleri o ana atlar. HEVC açan tarayıcılar (Safari) 2560, ötekiler 1920 piksellik sürümü, telefon dik kadrajı alır. */
+  const film = $("[data-film]");
+  if (film && !tutumlu && !azH) acildi(() => {
+    const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn); let acik = false, sayac = 0, son = -1;
+    const kaynak = () => { if (v.src) return; const hevc = innerWidth > 781 && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"') === "probably"; v.src = v.dataset.yol + (innerWidth < 600 ? "-k" : hevc ? "-2k" : "") + ".mp4?v=1"; };
+    v.addEventListener("playing", () => v.classList.add("oynuyor"));
+    v.addEventListener("error", () => { if (v.src.includes("-2k")) { v.src = v.dataset.yol + ".mp4?v=1"; if (acik) v.play().catch(() => {}); } });
+    const ciz = () => {
+      clearTimeout(sayac); if (!acik || document.hidden) return;
+      const t = v.currentTime, su = Math.max(0, S.filter((x) => t >= x).length - 1), bit = S[su + 1] || v.duration || S[su] + 5;
+      if (su !== son) { son = su; B.forEach((b, i) => { if (i === su) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); b.firstElementChild.style.transform = `scaleX(${i < su ? 1 : 0})`; }); }
+      B[su].firstElementChild.style.transform = `scaleX(${Math.min(1, (t - S[su]) / (bit - S[su])).toFixed(3)})`; sayac = setTimeout(ciz, 90);
+    };
+    const oynat = () => { kaynak(); v.play().catch(() => {}); ciz(); };
+    B.forEach((b, i) => b.addEventListener("click", () => { kaynak(); v.currentTime = S[i] + .05; oynat(); })); bol.hidden = false;
+    new IntersectionObserver((l) => { const g = l[l.length - 1].isIntersecting; if (g === acik) return; acik = g; if (g) { if (v.readyState) v.currentTime = 0; oynat(); } else v.pause(); }, { threshold: .4 }).observe(film);
+    document.addEventListener("visibilitychange", () => { if (!acik) return; if (document.hidden) v.pause(); else oynat(); });
+  });
 
   /* Oda: bilgisayarda gezi, ekranın içinde kendiliğinden açılır (iframe). Telefonda, veri tasarrufunda ve hareketi azaltan cihazda düğme bekler. */
   const salon = $("[data-salon]"); let odadaAc = null;

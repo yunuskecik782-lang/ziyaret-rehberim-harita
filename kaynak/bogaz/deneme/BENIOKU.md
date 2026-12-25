@@ -6,3 +6,9 @@
 - `akis.js [adres]`: gerçek akış; Seyr-i sayfası açılır, ziyaret başlar, gemiye geçilir, hatalar yazılır. `ana.js yol GENISLIKxYUKSEKLIK [tel] [yavaşlatma]`: bir sayfanın LCP, CLS, uzun iş ve video durumu.
 - `eski-sayfa.js [kaç kez]`: tarayıcıda kalan eski sayfanın yeni kodla karşılaşmasını taklit eder; gezi kendini yenileyip açılmalıdır.
 - `kumanda.js`: klavye, fare, makine kolu, harita ve gezi düğmelerini dener.
+
+## Ana sayfadaki tanıtım filmi
+
+1. `python3 film-yap.py /yol/film.html`: gezinin yalnızca çekime yarayan, yüksek ayrıntılı sürümünü kurar. `k/` değişmez; değişiklikler geçici kopyada yapılır. Modüllerdeki bir satır değişmişse betik hangisi olduğunu söyleyip durur.
+2. `TEK=/yol/film.html node tarayici.js 9201 3 2560x1440`, ardından `film.js` sayfaya yüklenir. `FILM.bak('kiz', 2)` tek kare önizler; `FILM.kare('kiz', i)` sırayla çizer, dosya adı `kiz-000.jpg` biçimindedir. Ekran kartsız makinede dört süreçle 876 kare bir saatten biraz uzun sürer.
+3. `python3 film-kurgu.py /karelerin/klasörü`: erimeler, renk ve `onizleme/seyir-film*` dosyaları. Yazdığı bölüm başlangıçları `site/build.js` içindeki `FILM` ile aynı olmalıdır; film yenilenince `site/site.js` içindeki `?v=` artırılır.
