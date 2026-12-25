@@ -41,7 +41,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
   Masaüstünde (900 pikselden geniş) sayfa pencereyi doldurur: logo en solda, "Giriş yap" en sağda; üst şeritte menü düğmesi yoktur.
   Sol kenarda hep görünen 60 piksellik ince bir şerit vardır: en üstte menü düğmesi, altında bölüm kısayolları. Menü düğmesi sol sütunu
-  açar: filtreler, güzergâhlar, o sayfanın bölümleri, pratik bilgi (`yanCubuk` işlevi, `site/build.js`). Sütunun başındaki koyu "Menü"
+  açar: filtreler ve pratik bilgi (`yanCubuk` işlevi, `site/build.js`). Sütunun başındaki koyu "Menü"
   çubuğu onu kapatır. Sütun 1480 pikselden geniş ekranda sabit durur; kapatılırsa tercih o tarayıcıda saklanır (`zr.yan`), daha dar
   ekranda sayfanın üstüne açılır. Telefonda sütun ve ince şerit yoktur, tam ekran menü vardır:
   kutusuz ve simgesiz bir yazı listesi; Güzergâhlar başta kapalıdır, dokununca altı rota açılır.
@@ -59,14 +59,14 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Üst şeridin sağındaki kişi düğmesi yuvarlaktır (`.kisi`, `.giris`): girişliyken adın baş harfi lacivert dairede görünür. Dokununca
   küçük bir menü açılır (`#kisi-menu`: Profil ya da Giriş, Ayarlar, Rotalarım, Çıkış; davranışı `site/site.js` içinde `hesapYaz` ve
   menü bloğu). Hesabım sayfası (`hesapSayfa`, `AYAR_KAT`, `AYAR`) ana sayfadaki gibi kutularla kategorilere ayrılır: Profil, Görünüm,
-  Harita ve yol tarifi, Okuma ve erişilebilirlik, Verilerin, Hesap ve güvenlik (yalnızca girişliyken). Harita ve okuma ayarları giriş
-  gerektirmez, bu cihazda saklanır ve harita uygulamasıyla aynı anahtarları kullanır (`zr.katman.2`, `zr.navkatman`, `zr.navyon`,
+  Harita ve yol tarifi, Okuma ve erişilebilirlik, Verilerin, Hesap ve güvenlik. Profil dışındakiler yalnızca girişliyken görünür. Harita ve okuma ayarları
+  bu cihazda saklanır ve harita uygulamasıyla aynı anahtarları kullanır (`zr.katman.2`, `zr.navkatman`, `zr.navyon`,
   `zr.ses`, `zr.yol.izin`); yazı boyutu `zr.yazi` ve kontrast `zr.kontrast` sayfa başındaki betikle `html` etiketine yazılır. Üst şerit
   bu ayardan etkilenmez. Verilerin bölümü rotaları JSON dosyası olarak indirir ve geri yükler (alanlar denetlenir, aynı rota iki kez
   eklenmez), yürüyüş yolu önbelleğini (`zr.yolc.*`) ve ayarları siler.
   Site içi arama: üst şeritteki "Ara" düğmesi (kısayol `/`) ve ana sayfa kapağındaki alan aynı pencereyi açar (`ARA_KUTU`, `site/build.js`;
   davranışı `site/site.js`). Dizin `a/ara.json` her üretimde yazılır: rotalar, duraklar (`#durak-<n>` bağlantısıyla) ve sayfaların
-  sol sütundaki "Bu sayfada" bölümleri. Arama tarayıcıda yapılır, Türkçe harfler ve şapkalar eşit sayılır.
+  sayfaların bölümleri (`bolumListe`). Arama tarayıcıda yapılır, Türkçe harfler ve şapkalar eşit sayılır.
   Alt bilgi lacivert ve sütunludur (Güzergâhlar, Pratik bilgi, Site); en altta kaynaklar ve "Son güncelleme" (üretim günü, İstanbul saati).
   Gizlilik (`/gizlilik/`) ve Erişilebilirlik (`/erisilebilirlik/`) sayfaları `metinSayfa` ile üretilir; metinler sitenin gerçekte yaptığını
   anlatır. Yeni bir veri işlemi eklenirse önce bu metinler güncellenir.
@@ -262,9 +262,12 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - `/seyr-i-istanbul/` (`seyirSayfa`, `site/build.js`): sayfada yalnızca uygulama vardır (yunus'un isteği; rota kartları ve anlatım bölümleri kaldırıldı). Siyah bir oda, iki ışık borusu ve bir ekran; gezi (`/bogaz/`) bilgisayarda ekranın içinde kendiliğinden açılır (`iframe`). Telefonda, veri tasarrufunda, 4 GB'tan az bellekte ve hareketi azaltan cihazda "Ziyarete başla" düğmesi bekler. Düğmenin adı da yunus'un isteğidir; "oyun" sözü ziyaretçiye gösterilmez.
 - **Oda ışıkları** (`site/site.js`, `zrSalon`): gezi her beşinci kareyi sayfaya verir; sayfa onu 64 × 40 piksele küçültüp ekranın arkasına ve masaya yansıtır. Piksel okunmaz, ekran kartı beklemez. Boruların rengi gezideki saate ve görünüme uyar.
 - Sayfaya `?yer=Ayasofya` eklenirse başlangıç ekranında o mekân seçili gelir (ad, gezideki listedekiyle aynı olmalı).
-- **Tanıtım videoları** (`FRAGMAN`, `onizleme/seyir-<ad>.mp4`, telefon için `-k`): altı ayrı çekim sırayla oynar, her açılışta başka birinden başlar. Sayfa açıldıktan sonra, görünürken ve teker teker iner; veri tasarrufunda, 2G/3G'de ve hareketi azaltan cihazda hiç inmez. Video değişirse `site/site.js` içindeki `?v=1` artırılır. Çekim betiği: `kaynak/bogaz/deneme/fragman.js`.
-- Ana sayfa kapağı iki slaytlıdır: önce Seyr-i İstanbul (siyah zemin, ışıklı yazı), sonra site tanıtımı ve arama (`#kapak-ser`). Geçiş 8 saniyede birdir; ilk slayt `data-tur="4"` ile dört geçiş boyunca kalır. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
-- Kapağın altındaki "Duyurular" şeridi `DUYURU` listesinden gelir; yeni duyuru en üste eklenir, ilk üçü görünür.
+- **Tanıtım videoları** (`FRAGMAN`, `onizleme/seyir-<ad>.mp4`, telefon için `-k`): altı ayrı çekim sırayla oynar, her açılışta başka birinden başlar. Sayfa açıldıktan sonra, görünürken ve teker teker iner; veri tasarrufunda, 2G/3G'de ve hareketi azaltan cihazda hiç inmez. Video değişirse `site/site.js` içindeki `.mp4?v=` sayısı artırılır. Çekim betiği: `kaynak/bogaz/deneme/fragman.js`.
+- Ana sayfa kapağı sekiz slaytlıdır (`#kapak-ser`): önce site tanıtımı ve arama, sonra altı rota (`kapakRota`: harita, tanıtım, ilk dört durak, başlangıç noktası), en sonda Seyr-i İstanbul (yunus'un isteği, 25 Aralık 2026). Geçiş 8 saniyede birdir; son slayt `data-tur="4"` ile dört geçiş boyunca kalır. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz.
+- Kapağın altındaki "Duyurular" şeridi `DUYURU` listesinden gelir, ilk üçü görünür. Rotalar başta, Seyr-i İstanbul sonda durur; sıra tarihe göre değildir.
+- Üst menüdeki "Seyr-i İstanbul" yazısı sürekli dalgalanır (`dalgaliAd`, `site.css` "Dalgalı ad"). Yalnızca `transform` kullanır; hareketi azaltan cihazda durur.
+- Sol sütunda yalnızca "Ne görmek istersin?" ve "Pratik bilgi" vardır. Sayfaların bölüm listesi (`bolumListe`) artık yalnızca site içi arama içindir.
+- Ayarlar yalnızca giriş yapana görünür: `data-giris-gerek` taşıyan her öğeyi `site/site.js` (`hesapYaz`) açar, `data-cikis-gerek` tersidir. Ayar bölümleri aramada da girişten sonra çıkar.
 - Artık kullanılmayan görseller: `onizleme/bogaz-*`, `onizleme/yer-*`, `onizleme/seyir-kapak*`. Silinmedi, duruyor.
 
 ## Boğaz gezisi (`/bogaz/`, 23 Aralık 2026)

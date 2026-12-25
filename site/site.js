@@ -70,7 +70,7 @@
   const bosta = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 900)), acildi = (f) => (document.readyState === "complete" ? bosta(f) : addEventListener("load", () => bosta(f), { once: true }));
   function fragman(kutu, { sekme = [], kare } = {}) {
     const L = JSON.parse(kutu.dataset.fragman), V = $$("video", kutu); let su = -1, on = 0, gorunur = false, bitti = false, sayac = 0;
-    const kaynak = (v, i) => { const u = kutu.dataset.yol + L[i][0] + (innerWidth < 782 ? "-k" : "") + ".mp4?v=1"; if (v.dataset.u !== u) { v.dataset.u = u; v.src = u; v.style.objectPosition = (innerWidth < innerHeight ? L[i][3] : 50) + "% 50%"; } };
+    const kaynak = (v, i) => { const u = kutu.dataset.yol + L[i][0] + (innerWidth < 782 ? "-k" : "") + ".mp4?v=2"; if (v.dataset.u !== u) { v.dataset.u = u; v.src = u; v.style.objectPosition = (innerWidth < innerHeight ? L[i][3] : 50) + "% 50%"; } };
     const uygula = () => { const v = V[on]; if (su < 0) return; if (gorunur && !bitti && !document.hidden) v.play().catch(() => {}); else V.forEach((x) => x.pause()); };
     const oynat = (i) => {
       su = i; on ^= 1; const v = V[on]; kaynak(v, i); v.currentTime = 0; sekme.forEach((b, j) => { if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); b.firstElementChild.style.transform = ""; }); if (kare) kare(null, L[i]); uygula();
@@ -211,7 +211,7 @@
       const og = [];
       R.forEach((r) => og.push({ t: "rota", ad: r.ad, ust: `Rota ${r.no} · ${r.say} durak`, alt: r.alt, u: r.yol, rid: r.id, no: r.no }));
       v.d.forEach((d) => { const r = R[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], ust: `Rota ${r.no} · ${r.ad}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: r.yol + "#durak-" + d[1], rid: r.id, no: d[1] }); });
-      v.s.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: x[3] || "Sayfa", alt: x[1], u: x[2] }));
+      v.s.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: x[3] || "Sayfa", alt: x[1], u: x[2], giris: x[2].startsWith(ZR_YER.kok + "hesabim/#") && !x[2].endsWith("#profil") })); // ayar bölümleri aramada da girişten sonra çıkar
       og.forEach((o) => { o.k = katla(o.ad); o.h = katla([o.ad, o.hon, o.alt, o.ust].join(" ")); });
       return (dizin = { R, og });
     }).catch((e) => { yukleniyor = null; throw e; }));
@@ -238,7 +238,7 @@
         araN.textContent = "";
         return;
       }
-      const bul = dizin.og.map((o) => [puanla(o, kel), o]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1].ad.localeCompare(b[1].ad, "tr"));
+      const bul = dizin.og.filter((o) => !o.giris || (HESAP && HESAP.aktif())).map((o) => [puanla(o, kel), o]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1].ad.localeCompare(b[1].ad, "tr"));
       if (!bul.length) {
         araS.innerHTML = `<p class="ara-bos"><b>“${esc(q.trim())}” için sonuç yok.</b> Yazımı kontrol et ya da daha kısa yaz, örneğin yalnızca semt adını. Aradığın yer rehberde yoksa <a href="${ZR_YER.olustur}">haritada</a> çevresine bakabilirsin.</p>`;
         araN.textContent = "Sonuç yok.";
@@ -304,10 +304,12 @@
     // Yuvarlak düğme: girişte adın baş harfi, girişsiz kişi simgesi. Menünün başında ad ve hesap türü.
     const harf = a ? esc(a.ad.trim().charAt(0).toLocaleUpperCase("tr") || "?") : ic("user");
     $$("[data-kisi-yuz]").forEach((el) => { el.innerHTML = harf; });
-    $$(".ust .giris").forEach((b) => { b.classList.toggle("girisli", !!a); b.title = a ? a.ad + " · Hesabım ve ayarlar" : "Giriş yap · Ayarlar"; });
+    $$(".ust .giris").forEach((b) => { b.classList.toggle("girisli", !!a); b.title = a ? a.ad + " · Hesabım ve ayarlar" : "Giriş yap ya da üye ol"; });
     $$("[data-kisi-ad]").forEach((el) => { el.textContent = a ? a.ad : "Giriş yapmadın"; });
     $$("[data-kisi-alt]").forEach((el) => { el.textContent = a ? (a.eposta || (a.tur === "wp" ? "WordPress.com hesabı" : "Bu cihazdaki hesap")) : "Rotalarını hesabında saklamak için giriş yap"; });
     $$("[data-kisi-giris]").forEach((el) => { el.hidden = !!a; });
+    // Ayarlar yalnızca giriş yapana görünür: kişi menüsündeki bağlantı ve Hesabım sayfasındaki bölümler
+    $$("[data-giris-gerek]").forEach((el) => { el.hidden = !a; }); $$("[data-cikis-gerek]").forEach((el) => { el.hidden = !!a; });
     $$("[data-kisi-profil], [data-kisi-cikis]").forEach((el) => { el.hidden = !a; });
   }
   hesapYaz(); if (HESAP) HESAP.dinle(hesapYaz);
@@ -793,7 +795,7 @@ ${Object.keys(G_AD).map((g) => `<fieldset class="g-grup"><legend>${G_AD[g][0]}</
 
   /* ——— Hesabım ——— */
   function hesabim() {
-    const kok = $("#hesap-kok"), pro = $("#hesap"), gYer = $("#gorunum-yer"), guv = $("#guvenlik"), guvYer = $("#guvenlik-yer");
+    const kok = $("#hesap-kok"), pro = $("#hesap"), gYer = $("#gorunum-yer"), guvYer = $("#guvenlik-yer");
     let sek = location.hash === "#kayit" ? "kayit" : "giris", mesaj = "";
     // WordPress.com ile giriş (hesap.js, WP bölümü): açıksa asıl giriş yolu odur; bu cihazda eski hesap varsa onun girişi katlanmış olarak kalır.
     const WPG = HESAP.wp && HESAP.wp.acik() ? HESAP.wp : null; let wpBekle = !!(WPG && WPG.bekliyor()), wpHata = "", silOnay = 0;
@@ -829,9 +831,8 @@ ${u ? "" : eskiGiris()}</div>`;
     }
     function ciz() {
       const a = HESAP.aktif(), mis = HESAP.misafirRotalari().length;
-      // Girişsiz: görünüm yerine kısa bir not, güvenlik bölümü ve kutusu gizli
-      guv.hidden = !a; $$("[data-giris-gerek]").forEach((el) => { el.hidden = !a; });
-      if (!a) { guvYer.innerHTML = ""; gYer.innerHTML = `<div class="kart gorunum-kapali"><p>Görünüm ayarların hesabına bağlıdır: sayı rozetlerinin rengi, arka plan deseni, rota çizgisi ve harita işaretleri. Seçmek için giriş yap ya da üye ol.</p><div class="dugmeler"><a class="btn kucuk koyu" href="#profil">${ic("user")}Giriş yap</a></div></div>`; }
+      // Girişsiz: yalnızca giriş formu; ayar bölümlerini hesapYaz gizler
+      if (!a) { guvYer.innerHTML = ""; gYer.innerHTML = ""; }
       if (!a && FBG) { pro.innerHTML = fbGirisHtml(mis); return; }
       if (!a && WPG) {
         pro.innerHTML = `<div class="kart"><h2>Giriş yap</h2>

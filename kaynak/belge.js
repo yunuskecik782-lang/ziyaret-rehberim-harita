@@ -169,6 +169,8 @@ globalThis.ZR_BELGE = (() => {
     const bagla = (t, x, y, url, o = {}) => { yaz(t, x, y, { c: MAVI, ...o }); const s = o.s || 9, w = gen(t, s, o.y || "d"), h = s * LH; P.link(o.a === "right" ? x - w : x, y, w, h, { url }); return y + h; };
     const rozet = (no, x, y, r = 2.7) => { const t = String(no), s = t.length > 3 ? r * 1.75 : t.length > 2 ? r * 2.1 : r * 2.75; P.setFillColor(MUR); P.circle(x, y, r, "F"); P.setFont("k", "normal"); P.setFontSize(s); P.setTextColor("#FFFFFF"); P.text(t, x, y + s * 0.125, { align: "center" }); };
 
+    // İki sütunun ortak boyu: hepsi sığıyorsa sütunları en iyi dengeleyen boy, sığmıyorsa sayfada kalan yerin tamamı.
+    const sutunBoy = (hs, yer) => { const top = hs.reduce((q, h) => q + h, 0); let bir = 0, en = top; for (const h of hs) { bir += h; en = Math.min(en, Math.max(bir, top - bir)); } return Math.min(yer, en) + 0.01; };
     const logo = await resim(KOK + "onizleme/zr-z-192.png").catch(() => null);
     let sayfaNo = 0;
     function basla(kucuk, baslik) {
@@ -257,7 +259,7 @@ globalThis.ZR_BELGE = (() => {
     const sigar = (h, t) => { if (y + h > ALT) y = basla(true, t || "Ulaşım (devam)"); };
     const ilk = nokta[0], sonP = DU[n - 1].p, enY = (p) => yakin(p, 1700).slice(0, 2).map((x) => `${istAd(x.ad)} (${hatKod(x.hat)}) durağından yaklaşık ${yuruDk(x.m)} dk yürüyüş`).join(" ya da ");
     const ucu = rota ? [["Başlangıç", duzYazi(rota.how.start)], ["Rota boyunca", duzYazi(rota.how.along)], ["Dönüş", duzYazi(rota.how.back)]]
-      : [["Başlangıç", enY(DU[0].p) || "Yakında raylı hat durağı görünmüyor; otobüs ya da taksiyle gidilir."], ["Rota boyunca", tasitN ? `${n} durağın arasında ${tasitN} uzun ara var; bunlar taşıtla geçilir. Kalanı yürünür.` : "Durakların arası yürünerek geçilir."], ["Dönüş", enY(sonP) || "Son durağın yakınında raylı hat durağı görünmüyor; otobüs ya da taksiyle dönülür."]];
+      : [["Başlangıç", enY(DU[0].p) || "Yakında raylı hat durağı görünmüyor; otobüs ya da taksiyle gidilir."], ["Rota boyunca", tasitN ? `${n} durağın arasında ${tasitN} uzun ara var; bunlar taşıtla geçilir. Kalanı yürünür.` : n < 2 ? "Rotada tek durak var." : "Durakların arası yürünerek geçilir."], ["Dönüş", enY(sonP) || "Son durağın yakınında raylı hat durağı görünmüyor; otobüs ya da taksiyle dönülür."]];
     const uw = (EN - 6) / 3, ul = ucu.map((u) => bol(u[1], 8.4, "d", uw - 7)), uh = Math.max(...ul.map((l) => l.length)) * 8.4 * LH + 10.5;
     ucu.forEach((u, i) => { const x = KENAR + i * (uw + 3); kutu(x, y, uw, uh, ACIK); yaz(u[0], x + 3.5, y + 2.6, { s: 9, y: "k" }); yaz(ul[i], x + 3.5, y + 7.4, { s: 8.4 }); });
     y += uh + 4;
@@ -287,8 +289,8 @@ globalThis.ZR_BELGE = (() => {
       let k = 0;
       while (k < satirlar.length) {
         if (ALT - y < 22) y = basla(true, "Ulaşım (devam)");
-        const kalan = satirlar.slice(k), top = kalan.reduce((q, s) => q + s.h, 0), yer = ALT - y, hedef = Math.min(yer, Math.max(top / 2 + 4, ...kalan.map((s) => s.h))); let en = y;
-        for (const x of [KENAR, KENAR + w2 + 6]) { let yy = y; while (k < satirlar.length && yy + satirlar[k].h <= y + hedef + 0.01) {
+        const hedef = sutunBoy(satirlar.slice(k).map((s) => s.h), ALT - y); let en = y;
+        for (const x of [KENAR, KENAR + w2 + 6]) { let yy = y; while (k < satirlar.length && yy + satirlar[k].h <= y + hedef) {
           const q = satirlar[k++]; rozet(adN(q.i), x + 2.4, yy + 3, 2.2); yaz("→", x + 6.4, yy + 1.1, { s: 8, a: "center", c: GRI }); rozet(adN(q.i + 1), x + 10.4, yy + 3, 2.2);
           const t = yaz(q.l1, x + 15, yy + 0.9, { s: 8.3, y: "k" }); yaz(q.l2, x + 15, t, { s: 8, c: q.s.tasit ? MAVI : GRI }); P.link(x, yy, w2, q.h, { url: q.url }); yy += q.h; cizgi(x, yy, x + w2, yy); } en = Math.max(en, yy); }
         y = en;
@@ -311,7 +313,7 @@ globalThis.ZR_BELGE = (() => {
     let k = 0, son = y;
     while (k < kart.length) {
       if (k) { y = basla(true, "Duraklar (devam)"); }
-      const top = kart.slice(k).reduce((q, c) => q + c.h, 0), hedef = Math.min(ALT - y, Math.max(top / 2 + 14, 40)); son = y;
+      const hedef = sutunBoy(kart.slice(k).map((c) => c.h), ALT - y); son = y;
       for (const x of [KENAR, KENAR + w2 + 8]) { let yy = y; while (k < kart.length && (yy + kart[k].h <= y + hedef || yy === y)) {
         const c = kart[k++]; rozet(c.i + 1, x + 3, yy + 3.4, 3); P.setDrawColor(GRI); P.setLineWidth(0.3); P.roundedRect(x + w2 - 4, yy + 1.2, 3.6, 3.6, 0.7, 0.7, "S");
         let t = yaz(c.a, x + 9, yy + 1, { s: 9.4, y: "b" }); P.link(x, yy, w2 - 6, t - yy, { url: "https://www.google.com/maps/search/?api=1&query=" + c.d.p.join(",") });
