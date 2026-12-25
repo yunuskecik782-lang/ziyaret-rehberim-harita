@@ -3,5 +3,6 @@
   "appId": "1:588951548530:web:c5682582ad1df635f4c8eb",
   "recaptcha": "6Lc7KlAuAAAAAO3JpAbu--Wdx5lNUHqjVDNZf2CP",
   "modeller": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
-  "ucretsiz": true
+  "ucretsiz": true,
+  "arama": "vikipedi"
 }
