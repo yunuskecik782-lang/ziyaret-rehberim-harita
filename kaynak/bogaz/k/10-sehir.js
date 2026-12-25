@@ -197,10 +197,10 @@ function golgeKis(o, kis) {
   for (const q of PARCA) { if (kis && Math.hypot(Math.max(0, Math.abs(q.x - o.x) - 300), Math.max(0, Math.abs(q.z - o.z) - 300)) < 330) { q._gk = 0; continue; } if (!kis && !q._gk) continue; q._gk = kis; for (const m of [q.eU, q.eY, q.aU, q.aY, q.aO, q.cati]) if (m?.layers) { if (kis) { m._g2 = m.layers.mask & 2; m.layers.mask &= ~2; } else m.layers.mask |= m._g2; } }
 }
 function sehirLod(k) {
-  const m = Q.evMenzil, y = k.y * .6;
+  const M = Q.evMenzil * (1 - .3 * HAVA.sis - .1 * Math.max(HAVA.yag, HAVA.kar)), y = k.y * .6, yu = !!O.tarih?.yu; // siste ve yağışta uzak evler zaten seçilmez; avluda yürürken çevre ilçeler görünmez
   for (const q of PARCA) {
-    if (q.gizli || IL.bat > 69) { for (const m of [q.eY, q.eU, q.aY, q.aO, q.aU]) if (m) m.visible = false; continue; } // karonun zemini daha kurulmadı
-    const d = Math.hypot(Math.max(0, Math.abs(q.x - k.x) - 300), Math.max(0, Math.abs(q.z - k.z) - 300), y);
+    if (q.gizli || IL.bat > 69 || yu && q.T) { for (const m of [q.eY, q.eU, q.aY, q.aO, q.aU]) if (m) m.visible = false; continue; } // karonun zemini daha kurulmadı
+    const m = q.T ? M * .85 : M, d = Math.hypot(Math.max(0, Math.abs(q.x - k.x) - 300), Math.max(0, Math.abs(q.z - k.z) - 300), y);
     if (q.eU) { const yk = d < 330 * m + 60; q.eY.visible = yk; q.eU.visible = d < Math.max(4000, 9000 * m); q.eU.layers.mask = yk ? 6 : d < 2400 * m ? 7 : 3; q.eU.geometry.instanceCount = Math.ceil(q.ne * lerp(1, kaliteNo ? .42 : .34, smooth(2400 * m, 6500 * m, d))); }
     if (q.aY) { const yk = d < 700 * m; const o = q.aO && d < 210 * m; q.aY.visible = yk; q.aY.layers.mask = o ? 6 : d < 500 * m ? 7 : 5; if (q.aO) q.aO.visible = o; q.aU.visible = !yk && d < 7000 * m; if (q.aU.visible) { const s = lerp(1, .20, smooth(700 * m, 3000 * m, d)), n = Math.ceil(q.na * s), b = Math.pow(s, -.42); q.aU.geometry.instanceCount = n; if (Math.abs((q.bk || 0) - b) > .02) { q.bk = b; yerlestir(q.aU, q.x, 0, q.z, b); } q.aU.layers.mask = d < 1500 ? 7 : 5; } }
   }
