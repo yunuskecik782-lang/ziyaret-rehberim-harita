@@ -19,7 +19,7 @@ function kesfetKur() {
   for (const b of $$('[data-gezi]')) b.onclick = () => { kesfetPanel(false); geziAc(b.dataset.gezi); };
   for (const b of $$('[data-seyir]')) b.onclick = () => { kesfetPanel(false); seyirAc(); };
   $('bulY').onclick = () => { kesfetPanel(false); tarihAc(KONULAR.yuru); }; $('bulH').onclick = () => havaPanel(true);
-  $('bulD').onclick = () => { kesfetPanel(false); kesifAc(); }; $('bulF').onclick = () => { kesfetPanel(false); fotoGec(); };
+  $('bulD').onclick = () => { kesfetPanel(false); kesifAc(); }; $('bulI').onclick = () => { kesfetPanel(false); if (O.mod !== 'harita') basla('harita', null, true); GEZGIN.izoGec(true); }; $('bulF').onclick = () => { kesfetPanel(false); fotoGec(); };
   for (const b of $$('#odK button')) b.onclick = () => odaSec(b.dataset.od, O.oda?.a[b.dataset.od]);
   $('odG').onclick = () => odaYan(-1); $('odI').onclick = () => odaYan(1); $('odB').onclick = odaAl; $('odX').onclick = () => odaBirak();
   $('gKay').onclick = $('hrtS').onclick = $('durKay').onclick = () => kaynak(true); $('kayX').onclick = () => kaynak(false); $('kayP').onclick = e => { if (e.target.id === 'kayP') kaynak(false); };

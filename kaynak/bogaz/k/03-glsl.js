@@ -5,7 +5,8 @@ const U = { // bütün malzemelerin paylaştığı değerler
   uTime: { value: 0 }, uGece: { value: 0 }, uGecis: { value: 0 }, uSuKes: { value: 0 },
   uCam: { value: new V3() }, uKeyDir: { value: new V3(0, 1, 0) }, uKeyCol: { value: new V3(1, 1, 1) },
   uSunDir: { value: new V3(0, 1, 0) }, uMoonDir: { value: new V3(0, 1, 0) }, uSunCol: { value: new V3() }, uCloudCol: { value: new V3() }, uCirrusCol: { value: new V3() },
-  uYakin: { value: new V4(0, 0, 0, 1) }, uStil: { value: 0 }, uKatman: { value: 0 }, uTakip: { value: new V4() },
+  uYakin: { value: new V4(0, 0, 0, 1) }, uStil: { value: 0 }, uKatman: { value: 0 }, uIz: { value: new V4(0, 1, 1, 0) }, // izometrik bakış: maket ışığının gücü, çizgi payı, uzaklık payı
+  uTakip: { value: new V4() },
   uGuc: { value: 0 }, uHava: { value: new V4() }, uMev: { value: new V4() }, // hava: yağmur, kar örtüsü, ıslaklık, kapalılık · mevsim: bahar, güz, kış, yağan kar
   tSky: { value: null }, tAmb: { value: null }, tDome: { value: null }, tNoise: { value: null }, tGeo: { value: null }, tShadow: { value: null },
   uShM: { value: [new M4(), new M4(), new M4()] }, uShTex: { value: new V3(.05, .4, 3) },
@@ -54,7 +55,7 @@ float golge(vec3 P,vec3 N,vec2 fc){
   } return 1.;}
 `;
 GL.isik = /* glsl */`
-uniform float uGuc,uStil; uniform sampler2D tGeo; uniform vec4 uGeoR;
+uniform float uGuc,uStil; uniform sampler2D tGeo; uniform vec4 uGeoR,uIz;
 vec4 geo(vec2 xz){return texture(tGeo,(xz-uGeoR.xy)*uGeoR.zw);}
 // şehir ışığı: x=güç, y=dalga cephesi (kullanılmıyor)
 vec2 sehirGucu(vec2 xz){return vec2(uGuc,0.);}
@@ -67,13 +68,14 @@ float stilHazir=0.;
 vec3 isikla(vec3 P,vec3 N,vec3 V,vec3 alb,float ro,vec3 F0,float ao,float sh){
   if(uStil>2.5&&uStil<4.5&&stilHazir<.5){float g=dot(alb,vec3(.3,.5,.2));vec3 is=(uKeyCol*max(uKeyDir.y,0.)+ambient(vec3(0.,1.,0.)))/PI;
     if(uStil<3.5){ro=.9;F0=vec3(.03);alb=vec3(clamp(g*1.3,.02,.85));}else return clamp(mix(vec3(g),alb,1.5)*1.3,0.,.92)*is*(.60+.26*sat(dot(N,uKeyDir))*sh+.10*N.y)*mix(.75,1.,ao);}
+  if(uIz.x>0.){float g=dot(alb,vec3(.3,.5,.2)),y=smoothstep(.02,.35,(alb.g-max(alb.r,alb.b))/max(alb.g,1e-4));alb=mix(alb,max(mix(vec3(g),alb,1.12)*mix(vec3(1.10),vec3(.98,1.22,.66),y),0.),uIz.x);ao=mix(ao,1.,.15*uIz.x);} // maket ışığı: gölgeler açılır, yeşiller canlanır
   if(uHava.y+uHava.z>.004){float n=textureLod(tNoise,P.xz*.083+P.y*.02,0.).g,n2=textureLod(tNoise,P.xz*.0137,0.).r;
     float k=smoothstep(.24,.52,N.y+(n-.5)*.22)*smoothstep(.95,.45,(n*.6+n2*.4)+(1.-uHava.y)*1.1-.1*N.y)*max(karPay,0.)*smoothstep(-.1,.5,P.y);alb=mix(alb,vec3(.74,.78,.84)*(.90+.14*n),k);ro=mix(ro,.82,k);F0=mix(F0,vec3(.03),k);
     float w=uHava.z*smoothstep(-.35,.5,N.y)*(1.-k)*step(0.,karPay);alb*=mix(1.,.58,w);ro=mix(ro,max(ro*.42,.16),w*(.55+.45*smoothstep(.40,.62,n2*.6+n*.4)*smoothstep(.8,.98,N.y)));}
   vec3 L=uKeyDir,H=normalize(L+V);float nl=sat(dot(N,L)),nv=max(dot(N,V),.03),nh=sat(dot(N,H)),vh=sat(dot(V,H)),a=max(ro*ro,.004);
   vec3 F=F0+(1.-F0)*pow(1.-vh,5.);
   vec3 c=uKeyCol*nl*sh*(alb/PI+F*min(ggx(nh,a)*gv(nv,nl,a),40.));
-  vec3 am=ambient(N)*ao;am=mix(vec3(dot(am,vec3(.3,.5,.2))),am,.52)+uKeyCol*(.030+.022*N.y)*ao; c+=am*alb/PI;
+  vec3 am=ambient(N)*ao;am=mix(vec3(dot(am,vec3(.3,.5,.2))),am,.52)+uKeyCol*(.030+.022*N.y)*ao; c+=am*alb/PI*(1.+.42*uIz.x);
   vec3 R=reflect(-V,N); vec3 Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
   vec3 env=mix(ambient(vec3(0.,-1.,0.))/PI,kubbe(vec3(R.x,abs(R.y),R.z),1.+ro*5.),smoothstep(-.25,.1,R.y)); c+=env*Fe*ao*(1.-ro*.55);
   return c;}

@@ -31,9 +31,9 @@ function katmanSec(k, sessiz) { document.body.toggleAttribute('data-lejant', k >
 // ─────────────────────────────────────────────────────────────
 //  HARİTA MODU: şehrin üstünde serbest kamera. Sürükle, yaklaş, döndür, bir binaya ya da gemiye dokun
 // ─────────────────────────────────────────────────────────────
-const _q = new V3(), _r = new V3();
+const _q = new V3(), _r = new V3(), IZO_SAAT = 14.4; // izometrik bakışta yandan gelen ışık: bir cephe aydınlık, öteki gölgede
 class Gezgin {
-  constructor() { this.harita = true; this.p = new V3(); this.poz = new V3(0, 400, 0); this.odak = new V3(); this.hv = new V3(); this.il = new V3(0, 0, -1); this.h = { x: 0, z: 0, d: 900, a: 0, e: .8 }; this.y = { ...this.h }; this.yaw = this.pitch = this.roll = this.hiz = this.v = this.irt = this.fold = this.fren = this.vurus = this.carpma = this.kopruAlti = this.kukre = this.termal = this.zy = 0; this.deniz = false; this.takip = null; this.yk = 2; }
+  constructor() { this.harita = true; this.p = new V3(); this.poz = new V3(0, 400, 0); this.odak = new V3(); this.hv = new V3(); this.il = new V3(0, 0, -1); this.h = { x: 0, z: 0, d: 900, a: 0, e: .8 }; this.y = { ...this.h }; this.yaw = this.pitch = this.roll = this.hiz = this.v = this.irt = this.fold = this.fren = this.vurus = this.carpma = this.kopruAlti = this.kukre = this.termal = this.zy = 0; this.deniz = false; this.takip = null; this.yk = 2; this.izo = false; this.iz = 0; this.olcek = 1; }
   koy(x, z, d = 900, a = 0, e = .8) { Object.assign(this.h, { x, z, d, a, e }); Object.assign(this.y, this.h); this.zy = Math.max(0, yuk(x, z)); this.takip = null; this.yaz(); }
   git(x, z, d, a, e) { const h = this.h; h.x = x; h.z = z; if (d) h.d = d; if (a !== undefined) h.a = this.y.a + angDiff(this.y.a, a); if (e) h.e = e; this.yk = 1.35; this.takip = null; }
   yaz() { const y = this.y; this.p.set(y.x, this.zy, y.z); this.odak.copy(this.p); this.poz.set(y.x, this.zy + 400, y.z); this.yaw = y.a; this.il.set(-Math.sin(y.a), 0, -Math.cos(y.a)); }
@@ -42,15 +42,24 @@ class Gezgin {
     for (const p of kollar()) if (p && p.connected) { x += olu(p.axes[0] || 0, .13); z += olu(p.axes[1] || 0, .13); a += olu(p.axes[2] || 0, .13); e -= olu(p.axes[3] || 0, .13); d += (p.buttons[6]?.value || 0) - (p.buttons[7]?.value || 0); break; }
     if (x || z) { const v = h.d * .9 * dt * (TUS.ShiftLeft || TUS.ShiftRight ? 2.4 : 1), c = Math.cos(h.a), s = Math.sin(h.a); h.x += (x * c + z * s) * v; h.z += (z * c - x * s) * v; this.takip = null; this.yk = 6; O.elle = O.t; } if (a || e || d) { h.a += a * dt * 1.3; h.e += e * dt; h.d *= Math.exp(d * dt * 1.4); this.yk = 6; O.elle = O.t; }
     if (this.takip) { h.x = this.takip.x; h.z = this.takip.z; } if (O.tur) this.turAdim(dt);
-    h.d = clamp(h.d, 42, 5600); h.e = clamp(h.e, lerp(.16, .62, smooth(500, 4200, h.d)), 1.53); h.x = clamp(h.x, G.x0 + 60, G.x1 - 60); h.z = clamp(h.z, G.z0 + 60, G.z1 - 60);
+    this.iz = Math.abs(this.iz - (this.izo ? 1 : 0)) < .002 ? this.izo ? 1 : 0 : damp(this.iz, this.izo ? 1 : 0, 3.2, dt); h.d = clamp(h.d, 42, this.izo ? 2600 : 5600); h.e = this.izo ? clamp(h.e, .56, 1.2) : clamp(h.e, lerp(.16, .62, smooth(500, 4200, h.d)), 1.53); h.x = clamp(h.x, G.x0 + 60, G.x1 - 60); h.z = clamp(h.z, G.z0 + 60, G.z1 - 60);
     const k = this.takip ? 5 : this.yk; y.x = damp(y.x, h.x, k, dt); y.z = damp(y.z, h.z, k, dt); y.d = Math.exp(damp(Math.log(y.d), Math.log(h.d), Math.min(k, 7), dt)); y.a = damp(y.a, h.a, k * 1.2, dt); y.e = damp(y.e, h.e, k * 1.2, dt); this.zy = damp(this.zy, Math.max(0, yuk(y.x, y.z)), 3, dt); this.yaz(); this.hiz = 0;
   }
-  kamera(c) { const y = this.y, q = Math.cos(y.e) * y.d; c.up.set(0, 1, 0); c.position.set(y.x + Math.sin(y.a) * q, this.zy + Math.sin(y.e) * y.d, y.z + Math.cos(y.a) * q); const t = Math.max(yuk(c.position.x, c.position.z), 0) + 4; if (c.position.y < t) c.position.y = t; c.lookAt(y.x, this.zy, y.z); c.fov = (c.aspect < 1 ? 52 : 38) + [-4, 0, 6, 12][HIS.gorus]; c.near = clamp(y.d * .02, .6, 24); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+  // İzometrik bakışta mercek daralır, kamera aynı oranda geri çekilir: kadraj değişmez, koşut çizgiler koşut kalır
+  kamera(c) { const y = this.y, F = (c.aspect < 1 ? 52 : 38) + [-4, 0, 6, 12][HIS.gorus], f = lerp(F, 7, this.iz), s = this.olcek = Math.tan(F * RAD / 2) / Math.tan(f * RAD / 2), d = y.d * s, q = Math.cos(y.e) * d; c.up.set(0, 1, 0); c.position.set(y.x + Math.sin(y.a) * q, this.zy + Math.sin(y.e) * d, y.z + Math.cos(y.a) * q); const t = Math.max(yuk(c.position.x, c.position.z), 0) + 4; if (c.position.y < t) c.position.y = t; c.lookAt(y.x, this.zy, y.z); this.fovE = F; c.fov = f; c.near = Math.max(clamp(y.d * .02, .6, 24), d - y.d - 500); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+  // Ayrıntı ve gölge seçimi bu göze göre yapılır: kamera uzaklaşsa da şehir aynı ayrıntıyla çizilir
+  goz(o) { const y = this.y, q = Math.cos(y.e) * y.d; return o.set(y.x + Math.sin(y.a) * q, this.zy + Math.sin(y.e) * y.d, y.z + Math.cos(y.a) * q); }
+  izoGec(v = !this.izo, sessiz) {
+    if (v === this.izo) return; this.izo = v; this.takip = null; O.elle = O.t; for (const b of $$('#bakS button')) b.setAttribute('aria-pressed', (b.dataset.b === '1') === v);
+    if (v) { const h = this.h; h.a = (Math.round((h.a - PI / 4) / (PI / 2)) + .5) * PI / 2; h.e = .80; h.d = Math.min(h.d, 2200); this.yk = 2.6; if (!O.stil && ISIK.el > 6) { this.saatE = { akan: O.akan, saat: O.saat }; O.akan = false; O.saat = IZO_SAAT; saatYaz(); } }
+    else if (this.saatE) { if (Math.abs(O.saat - IZO_SAAT) < .05 && !O.akan) { O.akan = this.saatE.akan; O.saat = this.saatE.saat; saatYaz(); } this.saatE = null; }
+    if (!sessiz) altyazi(v ? 'İzometrik bakış' : 'Kuş bakışı', v ? 'Şehrin maketi gibi: uzaktaki de yakındaki de aynı boyda' : '', 3);
+  }
   // ekrandaki noktanın altındaki yer
-  yer(ex, ey, o = _q) { _r.set(ex / innerWidth * 2 - 1, 1 - ey / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(); if (_r.y > -.03) return null; const t = (KAM.position.y - this.zy) / -_r.y; return t > this.y.d * 6 ? null : o.copy(KAM.position).addScaledVector(_r, t); }
+  yer(ex, ey, o = _q) { _r.set(ex / innerWidth * 2 - 1, 1 - ey / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(); if (_r.y > -.03) return null; const t = (KAM.position.y - this.zy) / -_r.y; return t > this.y.d * 6 * this.olcek ? null : o.copy(KAM.position).addScaledVector(_r, t); }
   kaydir(x0, y0, x1, y1) { const a = this.yer(x0, y0, new V3()), b = this.yer(x1, y1, new V3()); if (!a || !b) return; const dx = a.x - b.x, dz = a.z - b.z; this.h.x = this.y.x + dx; this.h.z = this.y.z + dz; this.y.x += dx; this.y.z += dz; this.takip = null; this.yk = 7; this.yaz(); this.kamera(KAM); }
   don(da, de) { this.h.a += da; this.h.e += de; this.yk = 8; }
-  yaklas(k, ex, ey) { const h = this.h, d = clamp(h.d * k, 42, 5600), q = !this.takip && ex !== undefined && this.yer(ex, ey); if (q) { const f = 1 - d / h.d; h.x += (q.x - h.x) * f; h.z += (q.z - h.z) * f; } h.d = d; this.yk = 7; }
+  yaklas(k, ex, ey) { const h = this.h, d = clamp(h.d * k, 42, this.izo ? 2600 : 5600), q = !this.takip && ex !== undefined && this.yer(ex, ey); if (q) { const f = 1 - d / h.d; h.x += (q.x - h.x) * f; h.z += (q.z - h.z) * f; } h.d = d; this.yk = 7; }
   // kendiliğinden gezi: bir mekânın çevresinde ağır ağır döner, sonra ötekine süzülür
   turAdim(dt) { const T = O.tur; T.t -= dt; if (T.t <= 0) { const m = turSira(T); this.git(m.x, m.z, clamp(m.h * 4.6 + 90, 190, 1300), this.y.a + .5, .42 + Math.random() * .22); this.yk = .75; T.t = 13; } this.h.a += dt * .085; }
 }

@@ -34,6 +34,7 @@ function gorevGeri() { const E = O.gorevE; if (!E) return; O.gorevE = null; hava
 function aracGizle(v) { O.fGiz = v; if (!D.harita) D.goster(!v); $('fA').textContent = `${O.fAd} ${v ? 'görünsün' : 'gizlensin'}`; }
 // Fotoğraf açıkken koşullar canlı gösterilir
 function gorevAdim() {
+  cerceveAdim();
   if (O.gorevT && O.t > O.gorevT) { O.gorevT = 0; if (O.durum === 'uc' && !O.dur && D === MARTI) { if (!O.foto) fotoGec(); aracGizle(true); O.fk.a = MARTI.yaw; O.fk.b = innerWidth < innerHeight ? .01 : .10; O.fk.d = 7; } else gorevBirak(); } const e = $('fG'), g = O.foto && O.gorev; if (e.hidden === !!g) e.hidden = !g; if (!g || (O.gorevS = (O.gorevS || 0) + 1) % 10) return; const s = g.K.map(k => k[1]()), a = g.id + s.join(); if (e._a === a) return; e._a = a; e.replaceChildren(...g.K.map((k, i) => { const x = document.createElement('span'); x.className = s[i] ? 'var' : ''; x.textContent = (s[i] ? '✓ ' : '○ ') + k[0]; return x; }));
 }
 // Kaydedilen kare bir görevi tamamlıyorsa küçük kopyası deftere girer

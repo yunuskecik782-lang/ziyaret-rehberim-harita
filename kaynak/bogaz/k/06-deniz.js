@@ -88,8 +88,8 @@ function suKur(ok, dl) {
       // etkileşimli halka
       vec2 q=(vQ-uDal.xy)*uDal.z+.5;float dk=0.;if(all(lessThan(abs(q-.5),vec2(.49)))){float e=1./512.;float hx=texture(tDal,q+vec2(e,0.)).r-texture(tDal,q-vec2(e,0.)).r,hz=texture(tDal,q+vec2(0.,e)).r-texture(tDal,q-vec2(0.,e)).r;vec2 ds=vec2(hx,hz)/(2.*300./512.);sl+=clamp(ds,-.7,.7);dk=texture(tDal,q).b;}
       // tekne izleri (Kelvin V + pervane köpüğü)
-      float nT=texture(tNoise,vQ/19.).b;for(int i=0;i<${TEKNE_N};i++){vec4 t=uTekne[i];vec2 r=vQ-t.xy;if(uTekneH[i]<.1||dot(r,r)>t.w*t.w*90.)continue;float c=cos(t.z),s=sin(t.z);vec2 l=vec2(r.x*c+r.y*s,-r.x*s+r.y*c);float L=t.w,b=-l.x+L*.42;if(b<0.||b>L*9.||abs(l.y)>b*.42+L*.25)continue;
-        float z=b/(L*9.),n=nT;float ic=exp(-pow(abs(l.y)/(L*.10+b*.035),2.))*exp(-z*3.)*smoothstep(0.,L*.2,b);float arm=exp(-pow((abs(l.y)-b*.30-L*.06)/(L*.05+b*.03),2.))*exp(-z*3.6);
+      float nT=texture(tNoise,vQ/19.).b,izU=smoothstep(170.,520.,dist),izE=mix(1.,.36,izU),nU=texture(tNoise,vQ/83.).b;for(int i=0;i<${TEKNE_N};i++){vec4 t=uTekne[i];vec2 r=vQ-t.xy;if(uTekneH[i]<.1||dot(r,r)>t.w*t.w*90.)continue;float c=cos(t.z),s=sin(t.z);vec2 l=vec2(r.x*c+r.y*s,-r.x*s+r.y*c);float L=t.w,b=-l.x+L*.42;if(b<0.||b>L*9.||abs(l.y)>b*.42+L*.25)continue;
+        float z=b/(L*9.),n=nT;float ic=exp(-pow(abs(l.y)/(L*.10+b*.035*izE),2.))*exp(-z*3.)*smoothstep(0.,L*.2,b)*mix(1.,.45+.8*nU,izU);float arm=exp(-pow((abs(l.y)-b*.30-L*.06)/((L*.05+b*.03)*izE),2.))*exp(-z*mix(3.6,5.2,izU))*mix(1.,(.30+.55*smoothstep(.35,.68,nU))*(.65+.35*sin(b*28./L-abs(l.y)*22./L)),izU); // yukarıdan bakınca kollar ince ve kırık kırıktır
         dk+=uTekneH[i]*(ic*(.55+n*.8)+arm*(.25+n*.7));sl+=uTekneH[i]*arm*.35*sign(l.y)*vec2(-s,c)*sin(b*.5)*(1.-z);sl*=1.-.55*ic;}
       vec3 N=normalize(vec3(-sl.x,1.,-sl.y));float nv=max(dot(N,V),.02);if(dot(N,V)<0.02)N=normalize(N+V*(.02-dot(N,V)));
       float sg=sqrt(va.x+va.y);float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));

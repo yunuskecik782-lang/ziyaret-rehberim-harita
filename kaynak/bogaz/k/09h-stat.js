@@ -67,7 +67,7 @@ function statKur() {
 }
 // Tepelerinden geçilince ya da seslenilince tribünler ayağa kalkar
 function statAdim(dt) {
-  STAT.cos.value = damp(STAT.cos.value, 0, .28, dt); let yk = 1e9; const P = KAM.position; for (const S of STAT.L) { const u = Math.hypot(P.x - S.x, P.z - S.z, (P.y - S.y) * .8), m = [900, 1500, 2600, 4200][kaliteNo]; S.K.visible = u < m && !O.eski; if (S.k) S.k.visible = u < [0, 190, 300, 420][kaliteNo]; for (const q of S.ince) q.visible = u < 420; if (u < yk) { yk = u; STAT.en = S; } }
+  STAT.cos.value = damp(STAT.cos.value, 0, .28, dt); let yk = 1e9; const P = BAKAN; for (const S of STAT.L) { const u = Math.hypot(P.x - S.x, P.z - S.z, (P.y - S.y) * .8), m = [900, 1500, 2600, 4200][kaliteNo]; S.K.visible = u < m && !O.eski; if (S.k) S.k.visible = u < [0, 190, 300, 420][kaliteNo]; for (const q of S.ince) q.visible = u < 420; if (u < yk) { yk = u; STAT.en = S; } }
   STAT.u = yk; if (O.eski || O.durum !== 'uc' || D.harita || !STAT.en) return; const S = STAT.en, u = Math.hypot(D.poz.x - S.x, D.poz.z - S.z); if (u < 92 && D.poz.y < S.y + 150 && !(O.t < (STAT.bek || 0))) { STAT.bek = O.t + 50; statCos(!STAT.gor); STAT.gor = 1; }
 }
 function statCos(yazi) { STAT.cos.value = 1; if (yazi && !O.gezi && !O.tarih && !O.seyir && !O.sefer) altyazi('Tribünler ayakta', 'Sizi selamlıyorlar', 3.5); }

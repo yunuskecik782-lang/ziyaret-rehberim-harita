@@ -31,7 +31,7 @@ function havaAdim(dt) {
   const H = HAVALAR[O.eski ? 'acik' : HAVA.sec], st = U.uStil.value, d = (k, h, v) => { HAVA[k] = Math.abs(HAVA[k] - h) < .002 ? h : damp(HAVA[k], h, v, dt); };
   d('ortu', H.ortu, .8); d('kapali', H.kapali, .55); d('sis', H.sis, .45); d('yag', H.yag, .5); d('kar', H.kar, .5); d('ortme', H.kar * (HAVA.kar > .3 ? 1 : 0), H.kar ? .30 : .30); d('islak', Math.max(HAVA.yag > .2 ? 1 : 0, 0), H.yag ? .45 : .035);
   const m = mevsimRenk(); for (let i = 0; i < 3; i++) HAVA.m[i] = Math.abs(HAVA.m[i] - m[i]) < .002 ? m[i] : damp(HAVA.m[i], m[i], .8, dt);
-  const a = st ? 0 : 1; U.uHava.value.set(HAVA.yag * a, HAVA.ortme * a, HAVA.islak * a * (1 - HAVA.ortme), HAVA.kapali * a); const b = st > 2 ? 0 : 1; U.uMev.value.set(HAVA.m[0] * b, HAVA.m[1] * b, HAVA.m[2] * b, HAVA.kar * a); // gravür, minyatür ve suluboyada ağaçlar hep yapraklıdır
+  const a = st ? 0 : 1; U.uHava.value.set(HAVA.yag * a, HAVA.ortme * a, HAVA.islak * a * (1 - HAVA.ortme), HAVA.kapali * a); const b = st > 2 ? 0 : D?.harita && HAVA.mev === 'oto' ? 1 - D.iz : 1; U.uMev.value.set(HAVA.m[0] * b, HAVA.m[1] * b, HAVA.m[2] * b, HAVA.kar * a); // gravür, minyatür ve suluboyada ağaçlar hep yapraklıdır; izometrik bakışta mevsim seçilmediyse yine öyle
   HAVA.isik = 1 - .62 * HAVA.kapali * a; HAVA.poz = 1 + (.55 - .25 * HAVA.ortme) * HAVA.kapali * a * (1 - U.uGece.value);
 }
 // Pus: zamanAdim'in hesapladığı sabah pusunun üstüne havanın sisi biner
