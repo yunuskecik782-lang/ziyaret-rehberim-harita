@@ -297,3 +297,4 @@ body.gemi:not(.dok) #tBir{bottom:138px}body.gemi:not(.dok):not(.yuru) #kesS{bott
 body.gemi:not(.dok) #a_uc::before{bottom:calc(100% + 56px)}
 /* yatay telefonda liste kayar; bilinen ile tahminin farkı ilk satırda dursun */
 @media (orientation:landscape){body.dok #lej:not([hidden]){display:flex;flex-direction:column}body.dok #lej span:has(i[style*=gradient]){order:-1}}
+@media (min-width:2100px) and (min-height:1100px){body.gemi:not(.dok):not(.yuru) #kesS{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 178px)}body.gemi:not(.dok):not(.yuru):has(#tBir.gor) #kesS{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 250px)}}
