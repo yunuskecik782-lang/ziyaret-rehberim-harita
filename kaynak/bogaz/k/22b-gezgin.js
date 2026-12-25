@@ -5,8 +5,8 @@ const STIL = ['Gerçekçi', 'Kâğıt harita', 'Işıklı gece', 'Gravür', 'Min
 const saatMetin = s => String(Math.floor(s)).padStart(2, '0') + '.' + String(Math.floor(s * 60 % 60 / 5) * 5).padStart(2, '0');
 const KATMAN = [
   { ad: 'Sade' },
-  { ad: 'Bina türü', a: [['#d8a85a', 'Konut'], ['#3a78c9', 'Ticaret, büro, otel'], ['#b8345f', 'Okul, hastane, kamu'], ['#6f6f80', 'Sanayi, depo'], ['#2aa79c', 'Cami ve anıt yapılar'], ['linear-gradient(90deg,#d8a85a 50%,#cdc6b4 50%)', 'Canlı: haritada yazıyor, soluk: tahmin']], n: 'Soluk olanlar bulunduğu alana göre boyanır, o da bilinmiyorsa konut sayılır. Kaynak: OpenStreetMap ve Overture Maps.' },
-  { ad: 'Kat sayısı', a: [['#e8dfa8', '1-3 kat'], ['#f0a843', '4-5 kat'], ['#dc4a2a', '6-9 kat'], ['#8c1f58', '10-20 kat'], ['#40207e', '20 kattan çok'], ['linear-gradient(90deg,#dc4a2a 50%,#d3a797 50%)', 'Canlı: haritada yazıyor, soluk: tahmin']], n: 'Kat, 14 bin binada yazılı. Tahminler çevredeki binalardan hesaplanır; on binadan yedisinde en çok bir kat şaşar.' },
+  { ad: 'Bina türü', a: [['#d8a85a', 'Konut'], ['#3a78c9', 'Ticaret, büro, otel'], ['#b8345f', 'Okul, hastane, istasyon, kamu'], ['#6f6f80', 'Sanayi, depo, yardımcı yapı'], ['#2aa79c', 'Cami ve anıt yapılar'], ['linear-gradient(90deg,#d8a85a 50%,#cdc6b4 50%)', 'Canlı: haritada yazıyor, soluk: tahmin']], n: 'Soluk olanlar bulunduğu alana göre boyanır, o da bilinmiyorsa konut sayılır. Kaynak: OpenStreetMap ve Overture Maps.' },
+  { ad: 'Kat sayısı', a: [['#e8dfa8', '1-3 kat'], ['#f0a843', '4-5 kat'], ['#dc4a2a', '6-9 kat'], ['#8c1f58', '10-20 kat'], ['#40207e', '20 kattan çok'], ['linear-gradient(90deg,#dc4a2a 50%,#d3a797 50%)', 'Canlı: haritada yazıyor, soluk: tahmin']], n: 'Kat, 10 bin binada yazılı. Tahminler çevredeki binalardan hesaplanır; on binadan altısında en çok bir kat şaşar.' },
   { ad: 'Yeşil alan', a: [['#2f9e45', 'Ağaçlar'], ['#1f7a34', 'Park, koru, mezarlık']], n: 'Ağaçlar: Meta ve WRI, 1 metrelik ağaç boyu haritası (CC BY 4.0).' },
   { ad: 'Ulaşım', a: [['#f0701c', 'Ana yollar'], ['#e6e6de', 'Sokaklar'], ['#ffffff', 'Vapur hatları']], n: 'Yollar ve vapur hatları: OpenStreetMap.' },
   { ad: 'Yükselti', a: [['#86c07c', 'Deniz kıyısı'], ['#dcd888', '30 m'], ['#e8b45c', '70 m'], ['#cf7a48', '130 m'], ['#a05a5e', '230 m ve üstü']], n: 'İnce çizgi 10 metrede, kalın çizgi 50 metrede bir. Yükseklik verisi: Terrain Tiles.' },
@@ -96,14 +96,14 @@ const TEKNE_AD = { halic: ['Haliç vapuru', 'Eminönü ile Eyüp arasında, köp
 // Binanın kartı: neyin haritada yazdığını, neyin tahmin olduğunu söyler. bil baytını kaynak/bogaz/veri/bilgi.py yazar
 const BINA_TUR = ['', 'apartman', 'müstakil ev', 'konut', 'okul', 'üniversite binası', 'sağlık yapısı', 'öğrenci yurdu', 'kamu binası', 'ibadet yapısı', 'ticaret yapısı', 'otel', 'büro binası', 'sanayi yapısı ya da depo', 'yardımcı yapı', 'kültür ya da spor yapısı', 'istasyon yapısı'];
 const BINA_ALAN = { 3: 'konut', 4: 'okul', 5: 'üniversite', 6: 'hastane', 8: 'kamu', 9: 'ibadet', 10: 'ticaret', 13: 'sanayi', 14: 'garaj', 15: 'spor' };
-let DONATI = null; // okul, hastane ve kamu yapılarının adları: harita ilk açıldığında iner
+let DONATI = null; const DONATI_KAT = new Map(); // okul, hastane ve kamu yapılarının adları, çizim boyundan farklı yazılmış kat sayıları: harita ilk açıldığında iner
 async function donatiIndir() {
-  if (DONATI) return; DONATI = new Map(); try { const j = JSON.parse(new TextDecoder().decode(await veri('donati'))); let n = 0; for (let i = 0; i < j.b.length; i += 2) DONATI.set(n += j.b[i], j.ad[j.b[i + 1]]); } catch (e) { console.warn('Yapı adları inemedi', e); }
+  if (DONATI) return; DONATI = new Map(); try { const j = JSON.parse(new TextDecoder().decode(await veri('donati'))); let n = 0; for (let i = 0; i < j.b.length; i += 2) DONATI.set(n += j.b[i], j.ad[j.b[i + 1]]); n = 0; for (let i = 0; i < j.k.length; i += 2) DONATI_KAT.set(n += j.k[i], j.k[i + 1]); } catch (e) { console.warn('Yapı adları inemedi', e); setTimeout(() => DONATI = null, 3e4); }
 }
 function binaSoz(q) {
-  const k = q.bil & 3, kendi = q.bil & 4, t = q.bil >> 3, ad = DONATI?.get(q.no), T = kendi ? BINA_TUR[t] : 'bina', kat = `${k ? '' : 'yaklaşık '}${q.kat} katlı ${T}`;
-  const S = [k === 2 ? 'Kat sayısı haritada yazıyor.' : k ? 'Kat sayısı, haritada yazan yüksekliğinden hesaplandı.' : 'Kat sayısı tahmin: çevresindeki binalara bakılarak hesaplandı, bir iki kat şaşabilir.'];
-  if (!kendi) S.push(BINA_ALAN[t] ? `Türü haritada yazmıyor; ${ad ? ad + ' alanında' : BINA_ALAN[t] + ' alanında'} duruyor.` : 'Türü haritada yazmıyor, büyük olasılıkla konut.');
+  const yaz = DONATI_KAT.get(q.no), k = yaz ? 2 : q.bil & 3, kendi = q.bil & 4, t = q.bil >> 3, ad = DONATI?.get(q.no), T = kendi ? BINA_TUR[t] : 'bina', kat = `${k ? '' : 'yaklaşık '}${yaz || q.kat} katlı ${T}`;
+  const S = [k === 2 ? 'Kat sayısı haritada yazıyor.' : k ? 'Kat sayısı, haritada yazan yüksekliğinden hesaplandı.' : 'Kat sayısı tahmin: çevresindeki binalara bakılarak hesaplandı, birkaç kat şaşabilir.'];
+  if (!kendi) S.push(BINA_ALAN[t] ? `Türü haritada yazmıyor; ${ad ? ad + ' alanında' : BINA_ALAN[t] + ' alanında'} duruyor.` : (yaz || q.kat) > 15 ? 'Türü haritada yazmıyor.' : 'Türü haritada yazmıyor, büyük olasılıkla konut.');
   if (ad && kendi) { S.unshift(kat[0].toLocaleUpperCase('tr') + kat.slice(1) + '.'); return [ad, S.join(' ')]; } return [kat[0].toLocaleUpperCase('tr') + kat.slice(1), S.join(' ')];
 }
 function kartAc(b) {
