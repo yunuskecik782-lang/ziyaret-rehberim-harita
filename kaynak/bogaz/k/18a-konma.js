@@ -52,6 +52,11 @@ function admYuru(u, dt, g, su) {
   if (f) u.yf = (f0 + f * dt) % 1; else { const q = Math.round(f0 * 2) / 2; u.yf = damp(f0, q, 6, dt) % 1; } // durunca ayaklar yan yana gelir
   if (f && !su && Math.floor(f0 * 2) !== Math.floor(u.yf * 2) && u.yh > .3 && SES?.acik && SES.pat) SES.pat(.05 + .03 * sat(h / 10));
 }
+// Kuşun altındaki yumuşak gölge: gölge haritası bu kadar küçük bir gövdeyi yerde göstermez
+function konGolge(u, su) {
+  const m = KNM.gl ??= (() => { const g = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), q = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { uA: { value: 0 } }, vertexShader: 'out vec2 vU;void main(){vU=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'precision highp float;in vec2 vU;uniform float uA;out vec4 oC;void main(){float d=dot(vU,vU);oC=vec4(0.,0.,0.,uA*pow(max(1.-d,0.),1.6));}' })); q.renderOrder = 6; q.frustumCulled = false; SAHNE.add(q); return q; })();
+  const h = u.poz.y - u.ky, a = su || u.kon === 0 || O.stil === 1 ? 0 : sat(1.25 - h / 3) * .62, s = u.T.olcek * (1 + h * .35); m.visible = a > .01 && h > -.2; if (!m.visible) return; m.material.uniforms.uA.value = a; const c = 1 / Math.sqrt(1 + (u.ye || 0) ** 2); m.position.set(u.poz.x, u.ky + .035, u.poz.z); m.rotation.set(Math.atan(u.ye || 0), u.yaw, 0, 'YXZ'); m.scale.set(2.3 * s, 1, 4.4 * s * c);
+}
 function konmaAdim(u, dt, g) {
   const T = u.T, K = T.ucus, p = u.p, su = suda(u.ky); u.t += dt; u.kt += dt; u.vurus = u.carpma = 0; u.termal = 0; u.kukre = Math.max(0, u.kukre - dt);
   const tb = su ? konSu(p.x, p.z) - T.olcek * .4 : u.ky, ayak = su ? 0 : u.kay ??= u.e.durY(.24), hy = tb + ayak; let uzan = 0, kap = 0, amp = 0, fold = 1, ay = su ? .05 : T.dur?.[0] ?? .86, fr = 0, pit = T.dur?.[1] ?? .24, vy = 0;
@@ -78,7 +83,7 @@ function konmaAdim(u, dt, g) {
   if (u.kon === 2 && !u.yh && !su) { if ((u.ybt = (u.ybt ?? 5) - dt) < 0) { u.ybt = 5 + Math.random() * 8; u.ygt = 1.1; } } else u.ygt = 0; u.ygt = Math.max(0, (u.ygt || 0) - dt); u.yeg = damp(u.yeg || 0, u.kon === 2 && !u.yh && !su && (u.ygt > 0 || g.in) ? 1 : 0, 6, dt); const eg = u.yeg * (.85 + .15 * Math.sin(u.t * 9)), pt = u.pitch - eg * .42, rl = u.roll + (u.kon === 2 ? (u.sl || 0) * .09 : 0);
   u.e.yon.setFromEuler(_kne.set(pt, u.yaw + yv * .05 * Math.sin(ev), rl)); const cn = u.kukre > 0 ? sat(u.kukre * 2) * (.55 + .45 * Math.sin(u.kukre * 24)) : 0;
   u.e.guncelle(dt, { faz: u.faz, amp: u.amp < .03 ? 0 : u.amp, fold: u.fold, yuk: 1, donus: u.kon === 2 ? 0 : -g.x * .5, dikme: 0, cene: cn, bakY: u.bakY, bakX: u.bakX, ayak: ay, fren: u.fren, hiz: .02 + u.amp, hizMs: u.hiz, kR: 0, kL: 0, kap: u.kon === 2 ? kap : 0, uzan: u.kon === 1 ? uzan : 0, egil: eg, dik: u.dk = damp(u.dk || 0, u.kon === 2 ? su ? .8 : lerp(1, .55, sat((u.yh - 1.2) / 1.5)) : u.kon === 1 ? .35 * uzan : 0, 6, dt), bas: yv ? .20 * yv * Math.sin(ev * 2 + .6) : 0, yer: u.yw > .01 ? { w: u.yw, yv, f: u.yf || 0, S: (u.yS || 0) * T.ayak.boy, h: (u.yH || 0) * T.ayak.boy, b: u.yB || .62, y: u.poz.y - u.ky, eg: u.ye || 0, pit: pt, rol: rl } : null });
-  if (!su) u.kay = u.kon === 2 ? damp(u.kay, u.e.durY(pt, yv), 9, dt) : u.e.durY(.3); // ayağın altı tam yüzeye değsin
+  if (u === D) konGolge(u, su); if (!su) u.kay = u.kon === 2 ? damp(u.kay, u.e.durY(pt, yv), 9, dt) : u.e.durY(.3); // ayağın altı tam yüzeye değsin
 }
 // Menüden "Buraya kon": ziyaretçi başka komut verene ya da kuş konana kadar alçalır
 // S'ye bir kez basınca kuş havada durur; W, Boşluk ya da dalış yeniden uçurur
