@@ -82,4 +82,4 @@ function cubukKur() {
 // Üç nokta menüsündeki Cibali düğmesi: hangi araçta olunursa olunsun kuşa geçer ve kıyının önüne götürür
 function cibGit() { const m = MEKAN.find(q => q.yk === 'cibali'); if (O.tarih || O.foto || O.olc || O.seyir) return; if (O.mod !== 'marti') basla('marti', null, true); git(m); }
 // Karacaahmet: servili yoldan süzülür, kabrin önüne konar; ziyaretçi oradan yürür ya da havalanır
-function krcGit() { const m = MEKAN.find(q => q.yk === 'tunahan'); if (O.tarih || O.foto || O.olc || O.seyir) return; if (O.mod !== 'marti') basla('marti', null, true); git(m); O.aski = O.konIst = 0; konHedef(MARTI, 1016.7, 757, m.x, m.z); O.kam.yaw = D.yaw; }
+function krcGit() { const m = MEKAN.find(q => q.yk === 'tunahan'); if (O.tarih || O.foto || O.olc || O.seyir) return; if (O.mod !== 'marti') basla('marti', null, true); git(m); O.aski = O.konIst = 0; konHedef(MARTI, 1016.7, 757, m.x, m.z); O.kam.yaw = D.yaw; O.yb = O.t + 8; HUD.secT = 0; }

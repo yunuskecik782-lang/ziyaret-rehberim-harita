@@ -51,5 +51,5 @@ function gocAdim(dt) {
 // Sürüdeyken komut verilmezse leylek kendi yerini korur
 const gocBen = { a: 1.1, r: 46, l: 9, y: 3 };
 function gocGudum(dt, g) {
-  if (!GOC.kat || D.tur !== 'leylek') return g; const el = Math.abs(g.x) + Math.abs(g.y) > .05 || g.kanat || g.dal || g.fren; GOC.bos = el ? 0 : GOC.bos + dt; if (GOC.bos < .8) return g; const h = new V3(); gocYer(GOC.t - 6.5, gocBen, h); return otopilot(D, h, { hiz: clamp(20 + D.p.distanceTo(h) * .25, 20, 46), yum: .9 });
+  if (!GOC.kat || D.tur !== 'leylek') return g; const el = Math.abs(g.x) + Math.abs(g.y) > .05 || g.kanat || g.dal || g.fren || D.kon; GOC.bos = el ? 0 : GOC.bos + dt; if (GOC.bos < .8) return g; const h = new V3(); gocYer(GOC.t - 6.5, gocBen, h); return otopilot(D, h, { hiz: clamp(20 + D.p.distanceTo(h) * .25, 20, 46), yum: .9 });
 }

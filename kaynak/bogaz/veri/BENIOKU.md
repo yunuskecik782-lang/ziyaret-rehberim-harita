@@ -17,5 +17,6 @@ Betikler boş bir klasörde, bu sırayla çalışır; çıktı `/bogaz/istanbul.
 10. `bilgi.py GIRIS CIKIS`: kat ve türü denetler, düzeltir, her binaya bir bilgi baytı ekler (4. biçim) ve `donati.json` dosyasını yazar. `GIRIS` klasöründe `bolge.py` çıktısı durur; çalışma klasöründe `ov_bina.parquet`, adlarıyla `ov_kullanim.parquet` ve ilçe sınırları `ov_ilce.parquet` (`KUTU=28.90,40.93,29.12,41.25 python3 ovara.py divisions division_area ov_ilce.parquet`) gerekir. Üçü de `istanbul.bin` ile aynı Overture sürümünden inmelidir.
     Ardından mutlaka `ad_sec.py` çalışır: `donati.json` içinden günümüz kişilerinin adını taşıyan yapı adlarını çıkarır (kural 25 Aralık 2026). `--liste` kalanı ve çıkanı gösterir.
 11. `cibali.py`: Cibali kıyısının zemin boyası (`cibali.json`) ve yapıları (`k/09la-cibali-veri.js`). Ne indireceği dosyanın başında yazar.
+12. `karacaahmet.py`: Karacaahmet Mezarlığı'nın zemin boyası (`karaca.json`) ile mezar adaları, duvarları, kapıları ve yolları (`k/09ma-karaca-veri.js`).
 
 Kaynaklar ve lisanslar: OpenStreetMap ve Overture Maps Foundation (ODbL), Meta ve World Resources Institute Canopy Height Map v2 (CC BY 4.0), Terrain Tiles, OpenFreeMap.

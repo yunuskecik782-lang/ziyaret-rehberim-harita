@@ -73,7 +73,7 @@ function yapiMlz(cok, kes) { // cok 5: 3'ün aynısı, kesme yüksekliği yerden
      if(m==8){vec2 t=vU.xy*vec2(3.2,2.6);float ol=mix(.5+.5*sin(t.x*6.283),.5,smoothstep(.2,.7,g0*3.));al*=(.6+.5*ol)*(.6+.75*a);}
      if(m==9){em+=vC*(4.+2.*sin(uTime*9.+vP.y*2.));}
      // gece alttan aydınlatma
-     em+=al*vec3(1.,.63,.30)*vU.w*gec*(gu.x*.36+gu.y*1.2)*(.35+.65*sat(.7-N.y*.5))*(.42+.78*sat(.5+.55*dot(N.xz,vec2(.83,.56))))*(.7+.5*a);
+     em+=al*vec3(1.,.63,.30)*vU.w*mix(gec,smoothstep(.13,.03,uSunDir.y)*(6.-5.*uGece),step(.825,vU.w)*step(vU.w,.835))*(gu.x*.36+gu.y*1.2)*(.35+.65*sat(.7-N.y*.5))*(.42+.78*sat(.5+.55*dot(N.xz,vec2(.83,.56))))*(.7+.5*a);
      STIL_SIMGE float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,ro,F0,ao,sh)+em;
      if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(min(r,vec3(80.)),1.);}`.replace('STIL_SIMGE', GL.stilSimge)
   });

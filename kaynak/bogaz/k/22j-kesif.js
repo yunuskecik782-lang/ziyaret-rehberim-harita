@@ -6,7 +6,7 @@ const KESIF = { y: {}, o: {}, f: {} }; // yer, olay, fotoğraf: ad → gün (fot
 const kesifYaz = () => kayit.yaz('kesif', JSON.stringify(KESIF)), kesifGun = () => new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const OLAY = { galata: 'Galata Kulesi’nin tarihini izlediniz', hisar: 'Rumeli Hisarı’nın yapılışını izlediniz', aya: 'Ayasofya’nın tarihini izlediniz', kiz: 'Kız Kulesi’nin tarihini izlediniz', hezarfen: 'Hezarfen gibi Doğancılar’a indiniz', surici: 'Suriçi gezisini tamamladınız', yunus: 'Yunuslarla yan yana gittiniz', goc: 'Leylek göçüne katıldınız', yelken: 'Yelkenle Boğaz köprüsünün altından geçtiniz', ic: 'Süleymaniye’nin içini gezdiniz', yuru: 'Fatih Camii’nde yürüdünüz', kondu: 'Kuşunuzla bir yere kondunuz', sefer: 'Vapurla Üsküdar’a yanaştınız', araba: 'Suhulet’le Kabataş’a yanaştınız', yildiz: 'Çocuk modunda on iki yıldızı topladınız' };
 function kesifEkle(g, k, v, ad) { if (KESIF[g][k]) return false; KESIF[g][k] = v; O.kesK = kesifYaz(); O.kesY = 1; for (const e of ['a_kesfet', 'bulD', CUB.L.includes('kesfet') ? '' : 'a_uc']) $(e)?.classList.add('yeni'); kesifSoyle(ad); return true; }
-function kesifSoyle(s) { const e = $('kesS'); e.textContent = (O.kesK ? 'Deftere eklendi: ' : 'Deftere eklendi, bu tarayıcı saklamıyor: ') + s; e.classList.add('gor'); clearTimeout(O.kesT); O.kesT = setTimeout(() => e.classList.remove('gor'), 3600); }
+function kesifSoyle(s) { if (!D.gemi && !D.harita && krcIc(D.p.x, D.p.z)) return; /* mezarlıkta bildirim çıkmaz, defter yine yazılır */ const e = $('kesS'); e.textContent = (O.kesK ? 'Deftere eklendi: ' : 'Deftere eklendi, bu tarayıcı saklamıyor: ') + s; e.classList.add('gor'); clearTimeout(O.kesT); O.kesT = setTimeout(() => e.classList.remove('gor'), 3600); }
 function olay(k) { if (OLAY[k]) kesifEkle('o', k, kesifGun(), OLAY[k]); }
 // ── Fotoğraf görevleri ── K: koşullar [yazı, sağlandı mı]; yer: "Oraya götür" düğmesinin kurduğu başlangıç
 const mekanAl = ad => MEKAN.find(m => m.ad === ad), _kv = new V3();
@@ -31,7 +31,7 @@ function gorevGit(g) { // kuşla uygun yere: iki yapı arka arkaya görünecek b
 function gorevBirak() { O.gorevT = 0; if (!O.foto) O.gorev = null; gorevGeri(); }
 function gorevGeri() { const E = O.gorevE; if (!E) return; O.gorevE = null; havaSec(E.hava, true, true); mevsimSec(E.mev, true, true); O.akan = E.akan; O.saat = E.saat; saatYaz(); if (E.stil) stilSec(E.stil); }
 // Fotoğrafta kuş ya da gemi istenirse gizlenir
-function aracGizle(v) { O.fGiz = v; if (!D.harita) D.goster(!v); $('fA').textContent = `${O.fAd} ${v ? 'görünsün' : 'gizlensin'}`; }
+function aracGizle(v) { O.fGiz = v; if (!D.harita) D.goster(!v); if (KNM.gl && v) KNM.gl.visible = false; $('fA').textContent = `${O.fAd} ${v ? 'görünsün' : 'gizlensin'}`; }
 // Fotoğraf açıkken koşullar canlı gösterilir
 function gorevAdim() {
   cerceveAdim();

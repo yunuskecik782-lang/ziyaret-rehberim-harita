@@ -41,7 +41,7 @@ function cibGecit(B, T, ak) {
 // ── Zemin boyası ── [renk, en (0 dolgu), kesik, çizgiler]: taş, kaldırım, çim, patika, ray yatağı, ray, peron, asfalt, bordür, çizgi, ada kenarı, travers, beton
 const CIB_RENK = ['#9b9386', '#8b8478', '#4f7a2e', '#968c7b', '#6b5b47', '#c9c6bf', '#a09a90', '#4b4b4d', '#b6b1a6', '#cfd3da', '#aaa498', '#7d7162', '#625f5a', '#4d742d', '#aaa599', '#8f887c']; // 13: mezar toprağı, 14: avlu mermeri, 15: parke yol
 // Zemini ayrıntılı boyanan bölgeler: en yakın olan indirilir, uzaklaşınca bırakılır. k: ayara göre birim başına piksel; son: boyaya eklenen ince işler
-const BOLGE = [{ ad: 'cibali', x: -2320, z: -240, k: [2, 3, 4.6, 4.6] }, { ad: 'karaca', x: 1106, z: 803, k: [1.7, 2.6, 3.4, 4], son: (g, k, b, ara) => krcMezarBoya(g, k, b[0], b[1], ara) }];
+const BOLGE = [{ ad: 'cibali', u: 1700, x: -2320, z: -240, k: [2, 3, 4.6, 4.6] }, { ad: 'karaca', u: 960, x: 1106, z: 803, k: [1.7, 2.6, 3.4, 4], son: (g, k, b, ara) => krcMezarBoya(g, k, b[0], b[1], ara) }];
 async function cibBoya(j, k, ara, son) { // k: birim başına piksel
   const [x0, z0, x1, z1] = j.b, c = document.createElement('canvas'), g = c.getContext('2d'), s = k / 10; c.width = Math.round((x1 - x0) * k); c.height = Math.round((z1 - z0) * k); g.lineJoin = 'round'; g.lineCap = 'butt';
   const yol = (a, kapali) => { let x = a[0], z = a[1]; g.moveTo(x * s, z * s); for (let i = 2; i < a.length; i += 2) g.lineTo((x += a[i]) * s, (z += a[i + 1]) * s); if (kapali) g.closePath(); };
@@ -56,7 +56,7 @@ async function cibIndir(b = CIB.b || BOLGE[0]) {
 }
 const bolgeUzak = b => Math.hypot(BAKAN.x - b.x, BAKAN.z - b.z, Math.max(0, BAKAN.y - 300));
 function cibAdim(dt) {
-  const b = BOLGE.find(b => bolgeUzak(b) < 1700), G = CIB.u.uCibG, birak = b && b !== CIB.b && CIB.hal === 2; if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && b) cibIndir(b); if (birak && !G.value) { CIB.u.tCib.value.dispose(); CIB.u.tCib.value = null; CIB.hal = 0; }
+  const b = BOLGE.find(b => bolgeUzak(b) < b.u), G = CIB.u.uCibG, birak = b && b !== CIB.b && CIB.hal === 2; if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && b) cibIndir(b); if (birak && !G.value) { CIB.u.tCib.value.dispose(); CIB.u.tCib.value = null; CIB.hal = 0; }
   if (CIB.hal === 2) G.value = O.eski ? 0 : clamp(G.value + dt * (birak ? -3 : 1.4), 0, 1); if (CIB.yat) { const u = bolgeUzak(BOLGE[0]); for (const m of CIB.yat) m.visible = u < 1900 && !O.eski; }
 }
 GL.cibUni = `uniform sampler2D tCib;uniform vec4 uCibR;uniform float uCibG;`;
