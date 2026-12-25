@@ -18,6 +18,9 @@ if 'ortu' in BOL:
     R=lambda *P:np.asarray(raster(np.concatenate(P),KX0,KZ0,w,h,c))>0
     hava=R(havaalani());orman=R(go[so=='forest'],ga[np.isin(ca,('wood','forest'))])&~hava;tarla=R(go[so=='crop'],gk[np.isin(ck,('farmland','orchard'))])&~orman;golb=R(g[by])
     t,gb=oku('i_bina',['geometry']);cb=shapely.get_coordinates(shapely.centroid(gb));ab=shapely.area(gb);yog=np.histogram2d(cb[:,1],cb[:,0],bins=(KZ0-30+np.arange(4*(NZ-1)+2)*30-0,KX0-30+np.arange(4*(NX-1)+2)*30),weights=ab)[0]/900;yog=nd.gaussian_filter(yog,1.6)[::4,::4];say('örtü',orman.mean(),tarla.mean(),yog.shape,'bina',len(gb));np.savez('taban.npz',SD=SD,H=H,orman=r4(orman),tarla=r4(tarla),gol=r4(golb),yog=yog);pickle.dump((cb,ab),open('bina_oz.pkl','wb'))
+# haritadaki yazım yanlışları; yakın dönem siyasetçisinin, şehidinin ya da bir kuruluşun adını taşıyan mahallenin adı yazılmaz, sınırı çizilir (kural 25 Aralık 2026)
+ADDUZ={'Murat Çesme':'Murat Çeşme','Nene hatun':'Nene Hatun','Kazım Karabekir':'Kâzım Karabekir','Kazım Karabekir Paşa':'Kâzım Karabekir Paşa'};ADSAK={'Adnan Kahveci','Adnan Menderes','Menderes','Turgut Özal','Uğur Mumcu','Kemal Türkler','Abdurrahman Nafiz Gürman','Mehmet Nesih Özmen','Adem Yavuz','Petrol İş','15 Temmuz'}
+adDuz=lambda n:'' if n in ADSAK else ADDUZ.get(n,n)
 if 'sinir' in BOL:
     # ── sınırlar: mahalleler tek bir kaplama; ilçe ve il sınırı bunlardan çıkar ──
     t,g=oku('i_ilce');sb=t['subtype'].to_pylist();rg=t['region'].to_pylist();ad=adlar(t);IL=sorted((i for i in range(len(g)) if sb[i]=='county' and rg[i]=='TR-34'),key=lambda i:ad[i]);MH=[i for i in range(len(g)) if sb[i] in('macrohood','neighborhood') and rg[i]=='TR-34' and ad[i].endswith(('Mahallesi','Mah.'))]
@@ -35,7 +38,8 @@ if 'sinir' in BOL:
         for r in H_:
             k=np.round(shapely.get_coordinates(r)[:-1]).astype(int);b1+=struct.pack('<H',len(k));nk+=len(k)
             for a,b in k:a-=KX0;b-=KZ0;vz(b2,a-px);vz(b2,b-pz);px,pz=a,b
-    cb=pickle.load(open('bina_oz.pkl','rb'))[0];alan=lambda i:round(g[i].area/O**2/1e6,1);nb=shapely.STRtree(shapely.points(cb));ilb=[int(len(nb.query(g[i],'contains'))) for i in IL];mer=[shapely.get_coordinates(shapely.maximum_inscribed_circle(q,20.))[0].round().astype(int).tolist() for q in ip];J=dict(ilce=[dict(ad=ad[i],km=alan(i),bina=b,x=m[0],z=m[1]) for i,b,m in zip(IL,ilb,mer)],mah=[n for _,_,n in F],ait=[a for _,a,_ in F]);say('sınır noktası',nk,[(q['ad'],q['km'],q['bina']) for q in J['ilce']][:5],'toplam km2',sum(q['km'] for q in J['ilce']))
+    cb=pickle.load(open('bina_oz.pkl','rb'))[0];alan=lambda i:round(g[i].area/O**2/1e6,1);nb=shapely.STRtree(shapely.points(cb));ilb=[int(len(nb.query(g[i],'contains'))) for i in IL];mer=[shapely.get_coordinates(shapely.maximum_inscribed_circle(q,20.))[0].round().astype(int).tolist() for q in ip];t,gs=oku('i_su');cs=t['class'].to_pylist();gs=shapely.union_all(gs[[i for i in range(len(gs)) if cs[i] in('lake','reservoir','lagoon') and gs[i].area>3e4]])
+    J=dict(ilce=[dict(ad=ad[i],km=alan(i),bina=b,x=m[0],z=m[1],g=int(shapely.intersection(q,gs).area>.03*q.area)) for i,b,m,q in zip(IL,ilb,mer,ip)],mah=[adDuz(n) for _,_,n in F],ait=[a for _,a,_ in F]);say('sınır noktası',nk,[(q['ad'],q['km'],q['bina']) for q in J['ilce']][:5],'toplam km2',sum(q['km'] for q in J['ilce']))
     pickle.dump((bytes(b1),bytes(b2),J,len(F)),open('sinir.pkl','wb'));pickle.dump((ip,cv),open('sinirg.pkl','wb'))
 if 'yol' in BOL:
     ip=pickle.load(open('sinirg.pkl','rb'))[0]

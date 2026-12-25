@@ -104,7 +104,7 @@ function araziKur() {
   SAHNE.add(grup);
   // Bütün il: T karosunun 16 parçası ve uzaktan görünen tek parçası sahneye eklenir, uzaklaşınca silinir
   const karo = async (T, u) => {
-    const mt = malz(u), L = []; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const x = T.kx + a * 600 + 300, z = T.kz + b * 600 + 300; if (icG(x, z)) continue; const g = kur(1 + a * 50, 1 + b * 50, 1, T, 50, 26); if (!g) continue; const ma = katman(new THREE.Mesh(g, mt), 0, 1, 2), mb = katman(new THREE.Mesh(kur(1 + a * 50, 1 + b * 50, 5, T, 50, 26), mt), 0, 1, 2); ma.renderOrder = mb.renderOrder = 2; L.push({ x, z, ma, mb }); await soluk(); }
+    const mt = malz(u), L = []; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const x = T.kx + a * 600 + 300, z = T.kz + b * 600 + 300; if (icG(x, z)) continue; const g = kur(1 + a * 50, 1 + b * 50, 1, T, 50, 26); if (!g) continue; const ma = katman(new THREE.Mesh(g, mt), 0, 1, 2), mb = katman(new THREE.Mesh(kur(1 + a * 50, 1 + b * 50, 5, T, 50, 26) || kur(1 + a * 50, 1 + b * 50, 1, T, 50, 26), mt), 0, 1, 2); ma.renderOrder = mb.renderOrder = 2; L.push({ x, z, ma, mb }); await soluk(); }
     const o = { L, m: L.length ? katman(new THREE.Mesh(birles(L.map(q => q.mb.geometry)), mt), 0, 1, 2) : null }; if (o.m) o.m.renderOrder = 2; return o;
   };
   const ekle = o => { if (!o.m) return; o.m.visible = false; for (const q of o.L) { q.ma.visible = q.mb.visible = false; grup.add(q.ma, q.mb); } grup.add(o.m); obekler.push(o); }, cikar = o => { if (!o.m) return; const i = obekler.indexOf(o); if (i >= 0) obekler.splice(i, 1); for (const m of [o.m, ...o.L.flatMap(q => [q.ma, q.mb])]) { grup.remove(m); m.geometry.dispose(); } o.m.material.dispose(); };

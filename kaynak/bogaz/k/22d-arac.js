@@ -27,7 +27,7 @@ O.arac = { marti: 'marti', gemi: 'tekne' };
 const aracAl = mod => ARAC[mod]?.[O.arac[mod]], kisAd = a => a.kis || a.ad;
 { const q = QS.get('tur'); for (const [m, k] of [['marti', 'kus'], ['gemi', 'tekne']]) { const v = m === 'gemi' && kayit.al(k); if (v && Object.hasOwn(ARAC[m], v)) O.arac[m] = v; if (Object.hasOwn(ARAC[m], q)) { O.arac[m] = q; O.turMod = m; } } }
 // Gemiyle gidilemeyen yer: kıyıdan uzaksa ya da vapur Haliç'in alçak köprülerini geçecekse. Nedenini yazı olarak döner
-function gemiGitmez(m) { return kiyi(m.x, m.z) > 330 ? 'Kıyıdan uzak, oraya kuşla gidilir' : GEMI_TUR[O.arac.gemi].ust > 14 && halicte(m.x, m.z) ? `${ARAC.gemi[O.arac.gemi].ad} Haliç köprülerinin altına sığmaz` : ''; }
+function gemiGitmez(m) { return !icG(m.x, m.z) && !IL.hazir ? '' : kiyi(m.x, m.z) > 330 ? 'Kıyıdan uzak, oraya kuşla gidilir' : GEMI_TUR[O.arac.gemi].ust > 14 && halicte(m.x, m.z) ? `${ARAC.gemi[O.arac.gemi].ad} Haliç köprülerinin altına sığmaz` : ''; }
 const halicte = (x, z) => x < -1640 && z < 400;
 function tureUy() { MARTI.turSec(O.mod === 'gemi' && O.durum === 'uc' ? 'marti' : O.arac.marti); GEMI.turSec(O.arac.gemi); document.body.classList.toggle('kurekli', !!GEMI.T.kurekli); document.body.classList.toggle('yelkenli', !!GEMI.T.yelkenli); document.body.classList.toggle('simitli', !!GEMI.T.duduk && O.arac.gemi !== 'yuk'); aracYaz(); }
 function aracYaz() {

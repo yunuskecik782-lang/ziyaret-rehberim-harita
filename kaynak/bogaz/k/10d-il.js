@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 GL.ilUni = `uniform sampler2D tIlce;uniform vec4 uIlce;uniform float uKum;`;
 // Uzaktan bakınca her ilçe kendi soluk rengini alır, ilin dışı söner. uIlce: x güç, y ilin dışı
-GL.ilZemin = `if(uIlce.x>.004){vec4 iq=texture(tIlce,(x-vec2(${IL.KX}.,${IL.KZ}.))/vec2(${IL.kx * IL.KB}.,${IL.kz * IL.KB}.));vec3 ir=iq.rgb/max(iq.a,.004);ir*=ir;float ig=mix(dot(al,vec3(.3,.6,.1)),.135,yk*.8),ic_=smoothstep(.0,.5,iq.a)*(1.-gol);al=mix(al,uStil>1.5&&uStil<2.5?ir*.05+al*.5:ir*(.33+ig*1.35)+al*.28,uIlce.x*ic_);al=mix(al,vec3(ig)*vec3(.98,.97,.94)*.8,uIlce.y*(1.-smoothstep(.1,.6,iq.a))*(1.-gol));}`;
+GL.ilZemin = `if(uIlce.x>.004){vec4 iq=texture(tIlce,(x-vec2(${IL.KX}.,${IL.KZ}.))/vec2(${IL.kx * IL.KB}.,${IL.kz * IL.KB}.));vec3 ir=iq.rgb/max(iq.a,.004);ir*=ir;float ig=mix(dot(al,vec3(.3,.6,.1)),.135,yk*.8),ic_=smoothstep(.0,.5,iq.a)*(1.-gol);al=mix(al,uStil>1.5&&uStil<2.5?ir*.05+al*.5:ir*(.43+ig*1.10)+al*.28,uIlce.x*ic_);al=mix(al,vec3(ig)*vec3(.98,.97,.94)*.8,uIlce.y*(1.-smoothstep(.1,.6,iq.a))*(1.-gol));}`;
 // Suyun kıyıya uzaklığı: ayrıntılı alanın dışında kaba ızgara, göz yakınındaysa 12 birimlik pencere (aynı dokunun alt yarısı)
 GL.ilSu = `uniform sampler2D tIlSu;uniform vec4 uIlSu;float ilSd(vec2 p){if(uIlSu.w<.5)return -400.;vec2 a=(p-uIlSu.xy)/12.;if(uIlSu.z>.5&&all(greaterThan(a,vec2(2.)))&&all(lessThan(a,vec2(398.))))return textureLod(tIlSu,(a+vec2(.5,461.5))/vec2(881.,862.),0.).r;a=(p-vec2(${IL.KX}.,${IL.KZ}.))/120.;if(any(lessThan(a,vec2(0.)))||any(greaterThan(a,vec2(880.,460.))))return -4000.;vec2 kn=min(a,vec2(880.,460.)-a);float s=textureLod(tIlSu,(a+.5)/vec2(881.,862.),0.).r;return min(kn.x,kn.y)<23.?min(s,-200.):s;}`;
 IL.u = { tIlce: { value: null }, uIlce: { value: new V4(0, 0, 0, 0) } };
@@ -15,7 +15,8 @@ Object.assign(IL, { hazir: false, hata: 0, var2: null, is: null, bek: 0, grup: [
 // Yumuşak, birbirinden ayrılan ilçe renkleri: komşu iki ilçe aynı rengi almaz
 const IL_RENK = ['#e8b48a', '#a9c98f', '#8fb8d6', '#d9a3b4', '#e6cf86', '#a7a3d2', '#8fc9bd', '#d8b2d6'];
 async function ilKur() {
-  for (;;) try { await ilOku(paketAc(await veri('il').then(ac))); return; } catch (e) { if (IL.var2) { console.warn('Bütün İstanbul kurulamadı', e); IL.yok = true; return; } if (++IL.hata > 6) { IL.yok = true; return; } await new Promise(r => setTimeout(r, Math.min(6e4, 2500 * 2 ** IL.hata))); }
+  if (QS.get('il') === '0' || !window.SEYIR_VERI?.ilK) { IL.yok = true; return; }
+  for (;;) try { await ilOku(paketAc(await veri('il').then(ac))); return; } catch (e) { if (IL.var2) { console.warn('Bütün İstanbul kurulamadı', e); IL.yok = true; return; } ++IL.hata; await new Promise(r => { const f = () => { removeEventListener('online', f); clearTimeout(t); r(); }, t = setTimeout(f, Math.min(12e4, 2500 * 2 ** IL.hata)); addEventListener('online', f); }); }
 }
 async function ilOku({ bas: [nx, nz, np], b }) {
   const T = IL.T, N = nx * nz, SDk = duzlem(b[0], nx, nz, 4), E = duzlem(b[1], nx, nz, 1), HK = new Float32Array(N), PK = new Float32Array(N), DK = new Float32Array(N), oy = b[2], yg = b[3]; IL.var2 = b; await soluk();
@@ -24,7 +25,7 @@ async function ilOku({ bas: [nx, nz, np], b }) {
   // halkalar: her mahalle parçasının sınırı, birer birimlik köşelerle
   { const s = new Uint16Array(b[4].slice().buffer), v = b[5]; let o = 0, q = 0, x = 0, z = 0; const al = () => { let r = 0, k = 0, c; do { c = v[o++]; r |= (c & 127) << k; k += 7; } while (c > 127); return r & 1 ? -(r + 1 >> 1) : r >> 1; }; IL.halka = Array.from({ length: np }, () => { const H = [], n = s[q++]; for (let i = 0; i < n; i++) { const m = s[q++], P = new Int32Array(m * 2); for (let j = 0; j < m; j++) { x += al(); z += al(); P[j * 2] = x; P[j * 2 + 1] = z; } H.push(P); } return H; }); }
   IL.kutu = IL.halka.map(H => { let a = 1e9, c = 1e9, d = -1e9, e = -1e9; for (const P of H) for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); d = Math.max(d, P[i]); c = Math.min(c, P[i + 1]); e = Math.max(e, P[i + 1]); } return [a, c, d, e]; }); await soluk();
-  IL.yol = cizgiler(b[6], b[7], Int32Array); ilRenkler(); await ilceDoku(); ilSuDoku(); IL.var = 1; await ilAg(); await ilSinir(); ilMini(); ilAdlar(); for (const m of ARAZI.ufuk) { ARAZI.grup.remove(m); m.geometry.dispose(); } ARAZI.ufuk.length = 0; ilYapitlar(); IL.hazir = true; if (ISIK) ISIK.ilk = true; const m = IL.git; IL.git = null; if (m && O.durum === 'uc') git(m);
+  IL.yol = cizgiler(b[6], b[7], Int32Array); ilRenkler(); await ilceDoku(); ilSuDoku(); IL.var = 1; await ilAg(); await ilSinir(); await ilDerle(...IL.cz.ilce.M.map(m => m.material)); ilMini(); ilAdlar(); for (const m of ARAZI.ufuk) { ARAZI.grup.remove(m); m.geometry.dispose(); } ARAZI.ufuk.length = 0; ilYapitlar(); IL.hazir = true; if (ISIK) ISIK.ilk = true; const m = IL.git; IL.git = null; if (m && O.durum === 'uc' && !O.tarih && !O.gezi && !O.foto && !D.gemi && performance.now() - IL.gitT < 45000) git(m);
 }
 // Komşu ilçeler farklı renk alsın diye sırayla, komşularda olmayan ilk renk seçilir
 function ilRenkler() {
@@ -49,8 +50,8 @@ function ilSuDoku() {
 }
 // Göz çevresindeki 4800 birimlik pencere 12 birimlik karolardan doldurulur: köpük ve sığlık kıyıya tam oturur
 async function ilSuPencere(x, z) {
-  if (IL.pen) return; IL.pen = true; const x0 = Math.round((x - 2400) / 600) * 600, z0 = Math.round((z - 2400) / 600) * 600, d = IL.suD, h = THREE.DataUtils.toHalfFloat, y = new Uint16Array(401 * 401); for (let j = 0; j < 401; j++) { for (let i = 0; i < 401; i++) y[j * 401 + i] = h(clamp(kiyi(x0 + i * 12, z0 + j * 12), -4000, 4000)); if (!(j & 7)) await soluk(4); }
-  for (let j = 0; j < 401; j++) d.set(y.subarray(j * 401, j * 401 + 401), (461 + j) * 881); IL.su.tIlSu.value.needsUpdate = true; IL.su.uIlSu.value.set(x0, z0, 1, 1); IL.penY = [x0 + 2400, z0 + 2400, IL.kn]; IL.pen = false;
+  if (IL.pen) return; IL.pen = true; const kn = IL.kn; const x0 = Math.round((x - 2400) / 600) * 600, z0 = Math.round((z - 2400) / 600) * 600, d = IL.suD, h = THREE.DataUtils.toHalfFloat, y = new Uint16Array(401 * 401); for (let j = 0; j < 401; j++) { for (let i = 0; i < 401; i++) y[j * 401 + i] = h(clamp(kiyi(x0 + i * 12, z0 + j * 12), -4000, 4000)); if (!(j & 7)) await soluk(4); }
+  for (let j = 0; j < 401; j++) d.set(y.subarray(j * 401, j * 401 + 401), (461 + j) * 881); IL.su.tIlSu.value.needsUpdate = true; IL.su.uIlSu.value.set(x0, z0, 1, 1); IL.penY = [x0 + 2400, z0 + 2400, kn]; IL.pen = false;
 }
 // ── Kaba arazi ── dört karoluk öbekler tek çizimdir; içinden biri ayrıntılı açılınca öbek karolara ayrılır
 function kabaAg(i0, j0, n, m) {
@@ -60,8 +61,10 @@ function kabaAg(i0, j0, n, m) {
   if (!ix.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.BufferAttribute(ge, 3)); g.setIndex(ix); const x = T.x0 + (i0 * 20 + (w - 1) / 2) * c, z = T.z0 + (j0 * 20 + (h - 1) / 2) * c; g.boundingSphere = new THREE.Sphere(new V3(x, top / 2, z), Math.hypot(w * c, h * c, top) / 2); return g;
 }
 const kabaKat = g => { const m = katman(new THREE.Mesh(g, IL.km), 0, 2); m.renderOrder = 3; ARAZI.grup.add(m); return m; };
+// gölgelendiriciyi ekrana çıkmadan derler, ilk karede takılma olmaz
+async function ilDerle(...M) { for (const m of M) try { await Promise.race([R.compileAsync(new THREE.Mesh(new THREE.BufferGeometry(), m), KAM, SAHNE), new Promise(r => setTimeout(r, 8000))]); } catch (e) {} }
 async function ilAg() {
-  IL.km = ARAZI.malz({ tYol: { value: null }, tAlan: { value: null }, uYolR: { value: new V4() }, uKum: { value: 1 } }, true);
+  IL.km = ARAZI.malz({ tYol: { value: null }, tAlan: { value: null }, uYolR: { value: new V4() }, uKum: { value: 1 } }, true); await ilDerle(IL.km);
   for (let j = 0; j < IL.kz; j += 4) for (let i = 0; i < IL.kx; i += 4) { const g = kabaAg(i, j, 4, 4); if (g) IL.grup.push({ i, j, m: kabaKat(g), p: null }); await soluk(); }
 }
 function ilGrup() { // ayrıntılı açılan karonun kabası gizlenir
@@ -70,7 +73,8 @@ function ilGrup() { // ayrıntılı açılan karonun kabası gizlenir
 // ── Karolar ──
 const ilYol = (i, j) => { const v = window.SEYIR_VERI?.ilK; return v ? v.replace('@', i + '-' + j) : null; };
 async function karoAc(T) {
-  const r = await fetch(ilYol(T.i, T.j)); if (!r.ok) throw Error('karo ' + r.status); const { bas: [nb, np, nc], b } = paketAc(await ac(await r.arrayBuffer())); await soluk(5); if (T.iptal) return;
+  T.ag = new AbortController(); const sn = setTimeout(() => T.ag.abort(), 25000); let v; try { const r = await fetch(ilYol(T.i, T.j), { signal: T.ag.signal }); if (!r.ok) throw Error('karo ' + r.status); v = await r.arrayBuffer(); } finally { clearTimeout(sn); T.ag = null; }
+  const { bas: [nb, np, nc], b } = paketAc(await ac(v)); await soluk(5); if (T.iptal) return;
   const n = T.nx = T.nz = 203, N = n * n, sd = duzlem(b[12], n, n, .5), E = duzlem(b[13], 103, 103, .25), HM = new Float32Array(N), PM = new Float32Array(N), DN = new Float32Array(N), ye = b[14], yo = b[15], kb = (a, c, d, e) => (9 * (c + d) - a - e) / 16, e2 = (i, j) => E[clamp(j, 0, 102) * 103 + clamp(i, 0, 102)], K = IL.T; T.c = 12; T.x0 = T.kx - 12; T.z0 = T.kz - 12;
   for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) {
     const k = j * n + i, x = T.x0 + i * 12, z = T.z0 + j * 12, I = i + 1 >> 1, J = j + 1 >> 1; let d = sd[k]; const a = Math.abs(d); if (a > 50) d = lerp(d, orn(K.SD, x, z, K), smooth(50, 62, a));
@@ -80,7 +84,7 @@ async function karoAc(T) {
   } if (!(j & 31)) await soluk(5); }
   if (T.iptal) return; Object.assign(T, { HM, SD: sd, PM, DN, OBS: HM.slice() });
   // yollar ve alanlar
-  const L = T.L = Array.from({ length: 8 }, () => []); for (const [t, P] of cizgiler(b[16], b[17])) L[t & 7].push(P); const AL = cizgiler(b[18], b[19]); T.alan = alanDoku(AL, IL.KB, IL.KB); await soluk(5);
+  const L = T.L = Array.from({ length: 8 }, () => []); for (const [t, P] of cizgiler(b[16], b[17])) { L[t & 7].push(P); if (t & 8 && ((t & 7) < 4 || (t & 7) === 7)) (T.kpr ??= []).push([t & 7, P]); } const AL = cizgiler(b[18], b[19]); T.alan = alanDoku(AL, IL.KB, IL.KB); await soluk(5);
   T.cad = new Uint8Array(201 * 201); const dol = new Uint8Array(300 * 300), iz = (P, f, ad) => { for (let i = 2; i < P.length; i += 2) { const dx = P[i] - P[i - 2], dz = P[i + 1] - P[i - 1], m = Math.ceil(Math.hypot(dx, dz) / ad); for (let j = 0; j <= m; j++) f(P[i - 2] + dx * j / m, P[i - 1] + dz * j / m); } };
   for (let s = 0; s < 3; s++) for (const P of L[s]) iz(P, (x, z) => { const a = Math.round(x / 12), c = Math.round(z / 12); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) if (a + u >= 0 && a + u < 201 && c + v >= 0 && c + v < 201) T.cad[(c + v) * 201 + a + u] = 1; }, 6);
   for (let s = 0; s < 5; s++) for (const P of L[s]) { const r = YOL.KAL[s] / 2 + 1.5; iz(P, (x, z) => { for (let u = -r; u <= r; u += 5) for (let v = -r; v <= r; v += 5) { const a = (x + u) / 8 | 0, c = (z + v) / 8 | 0; if (a >= 0 && a < 300 && c >= 0 && c < 300) dol[c * 300 + a] = 1; } }, 5); } await soluk(5);
@@ -98,28 +102,30 @@ async function karoAc(T) {
     await agacKur(0, 1e9, { w: 300, h: 300, b: 8, x0: T.kx, z0: T.kz, D, mez, T, BOY: AG.BOY, pi: Math.round((T.kx - G.x0) / PB), pj: Math.round((T.kz - G.z0) / PB) }); }
   if (T.iptal) return karoSil(T); karoMini(T);
   T.ar = await ARAZI.karo(T, { tYol: { value: T.rt.texture }, tAlan: { value: T.alan }, uYolR: { value: new V4(T.kx, T.kz, 1 / IL.KB, 1 / IL.KB) }, uKum: { value: 1 } }); if (T.iptal) return karoSil(T);
-  ARAZI.ekle(T.ar); if (T.cm) T.cm.visible = true; for (const q of T.parca()) q.gizli = false; T.hazir = true; IL.kn = (IL.kn || 0) + 1; ilYapiAc(T); ilGrup(); if (!ILY.kesin && Math.abs(T.kx + 1200 - 5593) < 2400 && Math.abs(T.kz + 1200 + 12524) < 2400) { ILY.kesin = true; yssKur(); } ARAZI.lod(BAKAN.x, BAKAN.z); if (ISIK) ISIK.ilk = true;
+  ARAZI.ekle(T.ar); if (T.cm) T.cm.visible = true; for (const q of T.parca()) q.gizli = false; T.hazir = true; IL.kn = (IL.kn || 0) + 1; ilYapiAc(T); ilGrup(); if (!ILY.kesin && T.kx <= 5593 && T.kx + IL.KB > 5593 && T.kz <= -12524 && T.kz + IL.KB > -12524) { ILY.kesin = true; yssKur(); } ARAZI.lod(BAKAN.x, BAKAN.z); if (ISIK) ISIK.ilk = true;
 }
 const turet = (m, u) => { const n = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side }); n.uniforms = { ...m.uniforms, ...u }; return n; };
 function karoSil(T) {
   T.iptal = true; T.hazir = false; IL.K.delete(T.no); ilYapiSil(T); if (T.ar) ARAZI.cikar(T.ar); const S = new Set(T.parca());
-  const sok = m => { if (!m) return; SAHNE.remove(m); const g = m.geometry; for (const k of Object.keys(g.attributes)) if (!g.attributes[k].isInstancedBufferAttribute) g.deleteAttribute(k); g.setIndex(null); g.dispose(); }; // ortak ağın dizileri kalır, yalnızca karonun kendi dizileri silinir
-  for (const q of S) { for (const k of ['eY', 'eU', 'aY', 'aO', 'aU', 'cati']) sok(q[k]); SEHIR.parca.delete((q.i + 200) * 1000 + q.j + 200); } if (S.size) { let k = 0; for (const q of PARCA) if (!S.has(q)) PARCA[k++] = q; PARCA.length = k; }
+  const sok = m => { if (!m?.geometry) return; SAHNE.remove(m); const g = m.geometry; for (const k of Object.keys(g.attributes)) if (!g.attributes[k].isInstancedBufferAttribute) g.deleteAttribute(k); g.setIndex(null); g.dispose(); }; // ortak ağın dizileri kalır, yalnızca karonun kendi dizileri silinir
+  for (const q of S) { for (const k of ['eY', 'eU', 'aY', 'aO', 'aU', 'cati']) sok(q[k]); SEHIR.parca.delete(q.k); } if (S.size) { let k = 0; for (const q of PARCA) if (!S.has(q)) PARCA[k++] = q; PARCA.length = k; }
   if (T.cm) { sok(T.cm); for (const [A, L] of [[CARP, T.carp], [MINARE, T.min]]) { const s = new Set(L); let k = 0; for (const q of A) if (!s.has(q)) A[k++] = q; A.length = k; } } T.eM?.dispose(); T.geo?.dispose(); T.alan?.dispose(); T.rt?.dispose(); T.mini = null; ilGrup();
 }
 const karoVar = (i, j) => window.SEYIR_VERI?.ilK && i >= 0 && j >= 0 && i < IL.kx && j < IL.kz && (!IL.sayi || IL.sayi[j * IL.kx + i] > 0);
 // Hangi karolar açık kalsın: kuşta ve teknede gözün çevresi, haritada bakılan yer. Uzaktan bakınca karo inmez
+const IL_SON = [5000, 6200, 7200, 7200]; // haritada bu uzaklıktan ötede binalar çizilmez: merkezde de ilçelerde de birlikte zemine çekilirler
+function ilBat(v) { if (IL.bat === v) return; IL.bat = v; for (const q of PARCA) for (const k of ['eY', 'eU', 'aY', 'aO', 'aU']) { const m = q[k]; if (!m) continue; const e = m.matrix.elements; m._y0 ??= e[13]; e[13] = m.matrixWorld.elements[13] = m._y0 - v; } }
 function ilAdim(dt) {
-  if (!IL.hazir) return; const hr = D?.harita && O.durum === 'uc' && !O.tarih, d = hr ? D.y.d : 0; IL.u.uIlce.value.x = damp(IL.u.uIlce.value.x, hr ? smooth(4200, 9500, d) * lerp(.40, .80, smooth(9000, 28000, d)) : 0, 5, dt); IL.u.uIlce.value.y = damp(IL.u.uIlce.value.y, hr ? smooth(5200, 12000, d) : 0, 5, dt); IL.su.uSuB.value = Math.max(1, KAM.position.y / 5200); ilCizgi(hr, d);
-  if ((IL.bek -= dt) > 0) return; IL.bek = .25; const cx = hr ? D.y.x : BAKAN.x + D.il.x * 700, cz = hr ? D.y.z : BAKAN.z + D.il.z * 700, R0 = hr ? d > 6400 ? 0 : clamp(d * .95, 1500, 4200) : [2100, 2900, 3600, 4400][kaliteNo], uz = (i, j) => Math.hypot(Math.max(0, Math.abs(IL.KX + (i + .5) * IL.KB - cx) - IL.KB / 2), Math.max(0, Math.abs(IL.KZ + (j + .5) * IL.KB - cz) - IL.KB / 2));
-  for (const T of [...IL.K.values()]) { T.u = uz(T.i, T.j); if (T.u > (hr && !R0 ? 9000 : R0 + 2200)) { if (T.calis) T.iptal = true; else karoSil(T); } }
+  if (!IL.hazir) return; const hr = D?.harita && O.durum === 'uc' && !O.tarih, d = hr ? D.y.d : 0, us = IL_SON[kaliteNo]; ilBat(hr ? smooth(us * .82, us, d) * 70 : 0); IL.u.uIlce.value.x = damp(IL.u.uIlce.value.x, hr && !O.katman ? smooth(4200, 9500, d) * lerp(.40, .80, smooth(9000, 28000, d)) : 0, 5, dt); IL.u.uIlce.value.y = damp(IL.u.uIlce.value.y, hr ? smooth(5200, 12000, d) : 0, 5, dt); IL.su.uSuB.value = Math.max(1, KAM.position.y / 5200); ilCizgi(hr, d);
+  if ((IL.bek -= dt) > 0) return; IL.bek = .25; const cx = hr ? D.y.x : BAKAN.x + D.il.x * 700, cz = hr ? D.y.z : BAKAN.z + D.il.z * 700, EN = hr ? [8, 12, 16, 20][kaliteNo] : IL.EN, R0 = hr ? d > us ? 0 : clamp(d * .95, 1500, 4200) : [2100, 2900, 3600, 4400][kaliteNo], uz = (i, j) => Math.hypot(Math.max(0, Math.abs(IL.KX + (i + .5) * IL.KB - cx) - IL.KB / 2), Math.max(0, Math.abs(IL.KZ + (j + .5) * IL.KB - cz) - IL.KB / 2));
+  for (const T of [...IL.K.values()]) { T.u = uz(T.i, T.j); if (T.u > (hr && !R0 ? 9000 : R0 + 2200)) { if (T.calis) { T.iptal = T.vaz = true; T.ag?.abort(); } else karoSil(T); } }
   if (R0 && !IL.is) { const L = [], a = Math.floor((cx - R0 - IL.KX) / IL.KB), b = Math.floor((cx + R0 - IL.KX) / IL.KB), c = Math.floor((cz - R0 - IL.KZ) / IL.KB), e = Math.floor((cz + R0 - IL.KZ) / IL.KB); for (let i = a; i <= b; i++) for (let j = c; j <= e; j++) { const no = i * 64 + j, u = uz(i, j); if (u < R0 && karoVar(i, j) && !IL.K.has(no) && !(IL.kotu?.get(no) > O.t)) L.push([u, i, j]); }
-    if (L.length) { L.sort((x, y) => x[0] - y[0]); if (IL.K.size >= IL.EN) { let q = null; for (const T of IL.K.values()) if (!q || T.u > q.u) q = T; if (q && q.u > L[0][0] + 600 && !q.calis) karoSil(q); } if (IL.K.size < IL.EN) karoIste(L[0][1], L[0][2]); } }
+    if (L.length) { L.sort((x, y) => x[0] - y[0]); if (IL.K.size >= EN) { let q = null; for (const T of IL.K.values()) if (!q || T.u > q.u) q = T; if (q && q.u > L[0][0] + 600 && !q.calis) karoSil(q); } if (IL.K.size < EN) karoIste(L[0][1], L[0][2]); } }
   if (!hr || d < 5000) { const p = IL.penY; if (Math.max(G.x0 - cx, cx - G.x1, G.z0 - cz, cz - G.z1) > -2600 && (!p || p[2] !== IL.kn || Math.hypot(p[0] - cx, p[1] - cz) > 900)) ilSuPencere(cx, cz); }
 }
 function karoIste(i, j) {
   const T = { i, j, no: i * 64 + j, kx: IL.KX + i * IL.KB, kz: IL.KZ + j * IL.KB, u: 0, carp: [], min: [], calis: true }; T.parca = () => PARCA.filter(q => q.T === T); IL.K.set(T.no, T);
-  return IL.is = karoAc(T).catch(e => { console.warn('Karo açılamadı', i, j, e); karoSil(T); (IL.kotu ??= new Map()).set(T.no, O.t + 20); }).finally(() => { T.calis = false; IL.is = null; if (T.iptal) karoSil(T); });
+  return IL.is = karoAc(T).catch(e => { karoSil(T); if (T.vaz) return; console.warn('Karo açılamadı', i, j, e); (IL.kotu ??= new Map()).set(T.no, O.t + 20); if (!(IL.uyari > O.t)) { IL.uyari = O.t + 120; altyazi('Bu bölgenin ayrıntısı yüklenemedi', 'Bağlantı düzelince kendiliğinden tamamlanır', 5); } }).finally(() => { T.calis = false; IL.is = null; if (T.iptal) karoSil(T); });
 }
 // Bir nokta hangi mahallede? Kutusu tutan halkalarda ışın sayılır
 function ilYer(x, z) {

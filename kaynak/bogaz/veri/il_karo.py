@@ -16,7 +16,7 @@ def hazirla():
     for k in R:PR[k[1]].append(k)
     for i,L in PR.items():
         if i in cs or sd[i]<-60:continue
-        x,z=c[i];hm=h[i];kd=int(kt[i]) if not hm>=52 else 128+min(127,round(hm/2.5));kd=min(kd,40) if kd<128 else kd;KR[kn(x,z)]['b'].append((x,z,L,kd,int(tur[i]),int(bil[i])))
+        x,z=c[i];hm=h[i];hm=np.nan if bil[i]&3==2 and kt[i]<45 and hm>kt[i]*6+15 else min(hm,150.) if a[i]<900 else hm;kd=int(kt[i]) if not hm>=52 else 128+min(127,round(hm/2.5));kd=min(kd,40) if kd<128 else kd;KR[kn(x,z)]['b'].append((x,z,L,kd,int(tur[i]),int(bil[i])))
     gg=[]
     for i in sorted(cami.tolist(),key=lambda i:-a[i]):
         x,z=c[i]
@@ -104,6 +104,8 @@ def karo(w):
     su=np.asarray(raster(kes(_S['deniz'],_S['da']),x0-p,z0-p,n,n,c))>0;sd=np.full((n,n),999.) if not su.any() else np.full((n,n),-999.) if su.all() else (nd.distance_transform_edt(~su)-nd.distance_transform_edt(su))*c;sd=nd.gaussian_filter(sd.astype(np.float32),1.4);SD=sd[p//c-4:-(p//c-4):4,p//c-4:-(p//c-4):4];assert SD.shape==(203,203),SD.shape
     u=24;g=np.arange(-6,107)*u/1.;X,Z=np.meshgrid(x0+g,z0+g);H=nd.gaussian_filter(yukseklik(X,Z),.65)[5:-5,5:-5];assert H.shape==(103,103)
     f=8;m=KB//f+1;r=lambda q:nd.gaussian_filter((np.asarray(raster(q,x0,z0,m,m,f))>0).astype(np.float32),1.4)[::3,::3];W=r(kes(*_S['ot']));cl=r(kes(*_S['cali']));ye=r([q for k,q in K['a'] if k in(1,2)]);W=np.maximum(W,cl*.30);W*=1-r([shapely.intersection(q,b) for q in _S['hava'] if q.intersects(b)]+[q for k,q in K['a'] if k in(4,5,6)])
+    # denizin ortasına düşen yapı alınmaz (3 birimlik kıyı uzaklığıyla)
+    K['b']=[q for q in K['b'] if sd[min(n-1,max(0,round((q[1]-z0+p)/c))),min(n-1,max(0,round((q[0]-x0+p)/c)))]>-14]
     yog=np.zeros((51,51),np.float32)
     for x,y,L,kd,tr,bl in K['b']:yog[min(50,round((y-z0)/48)),min(50,round((x-x0)/48))]+=sum(q[2][4]*q[2][5] if q[0]=='r' else abs(imza(q[2][:,:2])) for q in L)
     yog=nd.gaussian_filter(yog,.8,mode='nearest')/48**2;B,nb,npr=bina_yaz(K['b'],x0,z0);hil=lambda x,y:(int((y-z0)//150),int((x-x0)//10) if int((y-z0)//150)%2 else -int((x-x0)//10));Y=[(k,P[a:a+251]-[x0,z0]) for k,P in K['y'] for a in range(0,len(P)-1,250)];Y.sort(key=lambda e:(e[0]&7,)+hil(*(e[1][0]+[x0,z0])));y1,y2=cizgi(Y);A=[]
