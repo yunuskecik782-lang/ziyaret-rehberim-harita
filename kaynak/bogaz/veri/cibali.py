@@ -100,7 +100,6 @@ dolgu(YATAK, yatak.difference(yuzey)); trv = [q.offset_curve(s * .445) for g in 
 dolgu(PERON, unary_union(peron) if peron else shapely.Point(0, 0))
 dolgu(KALD, yaklasK); dolgu(ASF, yuzey, .08); dolgu(ASF, yaklas)
 dolgu(BET, yatak.intersection(yuzey))
-cizik(RAY, .16, trv)
 tumu = unary_union([yuzey, yaklas]); cizik(KENAR, .34, [tumu.boundary.difference(yan.buffer(.6)).difference(shapely.MultiPoint([(-2180, -116.5), (-2239, -74.5), (-2197, -105)]).buffer(4))])
 # iki yönün asfaltı bitişikse aradaki ince refüj
 duz = [(r, g) for r in ana if not kol(r) for g in zeminde(r) if g.length > 30]; REF = []
@@ -130,7 +129,10 @@ for p in gecit:
 bos = unary_union([c.buffer(2.6) for c in kes]) if kes else shapely.Point(0, 0)
 kavsak = unary_union([a[1].buffer(GEN(a[0]) / 2 - .2, cap_style='flat').intersection(b[1].buffer(GEN(b[0]) / 2 - .2, cap_style='flat')) for i, a in enumerate(YOLU) for b in YOLU[:i] if a[1].distance(b[1]) < .01 and a[1].touches(b[1]) is False]) if len(YOLU) > 1 else bos
 tek = [g for r, g in YOLU if not kol(r)]; cizik(CIZGI, .22, [g.difference(bos.buffer(2)) for g in tek], [1.9, 3.7])
-cizik(CIZGI, .17, [q.difference(bos.buffer(1)).difference(yuzey.boundary.buffer(.2)) for r, g in YOLU for s in (-1, 1) for q in cizgi(g.offset_curve(s * (GEN(r) / 2 - .42))) if yuzey.buffer(-.36).boundary.buffer(.12).intersection(q).length > 0 for q in cizgi(q.intersection(yuzey.buffer(-.36).boundary.buffer(.14)))])
+RAMPA = unary_union([AST[0][0], AST[2][0]]); cizik(CIZGI, .17, [q.difference(bos.buffer(1)).difference(RAMPA).difference(yuzey.boundary.buffer(.2)) for r, g in YOLU for s in (-1, 1) for q in cizgi(g.offset_curve(s * (GEN(r) / 2 - .42))) if yuzey.buffer(-.36).boundary.buffer(.12).intersection(q).length > 0 for q in cizgi(q.intersection(yuzey.buffer(-.36).boundary.buffer(.14)))])
+# köprü ile geçit arasındaki rampa: ortada çift çizgi, iki yanda kenar çizgisi
+_ram = lambda s: shapely.LineString([(-2180 - .861 * b - .509 * e * s, -116.5 + .509 * b - .861 * e * s) for b, e in ((.4, 9.4), (17, 5.7), (20, 5.7))])
+cizik(CIZGI, .17, [shapely.LineString([(-2180.3, -116.3), (-2197, -105)]).offset_curve(s * .28) for s in (-1, 1)] + [_ram(s).difference(unary_union([g.buffer(GEN(r) / 2 + .4) for r, g in YOLU if kol(r)])) for s in (-1, 1)])
 cizik(CIZGI, 2.3, GC, [.31, .33]); cizik(CIZGI, .34, DUR)
 REFUJ = unary_union([q.simplify(.3).buffer(.42) for q in refuj] or [shapely.Point(0, 0)]).intersection(yuzey).difference(bos.buffer(1.4)).difference(unary_union([g.buffer(2.1) for r, g in YOLU if kol(r)])).difference(unary_union(ada + ince))
 dolgu(ADA, REFUJ.buffer(-.2).buffer(.2))
@@ -157,6 +159,7 @@ BID = {'ca89dd8e': 'u', '63c0b7c5': 'u', '0cc455e6': 'u', 'd2528497': 'u', '3b3a
   '0f9b0788': 0, '61f20820': 'l', 'e81e702c': 'l', '5692e13f': 'l', '072ae7fb': 'l', 'e9121666': 'l', '2ca0ca92': 'l', '18f29599': 'c', 'b685ce28': 'k', 'eb12ffee': 'k'}
 # park ve kavşak içindeki küçük yapılar kat sayısı bilinmediği için tek katlı kulübe çizilir (genel tahmin orada 4-5 kat veriyordu)
 adalar = unary_union(ada); BID.update({r['id'][:8]: 0 if adalar.contains(r['g'].centroid) or r['g'].distance(SU) < 1.5 else 'k' for r in BINA if r['id'][:8] not in BID and KUTU.contains(r['g']) and r['g'].area < 75 and (adalar.contains(r['g'].centroid) or kiyi.contains(r['g'].centroid) or r['g'].intersects(SU))})  # kavşak halkalarının içi uyduda boş, su üstündekiler iskele: çizilmez
+BID.update({k: 0 for k, v in list(BID.items()) if v == 'k' and next(r['g'] for r in BINA if r['id'].startswith(k)).distance(SU) < 1.5})
 OZEL = {k: next(r for r in BINA if r['id'].startswith(k)) for k in BID}; YAPI = []; BOS = []; AGAC = []; hepsi = [r['g'] for r in OZEL.values()]
 def dik(g):  # en küçük dikdörtgen: merkez, uzun kenar, kısa kenar, uzun kenarın yönü
     c = list(g.minimum_rotated_rectangle.exterior.coords); a, b = math.dist(c[0], c[1]), math.dist(c[1], c[2]); p, q = (c[0], c[1]) if a >= b else (c[1], c[2]); m = g.minimum_rotated_rectangle.centroid; return m.x, m.y, max(a, b), min(a, b), (q[0] - p[0]) / max(a, b), (q[1] - p[1]) / max(a, b)
@@ -216,7 +219,7 @@ while d < kb.length - 3:
     d += en * O / 2
 if __name__ == '__main__':
     cik = sys.argv[2] if len(sys.argv) > 2 else os.path.join(B, '..', '..', '..', 'bogaz'); j = dict(b=[X0, Z0, X1, Z1], k=KAT); t = json.dumps(j, separators=(',', ':')); open(os.path.join(cik, 'cibali.json'), 'w').write(t)
-    SEYREK = []; [SEYREK.append(q) for q in sorted(AGAC, key=lambda q: -q[2]) if all(math.dist(q[:2], u[:2]) > 1.45 * min(q[2], u[2]) for u in SEYREK)]
-    v = dict(s=SER, y=YAPI, bos=BOS + [[round(v), round(w), round(u, 1)] for v, w, u in SEYREK], spor=SPOR, sporU=ucgen(SPOR), aci=ACI, aciU=ucgen(ACI), yat=YAT)
+    SEYREK = []; [SEYREK.append(q) for q in sorted(AGAC, key=lambda q: -q[2]) if all(math.dist(q[:2], u[:2]) > .9 * min(q[2], u[2]) for u in SEYREK)]
+    v = dict(s=SER, y=YAPI, bos=BOS + [[round(v), round(w), round(u, 1)] for v, w, u in SEYREK], spor=SPOR, sporU=ucgen(SPOR), aci=ACI, aciU=ucgen(ACI), yat=YAT, ray=[[round(w, 1) for p in q.segmentize(16).coords for w in p] for g in trv for q in cizgi(g.simplify(.08).intersection(KUTU)) if q.length > 3])
     open(os.path.join(sys.argv[2] if len(sys.argv) > 2 else os.path.join(B, '..', 'k'), '09la-cibali-veri.js'), 'w').write("// Bu dosyayı veri/cibali.py yazar, elle değiştirilmez. s: tek yönlü caddeler [2 cadde, 1 kavşak kolu · 3 Atatürk Köprüsü ve Bulvarı], y: yapılar [tür, x, z, en, boy, dönüş], yat: [x, z, yön, boy, renk]\nconst CIB_V = " + json.dumps(v, separators=(',', ':'), ensure_ascii=False) + ';\n')
     import gzip; print('boya', len(KAT), 'kat', len(t) // 1024, 'KB', len(gzip.compress(t.encode())) // 1024, 'KB gz · şerit', len(SER), [round(shapely.LineString(np.array(s[1]).reshape(-1, 2)).length) for s in SER], '· geçit', len(GC), 'ada', len(ada), 'peron', len(peron), 'kulübe', sum(q[0] == 'k' for q in YAPI), 'yapı', len(YAPI), 'yat', len(YAT), 'veri', len(json.dumps(v, separators=(',', ':'))) // 1024, 'KB')

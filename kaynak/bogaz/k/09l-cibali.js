@@ -26,14 +26,20 @@ function cibSerit(T) {
   }); return M;
 }
 // Bulvarın kıyı caddesini aştığı kısa geçit
-function cibGecit(B, T) {
+function cibRampa(B, y, kd, son) { // kaldırımın köprüden zemine inen eğik ucu
+  const q = son ? y.A[y.n] : y.A[0], t = son ? 3.6 : -3.6, h = y.w / 2, uc = (s, b, a) => { const x = q.x - q.uz * s + q.ux * b, z = q.z + q.ux * s + q.uz * b; return [x, a ?? yuk(x, z) + .03, z]; };
+  for (const s of [-1, 1]) { const g = q.y + q.e * s * h + .24, a = uc(s * (h - kd), 0, g), b = uc(s * h, 0, g), c = uc(s * h, t), d = uc(s * (h - kd), t), e = uc(s * (h - kd), 0), f = uc(s * h, 0), R = [.50, .49, .47]; B.dort(a, b, c, d, R, 0); B.dort(d, c, b, a, R, 0); for (const [u, v, w] of [[a, e, d], [b, f, c]]) { B.dort(u, v, w, w, R, 0); B.dort(w, w, v, u, R, 0); } }
+}
+function cibGecit(B, T, ak) {
+  cibRampa(B, ak, 2.6, ak.A[0].x > ak.A.at(-1).x);
   const y = CIB.gecit = new KopruYolu([[-2197, -105], [-2216, -91.8], [-2239, -74.5]], 15.6, [[0, null], [-1, null]], 1); tabliye(B, y, { renk: [.50, .49, .46], kaldirim: 1.5, T, kork: [.30, .33, .35] });
   for (const d of [9, y.L - 9]) { const q = y.oku(d), h = q.y - 1; B.yer(q.x, 0, q.z, y.aci(d)); B.kutu(0, 0, 0, 1.5, h, 15, [.50, .48, .45]); B.geri(); }
   { const q = y.oku(y.L / 2), h = q.y - 1; B.yer(q.x, 0, q.z, y.aci(y.L / 2)); for (const s of [-5, 0, 5]) B.torna(0, 0, s, [[.62, 0], [.62, h - .7], [.9, h]], 10, [.52, .50, .47], 0, { yum: true }); B.geri(); }
-  kopruEkle('Unkapanı geçidi', y, { pay: 2 });
+  cibRampa(B, y, 1.5, 0); cibRampa(B, y, 1.5, 1);
+  for (const P of CIB_V.ray) for (let i = 2; i < P.length; i += 2) { const n = (x, z) => [x, yuk(x, z) + .05, z]; T.ekle(n(P[i - 2], P[i - 1]), n(P[i], P[i + 1]), .055, [.46, .45, .44]); } kopruEkle('Unkapanı geçidi', y, { pay: 2 });
 }
 // ── Zemin boyası ── [renk, en (0 dolgu), kesik, çizgiler]: taş, kaldırım, çim, patika, ray yatağı, ray, peron, asfalt, bordür, çizgi, ada kenarı, travers, beton
-const CIB_RENK = ['#9b9386', '#8b8478', '#4f7a2e', '#968c7b', '#6b5b47', '#a19d96', '#a09a90', '#4b4b4d', '#b6b1a6', '#d6d3ca', '#aaa498', '#8d8578', '#625f5a'];
+const CIB_RENK = ['#9b9386', '#8b8478', '#4f7a2e', '#968c7b', '#6b5b47', '#c9c6bf', '#a09a90', '#4b4b4d', '#b6b1a6', '#cfd3da', '#aaa498', '#7d7162', '#625f5a'];
 async function cibBoya(j, k, ara) { // k: birim başına piksel
   const [x0, z0, x1, z1] = j.b, c = document.createElement('canvas'), g = c.getContext('2d'), s = k / 10; c.width = Math.round((x1 - x0) * k); c.height = Math.round((z1 - z0) * k); g.lineJoin = 'round'; g.lineCap = 'butt';
   const yol = (a, kapali) => { let x = a[0], z = a[1]; g.moveTo(x * s, z * s); for (let i = 2; i < a.length; i += 2) g.lineTo((x += a[i]) * s, (z += a[i + 1]) * s); if (kapali) g.closePath(); };
@@ -45,9 +51,9 @@ async function cibIndir() {
     const j = JSON.parse(new TextDecoder().decode(await Promise.race([veri('cibali'), new Promise((r, h) => setTimeout(() => h(new Error('zaman aşımı')), 25e3))]))), c = await cibBoya(j, [2, 3, 4.6, 4.6][kaliteNo], () => new Promise(r => setTimeout(r, 0))), t = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.premultiplyAlpha = true; t.colorSpace = 'srgb'; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.onUpdate = () => { c.width = c.height = 1; }; CIB.u.tCib.value = t; CIB.hal = 2;
   } catch (e) { CIB.hal = 0; CIB.bek = 20; console.warn('Cibali zemini inemedi', e); }
 }
-function cibAdim(dt) { const u = Math.hypot(BAKAN.x + 2320, BAKAN.z + 240, Math.max(0, BAKAN.y - 300)); if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && u < 1700) cibIndir(); if (CIB.hal === 2 && CIB.u.uCibG.value < 1) CIB.u.uCibG.value = Math.min(1, CIB.u.uCibG.value + dt * 1.4); if (CIB.yat) for (const m of CIB.yat) m.visible = u < 1900 && !O.eski; }
+function cibAdim(dt) { const u = Math.hypot(BAKAN.x + 2320, BAKAN.z + 240, Math.max(0, BAKAN.y - 300)); if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && u < 1700) cibIndir(); if (CIB.hal === 2) CIB.u.uCibG.value = O.eski ? 0 : Math.min(1, CIB.u.uCibG.value + dt * 1.4); if (CIB.yat) for (const m of CIB.yat) m.visible = u < 1900 && !O.eski; }
 GL.cibUni = `uniform sampler2D tCib;uniform vec4 uCibR;uniform float uCibG;`;
-GL.cibZemin = /* glsl */`{vec2 cu=(x-uCibR.xy)*uCibR.zw;if(uCibG>0.&&cu.x>0.&&cu.y>0.&&cu.x<1.&&cu.y<1.){vec4 cb=texture(tCib,cu);vec2 ck=min(cu,1.-cu)/uCibR.zw;cb*=uCibG*smoothstep(0.,14.,min(ck.x,ck.y));if(cb.a>.004){vec3 cr=cb.rgb/cb.a;float cl=dot(cr,vec3(.3,.6,.1)),ye=smoothstep(.02,.07,cr.g-max(cr.r,cr.b)),ko=smoothstep(.12,.085,cl)*(1.-ye);
+GL.cibZemin = /* glsl */`{vec2 cu=(x-uCibR.xy)*uCibR.zw;if(uCibG>0.&&cu.x>0.&&cu.y>0.&&cu.x<1.&&cu.y<1.){vec4 cb=texture(tCib,cu);vec2 ck=min(cu,1.-cu)/uCibR.zw;cb*=uCibG*smoothstep(0.,14.,min(ck.x,ck.y));if(cb.a>.004){vec3 cr=cb.rgb/cb.a;float cl=dot(cr,vec3(.3,.6,.1)),ye=smoothstep(.02,.07,cr.g-max(cr.r,cr.b)),ko=max(smoothstep(.12,.085,cl),smoothstep(.004,.03,cr.b-cr.r))*(1.-ye);if(uStil>.5){dY=mix(dY,(ko-.5)*4.,cb.a);park=mix(park,ye,cb.a);dP=mix(dP,-3.,cb.a);an.r=mix(an.r,ye,cb.a);an.g*=1.-cb.a;}
       vec2 ks=abs(fract(mat2(.848,.530,-.530,.848)*x/vec2(1.55,.78))-.5);vec3 ta=cr*(.80+.30*a+.10*b)*mix(1.,.86+.28*h12(floor(mat2(.848,.530,-.530,.848)*x/vec2(1.55,.78))),yak);ta*=1.-.20*smoothstep(.455,.5,max(ks.x,ks.y))*smoothstep(120.,30.,dist)*(1.-ko);
       vec3 cz=cim*mix(1.25,1.7,smoothstep(.3,.7,a))*mix(vec3(1.),vec3(.86,1.06,.8),e_);vec3 as=cr*(.74+.34*b+.16*c)*mix(1.,.86+.28*d_,yak);cr=mix(mix(ta,as,ko),cz,ye);al=al*(1.-cb.a)+cr*cb.a;karPay=mix(karPay,mix(1.,.30,ko),cb.a);dD=mix(dD,max(dD,2.6),cb.a);}}}`;
 // ── Yapılar ── yerel ölçüler metre. o: { w en, d boy, g gizli yüzler, n sıra }
