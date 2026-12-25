@@ -78,7 +78,7 @@
     const c = await gh("/git/commits/" + D.taban), t = await gh("/git/trees/" + c.tree.sha + "?recursive=1");
     if (t.truncated) throw new Error("Depodaki dosya listesi eksik geldi; yeniden dene.");
     D.agac = new Map(t.tree.filter((x) => x.type === "blob").map((x) => [x.path, { sha: x.sha, mode: x.mode }]));
-    const gerek = [...D.agac.keys()].filter((f) => (/^(site|kaynak)\//.test(f) && !/^kaynak\/(dist|vendor\/maplibre|bogaz\/\w+)\//.test(f) && /\.(js|json|css|html)$/.test(f)) || f === REHBER_DOSYA);
+    const gerek = [...D.agac.keys()].filter((f) => (/^(site|kaynak)\//.test(f) && !/^kaynak\/(dist|vendor\/(maplibre|jspdf)|bogaz\/\w+)\//.test(f) && /\.(js|json|css|html)$/.test(f)) || f === REHBER_DOSYA);
     D.kaynak = new Map();
     await havuz(gerek, 6, async (f) => { const b = await gh("/git/blobs/" + D.agac.get(f).sha); D.kaynak.set(f, dec.decode(unb64(b.content.replace(/\s/g, "")))); });
     const kap = {}; new Function("globalThis", "module", D.kaynak.get("kaynak/data.js"))(kap, undefined);

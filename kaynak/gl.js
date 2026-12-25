@@ -247,6 +247,6 @@ function ZR_GL(M) {
     return o;
   }
   const latLngBounds = (l) => { let b = [[180, 90], [-180, -90]]; for (const q of l) { const p = ll(q); b = [[Math.min(b[0][0], p.lng), Math.min(b[0][1], p.lat)], [Math.max(b[1][0], p.lng), Math.max(b[1][1], p.lat)]]; } return b; };
-  return { gl: true, map, marker, divIcon, polyline, circle, layerGroup, featureGroup: layerGroup, latLngBounds };
+  return { gl: true, map, marker, divIcon, polyline, circle, layerGroup, featureGroup: layerGroup, latLngBounds, bicim };
 }
 if (globalThis.maplibregl) globalThis.L = ZR_GL(globalThis.maplibregl);

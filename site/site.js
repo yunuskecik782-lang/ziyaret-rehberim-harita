@@ -558,7 +558,19 @@
         $("#yol-yeniden").addEventListener("click", yolGetir);
       } else durum.hidden = true;
     }
-    tarifYaz(); yolGetir();
+    tarifYaz(); const yolIsi = yolGetir();
+
+    // Rotayı belge (PDF) olarak indirme: kaynak/belge.js, düğmeye ilk basışta yüklenir. Sokak yolu geliyorsa beklenir, alınamazsa düz çizgi çizilir.
+    let belgeJs = null;
+    document.addEventListener("click", async (e) => {
+      if (!e.target.closest("[data-belge]")) return;
+      try { await (belgeJs ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/a/belge.js"; s.onload = ok; s.onerror = no; document.head.append(s); })); }
+      catch (err) { belgeJs = null; return bildir("Belge aracı yüklenemedi. Bağlantını kontrol edip yeniden dene."); }
+      ZR_BELGE.ac({ ad: R.ad, hazirla: async () => {
+        await yolIsi; const yuru = ara.filter((a) => !a.tasit), sokakli = yuru.every((a) => a.pts), top = yuru.reduce((s, a) => s + a.d, 0);
+        return { ad: R.ad, rid: R.id, keys: DU.map((d) => d.k), url: "https://ziyaretrehberim.com" + location.pathname, ara: ara.map((a) => ({ tasit: a.tasit, d: a.pts || a.tasit ? a.d : a.d * 1.3, pts: a.pts })), kmYazi: (sokakli || !R.km ? fmtD(top) : R.km) + " yürüyüş", sureYazi: R.sure };
+      } });
+    });
 
     // Düğmeler: büyüt, uydu, konum
     const bBuyut = $('[data-h="buyut"]'), bKonum = $('[data-h="konum"]');

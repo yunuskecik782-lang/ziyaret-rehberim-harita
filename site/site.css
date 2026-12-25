@@ -363,8 +363,9 @@ html.h-uydu .harita:not(.leaflet-container), .harita.uydu { background: #2C3530;
 .durak .dugmeler { margin-top: 2px; }
 /* Rota sayfası: sayfa içi kısa yollar, yola çıkmadan notları, "bugün kapalı" işareti, komşu rotalar */
 .atla { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 2px; }
-.atla a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; font: 700 .86rem/1.2 var(--fd); color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--altin) 55%, transparent); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color .25s; }
-.atla a:hover { text-decoration-color: var(--altin); }
+.atla a, .atla button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; font: 700 .86rem/1.2 var(--fd); color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--altin) 55%, transparent); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color .25s; }
+.atla button { border: 0; background: none; cursor: pointer; }
+.atla a:hover, .atla button:hover { text-decoration-color: var(--altin); }
 .atla .ic { width: 15px; height: 15px; color: var(--altin-ink); }
 .once { display: grid; gap: 12px; margin-top: clamp(16px, 2.2vw, 24px); }
 #nasil, #yuruyus, #once { scroll-margin-top: calc(var(--ust-h) + 16px); }

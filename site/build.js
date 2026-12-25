@@ -467,7 +467,7 @@ function rotaSayfa(r) {
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="${d.n}">${ic("pin")}Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=${d.lat},${d.lng}&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi${ic("ext")}</a></div></div></article>`;
   const govde = `<div class="kap">
 <header class="rota-bas"><span class="goz">Rota ${r.no} · ${esc(r.kicker)}</span><h1>${esc(m.h1)}</h1><p class="ozet">${esc(r.lede)}</p>${haplar(r)}
-<nav class="atla" aria-label="Bu sayfada"><a href="#nasil">${ic("tram")}Nasıl gidilir?</a><a class="genis" href="#duraklar">${ic("pin")}Duraklar</a><a href="#yuruyus">${ic("walk")}Yürüyüş tarifi</a><a href="${yol.adab}">${ic("kalp")}Ziyaret âdâbı</a><a href="${GEZI}&amp;gezi=${r.id === "r6" ? "surici" : r.id}">${ic("oynat")}Üç boyutlu gez</a></nav></header>
+<nav class="atla" aria-label="Bu sayfada"><a href="#nasil">${ic("tram")}Nasıl gidilir?</a><a class="genis" href="#duraklar">${ic("pin")}Duraklar</a><a href="#yuruyus">${ic("walk")}Yürüyüş tarifi</a><a href="${yol.adab}">${ic("kalp")}Ziyaret âdâbı</a><a href="${GEZI}&amp;gezi=${r.id === "r6" ? "surici" : r.id}">${ic("oynat")}Üç boyutlu gez</a><button type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button></nav></header>
 <div class="harita-kart" id="harita-kart"><div class="harita" id="harita" role="application" aria-label="${esc(r.name)} güzergâh haritası"></div>
 <div class="h-dugme"><button type="button" data-h="buyut" aria-pressed="false">${ic("buyut")}<span>Büyüt</span></button><button type="button" data-h="uydu" aria-pressed="false">${ic("layers")}<span>Uydu</span></button><button type="button" class="kare" data-h="konum" aria-label="Konumumu göster" title="Konumumu göster">${ic("loc")}</button></div>
 <div class="h-ipucu" aria-hidden="true">Haritayı kaydırmak için iki parmağını kullan ya da “Büyüt”e dokun</div>
@@ -487,12 +487,12 @@ ${ilerleme(r, "buyuk")}
 <p class="ince" style="margin-top:14px">Bulunduğun yerden buraya nasıl gideceğini <a href="${yol.ulasim}#oneri">Ulaşım</a> sayfasındaki harita gösterir.</p></div>
 <div class="kart" id="yuruyus" data-g><h2>Duraklar arası yürüyüş</h2><p class="tarif-durum bekle" id="tarif-durum">Sokak sokak yürüyüş yolu hazırlanıyor…</p><div class="tarif" id="tarif"></div>
 <p class="ince" style="margin-top:14px">Yürüyüş yolu ve dönüşler OpenStreetMap verisiyle hesaplanır; süreler dakikada 75 metre yürüyüşe göre yaklaşıktır. Sahada tabelalara ve kapalı yollara dikkat edin.</p></div>
-<div class="dugmeler" data-g><a class="btn altin" href="${yol.olustur}#rota=${r.id}">${ic("rota")}Bu rotayı haritada başlat</a><a class="btn" href="${GEZI}&amp;gezi=${r.id === "r6" ? "surici" : r.id}">${ic("oynat")}Üç boyutlu gez</a><a class="btn" href="${yol.guz}">Tüm güzergâhlar</a></div>
+<div class="dugmeler" data-g><a class="btn altin" href="${yol.olustur}#rota=${r.id}">${ic("rota")}Bu rotayı haritada başlat</a><button class="btn" type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button><a class="btn" href="${GEZI}&amp;gezi=${r.id === "r6" ? "surici" : r.id}">${ic("oynat")}Üç boyutlu gez</a><a class="btn" href="${yol.guz}">Tüm güzergâhlar</a></div>
 <nav class="rota-gec" data-g aria-label="Diğer rotalar">${komsu(r, -1, "Önceki rota")}${komsu(r, 1, "Sonraki rota")}</nav>
 </section></div>`;
   const yan = { ad: "Bu rotanın durakları", simge: "liste", ogeler: r.duraklar.map((d) => ["#durak-" + d.n, d.ad, d.yer, d.n, d.hon]) };
   return sayfa({ yan, ust2: ["Güzergâhlar", yol.guz], gorsel: `rota-${r.id}.jpg`, dosya: `guzergahlar/${r.slug}/index.html`, s: "guz", id: "rota", sinif: r.id, baslik: m.h1, ozet: r.lede + " " + m.pills.join(", ") + ".", govde, harita: true, yolJs: true,
-    veri: { id: r.id, no: r.no, ad: r.name, km: r.km, tasit: r.tasit, ulasim: yol.ulasim, duraklar: r.duraklar.map((d) => ({ n: d.n, ad: d.ad, hon: d.hon, tur: d.tur, lat: d.lat, lng: d.lng, k: d.k })) } });
+    veri: { id: r.id, no: r.no, ad: r.name, km: r.km, sure: r.sure, tasit: r.tasit, ulasim: yol.ulasim, duraklar: r.duraklar.map((d) => ({ n: d.n, ad: d.ad, hon: d.hon, tur: d.tur, lat: d.lat, lng: d.lng, k: d.k })) } });
 }
 
 /* ——— Ulaşım ——— */
@@ -671,6 +671,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
     ["hizmetler", "Kullandığımız hizmetler", `<ul class="yalin-liste">
 <li><b>Harita:</b> rota oluşturma haritasının sokakları OpenFreeMap’ten (tiles.openfreemap.org), diğer sokak haritaları OpenStreetMap’ten (tile.openstreetmap.org), uydu görüntüsü Esri’den (server.arcgisonline.com) gelir. Harita açıldığında tarayıcın bu sunuculara bağlanır; IP adresin ve istediğin harita parçaları onlara görünür.</li>
 <li><b>Yürüyüş yolu:</b> FOSSGIS’in OpenStreetMap yol tarifi sunucusunda (routing.openstreetmap.de) hesaplanır. Oraya yalnızca noktaların enlem ve boylamı gider.</li>
+<li><b>Rotayı belge olarak indirme:</b> PDF dosyası tarayıcında oluşur, bize gelmez. Harita ve uydu görüntüsü için yukarıdaki harita sunucularına bağlanılır. Konumun belgeye yazılmaz.</li>
 <li><b>Yayın:</b> site GitHub Pages üzerinde yayınlanır. GitHub, sunucu kayıtlarında IP adresini tutabilir.</li>
 <li><b>Yazı tipleri</b> sitenin kendi adresinden gelir; başka bir yazı tipi hizmeti kullanılmaz.</li>
 </ul>`],
@@ -743,6 +744,7 @@ const YARDIM = [
     ["Kaçta nerede olacağımı görebilir miyim?", "Evet. “Rotam”da “Gün ve saat seç”e dokun. Her durağın tahmini varış saati çıkar; saat notu o güne ya da saate uymayan duraklar turuncu işaretlenir. Bir durakta kalacağın süreyi üç noktadan değiştirebilirsin."],
     ["Bazı aralar neden taşıtla görünüyor?", "1,5 kilometreden uzun aralar yürüyüş toplamına katılmaz ve toplu taşıma tarifi önerilir. Yürümek istersen o arayı aç, “Yürüyeceğim”e dokun."],
     ["Rotayı internetsiz kullanabilir miyim?", "“Rotam”da “Yazdır, indir, başka haritada aç” bölümünden “İnternetsiz kullanıma hazırla”ya dokun. Duraklar, bilgiler ve yol çizgisi internetsiz açılır; harita resmi internet ister. Yazıcıdan tek sayfa çıktı da alabilirsin."],
+    ["Rotayı belge olarak indirebilir miyim?", "Evet. Hazır bir güzergâhın sayfasında “Belge olarak indir (PDF)”, kendi rotanda “Rotam”daki “Belge indir (PDF)” düğmesine dokun. 3-4 sayfalık belgede rotanın haritası, istersen uydu görüntüsü, ulaşım ve duraklar bulunur. Belge senin cihazında oluşur; konumun içine yazılmaz."],
     ["Haritada bir durağı nasıl bulurum?", "“Keşfet” sekmesinin başındaki arama kutusuna durağın ya da semtin adını yaz. “eyup” yazman “Eyüp” sonucunu bulur."],
     ["Haritadaki sayılı daireler ne?", "Birbirine yakın durakların toplandığı kümelerdir; sayı kaç durak olduğunu gösterir. Dokununca harita yaklaşır ve duraklar ayrılır."],
     ["Yanlışlıkla sildim, geri alabilir miyim?", "Evet. Bir durağı, rotayı ya da ziyaret işaretini sildiğinde birkaç saniye “Geri al” düğmesi görünür."],
@@ -806,18 +808,25 @@ const yokSayfa = () => sayfa({ gizli: true, dosya: "404.html", s: "", id: "yok",
 /* ——— Dosyalar ——— */
 for (const k of KLASOR) io.sil(k);
 const LF = "kaynak/vendor/leaflet/";
+// İndirilen rota belgesinin (kaynak/belge.js) verisi. jspdf ve maplibre: dosya sürümleri; maplibre, kaynak/build.js içindeki MAPLIBRE ile aynı olmalı.
+const BELGE_V = { jspdf: "4.2.1", maplibre: "5.24.2", ag: IC.ulasim.ag, ucret: IC.ucret.kart, tarih: IC.ucret.tarih, sefer: IC.ulasim.sefer,
+  rota: Object.fromEntries(ROTALAR.map((r) => [r.id, { no: r.no, kicker: r.kicker, lede: r.lede, how: r.m.how, tip: r.m.tip, varis: IC.ulasim.varis[r.id], k: r.duraklar.map((d) => d.k).join() }])),
+  durak: Object.fromEntries(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.k, { ad: d.ad, hon: d.hon, tur: d.tur, yer: d.yer, acik: d.acik, saat: d.saat, yak: d.yak, p: [d.lat, d.lng] }]))) };
 const dosyalar = {
   "site.css": oku("site/site.css") + "\n" + ZEMIN_CSS,
   "site.js": `/* Ziyaret Rehberim · sayfa betiği. site/site.js dosyasından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, ...yol })};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + oku("site/site.js"),
   "yol.js": oku("kaynak/yol.js"),
   "hesap.js": oku("kaynak/hesap.js"),
+  // Rotayı PDF belge yapan araç; yalnızca düğmeye basılınca yüklenir. Harita biçimini gl.js'ten, karekodu qr.js'ten alır.
+  "belge.js": `globalThis.ZR_BELGE_V = ${JSON.stringify(BELGE_V).replace(/</g, "\\u003c")};\n` + oku("kaynak/gl.js").replace(/^if \(globalThis\.maplibregl\).*$/m, "") + "\n" + oku("kaynak/qr.js") + "\n" + oku("kaynak/belge.js"),
   "leaflet.js": "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, ""),
   "leaflet.css": "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + oku(LF + "leaflet.css").split("\n").filter((l) => !l.includes("url(")).join("\n"),
 };
 SURUM = ozet8(Object.values(dosyalar).join("\n"));
 for (const [ad, ic2] of Object.entries(dosyalar)) io.yaz("a/" + ad, ic2);
 // Yazı tipleri (SIL Open Font License 1.1; lisans metinleri kaynak/vendor/yazi/ içinde). Site ve harita uygulaması aynı iki dosyayı kullanır.
-for (const ad of YAZI) io.kopya("kaynak/vendor/yazi/" + ad, "a/" + ad);
+for (const ad of [...YAZI, "belge-inter-400.ttf", "belge-inter-650.ttf", "belge-jakarta-800.ttf"]) io.kopya("kaynak/vendor/yazi/" + ad, "a/" + ad);
+io.kopya("kaynak/vendor/jspdf/jspdf.umd.min.js", "a/jspdf.js");
 /* Yönetim paneli (/yonetim/). Tek başına bir araç sayfasıdır, arama motorlarına kapalıdır; kendi dosyaları site sürüm damgasına katılmaz.
    İçerik güvenlik kuralı sayfanın yalnızca bu siteye ve api.github.com adresine bağlanmasına izin verir (GitHub anahtarı başka yere gidemez).
    'unsafe-eval' gerekir: panel, yayınlarken site/build.js ve kaynak/build.js betiklerini tarayıcıda çalıştırır. */

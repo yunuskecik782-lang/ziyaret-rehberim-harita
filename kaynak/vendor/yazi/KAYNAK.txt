@@ -5,4 +5,7 @@ plus-jakarta-sans.woff2  Plus Jakarta Sans 2.071, değişken kalınlık (wght 20
 
 İkisi de 19 Kasım 2026'da Google Fonts'tan, yalnızca sitede gereken harflerle (Latin, Latin-1, Latin Genişletilmiş-A: Türkçe ğ ı İ ş Ş dahil,
 tire, tırnak, üç nokta, ok, €, ₺ gibi işaretler) tek dosya olarak alındı. Lisans metinleri @fontsource-variable paketlerinden (5.3.0) kopyalandı.
+belge-*.ttf (25 Aralık 2026): indirilen PDF belgesinin yazıları. Yukarıdaki iki dosyanın tek kalınlıkta kopyalarıdır (Inter 400 ve 650,
+Plus Jakarta Sans 800), fontTools ile çıkarıldı; PDF'in içine yalnızca TTF gömülebildiği için ayrıca durur. Lisansları aynıdır.
+
 Yazı tiplerinde "Reserved Font Name" yoktur.

@@ -248,7 +248,7 @@ function ZR_GL(M) {
     return o;
   }
   const latLngBounds = (l) => { let b = [[180, 90], [-180, -90]]; for (const q of l) { const p = ll(q); b = [[Math.min(b[0][0], p.lng), Math.min(b[0][1], p.lat)], [Math.max(b[1][0], p.lng), Math.max(b[1][1], p.lat)]]; } return b; };
-  return { gl: true, map, marker, divIcon, polyline, circle, layerGroup, featureGroup: layerGroup, latLngBounds };
+  return { gl: true, map, marker, divIcon, polyline, circle, layerGroup, featureGroup: layerGroup, latLngBounds, bicim };
 }
 if (globalThis.maplibregl) globalThis.L = ZR_GL(globalThis.maplibregl);
 
@@ -2262,6 +2262,7 @@ globalThis.ZR_HESAP = (() => {
       </ol>
       <div class="row">
         <button class="pill" type="button" data-act="paylas">${ic("paylas")}Paylaş</button>
+        ${YOL && REAL && !HOSTED ? `<button class="pill" type="button" data-act="belge">${ic("dl")}Belge indir (PDF)</button>` : ""}
         <button class="pill" type="button" data-act="qr">${ic("kare")}Telefona gönder</button>
         ${EMBED && !TAM_SAYFA ? `<a class="pill" href="${SITE}rota-olustur/#durak=${ids.map((id) => STOPS[id].key).join(".")}" target="_top">${ic("ext")}Tam ekranda düzenle</a>` : ""}
       </div>
@@ -2537,6 +2538,7 @@ globalThis.ZR_HESAP = (() => {
       case "plan-kapat": S.gun = ""; taslakYaz(); return renderRota(true);
       case "qr": return qrAc();
       case "yazdir": return yazdir();
+      case "belge": return belge();
       case "cevrimdisi": return cevrimdisi();
       case "devam": { const v = devamAl(); if (!v) return; setRoute(v.ids, { name: v.n, animate: false }); return navStart(v.i); }
       case "devam-x": devamSil(); return renderKesfet();
@@ -2990,14 +2992,14 @@ globalThis.ZR_HESAP = (() => {
   /* ——— Telefonun geri tuşu: sayfadan çıkmak yerine açık olan şeyi bir adım kapatır ———
      Bir şey açılınca geçmişe tek bir kayıt eklenir. Geri tuşu bu kaydı tüketir ve en üstteki kapanır; açık bir şey yoksa gerçekten geri gidilir. */
   const GB = { on: false, href: "" };
-  const katman = () => (!kutuEl.hidden ? "kutu" : sorCoz ? "sor" : N.on ? "nav" : OY.mk ? "oynat" : !miniEl.hidden ? "mini" : S.sel != null ? "ayrinti" : !DESK.matches && S.sheet === "full" ? "tam" : "");
+  const katman = () => (globalThis.ZR_BELGE && ZR_BELGE.acikMi() ? "belge" : !kutuEl.hidden ? "kutu" : sorCoz ? "sor" : N.on ? "nav" : OY.mk ? "oynat" : !miniEl.hidden ? "mini" : S.sel != null ? "ayrinti" : !DESK.matches && S.sheet === "full" ? "tam" : "");
   function geriEsle() { if (GB.on || !katman()) return; try { history.pushState({ zr: 1 }, ""); GB.on = true; GB.href = location.href; } catch (e) {} }
   addEventListener("popstate", (e) => {
     if (e.state && e.state.zr) { GB.on = true; return; }
     if (!GB.on) return; GB.on = false;
     if (location.href !== GB.href) return; // adres değiştiyse bu bir bağlantıdır, geri tuşu değil
     const k = katman(); if (!k) return history.back();
-    ({ kutu: kutuKapat, sor: () => sorCoz(null), nav: () => navStop(), oynat: oynatDur, mini: () => miniKapat(true), ayrinti: closeDetail, tam: () => setSheet("half") })[k]();
+    ({ belge: () => ZR_BELGE.kapat(), kutu: kutuKapat, sor: () => sorCoz(null), nav: () => navStop(), oynat: oynatDur, mini: () => miniKapat(true), ayrinti: closeDetail, tam: () => setSheet("half") })[k]();
     geriEsle();
   });
 
@@ -3038,6 +3040,23 @@ globalThis.ZR_HESAP = (() => {
     const f = document.createElement("iframe"); f.className = "yazdir-f"; f.setAttribute("aria-hidden", "true"); f.title = "Yazdırma"; f.srcdoc = html;
     f.addEventListener("load", () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast("Yazdırma açılamadı."); } setTimeout(() => f.remove(), 60000); });
     document.querySelectorAll(".yazdir-f").forEach((x) => x.remove()); document.body.append(f);
+  }
+
+  /* ——— Rotayı 3-4 sayfalık belge (PDF) olarak indirme: kaynak/belge.js, ilk istendiğinde yüklenir ———
+     Belge başkalarıyla paylaşılabildiği için başlangıç noktası yalnızca herkese açık bir yerse (hazır nokta, durak) girer; ziyaretçinin konumu girmez. */
+  let belgeJs = null;
+  async function belge() {
+    try { await (belgeJs ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/a/belge.js"; s.onload = ok; s.onerror = no; document.head.append(s); })); }
+    catch (e) { belgeJs = null; return toast("Belge aracı yüklenemedi. Bağlantını kontrol edip yeniden dene."); }
+    ZR_BELGE.ac({ ad: S.name || "Rotam", adSor: true, hazirla: belgeVeri }); geriEsle();
+  }
+  async function belgeVeri() {
+    const pl = plan(), st = S.route.map((id) => STOPS[id]), bas = S.me.src === "secim" && S.me.acik ? { ad: S.me.label, p: [S.me.lat, S.me.lng] } : null, don = !!(bas && S.don);
+    const nokta = [...(bas ? [bas.p] : []), ...st.map((s) => [s.lat, s.lng]), ...(don ? [bas.p] : [])], satir = [...(bas ? pl.satir : pl.satir.slice(1)), ...(don ? [pl.satir.don] : [])];
+    const y = nokta.length > 1 ? await YOL.yol(nokta).catch(() => YOL.kismi(nokta)) : null;
+    const ara = satir.map((x, i) => { const l = y && y.legs[i] && !y.legs[i].duz ? y.legs[i] : null; return { tasit: x.tasit, d: l && !x.tasit ? l.d : x.d, pts: l && !x.tasit ? l.pts : null }; });
+    return { ad: S.name, keys: st.map((s) => s.key), url: rotaUrl(), bas, don, ara, yuru: ara.reduce((t, a) => t + (a.tasit ? 0 : a.d), 0), dk: pl.satir.reduce((t, x, i) => t + x.kal + (i || bas ? x.yol : 0), 0) + (don ? pl.satir.don.yol : 0),
+      gun: S.gun ? gunAd(S.gun) : "", varis: S.gun ? pl.satir.map((x) => PLAN.saat(x.varis)) : null, uyari: S.gun ? pl.satir.map((x) => (x.uyari ? x.uyari.t : "")) : null };
   }
 
   // Ekran klavyesi açıkken listenin sonu klavyenin altında kalmasın.

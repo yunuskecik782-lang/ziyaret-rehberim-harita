@@ -319,3 +319,12 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - `getGamepads()` izin verilmeyen çerçevelerde hata atar; korumalı okunur. İlk sürümdeki siyah ekranın nedeni buydu.
 - Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar (`kalite`, `goruntu`, `stil`, `hassas`, `ters`, `kilit`, `adlar`, `sade`, `gorus`, `ruzgar`, `sayac`, `yardim`, `kus`, `tekne`, `olcek`, `hava`, `mevsim`, `kesif`, `cocuk`, `yildiz`); Haklarım sayfasında "Ayarların" satırında sayılır ve silinir. Yeni kayıt eklenirse Gizlilik metnine de yazılır.
 
+## Rotayı belge olarak indirme (25 Aralık 2026)
+
+- **Ne yapar:** rota sayfalarındaki "Belge olarak indir (PDF)" ve Rotam'daki "Belge indir (PDF)" düğmesi rotayı A4 belge olarak indirir: 1) başlık, harita ve durak adları,
+  2) uydu görüntüsü ya da sade (yazıcı dostu) harita, istenirse atlanır, 3) ulaşım, 4) duraklar. Çok duraklı rotada sayfa sayısı artar.
+- **Kod:** `kaynak/belge.js`. `site/build.js` onu `gl.js`, `qr.js` ve belge verisiyle (`BELGE_V`) `a/belge.js` olarak yazar; yalnızca düğmeye basılınca yüklenir.
+  PDF'i `kaynak/vendor/jspdf` (jsPDF 4.2.1, MIT) yazar; sürüm değişirse `BELGE_V.jspdf`, MapLibre değişirse `BELGE_V.maplibre` de değişir.
+- **Harita:** sokak haritası ekran dışında MapLibre ile çizilir; çizilemezse OpenStreetMap resim karoları kullanılır (en çok 40 karo). Rota çizgisi, numaralar ve yazılar resim değil, gerçek çizgi ve yazıdır.
+- **Ulaşım:** hazır rotada `rota-metin.json` metinleri, kendi rotasında en yakın raylı hat durakları. "Nereden, nasıl" ve taşıtla geçilen aralar `icerik.js` içindeki hat ağından hesaplanır (`ulas`); kaba tahmindir.
+- **Gizlilik:** belge paylaşılabildiği için ziyaretçinin konumu girmez. Başlangıç yalnızca hazır bir nokta ya da durak seçildiyse yazılır (`belgeVeri`, `kaynak/app.js`).
