@@ -4,17 +4,32 @@
 // katmanlar: 0 ana görüntü · 1 gölge düşüren · 2 suda yansıyan
 function katman(m, ...l) { m.layers.disableAll(); for (const k of l) m.layers.enable(k); return m; }
 let PUL;
+const GZ = G; // ayrıntılı alanın ızgarası
 function araziKur() {
   const grup = new THREE.Group();
-  const mat = malzeme({ uniforms: { tYol: YOL.uTex, tAlan: { value: YOL.alan }, uYolR: { value: YOL.R }, ...CIB.u },
+  // u: yol, alan ve yer; kaba: uzak karolar. Kabada yol ve parsel yoktur, kıyının ötesi hiç çizilmez
+  const malz = (u, kaba) => malzeme({ defines: kaba ? { KABA: 1 } : {}, uniforms: { ...u, ...CIB.u, ...IL.u },
     vertexShader: `in vec3 aGeo;out vec3 vP,vN,vG;void main(){vP=position;vN=normal;vG=aGeo;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vG;uniform sampler2D tYol,tAlan;uniform vec4 uYolR;CIB_UNI
-    void main(){GOLGE_CIK vec3 N=normalize(vN),V=uCam-vP;float dist=length(V);V/=dist;vec2 x=vP.xz;float sd=vG.x,park=vG.y,yogun=vG.z;
+    fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vG;uniform sampler2D tYol,tAlan;uniform vec4 uYolR;CIB_UNI ILCE_UNI
+    void main(){
+#ifdef KABA
+     if(vG.x<0.)discard;
+     vec2 kn_=min(vP.xz-vec2(${IL.KX}.,${IL.KZ}.),vec2(${IL.KX + IL.kx * IL.KB}.,${IL.KZ + IL.kz * IL.KB}.)-vP.xz);float kenar=min(kn_.x,kn_.y)-900.*texture(tNoise,vP.xz/5200.).b;if(kenar<250.)discard;kenar=smoothstep(250.,3600.,kenar); // verinin bittiği yer denize karışır
+#endif
+     GOLGE_CIK vec3 N=normalize(vN),V=uCam-vP;float dist=length(V);V/=dist;vec2 x=vP.xz;float sd=vG.x,park=max(vG.y,0.),yogun=max(vG.z,0.),gol=smoothstep(.25,.6,-vG.y),tarla=max(-vG.z,0.);
      float a=texture(tNoise,x/137.).r,b=texture(tNoise,x/23.).b,c=texture(tNoise,x/760.).r;
+     
+#ifdef KABA
+     bool ice=false;vec4 yo=vec4(0.);vec3 an=vec3(0.);
+#else
      vec2 yu=(x-uYolR.xy)*uYolR.zw;bool ice=yu.x>0.&&yu.y>0.&&yu.x<1.&&yu.y<1.;vec4 yo=ice?texture(tYol,yu):vec4(0.);vec3 an=ice?texture(tAlan,yu).rgb:vec3(0.);
+#endif
+    
      float dY=(yo.r-.5)*32.,dA=(yo.g-.5)*32.,dP=(yo.b-.5)*16.,dD=(1.-yo.a)*6.,ay=max(fwidth(x.x),fwidth(x.y)),yak=smoothstep(900.,120.,dist),s1=max(ay,.12);
      float d_=texture(tNoise,x/7.3).g,e_=texture(tNoise,x/2.9).b;
      vec3 cim=mix(vec3(.030,.052,.016),vec3(.085,.088,.032),smoothstep(.35,.7,a*.6+c*.4))*(.7+.6*b);cim*=mix(1.,.72+.56*e_,yak);cim=mix(cim,vec3(.022,.042,.014),park*.65);cim*=1.+uMev.x*vec3(-.12,.14,-.05)+uMev.y*vec3(.34,.02,-.10);cim=mix(cim,dot(cim,vec3(.3,.6,.1))*vec3(1.06,1.,.66),uMev.z*.62);
+     // tarlalar: bölgeden bölgeye yönü değişen uzun parseller; ekin, sürülmüş toprak, çayır. Çok uzakta renkleri birleşir
+     if(tarla>.01){float r=floor(c*5.)*.6;mat2 M=mat2(cos(r),-sin(r),sin(r),cos(r));vec2 g=M*x/vec2(150.,74.),id=floor(g),f=abs(fract(g)-.5);float h=h12(id+31.),w=clamp(ay/74.,0.,1.);vec3 ek=h<.34?vec3(.115,.135,.045):h<.62?vec3(.205,.175,.085):h<.82?vec3(.130,.095,.062):vec3(.075,.105,.036);ek*=.82+.36*h12(id+5.);ek*=mix(1.,.90+.20*step(.5,fract((M*x).y/3.1)),smoothstep(700.,150.,dist));ek=mix(ek,cim*.8,smoothstep(.465-w*.1,.49,max(f.x,f.y)));ek=mix(ek,vec3(.137,.131,.058),smoothstep(.25,.9,w));ek=mix(ek,dot(ek,vec3(.3,.6,.1))*vec3(1.05,.98,.80),uMev.z*.5);cim=mix(cim,ek,smoothstep(.15,.6,tarla)*(1.-smoothstep(.1,.5,park)));}
      // yapı adasının içi: beton avlu, toprak, küçük bahçeler; her parsel kendi yüzeyini seçer
      vec2 pc=x/11.+(vec2(a,c)-.5)*1.4;float ph=h12(floor(pc)),pz=h12(floor(pc)+17.);vec2 pf=abs(fract(pc)-.5);float cz_=smoothstep(.5,.47,max(pf.x,pf.y));
      vec3 bet=mix(vec3(.150,.143,.132),vec3(.232,.219,.197),b)*(.74+.42*a)*(.86+.28*pz);bet*=mix(1.,.80+.38*d_,yak);vec2 kg=abs(fract(x/2.2)-.5);bet*=1.-.20*smoothstep(.47,.5,max(kg.x,kg.y))*smoothstep(200.,50.,dist);
@@ -28,7 +43,13 @@ function araziKur() {
        float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
      karPay=1.-.72*smoothstep(-s1,s1,dY)*yk;
      // uzak mahalleler: gerçek ev çizilmeyen yerde çatı mozaiği
-     float uz=smoothstep(4200.,7000.,dist)*yk*smoothstep(300.,900.,sd)*(ice?smoothstep(5200.,7600.,dist):1.);if(uz>0.){float r=.5+floor(c*4.)*.35;mat2 M=mat2(cos(r),-sin(r),sin(r),cos(r));vec2 g=M*x/15.;vec2 id=floor(g),f=abs(fract(g)-.5);float h=h12(id);vec3 ca=h<.55?vec3(.36,.13,.065):h<.8?vec3(.38,.34,.30):vec3(.22,.21,.21);ca*=.6+.7*h12(id+7.);float ic=smoothstep(.46,.38,max(f.x,f.y));al=mix(al,mix(vec3(.05),ca,ic),uz*.85);}
+     
+#ifdef KABA
+     float uz=yk*mix(.55,1.,smoothstep(1.5,8.,ay));
+#else
+     float uz=smoothstep(4200.,7000.,dist)*yk*smoothstep(300.,900.,sd)*(ice?smoothstep(5200.,7600.,dist):1.);
+#endif
+     if(uz>0.){float r=.5+floor(c*4.)*.35;mat2 M=mat2(cos(r),-sin(r),sin(r),cos(r));vec2 g=M*x/15.;vec2 id=floor(g),f=abs(fract(g)-.5);float h=h12(id);vec3 ca=h<.55?vec3(.36,.13,.065):h<.8?vec3(.38,.34,.30):vec3(.22,.21,.21);ca*=.6+.7*h12(id+7.);float ic=smoothstep(.46,.38,max(f.x,f.y)),or=smoothstep(3.,11.,ay);al=mix(al,mix(mix(vec3(.05),ca,ic),vec3(.232,.128,.088)*(.8+.4*a),or),uz*.85);}
      // yaya yolu ve parkların patikaları
      { float g=smoothstep(-s1,s1,dP);vec2 tt=fract(x/vec2(1.1,.7)+vec2(floor(x.y/.7)*.5,0.));vec3 py=mix(vec3(.25,.232,.205),vec3(.335,.315,.285),b)*(.78+.4*a);py*=1.-.25*smoothstep(.10,.0,min(tt.x,tt.y))*smoothstep(70.,20.,dist);al=mix(al,py,g*.92); }
      // kaldırım, bordür, asfalt; ana yolda şerit çizgisi
@@ -37,45 +58,57 @@ function araziKur() {
        float ro=smoothstep(-s1*.8,s1*.8,dY);float an_=smoothstep(-.6,.6,dA);vec3 as=mix(vec3(.088,.087,.087),vec3(.060,.062,.066),an_)*(.72+.52*b);as*=mix(1.,.82+.34*d_,yak);as=mix(as,vec3(.125,.118,.108)*(.75+.5*e_),(1.-an_)*smoothstep(.56,.62,c)*.7);as=mix(as,as*.72,smoothstep(.9,.1,dY)*.6);
        float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*an_;as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro); }
      CIB_ZEMIN
+     al=mix(al,mix(vec3(.30,.255,.18),vec3(.36,.32,.245),e_)*(.75+.4*b),uKum*smoothstep(9.5,4.,sd)*(1.-smoothstep(-2.5,-1.,dY))); // karoların kıyısı: kumsal
+     al=mix(al,vec3(.016,.055,.062),gol);
      // duvar dibi koyulaşır: binalar zemine oturur
      float dip=mix(1.,mix(.58,1.,smoothstep(0.,3.4,dD)),yk*smoothstep(1800.,500.,dist));vec2 yol=vec2(smoothstep(-.4,.4,dY),smoothstep(-.4,.4,dA));vec3 stE=vec3(0.);STIL_ZEMIN
-     float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,.93,vec3(.03),mix(1.,.66,yk)*dip,sh)+stE;
+     ILCE_BOYA
+#ifdef KABA
+     al=mix(vec3(.035,.085,.105),al,kenar);
+#endif
+     float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,mix(.93,.16,gol),vec3(.03),mix(1.,.66,yk)*dip,sh)+stE;
      // sokak lambaları
      vec2 gu=sehirGucu(x);vec2 sg=x/34.;vec2 sid=floor(sg);vec2 sf=fract(sg)-.5-(h22(sid)-.5)*.6;float sl=exp(-dot(sf,sf)*70.)*2.6+.07;vec3 lr=mix(vec3(1.,.50,.17),vec3(1.,.74,.42),step(.6,h12(sid)));
      r+=al*lr*sl*yk*(gu.x*uGece*.85)+lr*gu.y*yk*.35*uGece*(.2+sl*.3);{float n=texture(tNoise,x/61.).r;n*=n;vec3 uz=vec3(1.,.60,.24)*(yol.g*(.10+.34*n)+yol.r*.030),yk3=al*vec3(1.,.70,.40)*(yol.g*(.36+1.25*n)+yol.r*.32+smoothstep(-6.,0.,dY)*.24);r+=mix(uz,yk3,smoothstep(1300.,280.,dist))*uGece*gu.x;} // uzaktan ışıklı yol ağı, yakından lambanın aydınlattığı asfalt
-     if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(r,1.);}`.replace('CIB_UNI', GL.cibUni).replace('CIB_ZEMIN', GL.cibZemin).replace('STIL_ZEMIN', GL.stilZemin)
-  });
-  const C = 50, kur = (ci, cj, ad) => {
-    const n = C / ad + 1, tot = n * n + n * 4, p = new Float32Array(tot * 3), no = new Float32Array(tot * 3), ge = new Float32Array(tot * 3), ix = []; let mx = -1e9, mn = 1e9, k = 0;
+     if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(r,1.);}`.replace('CIB_UNI', GL.cibUni).replace('ILCE_UNI', GL.ilUni).replace('ILCE_BOYA', GL.ilZemin).replace('CIB_ZEMIN', GL.cibZemin).replace('STIL_ZEMIN', GL.stilZemin)
+  }), mat = malz({ tYol: YOL.uTex, tAlan: { value: YOL.alan }, uYolR: { value: YOL.R }, uKum: { value: 0 } });
+  const kur = (ci, cj, ad, G = GZ, C = 50, et2 = 14) => {
+    const { HM, SD, PM, DN } = G, n = C / ad + 1, tot = n * n + n * 4, p = new Float32Array(tot * 3), no = new Float32Array(tot * 3), ge = new Float32Array(tot * 3), ix = []; let mx = -1e9, mn = 1e9, k = 0;
     const koy = (i, j, dy) => { i = Math.min(i, G.nx - 1); j = Math.min(j, G.nz - 1); const q = j * G.nx + i, h = HM[q], sd = SD[q];
       // Kıyıya düşen köşe, rıhtım taşının altına (kıyıdan 4 birim içeri) kaydırılır: rıhtımın arkasında çukur kalmaz
-      if (sd > -2.7 && sd < 9.5) { const x = G.x0 + i * G.c, z = G.z0 + j * G.c, e = 10, gx = (kiyi(x + e, z) - kiyi(x - e, z)) / 20, gz = (kiyi(x, z + e) - kiyi(x, z - e)) / 20, m = gx * gx + gz * gz; if (m > .4 || sd > 0) { /* aralık bir hücreden geniş olmalı: yoksa kıyıya düşen köşe bulunmayan yerde çukur kalır */ const t = m > .4 ? (4 - sd) / Math.sqrt(m) : 0; // dar burunda köşe yerinde kalır, yalnızca yükselir
+      if (G === GZ && sd > -2.7 && sd < 9.5) { const x = G.x0 + i * G.c, z = G.z0 + j * G.c, e = 10, gx = (kiyi(x + e, z) - kiyi(x - e, z)) / 20, gz = (kiyi(x, z + e) - kiyi(x, z - e)) / 20, m = gx * gx + gz * gz; if (m > .4 || sd > 0) { /* aralık bir hücreden geniş olmalı: yoksa kıyıya düşen köşe bulunmayan yerde çukur kalır */ const t = m > .4 ? (4 - sd) / Math.sqrt(m) : 0; // dar burunda köşe yerinde kalır, yalnızca yükselir
         p.set([x + gx * t, 2.2 - dy, z + gz * t], k * 3); no.set([0, 1, 0], k * 3); ge.set([4, PM[q], DN[q]], k * 3); if (mx < 2.2) mx = 2.2; if (mn > 2.2) mn = 2.2; return k++; } } const l = HM[j * G.nx + Math.max(i - 1, 0)], r = HM[j * G.nx + Math.min(i + 1, G.nx - 1)], u = HM[Math.max(j - 1, 0) * G.nx + i], d = HM[Math.min(j + 1, G.nz - 1) * G.nx + i]; let a = (l - r) / (2 * G.c), b = (u - d) / (2 * G.c); const L = 1 / Math.hypot(a, 1, b); p.set([G.x0 + i * G.c, h - dy, G.z0 + j * G.c], k * 3); no.set([a * L, L, b * L], k * 3); ge.set([SD[q], PM[q], DN[q]], k * 3); if (h > mx) mx = h; if (h < mn) mn = h; return k++; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) koy(ci + i * ad, cj + j * ad, 0);
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
     if (mx < -14) return null;
-    const et = (f, g2) => { let o = -1; for (let i = 0; i < n; i++) { const t = f(i), s = koy(ci + t[0] * ad, cj + t[1] * ad, 14); if (o >= 0) { const a = g2(i - 1), b = g2(i); ix.push(a, b, o, b, s, o, a, o, b, b, o, s); } o = s; } };
+    const et = (f, g2) => { let o = -1; for (let i = 0; i < n; i++) { const t = f(i), s = koy(ci + t[0] * ad, cj + t[1] * ad, et2); if (o >= 0) { const a = g2(i - 1), b = g2(i); ix.push(a, b, o, b, s, o, a, o, b, b, o, s); } o = s; } };
     et(i => [i, 0], i => i); et(i => [i, n - 1], i => (n - 1) * n + i); et(i => [0, i], i => i * n); et(i => [n - 1, i], i => i * n + n - 1);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.BufferAttribute(ge, 3)); g.setIndex(ix); g.computeBoundingSphere(); return g;
   };
   // Yakında 1'er hücrelik parçalar, uzakta 5 hücrede bir örneklenen kaba parçalar. Kaba parçalar 4 × 4'lük öbekler hâlinde tek seferde de çizilir (çizim çağrısı azalır).
   const parcalar = [], obek = new Map(), OB = 4;
   const birles = L => { let nv = 0, ni = 0; for (const g of L) { nv += g.attributes.position.count; ni += g.index.count; } const g = new THREE.BufferGeometry(), ix = new Uint32Array(ni); for (const k of ['position', 'normal', 'aGeo']) { const a = new Float32Array(nv * 3); let o = 0; for (const q of L) { a.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, 3)); } let o = 0, b = 0; for (const q of L) { const A = q.index.array; for (let i = 0; i < A.length; i++) ix[o + i] = A[i] + b; o += A.length; b += q.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); return g; };
-  for (let j = 0; j < G.nz - 1; j += C) for (let i = 0; i < G.nx - 1; i += C) {
+  const C = 50; for (let j = 0; j < G.nz - 1; j += C) for (let i = 0; i < G.nx - 1; i += C) {
     const a = kur(i, j, 1); if (!a) continue; const b = kur(i, j, 5); const ma = katman(new THREE.Mesh(a, mat), 0, 1, 2), mb = katman(new THREE.Mesh(b, mat), 0, 1, 2); grup.add(ma, mb); const q = { x: G.x0 + (i + C / 2) * G.c, z: G.z0 + (j + C / 2) * G.c, ma, mb }; parcalar.push(q);
     const k = Math.floor(i / C / OB) * 100 + Math.floor(j / C / OB); let o = obek.get(k); if (!o) obek.set(k, o = []); o.push(q);
   }
-  const obekler = [...obek.values()].map(L => { const m = katman(new THREE.Mesh(birles(L.map(q => q.mb.geometry)), mat), 0, 1, 2); grup.add(m); return { L, m }; });
+  const obekler = [...obek.values()].map(L => { const m = katman(new THREE.Mesh(birles(L.map(q => q.mb.geometry)), mat), 0, 1, 2); grup.add(m); return { L, m }; }), ufuk = [];
   // binalar önce çizilir, arazi onların kapattığı pikselleri boşuna hesaplamaz
   for (const m of grup.children) m.renderOrder = 2;
   // ufka kadar kaba arazi
   { const n = 251, s = 230, p = [], no = [], ge = [], ix = []; const ox = 600, oz = -2400, H = new Float32Array(n * n), D = duzlem(VERI.al('ufukSD'), n, n, 4), EL = duzlem(VERI.al('ufukH'), n, n, 1); const px = i => ox + (i - (n - 1) / 2) * s, ic = (x, z, m) => x > G.x0 + m && x < G.x1 - m && z > G.z0 + m && z < G.z1 - m;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = px(i), z = oz + (j - (n - 1) / 2) * s, q = j * n + i, d = D[q], h = araziYuk(d, EL[q]); H[q] = ic(x, z, 60) ? -60 : h - (ic(x, z, -260) ? 1.5 : 0); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i, I = clamp(i, 1, n - 2), J = clamp(j, 1, n - 2); const a = clamp((H[J * n + I - 1] - H[J * n + I + 1]) / (2 * s), -.5, .5), b = clamp((H[(J - 1) * n + I] - H[(J + 1) * n + I]) / (2 * s), -.5, .5), L = 1 / Math.hypot(a, 1, b); const x = px(i), z = oz + (j - (n - 1) / 2) * s; p.push(x, H[q], z); no.push(a * L, L, b * L); const pk = Math.max(smooth(.5, .62, fbm(x / 900, z / 900, 3)), smooth(-8200, -9800, z) * .9); ge.push(D[q], pk, D[q] > 30 && z > -11000 ? (1 - pk) * .8 : 0); if (i < n - 1 && j < n - 1 && Math.max(H[q], H[q + 1], H[q + n], H[q + n + 1]) > -20) ix.push(q, q + n, q + 1, q + 1, q + n, q + n + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.Float32BufferAttribute(ge, 3)); g.setIndex(ix); const m = katman(new THREE.Mesh(g, mat), 0, 2); m.frustumCulled = false; m.renderOrder = 3; grup.add(m); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setAttribute('aGeo', new THREE.Float32BufferAttribute(ge, 3)); g.setIndex(ix); const m = katman(new THREE.Mesh(g, mat), 0, 2); m.frustumCulled = false; m.renderOrder = 3; grup.add(m); ufuk.push(m); }
   rihtimKur(grup);
   SAHNE.add(grup);
-  return { mat, lod(x, z) { for (const o of obekler) { let y = false; for (const q of o.L) { q.ma.visible = Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) < 1700; if (q.ma.visible) y = true; } o.m.visible = !y; for (const q of o.L) q.mb.visible = y && !q.ma.visible; } } };
+  // Bütün il: T karosunun 16 parçası ve uzaktan görünen tek parçası sahneye eklenir, uzaklaşınca silinir
+  const karo = async (T, u) => {
+    const mt = malz(u), L = []; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const x = T.kx + a * 600 + 300, z = T.kz + b * 600 + 300; if (icG(x, z)) continue; const g = kur(1 + a * 50, 1 + b * 50, 1, T, 50, 26); if (!g) continue; const ma = katman(new THREE.Mesh(g, mt), 0, 1, 2), mb = katman(new THREE.Mesh(kur(1 + a * 50, 1 + b * 50, 5, T, 50, 26), mt), 0, 1, 2); ma.renderOrder = mb.renderOrder = 2; L.push({ x, z, ma, mb }); await soluk(); }
+    const o = { L, m: L.length ? katman(new THREE.Mesh(birles(L.map(q => q.mb.geometry)), mt), 0, 1, 2) : null }; if (o.m) o.m.renderOrder = 2; return o;
+  };
+  const ekle = o => { if (!o.m) return; o.m.visible = false; for (const q of o.L) { q.ma.visible = q.mb.visible = false; grup.add(q.ma, q.mb); } grup.add(o.m); obekler.push(o); }, cikar = o => { if (!o.m) return; const i = obekler.indexOf(o); if (i >= 0) obekler.splice(i, 1); for (const m of [o.m, ...o.L.flatMap(q => [q.ma, q.mb])]) { grup.remove(m); m.geometry.dispose(); } o.m.material.dispose(); };
+  return { mat, malz, kur, birles, grup, ufuk, karo, ekle, cikar, lod(x, z) { for (const o of obekler) { let y = false; for (const q of o.L) { q.ma.visible = Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) < 1700; if (q.ma.visible) y = true; } o.m.visible = !y; for (const q of o.L) q.mb.visible = y && !q.ma.visible; } } };
 }
 function geoDoku() {
   const N = G.nx * G.nz, d = new Uint16Array(N * 4), h = THREE.DataUtils.toHalfFloat; for (let i = 0; i < N; i++) { d[i * 4] = h(HM[i]); d[i * 4 + 1] = h(clamp(SD[i], -3000, 3000)); d[i * 4 + 2] = h(PM[i]); d[i * 4 + 3] = h(DN[i]); }

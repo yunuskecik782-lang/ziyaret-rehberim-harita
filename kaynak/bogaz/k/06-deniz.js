@@ -68,21 +68,21 @@ function suKur(ok, dl) {
   for (let r = 0; r <= nr; r++) { const rr = r === 0 ? 0 : 2.4 * Math.pow(k, r); for (let a = 0; a < na; a++) { const o = (r * na + a) * 3, t = (a + (r & 1) * .5) / na * TAU; p[o] = Math.cos(t) * rr; p[o + 1] = rr * (k - 1); p[o + 2] = Math.sin(t) * rr; } }
   let q = 0; for (let r = 0; r < nr; r++) for (let a = 0; a < na; a++) { const b = (a + 1) % na, A = r * na + a, B = r * na + b, C = A + na, D = B + na; ix.set([A, B, C, B, D, C], q); q += 6; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1));
-  const u = { tD0: ok.tD[0], tD1: ok.tD[1], tD2: ok.tD[2], tS0: ok.tS[0], tS1: ok.tS[1], tS2: ok.tS[2], uL: { value: new V3(...ok.L) }, uN: { value: ok.N }, tYans: { value: null }, uYM: { value: new M4() }, tDal: dl.tex, uDal: dl.uM, uTekne: { value: Array.from({ length: TEKNE_N }, () => new V4(0, 0, 0, 0)) }, uTekneH: { value: new Float32Array(TEKNE_N) } };
+  const u = { tD0: ok.tD[0], tD1: ok.tD[1], tD2: ok.tD[2], tS0: ok.tS[0], tS1: ok.tS[1], tS2: ok.tS[2], uL: { value: new V3(...ok.L) }, uN: { value: ok.N }, tYans: { value: null }, uYM: { value: new M4() }, tDal: dl.tex, uDal: dl.uM, uTekne: { value: Array.from({ length: TEKNE_N }, () => new V4(0, 0, 0, 0)) }, uTekneH: { value: new Float32Array(TEKNE_N) }, ...IL.su };
   const m = malzeme({
     uniforms: u, side: THREE.DoubleSide,
-    vertexShader: GL.temel + `uniform sampler2D tD0,tD1,tDal,tGeo;uniform vec3 uL,uCam;uniform float uN;uniform vec4 uDal,uGeoR;out vec3 vP;out vec2 vQ;
-     void main(){vec3 w=vec3(uCam.x+position.x,0.,uCam.z+position.z);vQ=w.xz;float gr=max(position.y,.4),d=length(w-uCam);vec2 gu=(w.xz-uGeoR.xy)*uGeoR.zw;float sd=all(lessThan(abs(gu-.5),vec2(.5)))?textureLod(tGeo,gu,0.).g:-300.;float sk=mix(.18,1.,sat(-sd/120.));
+    vertexShader: GL.temel + `uniform sampler2D tD0,tD1,tDal,tGeo;uniform vec3 uL,uCam;uniform float uN;uniform vec4 uDal,uGeoR;uniform float uSuB;out vec3 vP;out vec2 vQ;${GL.ilSu}
+     void main(){vec3 w=vec3(uCam.x+position.x*uSuB,0.,uCam.z+position.z*uSuB);vQ=w.xz;float gr=max(position.y*uSuB,.4),d=length(w-uCam);vec2 gu=(w.xz-uGeoR.xy)*uGeoR.zw;float sd=all(lessThan(abs(gu-.5),vec2(.5)))?textureLod(tGeo,gu,0.).g:min(ilSd(w.xz),0.);float sk=mix(.18,1.,sat(-sd/120.));
      vec3 D=textureLod(tD0,w.xz/uL.x,max(0.,log2(gr*uN/uL.x)+.5)).xyz*(1.-smoothstep(900.,2600.,d))+textureLod(tD1,w.xz/uL.y,max(0.,log2(gr*uN/uL.y)+.5)).xyz*(1.-smoothstep(150.,520.,d));w+=D*sk;
      vec2 q=(vQ-uDal.xy)*uDal.z+.5;if(all(lessThan(abs(q-.5),vec2(.49))))w.y+=textureLod(tDal,q,0.).r*.9;vP=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-    fragmentShader: GL.hepsi + /* glsl */`layout(location=0) out vec4 oC;in vec3 vP;in vec2 vQ;uniform sampler2D tD0,tD1,tS0,tS1,tS2,tYans,tDal,tKop;uniform vec3 uL;uniform mat4 uYM;uniform vec4 uDal,uTekne[${TEKNE_N}];uniform float uTekneH[${TEKNE_N}];
+    fragmentShader: GL.hepsi + /* glsl */`layout(location=0) out vec4 oC;in vec3 vP;in vec2 vQ;uniform sampler2D tD0,tD1,tS0,tS1,tS2,tYans,tDal,tKop;uniform vec3 uL;uniform mat4 uYM;uniform vec4 uDal,uTekne[${TEKNE_N}];uniform float uTekneH[${TEKNE_N}];${GL.ilSu}
     vec4 yansi(vec3 P,vec3 r,float D){vec4 q=uYM*vec4(P+r*D,1.);vec2 u=q.xy/q.w;if(q.w<=0.)return vec4(0.);u=clamp(u,vec2(.002),vec2(.998));return textureLod(tYans,u,0.);}
     // dümen suyu köpüğü: yoğunluk azaldıkça gözleri açılan dantel. x örtü, y kabartma ışığı
     vec2 dantel(vec2 p,float fo,float uz){vec2 w=(texture(tNoise,p/31.+uTime*.0035).rg-.5)*2.2;vec2 a=(p+w)/7.3,b=mat2(.8,.6,-.6,.8)*(p-w*.7)/19.;float yk=1.-smoothstep(30.,140.,uz),
       A=texture(tKop,a).g,B=texture(tKop,b).r,T=mix(B,A*.56+B*.44,.35+.65*yk),T2=texture(tKop,a+normalize(uKeyDir.xz+1e-4)*.010).g;float en=mix(.26,.09,yk)+fwidth(T)*.7;
       float m=smoothstep(T-en*.35,T+en,fo*1.12-.03);return vec2(m*smoothstep(.0,.07,fo),(T2-A)*yk);}
     void main(){
-      vec3 V=uCam-vP;float dist=length(V);V/=dist;vec2 gu=(vP.xz-uGeoR.xy)*uGeoR.zw;vec4 ge=vec4(-40.,-400.,0.,0.);if(all(lessThan(abs(gu-.5),vec2(.5))))ge=texture(tGeo,gu);float sd=ge.g,dep=max(-ge.r,0.);if(ge.r>3.)discard;
+      vec3 V=uCam-vP;float dist=length(V);V/=dist;vec2 gu=(vP.xz-uGeoR.xy)*uGeoR.zw;vec4 ge=vec4(-40.,-400.,0.,0.);if(all(lessThan(abs(gu-.5),vec2(.5))))ge=texture(tGeo,gu);else{float is=ilSd(vP.xz);ge=vec4(is>40.?9.:min(is*.32,0.),is,0.,0.);}float sd=ge.g,dep=max(-ge.r,0.);if(ge.r>3.)discard;
       float sk=mix(.3,1.,sat(-sd/140.));
       // akıntı çizgileri ve rüzgâr yamaları: suyun parlak/mat bölgeleri
       float ya=texture(tNoise,vQ/2300.+uTime*.0006).r,yb=texture(tNoise,vec2(vQ.x*.0016+vQ.y*.0004,vQ.y*.00035)+uTime*.0004).r;float ruz=mix(.55,1.25,smoothstep(.3,.7,ya*.6+yb*.4));

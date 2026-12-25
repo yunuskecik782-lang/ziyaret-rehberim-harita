@@ -19,4 +19,7 @@ Betikler boş bir klasörde, bu sırayla çalışır; çıktı `/bogaz/istanbul.
 11. `cibali.py`: Cibali kıyısının zemin boyası (`cibali.json`) ve yapıları (`k/09la-cibali-veri.js`). Ne indireceği dosyanın başında yazar.
 12. `karacaahmet.py`: Karacaahmet Mezarlığı'nın zemin boyası (`karaca.json`) ile mezar adaları, duvarları, kapıları ve yolları (`k/09ma-karaca-veri.js`).
 
-Kaynaklar ve lisanslar: OpenStreetMap ve Overture Maps Foundation (ODbL), Meta ve World Resources Institute Canopy Height Map v2 (CC BY 4.0), Terrain Tiles, OpenFreeMap.
+13. **Bütün İstanbul** (`il_*.py`; ortak işler `il_ortak.py`, ne indireceği dosyanın başında yazar). Sıra: `il_taban.py` (kaba arazi, kıyı uzaklığı, örtü, ana yollar, 39 ilçe ve mahalle sınırları), `il_kat.py` (kat ve tür; yöntem `bilgi.py` ile aynıdır, hatayı ayrılan binalarda ölçüp yazar), `il_sekil.py` (ayak izleri), `il_karo.py` (karolar). Çıktı: `/bogaz/il.bin` (kaba arazi, sınırlar, adlar; uzaklaşınca ya da merkezin dışına çıkınca iner) ve `/bogaz/il/i-j.bin` (yakınına gelince inen karolar).
+    Merkez dışındaki 886.961 yapı parçasının 58.940'ında kat haritada yazıyor, gerisi tahmindir. Ormanlar Overture `land_cover` katmanındandır (ESA WorldCover 2020).
+
+Kaynaklar ve lisanslar: OpenStreetMap ve Overture Maps Foundation (ODbL), Meta ve World Resources Institute Canopy Height Map v2 (CC BY 4.0), ESA WorldCover 2020 (CC BY 4.0), Terrain Tiles, OpenFreeMap.
