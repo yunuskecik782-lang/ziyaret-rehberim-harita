@@ -79,4 +79,4 @@ function cubukKur() {
   for (const b of $$('#gorB button')) b.onclick = () => { b.blur(); const n = +b.dataset.b; if (!n) { if (O.mod === 'harita') modSec(O.modE || 'marti'); } else { if (O.mod !== 'harita') { basla('harita', null, true); O.izoG = 0; } if (!!GEZGIN.izo !== (n === 2)) GEZGIN.izoGec(n === 2); } CUB.t = 0; }; cubukCiz();
 }
 // Üç nokta menüsündeki Cibali düğmesi: hangi araçta olunursa olunsun kuşa geçer ve kıyının önüne götürür
-function cibGit() { const m = MEKAN.find(q => q.yk === 'cibali'); if (O.mod !== 'marti') basla('marti', null, true); git(m); }
+function cibGit() { const m = MEKAN.find(q => q.yk === 'cibali'); if (O.tarih || O.foto || O.olc || O.seyir) return; if (O.mod !== 'marti') basla('marti', null, true); git(m); }
