@@ -1234,10 +1234,17 @@ html:not(.js) .kapak-kon { display: none; }
 /* Geziye geçiş perdesi: gezinin açılış ekranı gibi siyah */
 .seyir-perde { position: fixed; inset: 0; z-index: 999; background: #04060A; opacity: 0; transition: opacity .32s linear; pointer-events: none; } .seyir-perde.kapandi { opacity: 1; pointer-events: auto; }
 /* Ana sayfa: ilk slayt. Yazı siyahın üstünde durur, görüntü sağdan ışır */
-.kapak-ic.seyir-sahne { min-height: clamp(520px, 42vw, 640px); padding: clamp(20px, 3.4vw, 52px); }
-.kapak-ic.seyir-sahne .seyir-gor { left: 28%; }
-.kapak-ic.seyir-sahne::after { background: linear-gradient(90deg, #04060A 28%, rgba(4,6,10,.82) 40%, rgba(4,6,10,.3) 58%, rgba(4,6,10,0) 74%), linear-gradient(0deg, rgba(4,6,10,.85), rgba(4,6,10,0) 26%); }
-.kapak-ic.seyir-sahne h2 { font-size: clamp(3.6rem, 8vw, 8.4rem); }
+/* Tanıtım filmi: film slaytı boydan boya kaplar, yazı kapaktaki beyaz kartla aynı dildedir. Yalnızca bölüm adlarının arkası hafifçe koyulaşır. */
+.kapak-ray > .film-sahne { flex-basis: calc(100% + 1px); margin-left: -1px; scroll-margin-left: -1px; }
+.kapak-ic.film-sahne { padding: clamp(16px, 2.4vw, 32px); background: #D9E2EA; } .kapak-ic.film-sahne::after { background: linear-gradient(0deg, rgba(14,28,48,.55), rgba(14,28,48,.18) 13%, rgba(14,28,48,0) 26%); }
+.film-gor { position: absolute; inset: 0 0 0 -2px; z-index: -2; overflow: hidden; } .film-gor > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; } .film-v { opacity: 0; transition: opacity .8s linear; } .film-v.oynuyor { opacity: 1; }
+.film-kart { flex: none; width: min(22.5rem, 44%); padding: clamp(18px, 1.7vw, 26px); } .film-kart h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); }
+.film-bol { flex: 1; display: flex; justify-content: flex-end; gap: 4px; min-width: 0; margin-left: clamp(16px, 3vw, 48px); } .film-bol[hidden] { display: none; }
+.film-bol button { position: relative; flex: 0 1 8rem; min-width: 0; min-height: 44px; padding: 14px 4px 6px 0; border: 0; background: none; color: rgba(255,255,255,.86); font: 600 .92rem/1.25 var(--fd); text-align: left; text-shadow: 0 1px 3px rgba(10,20,36,.6); cursor: pointer; } .film-bol button:is(:hover, [aria-current]) { color: #fff; } .film-bol :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.film-bol button::before, .film-bol i { content: ""; position: absolute; left: 0; right: 4px; top: 4px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.42); } .film-bol i { background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+@media (max-width: 1080px) { .film-bol button { flex-basis: 3.4rem; padding: 12px 0 0; } .film-bol span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 781px) { .kapak-ic.film-sahne { display: flex; flex-direction: column; align-items: stretch; padding: 0; background: #fff; } .film-gor { position: relative; inset: auto; z-index: 0; flex: 1 1 auto; min-height: 58vw; } .film-gor > img { object-position: 53% 50%; } .film-kart { width: auto; background: #fff; } .film-bol { display: none; } }
+
 /* Duyurular: sayfanın sonunda sade liste */
 .duyurular h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; } .duyurular ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi2); } .duyurular li { border-bottom: 1px solid var(--cizgi); }
 .duyurular li a { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 18px; align-items: center; gap: 4px 18px; min-height: 56px; padding: 12px 2px; color: var(--metin); text-decoration: none; }
@@ -1272,7 +1279,7 @@ html:not(.js) .kapak-kon { display: none; }
   .kapak-rh picture::after { background: linear-gradient(90deg, #FBFAF6, rgba(251,250,246,0) 20%), linear-gradient(#FBFAF6, rgba(251,250,246,0) 12%, rgba(251,250,246,0) 88%, #FBFAF6); }
 }
 /* Geçiş: gelen slaytın yazıları sırayla belirir, rota haritada çizilir, duraklar sırayla konar. ".hareketli" sınıfını site.js yalnızca hareket serbestse ekler; bir kez oynar. */
-.hareketli .kapak-ry > *, .hareketli .kapak-ic:first-child .kapak-kart > * { transition: opacity .55s linear, transform .8s var(--yay); transition-delay: calc(.12s + var(--s, 0) * .07s); }
+.hareketli .kapak-ry > *, .hareketli .kapak-ic .kapak-kart > * { transition: opacity .55s linear, transform .8s var(--yay); transition-delay: calc(.12s + var(--s, 0) * .07s); }
 .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(2) { --s: 1; } .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(3) { --s: 3; } .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(4) { --s: 4; } .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(5) { --s: 5; } .hareketli .kapak-ry > :nth-child(6) { --s: 6; } .hareketli .kapak-ry > :nth-child(7) { --s: 7; }
 .hareketli .kw > span { transition: transform .95s var(--yay); transition-delay: calc(.2s + var(--i) * .09s); }
 .hareketli .kapak-rh .em { transition: stroke-dashoffset 2.2s cubic-bezier(.45,.05,.3,1) .45s; } .hareketli .kapak-rh .ed { transition: opacity .25s linear, transform .5s var(--yay); transition-delay: calc(.45s + var(--t) * 2s); }
@@ -1346,10 +1353,6 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
   .salon-perde .btn { width: auto; min-height: 48px; margin-top: 14px; padding: 0 24px; } .salon-not { padding: 6px 14px 8px; font-size: .7rem; } .salon-kay p { left: auto; right: calc(154px - 50vw); transform: none; width: min(46vw, 400px); padding: 12px 16px; }
 }
 @media (max-width: 781px) {
-  .kapak-ic.duyuru.seyir-sahne { display: flex; flex-direction: row; align-items: flex-end; min-height: min(640px, calc(100svh - var(--ust-h) - var(--sekme-h) - 70px)); padding: 22px 18px; background: #04060A; }
-  .kapak-ic.seyir-sahne .seyir-gor { left: 0; bottom: 34%; } .kapak-ic.seyir-sahne .seyir-gor > img { position: absolute; height: 100%; aspect-ratio: auto; }
-  .kapak-ic.seyir-sahne::after { display: block; background: linear-gradient(0deg, #04060A 37%, rgba(4,6,10,.6) 52%, rgba(4,6,10,0) 74%); }
-  .kapak-ic.seyir-sahne h2 { font-size: clamp(3.3rem, 18.5vw, 5.4rem); } .seyir-sahne .btn { min-height: 56px; flex: 1 1 auto; justify-content: center; }
   .seyir-fr { flex-wrap: nowrap; gap: 6px; margin-top: 10px; } .seyir-fr button { flex: 1; min-width: 0; padding: 0; } .seyir-fr button::before, .seyir-fr i { top: 20px; } .seyir-fr span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
