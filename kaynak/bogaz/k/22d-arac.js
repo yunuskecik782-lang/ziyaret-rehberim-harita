@@ -39,7 +39,7 @@ function turSecim(mod, k) {
   seferKapat(true); const a = aracAl(mod), v = D.v, h = D.hiz; tureUy(); O.kam.bq = null; O.kesme = true; if (D.gemi) { D.v = clamp(v, -2, D.T.cap); gemiYerles(); } else D.hiz = h; if (O.dur) { kamera(0); ciz(0, odakYer()); } O['ipucu' + mod + k] = 1; altyazi(a.ad, a.ip[DOK.var ? 1 : 0], 6);
 }
 // Aynı düğmeye yeniden basınca sıradaki tür gelir
-function turSirada(mod) { const K = Object.keys(ARAC[mod]); turSecim(mod, K[(K.indexOf(O.arac[mod]) + 1) % K.length]); }
+function turSirada(mod) { const K = mod === 'gemi' && TEKNE_ON.includes(O.arac.gemi) ? TEKNE_ON : Object.keys(ARAC[mod]); turSecim(mod, K[(K.indexOf(O.arac[mod]) + 1) % K.length]); }
 // Yeni gövde kıyıya, köprüye ya da alçak köprülerin ardına denk geldiyse en yakın açık suya alınır
 function gemiYerles() {
   const g = GEMI, T = g.T, uy = (x, z, y) => T.sonda.every(q => { const a = x - Math.sin(y) * q, b = z - Math.cos(y) * q; return kiyi(a, b) < -T.pay - 2 && !kopruUstu(a, b); }); let x0 = g.p.x, z0 = g.p.z, hal = T.ust > 14 && halicte(x0, z0); if (hal) [x0, z0] = LL(41.0195, 28.9790); if (!hal && uy(x0, z0, g.yaw)) return;

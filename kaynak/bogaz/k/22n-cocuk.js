@@ -23,7 +23,7 @@ const COCUK = { ac: QS.get('cocuk') === '1' || kayit.al('cocuk') === '1', Y: new
 const mekanSoz = m => COCUK.ac ? '' : m.soz; // çocuk modunda mekân yazısı sorunun cevabını söylemesin
 const cocukSira = () => SORU.find(q => !COCUK.Y.has(q.ad)), cocukBos = () => O.durum === 'uc' && !O.dur && !O.foto && !O.tarih && !O.seyir && !O.gezi && !O.sefer && !O.olc && !IC && !D.harita;
 function cocukSec(v) {
-  COCUK.ac = v; kayit.yaz('cocuk', v ? '1' : '0'); COCUK.h = COCUK.yan = 0; COCUK.bek = O.t + 6; if (!v) cocukBirak(); document.documentElement.toggleAttribute('data-cocuk', v); $('gCocuk').setAttribute('aria-pressed', v); COCUK.gy?.(); if (v) { bilgiKapat(); O.tarihIste = 0; } cocukYaz();
+  COCUK.ac = v; kayit.yaz('cocuk', v ? '1' : '0'); COCUK.h = COCUK.yan = 0; COCUK.bek = O.t + 6; if (!v) cocukBirak(); document.documentElement.toggleAttribute('data-cocuk', v); $('gCocuk').setAttribute('aria-pressed', v); COCUK.gy?.(); if (v) { ucPanel(false); O.aski = O.konIst = 0; bilgiKapat(); O.tarihIste = 0; } cocukYaz();
 }
 // Kolay kumanda: yön ver yeter. Önündeki en yüksek yapının üstünden aşar, çok yüksekse yanından dolanır; köprünün üstüne yetişemiyorsa altından geçer
 function cocukKomut(dt, g) {
@@ -76,6 +76,7 @@ function cocukYaz(odak) {
   if (!S) { $('cocS').textContent = sira ? `Sıradaki: ${sira.ad}` : 'Bütün yıldızlar sende!'; $('cocA').textContent = sira ? n ? '' : D?.gemi ? 'Yön ver, gemi gitsin. Uçalım dersen kuş seni götürür.' : 'Yön ver, kuş uçsun. Hiçbir yere çarpmaz.' : 'Şimdi istediğin yere uçabilirsin.'; if (sira) dg('Uçalım', cocukGit, 'ana'); else dg('Yıldızları baştan topla', () => { COCUK.Y.clear(); COCUK.gec = {}; COCUK.bek = O.t + 6; kayit.yaz('yildiz', '[]'); cocukYaz(); }); }
   else if (S.faz === 'sor') { $('cocS').textContent = q.s; $('cocA').textContent = S.yan.size ? 'Bir daha bak. ' + q.ip : ''; S.L.forEach((a, i) => { const b = dg(a[0], () => cocukCevap(i), S.yan.has(i) ? 'yan' : ''); b.disabled = S.yan.has(i); }); }
   else { $('cocS').textContent = 'Doğru! Bir yıldız kazandın.'; $('cocA').textContent = q.b; const a = document.createElement('a'); a.textContent = q.k[0]; a.href = q.k[1]; a.target = '_blank'; a.rel = 'noopener'; K.append('Kaynak: ', a); if (sira) dg('Sıradaki yere uçalım', cocukGit, 'ana'); dg(sira ? 'Burada uç' : 'Uçmaya devam et', () => { cocukBirak(); kilitle(); }, sira ? '' : 'ana'); }
+  if (!S) { const b = document.createElement('button'); b.type = 'button'; b.id = 'cocC'; b.textContent = 'Çocuk modundan çık'; b.onclick = () => { cocukSec(false); altyazi('Çocuk modu kapandı', '', 2.4); kilitle(); }; K.append(b); }
   if (od >= 0 || odak && de && $('coc').contains(de)) (B.querySelector('button:not(:disabled)') || $('cocX')).focus({ preventScroll: true });
 }
 function cocukKur() {

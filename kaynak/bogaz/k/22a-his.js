@@ -17,7 +17,8 @@ const gosterge = () => ({ 1: 2, 2: 1 })[kayit.al('sade')] || 0; // kayıtta '1' 
 function dilimKur(id, L, al, sec) { const S = $(id), y = () => [...S.children].forEach((b, i) => b.setAttribute('aria-pressed', i === al())); L.forEach((q, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q.ad || q; b.onclick = () => { sec(i); y(); if (O.dur) ciz(0, odakYer()); }; S.append(b); }); y(); return y; }
 function gorusSec(n) { HIS.gorus = (n + GORUS.length) % GORUS.length; kayit.yaz('gorus', HIS.gorus); O.kam.anlik = O.dur; if (O.dur) kamera(0); HIS.gy?.(); }
 function ruzgarSec(n) { HIS.ruzgar = n; kayit.yaz('ruzgar', n); }
-function gostergeSec(n) { kayit.yaz('sade', ['0', '2', '1'][n]); document.body.classList.toggle('sade', n === 2); uyan(); }
+if (kayit.al('gsyok') === '1') document.documentElement.setAttribute('data-gsyok', '');
+function gostergeSec(n) { if (document.documentElement.hasAttribute('data-gsyok')) gosGizle(false); kayit.yaz('sade', ['0', '2', '1'][n]); document.body.classList.toggle('sade', n === 2); uyan(); }
 // ── Sade ekran: dört saniye dokunulmayınca göstergeler silinir, ilk harekette döner ──
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }

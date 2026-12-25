@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  GİRDİ: klavye, fare, dokunma ve oyun kolu tek bir komuta çevrilir
-//  Martı:  W ya da ↑ ileri · A D ya da ← → dön · S ya da ↓ dur ve yere alçal, basılı tut: kon · Boşluk yüksel · Shift dal · Q havada dur · fare: baktığın yöne uç
+//  Martı:  W ya da ↑ ileri · A D ya da ← → dön · S ya da ↓ havada dur, basılı tut: alçal ve kon · Boşluk yüksel · Shift dal · Q havada dur · fare: baktığın yöne uç
 //  Gemi:   W S ya da ↑ ↓ makine kolu (kademe kademe) · A D dümen · Boşluk tam yol · Q dur
 // ─────────────────────────────────────────────────────────────
 const TUS = {}; const FARE = { x: 0, y: 0, kilit: false, sol: false, sag: false, konum: false, et: 0, yol: 0 }; const DOK = { x: 0, y: 0, kanat: false, dal: false, bak: false, var: false };
@@ -18,7 +18,7 @@ function girdi(dt) {
   const t = k => TUS[k] ? 1 : 0, gemi = O.mod === 'gemi', ts = TERS ? -1 : 1; let x = t('KeyD') + t('ArrowRight') - t('KeyA') - t('ArrowLeft'), y = 0, kanat = false, dal = false, fren = false, yere = 0;
   if (gemi) { y = KADEME[(O.kademe ?? 0) + 1][1]; if (TUS.Space || DOK.kanat) { kanat = true; y = 1; } x += DOK.x; }
   else {
-    kanat = !!(TUS.KeyW || TUS.ArrowUp || FARE.sol || DOK.kanat); yere = TUS.KeyS || TUS.ArrowDown || DOK.dal && D.irt < 26 ? 1 : 0; fren = !!(yere || TUS.KeyQ); dal = !yere && !!(TUS.ShiftLeft || TUS.ShiftRight || DOK.dal); if (TUS.Space) { y = Math.max(y, .85); kanat = true; }
+    kanat = !!(TUS.KeyW || TUS.ArrowUp || FARE.sol || DOK.kanat); const s = !COCUK.ac && (TUS.KeyS || TUS.ArrowDown); O.sT = s ? (O.sT || 0) + dt : 0; if (s) O.aski = 1; yere = O.sT > .28 || DOK.dal && D.irt < 26 ? 1 : 0; fren = !!(s || yere || TUS.KeyQ); dal = !yere && !!(TUS.ShiftLeft || TUS.ShiftRight || DOK.dal); if (TUS.Space) { y = Math.max(y, .85); kanat = true; }
     // fare: imlecin ortadan uzaklığı kadar döner; klavyeyle yön verilince fare susar, oynatılınca geri gelir
     if (x || y || D.kon) { FARE.et = 0; FARE.yol = 0; } // konmuş kuş farenin peşinden dönmez
      else if (FARE.yol > 26) FARE.et = damp(FARE.et, 1, 6, dt);

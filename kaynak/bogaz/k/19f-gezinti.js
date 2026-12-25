@@ -30,6 +30,6 @@ function gezintiKur(ham, uR, kurek) {
   yeniBitir(K, B, T, kurek); bayrakKur(K, uR, 1.05, 2.75, L / 2 - .25, 1.3); return K;
 }
 Object.assign(GEMI_TUR, {
-  gezinti: { ad: 'Gezinti teknesi', kur: gezintiKur, boy: 21.2, iz: 22, cap: 17, ses: .74, turbo: .34, iv: .40, dur: .15, geri: 5, don: [.08, .46, 9], dumen: 3.2, yat: .26, kayma: .72, su: { kic: 10.2, mot: 1.25, bas: 5.6, en: 2.72, fis: .5 }, sonda: [10.2, 0, -10], pay: 7.5, en: 4, yan: 6, ust: 0,
+  gezinti: { ad: 'Gezinti teknesi', kur: gezintiKur, boy: 21.2, trim: .16, iz: 22, cap: 17, ses: .74, turbo: .34, iv: .40, dur: .15, geri: 5, don: [.08, .46, 9], dumen: 3.2, yat: .26, kayma: .72, su: { kic: 10.2, mot: 1.25, bas: 5.6, en: 2.72, fis: .5 }, sonda: [10.2, 0, -10], pay: 7.5, en: 4, yan: 6, ust: 0,
     otur: { b: 7.8, k: -8, y: 2.3, bk: .95, yk: .58, hiz: .72 }, kam: { uz: 31, yuz: 21, y: 4, bak: 4.8, il: 13, yil: 5, guv: [-.75, 5.05, -1.9], foto: 36 } },
 });
