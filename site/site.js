@@ -48,7 +48,7 @@
     const kur = () => { if (saat) saat.cancel(); saat = null; if (!calis) return; saat = $("i", nk[su]).animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 8000 * (+slayt[su].dataset.tur || 1)); saat.onfinish = () => git(su + 1); beklet(); };
     const yaz = () => {
       bekle = 0; const y = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); if (y === su) return; su = y;
-      slayt.forEach((x, i) => { x.inert = i !== su; if (x.dataset.seyir !== undefined) x.classList.toggle("acik", i === su); });
+      slayt.forEach((x, i) => { x.inert = i !== su; x.classList.toggle("acik", i === su); });
       nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
       sek.scrollTo({ left: nk[su].offsetLeft - (sek.clientWidth - nk[su].offsetWidth) / 2, behavior: az ? "auto" : "smooth" }); kur();
     };
@@ -60,7 +60,7 @@
     addEventListener("resize", () => ray.scrollTo({ left: su * ray.clientWidth, behavior: "instant" }));
     yaz();
     if (!az) {
-      dur.hidden = false; dur.addEventListener("click", () => calistir(!calis));
+      kser.classList.add("hareketli"); dur.hidden = false; dur.addEventListener("click", () => calistir(!calis));
       for (const o of ["pointerdown", "wheel"]) for (const k of [ray, sek]) k.addEventListener(o, durdur, { passive: true });
       kser.addEventListener("focusin", (e) => { if (e.target !== dur) durdur(); });
       kser.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { ustunde = true; beklet(); } }); kser.addEventListener("pointerleave", () => { ustunde = false; beklet(); });
