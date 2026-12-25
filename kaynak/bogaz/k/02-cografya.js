@@ -4,17 +4,17 @@
 const OLCEK = .62;                                  // gerçek İstanbul'un yatay ölçeği
 const LLt = (x, z) => [41.0211 - z / 111000 / OLCEK, 29.0041 + x / 83800 / OLCEK]; // LL'nin tersi
 const LL = (lat, lon) => [(lon - 29.0041) * 83800 * OLCEK, -(lat - 41.0211) * 111000 * OLCEK]; // merkez: Kız Kulesi
-// İstanbul verisi (istanbul.bin ve kuzey.bin, 3. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
-// yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket.py ve bolge.py üretir; dizilerin sırası aşağıdadır.
+// İstanbul verisi (istanbul.bin ve kuzey.bin, 4. biçim): bina biçimleri Overture Maps / OpenStreetMap, ağaçlar Meta-WRI 1 m ağaç boyu haritası,
+// yükseklikler Terrain Tiles. Paketi kaynak/bogaz/veri/paket.py, bolge.py ve bilgi.py üretir; dizilerin sırası aşağıdadır.
 // Şehir bölge bölge kurulur: gezi, orta ve güney bölge hazır olunca açılır; Boğaz'ın kuzeyi (z < -2700) arkadan iner ve yerine dizilir
 let VERI;
-const KUME = 'satir x z tur aci w d pu pv maske kat'.split(' '), VB = Object.fromEntries('yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac anit'.split(' ').map((k, i) => [k, i]));
+const KUME = 'satir x z tur aci w d pu pv maske kat bil'.split(' '), VB = Object.fromEntries('yakin uzak yuk yesil yog ufukSD ufukH yol1 yol2 alan1 alan2 vap1 vap2 saha cami agac anit'.split(' ').map((k, i) => [k, i]));
 function paketAc(buf) {
-  const dv = new DataView(buf), u = o => dv.getUint32(o, true); if (u(0) !== 0x33545349) throw Error('İstanbul verisi okunamadı'); const m = u(4), bas = Array.from({ length: m }, (_, i) => u(8 + 4 * i)), h = 8 + 4 * m, n = u(h), b = []; let o = h + 4 + 4 * n; for (let i = 0; i < n; i++) { const l = u(h + 4 + 4 * i); b.push(new Uint8Array(buf, o, l)); o += l; }
+  const dv = new DataView(buf), u = o => dv.getUint32(o, true); if (u(0) !== 0x34545349) throw Error('İstanbul verisi okunamadı'); const m = u(4), bas = Array.from({ length: m }, (_, i) => u(8 + 4 * i)), h = 8 + 4 * m, n = u(h), b = []; let o = h + 4 + 4 * n; for (let i = 0; i < n; i++) { const l = u(h + 4 + 4 * i); b.push(new Uint8Array(buf, o, l)); o += l; }
   return { bas, b };
 }
 const kumeAl = (b, o, n, np, i0) => ({ A: Object.fromEntries(KUME.map((k, i) => [k, b[o + i]])), n, np, i0 });
-function sehirAc(buf) { const { bas: [kuz, kn, kp, n, np, cami, satir], b } = paketAc(buf), al = k => b[22 + VB[k]], agac = new Uint8Array(AG.w * AG.h); agac.set(al('agac'), satir * AG.w); VERI = { cami, al, agac, kule: kumeAl(b, 0, kn, kp, 0), orta: kumeAl(b, 11, n, np, kuz) }; }
+function sehirAc(buf) { const { bas: [kuz, kn, kp, n, np, cami, satir], b } = paketAc(buf), al = k => b[24 + VB[k]], agac = new Uint8Array(AG.w * AG.h); agac.set(al('agac'), satir * AG.w); VERI = { cami, al, agac, kule: kumeAl(b, 0, kn, kp, 0), orta: kumeAl(b, 12, n, np, kuz) }; }
 // Çizgi ve alanlar: her biri [tür, Int16Array(x, z, x, z…)], köşeler ızgaranın sol üstünden birim cinsinden
 function cizgiler(k1, k2) {
   const a = VERI.al(k1), b = VERI.al(k2), S = []; let o = 0, x = 0, z = 0; const v = () => { let r = 0, s = 0, q; do { q = b[o++]; r |= (q & 127) << s; s += 7; } while (q > 127); return r & 1 ? -(r + 1 >> 1) : r >> 1; };

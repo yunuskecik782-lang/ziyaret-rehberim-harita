@@ -16,7 +16,7 @@ acik = IMZA + ''.join(sade(open(f, encoding='utf-8').read()) + '\n' for f in sor
 GOVDE = oku('arayuz', 'govde.html').replace('@@UFUK@@', oku('arayuz', 'ufuk.svg').strip())  # silüeti arayuz/ufuk.py çizer
 ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + GOVDE).encode())
 MUZIK = ('halic', 'kanat', 'fener')  # duraklatma ekranından seçilen öteki parçalar; seçilmeden indirilmez (kaynak/bogaz/muzik/)
-for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'cibali.json', *(f'muzik-{m}.mp3' for m in MUZIK)): ozet.update(open(os.path.join(D, f), 'rb').read())
+for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'cibali.json', 'donati.json', *(f'muzik-{m}.mp3' for m in MUZIK)): ozet.update(open(os.path.join(D, f), 'rb').read())
 SURUM = ozet.hexdigest()[:8]; assert acik.count('@@SURUM@@') == 1; acik = acik.replace('@@SURUM@@', SURUM)
 # Küçültme: değişken adları kısalır, davranış değişmez (yaklaşık 180 KB). Hata ararken --acik ile küçültülmemiş kopya alınır
 ARAC = os.path.join(B, 'node_modules', '.bin', 'esbuild')
@@ -27,7 +27,7 @@ if '--acik' in sys.argv: open(sys.argv[sys.argv.index('--acik') + 1], 'w', encod
 if not EK:
     open(os.path.join(B, 'surum.json'), 'w').write(json.dumps({'surum': SURUM}) + '\n')  # site/build.js okur: gezi bağlantılarındaki ?s=
     open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
-v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'cibali.json', *(f'muzik-{m}.mp3' for m in MUZIK))}
+v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'cibali.json', 'donati.json', *(f'muzik-{m}.mp3' for m in MUZIK))}
 T = 'Seyr-i İstanbul: üç boyutlu şehir gezisi'; A = 'https://ziyaretrehberim.com/bogaz/'
 O = 'Gerçek sokakların üstünde martı olup uç, radarlı teknenin dümenine geç ya da şehre haritadan bak. Saati ve görünümü kendin seç. Tarayıcıda açılır, kurulum istemez.'
 BAS = f'''<!doctype html>
@@ -48,10 +48,10 @@ META = f'''<meta name="description" content="{O}">
 '''
 govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + ''.join(open(f, encoding='utf-8').read() for f in ek('*.css')) + '</style>\n</head>\n<body class="yukle">\n' + GOVDE
 assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
-veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin'], 'cibali': v['cibali.json'], **{m: v[f'muzik-{m}.mp3'] for m in MUZIK}})
+veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin'], 'cibali': v['cibali.json'], 'donati': v['donati.json'], **{m: v[f'muzik-{m}.mp3'] for m in MUZIK}})
 if not EK: open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
 if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
     b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()
-    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin'), 'kuzey': b('kuzey.bin'), 'cibali': b('cibali.json'), 'yerler': json.load(open(os.path.join(D, 'yerler.json'), encoding='utf-8'))})
+    gomulu = json.dumps({'muzik': b('muzik.mp3'), 'gemi': b('tekne.bin'), 'sehir': b('istanbul.bin'), 'kuzey': b('kuzey.bin'), 'cibali': b('cibali.json'), 'donati': b('donati.json'), 'yerler': json.load(open(os.path.join(D, 'yerler.json'), encoding='utf-8'))})
     open(sys.argv[sys.argv.index('--tek') + 1], 'w', encoding='utf-8').write(BAS + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={gomulu}</script>\n<script>{oyun}</script>'))
 print('sürüm', SURUM, 'oyun.js', len(oyun.encode()) // 1024, 'KB', v['oyun.js'], v['istanbul.bin'])
