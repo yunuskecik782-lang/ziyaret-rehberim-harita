@@ -41,6 +41,13 @@
   if (kser) {
     const ray = $(".kapak-ray", kser), sek = $(".kapak-sek", kser), slayt = [...ray.children], nk = $$("[data-kapak]", kser), dur = $(".kapak-dur", kser);
     const az = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
+    // İlk slaytın fotoğrafları: slayt açıkken ve otomatik geçiş çalışırken 6 saniyede bir değişir. İkinci ve üçüncü fotoğraf sayfa yüklendikten sonra iner.
+    const fg = $(".foto-gor", kser), fr = $$("img", fg), fb = $$("button", fg); const yavas = navigator.connection || {}, az3 = yavas.saveData || /2g|3g/.test(yavas.effectiveType || ""); let fi = 0, fs = 0;
+    const foto = (i) => { i %= fr.length; if (!fr[i].src || !fr[i].complete) return; fi = i; fr.forEach((x, k) => { x.classList.toggle("on", k === i); if (k !== i) x.setAttribute("aria-hidden", "true"); else x.removeAttribute("aria-hidden"); }); fb.forEach((b, k) => { if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); };
+    const fotoSaat = () => { clearInterval(fs); if (calis && su === 0 && !az3) fs = setInterval(() => { if (gorunur && !document.hidden && !ustunde) foto(fi + 1); }, 6000); };
+    const fotoIn = () => fr.forEach((x) => { if (x.dataset.src) { x.srcset = x.dataset.srcset; x.src = x.dataset.src; x.removeAttribute("data-src"); } });
+    fb.forEach((b, i) => b.addEventListener("click", () => { fotoIn(); if (fr[i].complete) foto(i); else fr[i].addEventListener("load", () => foto(i), { once: true }); }));
+    $(".foto-bol", fg).hidden = false; foto(0); if (!az3) { if (document.readyState === "complete") fotoIn(); else addEventListener("load", fotoIn, { once: true }); }
     let su = -1, saat = null, calis = false, ustunde = false, gorunur = true, bekle = 0;
     const git = (i) => ray.scrollTo({ left: ((i + slayt.length) % slayt.length) * ray.clientWidth, behavior: az ? "auto" : "smooth" });
     const beklet = () => { if (saat) { if (ustunde || !gorunur || document.hidden) saat.pause(); else if (saat.playState === "paused") saat.play(); } };
@@ -50,10 +57,10 @@
       bekle = 0; const y = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); if (y === su) return; su = y;
       slayt.forEach((x, i) => { x.inert = i !== su; x.classList.toggle("acik", i === su); });
       nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
-      sek.scrollTo({ left: nk[su].offsetLeft - (sek.clientWidth - nk[su].offsetWidth) / 2, behavior: az ? "auto" : "smooth" }); kur();
+      sek.scrollTo({ left: nk[su].offsetLeft - (sek.clientWidth - nk[su].offsetWidth) / 2, behavior: az ? "auto" : "smooth" }); kur(); fotoSaat();
     };
     // Düğme yerinde kalır, yalnızca simgesi değişir: gizlenseydi basılan düğme parmağın altından kayardı.
-    const calistir = (c) => { calis = c; dur.classList.toggle("durdu", !c); dur.setAttribute("aria-label", c ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); kur(); };
+    const calistir = (c) => { calis = c; dur.classList.toggle("durdu", !c); dur.setAttribute("aria-label", c ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); kur(); fotoSaat(); };
     const durdur = () => { if (calis) calistir(false); };
     ray.addEventListener("scroll", () => { if (!bekle) bekle = requestAnimationFrame(yaz); }, { passive: true });
     kser.addEventListener("click", (e) => { const b = e.target.closest("[data-kapak],[data-kapak-git]"); if (b) { durdur(); git(b.dataset.kapak ? +b.dataset.kapak : su + +b.dataset.kapakGit); } });
@@ -1087,13 +1094,14 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
       const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
         { id: "baska", ad: a ? "Bu hesaba ait olmayan rotalar" : "Bu cihazdaki hesapların rotaları", acik: "Aynı tarayıcıda girişsiz ya da başka hesapla kaydedilmiş. Sahibi giriş yapıp silebilir; “Hepsini sil” bunları da siler.", n: baska.reduce((t, k) => t + uzunluk(k), 0), birim: "rota", gizle: !baska.length },
         { id: "ziyaret", ad: "Ziyaret işaretlerin", acik: "“Ziyaret ettim” dediğin duraklar ve günü.", n: zn, birim: "durak", sil: () => HESAP.ziyaretYaz({}), geri: () => HESAP.ziyaretYaz(z) },
         { id: "taslak", ad: "Yarım kalan rota taslağın", acik: "Haritada kurduğun ama kaydetmediğin rota. Sekme kapanınca kendiliğinden silinir.", n: taslak.length, birim: "taslak", sil: () => sil(taslak, depo("s")) },
+        { id: "asistan", ad: "Asistanla sohbetin", acik: "“Rehbere sor” penceresindeki konuşma. Sekme kapanınca kendiliğinden silinir.", n: sohbet.length, birim: "sohbet", gizle: !sohbet.length, sil: () => { sil(sohbet, depo("s")); location.reload(); } },
         { id: "yolda", ad: "Yoldaki rotan", acik: "Yarım kalan yol tarifinde kaçıncı durakta kaldığın ve internetsiz kullanıma hazırladığın rota. Konumun yazılmaz.", n: yolda.length, birim: "kayıt", sil: () => sil(yolda, depo("l")) },
         { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast, görünüm ve Boğaz gezisi seçimlerin.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
         { id: "yol", ad: "Yürüyüş yolu önbelleği", acik: "Çizilen yollar 30 gün saklanır; sayfa böylece hızlı açılır. Kişisel bilgi değildir.", n: yol.length, birim: "yol", sil: () => sil(yol, depo("l")) },
@@ -1138,6 +1146,17 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
 
   // İnternetsiz kullanım (sw.js, kökte): sayfalar önce internetten gelir, bağlantı yoksa son kopya açılır.
   if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+
+  /* ——— Yapay zekâ asistanı: düğme burada, pencere ilk tıklamada yüklenen a/asistan.js içinde ———
+     Gemini'nin ücretsiz sürümü Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılara sunulamaz (Google şartı); saat dilimi orayı gösteriyorsa düğme çıkmaz. */
+  const asD = $(".as-ac");
+  if (asD) {
+    let dilim = ""; try { dilim = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    const ucretsizDisi = /^(Europe\/(?!Istanbul|Moscow|Kaliningrad|Samara|Volgograd|Saratov|Astrakhan|Ulyanovsk|Kirov|Simferopol|Kiev|Kyiv|Minsk|Chisinau|Belgrade|Sarajevo|Skopje|Podgorica|Tirane)|Atlantic\/(Reykjavik|Canary|Madeira|Azores)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|Arctic\/Longyearbyen)/.test(dilim);
+    asD.hidden = !!ZR_YER.asUcretsiz && ucretsizDisi;
+    const ac = () => globalThis.ZR_ASISTAN ? ZR_ASISTAN.ac() : new Promise((ol, olmaz) => { const s = document.createElement("script"); s.src = ZR_YER.kok + "a/asistan.js" + new URL($('script[src*="/a/site.js"]').src).search; s.onload = ol; s.onerror = () => { s.remove(); olmaz(); }; document.head.append(s); }).then(() => ZR_ASISTAN.ac(), () => bildir("Asistan şu an açılamadı. İnternetini denetleyip yeniden dene."));
+    asD.addEventListener("click", ac);
+  }
 
   /* ——— İletişim formu ———
      WordPress'in cevabı başka adresten geldiği için okunamaz. Bu yüzden form görünmez çerçeveye gönderilir; WordPress gönderiyi kaydederse

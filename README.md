@@ -157,7 +157,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   verir (`a/`); site sayfaları ve harita uygulaması Google'a yazı tipi isteği göndermez (yalnızca yönetim paneli hâlâ Google Fonts kullanır). `font-display: optional`: yazı tipi hemen hazır değilse sayfa yedek yazı tipiyle açılır ve
   sonradan değişip kaymaz.
 - "Rotayı başlat" (adım adım tarif) aynı düz (2B) Leaflet haritasında çalışır; ek kütüphane yüklenmez, dokununca hemen açılır.
-- `onizleme/`: sitede kullanılan görseller. `ana-kapak.jpg` (ve küçük hâli `ana-kapak-k.jpg`) site sahibinin gönderdiği fotoğraftır;
+- `onizleme/`: sitede kullanılan görseller. Ana sayfa kapağındaki üç gerçek fotoğraf (`kapak-*.webp`, liste `site/build.js` içinde `KAPAK_FOTO`) Unsplash'tandır; üçünün sayfasında da "Free to use under the Unsplash License" yazar (ticari kullanım serbest, ad belirtme şartı yok; 25 Aralık 2026'da okundu): `suleymaniye-halic` https://unsplash.com/photos/2uemAqyp9rk (gök rengi doğal maviye çekildi), `suleymaniye-kubbe` https://unsplash.com/photos/ukXyJKPg94s (alttaki hat yazısı düğmelerin altında kalmasın diye kırpıldı), `sultanahmet` https://unsplash.com/photos/_63Z9xUczLU . `kapak-paylasim.jpg` paylaşım görselidir. Lisansı bilinmeyen eski kapak (`ana-kapak*`) site sahibinin onayıyla silindi, geri konmaz;
   kaynağı ve lisansı henüz yazılmadı. `ana-harita.jpg` OpenStreetMap haritası üzerinde üretilmiştir
   (© OpenStreetMap katkıda bulunanlar). `rota-r*` ve `kapak-r*` görsellerini `node kaynak/rota-gorsel.js` çizer (OpenFreeMap karoları, © OpenMapTiles © OpenStreetMap);
   bir rotanın durakları değişince yeniden çalıştırılır, `site/build.js` içindeki `rotaSet` sayısı (`?v=`) artırılır. `zr-simgeler.png` simge şerididir: Lucide (ISC) ve Tabler Icons (MIT) simgelerinden derlenmiştir.
@@ -340,3 +340,13 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **Harita:** sokak haritası ekran dışında MapLibre ile çizilir; çizilemezse OpenStreetMap resim karoları kullanılır (en çok 40 karo). Rota çizgisi, numaralar ve yazılar resim değil, gerçek çizgi ve yazıdır.
 - **Ulaşım:** hazır rotada `rota-metin.json` metinleri, kendi rotasında en yakın raylı hat durakları. "Nereden, nasıl" ve taşıtla geçilen aralar `icerik.js` içindeki hat ağından hesaplanır (`ulas`); kaba tahmindir.
 - **Gizlilik:** belge paylaşılabildiği için ziyaretçinin konumu girmez. Başlangıç yalnızca hazır bir nokta ya da durak seçildiyse yazılır (`belgeVeri`, `kaynak/app.js`).
+
+## Yapay zekâ asistanı (25 Aralık 2026)
+
+- "Rehbere sor" düğmesi ve sohbet penceresi: `site/asistan.js` (ilk tıklamada yüklenir), stil `site/site.css` sonunda, düğme `asistanAc` (`site/build.js`). Harita ve Seyr-i İstanbul sayfalarında yoktur.
+- **Açıp kapama:** `site/asistan-ayar.json`. `projectId`, `appId` ve `recaptcha` (App Check'e kayıtlı reCAPTCHA Enterprise site anahtarı) doluysa görünür; biri boşsa sitede hiçbir izi yoktur. Üçü de herkese açık değerlerdir. Gemini API anahtarı ya da gizli anahtar bu depoya yazılmaz.
+- **Bağlantı:** Firebase AI Logic, Gemini Developer API. `modeller` sırayla denenir (sınır dolunca ya da model yoğunken sıradaki). Hiçbiri cevap vermezse ziyaretçiye sitedeki ilgili sayfalar gösterilir.
+- **Bilgi:** derleme, sitede yayınlanan metinleri `a/asistan.json` içine bölümler hâlinde yazar; panelden yapılan yayınla kendiliğinden güncellenir. Soruya uyan 14 bölüm ve bütün durakların kısa listesi Gemini'ye gider. `veri/rehber.json` içindeki notlar gözden geçirilmediği için girmez. Kurallar `TALIMAT` içindedir.
+- **`ucretsiz`:** `true` iken Google yazılanları kullanabilir (Gizlilik metni ve pencere bunu söyler) ve düğme Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık saat dilimlerinde çıkmaz (Gemini API şartı). Projede faturalandırma açılırsa `false` yapılır.
+- Sohbet yalnızca sekmede durur (`zr.asistan.1`, sessionStorage); Haklarım sayfasında listelenir.
+- Kütüphane: `kaynak/vendor/firebase/firebase-ai.mjs`. Yenilemek için `npm i firebase esbuild`; `initializeApp`, `initializeAppCheck`, `ReCaptchaEnterpriseProvider`, `getAI`, `getGenerativeModel`, `GoogleAIBackend` dışa aktaran bir dosya `esbuild --bundle --minify --format=esm --target=es2020` ile birleştirilir; `site/build.js` içindeki `sdk` sürümü artırılır.
