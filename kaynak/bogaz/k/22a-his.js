@@ -35,7 +35,7 @@ function yaklasAdim(dt) { const d = (TUS.Uzak ? 1 : 0) - (TUS.Yakin ? 1 : 0); if
 // Tuşun üstünde yazana bakılır: Türkçe klavyede + ve − başka yerdedir
 const yakTus = e => e.key === '+' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'PageUp' ? 'Yakin' : e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract' || e.code === 'PageDown' ? 'Uzak' : null;
 function hisKur() {
-  HIS.gy = dilimKur('gorS', GORUS, () => HIS.gorus, gorusSec); dilimKur('ruzS', RUZGAR, () => HIS.ruzgar, ruzgarSec); HIS.gsy = dilimKur('gosS', GOSTERGE, gosterge, gostergeSec);
+  HIS.gy = dilimKur('gorS', GORUS, () => HIS.gorus, gorusSec); dilimKur('ruzS', RUZGAR, () => HIS.ruzgar, ruzgarSec); HIS.gsy = dilimKur('gosS', GOSTERGE, gosterge, gostergeSec); muzikKur();
   for (const [b, k] of [['zYak', 'Yakin'], ['zUzak', 'Uzak']]) { const e = $(b), ac = () => { TUS[k] = true; yaklas(k === 'Yakin' ? .86 : 1.16); }, kapa = () => { TUS[k] = false; }; e.addEventListener('pointerdown', q => { q.preventDefault(); ac(); }); for (const o of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(o, kapa); e.onclick = q => { if (!q.detail) yaklas(k === 'Yakin' ? .7 : 1.4); e.blur(); }; }
   // silinmiş göstergeleri geri getiren dokunuş, altında kalan düğmeye basmış sayılmaz
   let yut = 0; addEventListener('pointerdown', e => { yut = O.sakin && e.pointerType !== 'mouse' && !e.target.closest?.('button,a,#bilgi,#kartY,#gz') ? Infinity : 0; }, { capture: true, passive: true }); for (const o of ['pointerup', 'pointercancel']) addEventListener(o, () => { if (yut) yut = performance.now() + 400; }, { capture: true, passive: true });
