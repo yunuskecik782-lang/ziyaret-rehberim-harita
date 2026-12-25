@@ -31,7 +31,7 @@ function gorevGit(g) { // kuşla uygun yere: iki yapı arka arkaya görünecek b
 function gorevBirak() { O.gorevT = 0; if (!O.foto) O.gorev = null; gorevGeri(); }
 function gorevGeri() { const E = O.gorevE; if (!E) return; O.gorevE = null; havaSec(E.hava, true, true); mevsimSec(E.mev, true, true); O.akan = E.akan; O.saat = E.saat; saatYaz(); if (E.stil) stilSec(E.stil); }
 // Fotoğrafta kuş ya da gemi istenirse gizlenir
-function aracGizle(v) { O.fGiz = v; if (!D.harita) D.goster(!v); if (KNM.gl && v) KNM.gl.visible = false; $('fA').textContent = `${O.fAd} ${v ? 'görünsün' : 'gizlensin'}`; }
+function aracGizle(v) { O.fGiz = v; if (!D.harita) D.goster(!v); if (KNM.gl) KNM.gl.visible = !v && D.kon > 0 && KNM.gl.material.uniforms.uA.value > .01; $('fA').textContent = `${O.fAd} ${v ? 'görünsün' : 'gizlensin'}`; }
 // Fotoğraf açıkken koşullar canlı gösterilir
 function gorevAdim() {
   cerceveAdim();
