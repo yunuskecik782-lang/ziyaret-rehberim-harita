@@ -47,16 +47,16 @@ function araziKur() {
 #ifdef KABA
      float uz=yk*mix(.55,1.,smoothstep(1.5,8.,ay));
 #else
-     float uz=smoothstep(4200.,7000.,dist)*yk*smoothstep(300.,900.,sd)*(ice?smoothstep(5200.,7600.,dist):1.);
+     float uz=smoothstep(4200.,7000.,dist)*yk*smoothstep(300.,900.,sd)*(ice?smoothstep(5200.,7600.,dist):1.);uz=max(uz,yk*uIlce.z*mix(.55,1.,smoothstep(1.5,8.,ay)));
 #endif
      if(uz>0.){float r=.5+floor(c*4.)*.35;mat2 M=mat2(cos(r),-sin(r),sin(r),cos(r));vec2 g=M*x/15.;vec2 id=floor(g),f=abs(fract(g)-.5);float h=h12(id);vec3 ca=h<.55?vec3(.36,.13,.065):h<.8?vec3(.38,.34,.30):vec3(.22,.21,.21);ca*=.6+.7*h12(id+7.);float ic=smoothstep(.46,.38,max(f.x,f.y)),or=smoothstep(3.,11.,ay);al=mix(al,mix(mix(vec3(.05),ca,ic),vec3(.232,.128,.088)*(.8+.4*a),or),uz*.85);}
      // yaya yolu ve parkların patikaları
      { float g=smoothstep(-s1,s1,dP);vec2 tt=fract(x/vec2(1.1,.7)+vec2(floor(x.y/.7)*.5,0.));vec3 py=mix(vec3(.25,.232,.205),vec3(.335,.315,.285),b)*(.78+.4*a);py*=1.-.25*smoothstep(.10,.0,min(tt.x,tt.y))*smoothstep(70.,20.,dist);al=mix(al,py,g*.92); }
      // kaldırım, bordür, asfalt; ana yolda şerit çizgisi
-     { float kd=smoothstep(-2.5-s1,-2.5+s1,dY)*yk*(1.-smoothstep(.5,.8,an.r));vec2 kf=abs(fract(x/1.25)-.5);vec3 kl=mix(vec3(.255,.245,.228),vec3(.315,.302,.280),h12(floor(x/1.25)))*(.76+.4*a);kl*=1.-.22*smoothstep(.45,.5,max(kf.x,kf.y))*smoothstep(110.,30.,dist);al=mix(al,kl,kd);
+     { float kd=smoothstep(-2.5-s1,-2.5+s1,dY)*yk*(1.-smoothstep(.5,.8,an.r))*(1.-.7*uIlce.z);vec2 kf=abs(fract(x/1.25)-.5);vec3 kl=mix(vec3(.255,.245,.228),vec3(.315,.302,.280),h12(floor(x/1.25)))*(.76+.4*a);kl*=1.-.22*smoothstep(.45,.5,max(kf.x,kf.y))*smoothstep(110.,30.,dist);al=mix(al,kl,kd);
        float bo=smoothstep(-.42-s1,-.42+s1,dY);al=mix(al,vec3(.40,.385,.36)*(.8+.3*b),bo*yk*smoothstep(500.,150.,dist));
        float ro=smoothstep(-s1*.8,s1*.8,dY);float an_=smoothstep(-.6,.6,dA);vec3 as=mix(vec3(.088,.087,.087),vec3(.060,.062,.066),an_)*(.72+.52*b);as*=mix(1.,.82+.34*d_,yak);as=mix(as,vec3(.125,.118,.108)*(.75+.5*e_),(1.-an_)*smoothstep(.56,.62,c)*.7);as=mix(as,as*.72,smoothstep(.9,.1,dY)*.6);
-       float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*an_;as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro); }
+       float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*an_;as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro*mix(1.,.45+.55*an_,uIlce.z)); }
      CIB_ZEMIN
      al=mix(al,mix(vec3(.30,.255,.18),vec3(.36,.32,.245),e_)*(.75+.4*b),uKum*smoothstep(9.5,4.,sd)*(1.-smoothstep(-2.5,-1.,dY))); // karoların kıyısı: kumsal
      al=mix(al,vec3(.016,.055,.062),gol);
