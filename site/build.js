@@ -299,7 +299,7 @@ const HARITA_SAYFALARI = []; // sitemap.xml için: arama motorlarına açık say
 /* http ile gelen ziyaretçi, https adresi çalışıyorsa oraya alınır (konum yalnızca https adreste sorulabilir).
    Önce https adresi denenir: güvenlik sertifikası henüz hazır değilse ziyaretçi hata sayfasına itilmez, http'de kalır. */
 const HTTPS = `(function(){var l=location;if(l.protocol==="http:"&&/(^|\\.)${ALAN.replace(/\./g, "\\.")}$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"${KOK}robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();`;
-function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, yalin, gizli, gorsel = "ana-kapak.jpg", onBetik = "", bolumListe, renk = "#FFFFFF" }) {
+function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, yalin, gizli, gorsel = "kapak-paylasim.jpg", onBetik = "", bolumListe, renk = "#FFFFFF" }) {
   const a = (f) => `${KOK}a/${f}?v=${/^leaflet/.test(f) ? LEAFLET : SURUM}`;
   const adres = TAM + KOK + dosya.replace(/index\.html$/, ""), kapali = ONIZLEME || gizli;
   const tamBaslik = esc(baslik) + (id === "ana" ? "" : " · Ziyaret Rehberim");
@@ -423,8 +423,15 @@ const kapakRota = (r) => `<div class="kapak-ic kapak-rota"><div class="kapak-rh"
 <ol class="kapak-dz">${r.duraklar.slice(0, KAPAK_DURAK).map((d) => `<li><b>${d.n}</b><span>${esc(d.ad)}</span></li>`).join("")}<li class="son"><span>ve ${r.duraklar.length - KAPAK_DURAK} durak daha</span></li></ol>
 <p class="kapak-bas"><b>Nereden başlanır?</b> ${r.m.how.start}</p>
 <div class="dugmeler"><a class="btn koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada başlat</a></div></div></div>`;
+// Kapaktaki gerçek fotoğraflar: [dosya, düğme yazısı, betimleme, en, boy, kırpma yeri]. Kaynak ve lisans README'de; yeni fotoğraf ancak lisansı açıksa ve ad belirtme şartı yoksa eklenir
+const KAPAK_FOTO = [
+  ["suleymaniye-halic", "Haliç’ten Süleymaniye", "Haliç kıyısından Süleymaniye Camii; önde tekneler, üstte bulutlu gök", 1200, 750, "30% 50%"],
+  ["suleymaniye-kubbe", "Süleymaniye Camii", "Süleymaniye Camii’nin kubbesi ve avlu kapısı, akşam ışığında", 1200, 652, "50% 50%"],
+  ["sultanahmet", "Sultanahmet Camii", "Kurşun kaplı kubbelerin arasından Sultanahmet Camii", 1200, 800, "50% 35%"],
+];
 function anaSayfa() {
-  const govde = `<section class="kapak kap"><div class="kapak-ser" id="kapak-ser"><div class="kapak-ray"><div class="kapak-ic"><img src="${GORSEL}ana-kapak.jpg" srcset="${[800, 1200, 2000].map((g) => `${GORSEL}ana-kapak-${g}.webp ${g}w`).join(", ")}" sizes="(max-width: 781px) 100vw, (max-width: 1479px) 96vw, calc(100vw - 368px)" alt="Gün batımında Galata Kulesi, Haliç ve tarihî yarımada, havadan" width="2000" height="1125" fetchpriority="high" decoding="async">
+  const govde = `<section class="kapak kap"><div class="kapak-ser" id="kapak-ser"><div class="kapak-ray"><div class="kapak-ic kapak-foto" data-tur="2.4"><div class="foto-gor">${KAPAK_FOTO.map((f, k) => { const set = [800, 1200, 2000].map((g) => `${GORSEL}kapak-${f[0]}-${g}.webp ${g}w`).join(", "), src = `${GORSEL}kapak-${f[0]}-1200.webp`; return `<img ${k ? `data-src="${src}" data-srcset="${set}"` : `class="on" fetchpriority="high" src="${src}" srcset="${set}"`} sizes="(max-width: 781px) 100vw, 62vw" alt="${f[2]}" width="${f[3]}" height="${f[4]}" style="object-position:${f[5]}" decoding="async">`; }).join("")}
+<div class="film-bol foto-bol" role="group" aria-label="Fotoğraf seçimi" hidden>${KAPAK_FOTO.map((f) => `<button type="button"><i></i><span>${f[1]}</span></button>`).join("")}</div></div>
 <div class="kapak-kart"><span class="goz">İstanbul · ${ROTALAR.length} rota · ${TOPLAM} durak</span><h1>${["İstanbul", "Ziyaret", "Rehberi"].map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ")}</h1>
 <p>Sahâbe kabirleri, padişah türbeleri, tarihî camiler ve kara surları. Haritada seç, rotanı oluştur, yola çık.</p>
 <form class="kapak-ara" role="search" data-ara><label class="gizli" for="kapak-q">Durak, rota ya da sayfa ara</label>${ic("ara")}<input id="kapak-q" type="search" autocomplete="off" placeholder="Durak, cami, türbe ara"><button type="submit">Ara</button></form>

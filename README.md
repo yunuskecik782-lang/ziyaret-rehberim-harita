@@ -157,7 +157,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   verir (`a/`); site sayfaları ve harita uygulaması Google'a yazı tipi isteği göndermez (yalnızca yönetim paneli hâlâ Google Fonts kullanır). `font-display: optional`: yazı tipi hemen hazır değilse sayfa yedek yazı tipiyle açılır ve
   sonradan değişip kaymaz.
 - "Rotayı başlat" (adım adım tarif) aynı düz (2B) Leaflet haritasında çalışır; ek kütüphane yüklenmez, dokununca hemen açılır.
-- `onizleme/`: sitede kullanılan görseller. `ana-kapak.jpg` (ve küçük hâli `ana-kapak-k.jpg`) site sahibinin gönderdiği fotoğraftır;
+- `onizleme/`: sitede kullanılan görseller. Ana sayfa kapağındaki üç gerçek fotoğraf (`kapak-*.webp`, liste `site/build.js` içinde `KAPAK_FOTO`) Unsplash'tandır; üçünün sayfasında da "Free to use under the Unsplash License" yazar (ticari kullanım serbest, ad belirtme şartı yok; 25 Aralık 2026'da okundu): `suleymaniye-halic` https://unsplash.com/photos/2uemAqyp9rk (gök rengi doğal maviye çekildi), `suleymaniye-kubbe` https://unsplash.com/photos/ukXyJKPg94s (alttaki hat yazısı düğmelerin altında kalmasın diye kırpıldı), `sultanahmet` https://unsplash.com/photos/_63Z9xUczLU . `kapak-paylasim.jpg` paylaşım görselidir. `ana-kapak*` artık hiçbir sayfada kullanılmaz (lisansı bilinmiyor);
   kaynağı ve lisansı henüz yazılmadı. `ana-harita.jpg` OpenStreetMap haritası üzerinde üretilmiştir
   (© OpenStreetMap katkıda bulunanlar). `rota-r*` ve `kapak-r*` görsellerini `node kaynak/rota-gorsel.js` çizer (OpenFreeMap karoları, © OpenMapTiles © OpenStreetMap);
   bir rotanın durakları değişince yeniden çalıştırılır, `site/build.js` içindeki `rotaSet` sayısı (`?v=`) artırılır. `zr-simgeler.png` simge şerididir: Lucide (ISC) ve Tabler Icons (MIT) simgelerinden derlenmiştir.

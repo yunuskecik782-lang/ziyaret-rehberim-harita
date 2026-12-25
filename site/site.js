@@ -41,6 +41,13 @@
   if (kser) {
     const ray = $(".kapak-ray", kser), sek = $(".kapak-sek", kser), slayt = [...ray.children], nk = $$("[data-kapak]", kser), dur = $(".kapak-dur", kser);
     const az = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
+    // İlk slaytın fotoğrafları: slayt açıkken ve otomatik geçiş çalışırken 6 saniyede bir değişir. İkinci ve üçüncü fotoğraf sayfa yüklendikten sonra iner.
+    const fg = $(".foto-gor", kser), fr = $$("img", fg), fb = $$("button", fg); const yavas = navigator.connection || {}, az3 = yavas.saveData || /2g|3g/.test(yavas.effectiveType || ""); let fi = 0, fs = 0;
+    const foto = (i) => { i %= fr.length; if (!fr[i].src || !fr[i].complete) return; fi = i; fr.forEach((x, k) => { x.classList.toggle("on", k === i); if (k !== i) x.setAttribute("aria-hidden", "true"); else x.removeAttribute("aria-hidden"); }); fb.forEach((b, k) => { if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); };
+    const fotoSaat = () => { clearInterval(fs); if (calis && su === 0 && !az3) fs = setInterval(() => { if (gorunur && !document.hidden && !ustunde) foto(fi + 1); }, 6000); };
+    const fotoIn = () => fr.forEach((x) => { if (x.dataset.src) { x.srcset = x.dataset.srcset; x.src = x.dataset.src; x.removeAttribute("data-src"); } });
+    fb.forEach((b, i) => b.addEventListener("click", () => { fotoIn(); if (fr[i].complete) foto(i); else fr[i].addEventListener("load", () => foto(i), { once: true }); }));
+    $(".foto-bol", fg).hidden = false; foto(0); if (!az3) { if (document.readyState === "complete") fotoIn(); else addEventListener("load", fotoIn, { once: true }); }
     let su = -1, saat = null, calis = false, ustunde = false, gorunur = true, bekle = 0;
     const git = (i) => ray.scrollTo({ left: ((i + slayt.length) % slayt.length) * ray.clientWidth, behavior: az ? "auto" : "smooth" });
     const beklet = () => { if (saat) { if (ustunde || !gorunur || document.hidden) saat.pause(); else if (saat.playState === "paused") saat.play(); } };
@@ -50,10 +57,10 @@
       bekle = 0; const y = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); if (y === su) return; su = y;
       slayt.forEach((x, i) => { x.inert = i !== su; x.classList.toggle("acik", i === su); });
       nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
-      sek.scrollTo({ left: nk[su].offsetLeft - (sek.clientWidth - nk[su].offsetWidth) / 2, behavior: az ? "auto" : "smooth" }); kur();
+      sek.scrollTo({ left: nk[su].offsetLeft - (sek.clientWidth - nk[su].offsetWidth) / 2, behavior: az ? "auto" : "smooth" }); kur(); fotoSaat();
     };
     // Düğme yerinde kalır, yalnızca simgesi değişir: gizlenseydi basılan düğme parmağın altından kayardı.
-    const calistir = (c) => { calis = c; dur.classList.toggle("durdu", !c); dur.setAttribute("aria-label", c ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); kur(); };
+    const calistir = (c) => { calis = c; dur.classList.toggle("durdu", !c); dur.setAttribute("aria-label", c ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); kur(); fotoSaat(); };
     const durdur = () => { if (calis) calistir(false); };
     ray.addEventListener("scroll", () => { if (!bekle) bekle = requestAnimationFrame(yaz); }, { passive: true });
     kser.addEventListener("click", (e) => { const b = e.target.closest("[data-kapak],[data-kapak-git]"); if (b) { durdur(); git(b.dataset.kapak ? +b.dataset.kapak : su + +b.dataset.kapakGit); } });
