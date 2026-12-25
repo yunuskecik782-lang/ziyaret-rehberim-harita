@@ -60,7 +60,7 @@ function cubukCikar(k) { cubukSec(CUB.L.filter(q => q !== k)); }
 function cubukTasi(i, y) { const L = CUB.L.slice(); [L[i], L[i + y]] = [L[i + y], L[i]]; cubukSec(L); }
 function ucPanel(a = $('ucP').hidden) {
   if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir || O.olc || O.oda)) return; if (a === !$('ucP').hidden) return; if (a) { kilitBirak(); kesfetPanel(false); havaPanel(false); gorunumPanel(false); kartKapat(); ozendirBit(); }
-  const icte = $('ucP').contains(document.activeElement); $('ucP').hidden = !a; document.body.classList.toggle('ucA', a); if (!a && icte) queueMicrotask(() => { if (document.activeElement === document.body) odakla($('a_uc')); }); if (CUB.duz || a) { CUB.duz = false; cubukCiz(); } $('a_uc')?.setAttribute('aria-expanded', a); uyan();
+  const icte = $('ucP').contains(document.activeElement) && document.activeElement.matches(':focus-visible'); $('ucP').hidden = !a; document.body.classList.toggle('ucA', a); if (!a && icte) queueMicrotask(() => odakla($('a_uc'))); if (CUB.duz || a) { CUB.duz = false; cubukCiz(); } $('a_uc')?.setAttribute('aria-expanded', a); uyan();
 }
 function gorunumPanel(a = $('gorP').hidden) {
   if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir || O.olc || O.oda)) return; if (a === !$('gorP').hidden) return; if (a) { kilitBirak(); kesfetPanel(false); havaPanel(false); ucPanel(false); kartKapat(); }

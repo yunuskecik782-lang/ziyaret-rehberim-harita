@@ -281,7 +281,7 @@ body.dok:is(.ucA,.gorA) :is(#takim,#zum,#bilgi,#tBir,.dgm,#mini,#radarK,#gosterg
 @media (pointer:coarse) and (orientation:portrait) and (max-width:385px){#gosterge{left:9px;gap:3px}#gosterge>div{width:52px;height:52px}#gosterge b{font-size:14.5px}#gosterge>.gBuy{width:84px;height:84px}#gosterge>.gBuy>b{font-size:23px}}
 /* 25 Aralık denetimi: gizlenen göstergeler, defter bildirimi, çocuk modundan çıkış, yatay telefonda fotoğraf ve bilgi kartı */
 [data-gsyok] :is(#gosterge,#pusula,#mini,#radarK){display:none!important}
-body:is(.ucA,.gorA,.hrt,.harita,.dur) #kesS{visibility:hidden}body:has(#tBir.gor) #kesS{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 142px)}
+body:is(.ucA,.gorA,.hrt,.harita,.dur) #kesS{visibility:hidden}body:not(.dok):not(.yuru):has(#tBir.gor) #kesS{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 142px)}
 #cocC{margin-top:2px;padding:9px 0;font-size:14px;font-weight:600;color:var(--sis);text-decoration:underline;text-underline-offset:3px}#cocC:hover{color:var(--ak)}
 @media (orientation:portrait){body.dok #kesS,body.dok:has(#tBir.gor) #kesS{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 122px);left:12px;max-width:calc(100vw - 104px)}body.dok .ucL button:not(:last-child) svg{transform:rotate(90deg)}}
 @media (orientation:landscape){body.dok #bilS{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent);padding-bottom:14px}}

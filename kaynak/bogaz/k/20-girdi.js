@@ -18,7 +18,7 @@ function girdi(dt) {
   const t = k => TUS[k] ? 1 : 0, gemi = O.mod === 'gemi', ts = TERS ? -1 : 1; let x = t('KeyD') + t('ArrowRight') - t('KeyA') - t('ArrowLeft'), y = 0, kanat = false, dal = false, fren = false, yere = 0;
   if (gemi) { y = KADEME[(O.kademe ?? 0) + 1][1]; if (TUS.Space || DOK.kanat) { kanat = true; y = 1; } x += DOK.x; }
   else {
-    kanat = !!(TUS.KeyW || TUS.ArrowUp || FARE.sol || DOK.kanat); const s = !COCUK.ac && (TUS.KeyS || TUS.ArrowDown); O.sT = s ? (O.sT || 0) + dt : 0; if (s) O.aski = 1; yere = O.sT > .28 || DOK.dal && D.irt < 26 ? 1 : 0; fren = !!(s || yere || TUS.KeyQ); dal = !yere && !!(TUS.ShiftLeft || TUS.ShiftRight || DOK.dal); if (TUS.Space) { y = Math.max(y, .85); kanat = true; }
+    kanat = !!(TUS.KeyW || TUS.ArrowUp || FARE.sol || DOK.kanat); const s = !COCUK.ac && (TUS.KeyS || TUS.ArrowDown); O.sT = s ? (O.sT || 0) + dt : 0; if (s && !O.foto && !(O.gezi && !O.gezi.serbest)) { if (!O.aski) FARE.et = FARE.yol = 0; O.aski = 1; } yere = O.sT > .28 || DOK.dal && D.irt < 26 ? 1 : 0; fren = !!(s || yere || TUS.KeyQ); dal = !yere && !!(TUS.ShiftLeft || TUS.ShiftRight || DOK.dal); if (TUS.Space) { y = Math.max(y, .85); kanat = true; }
     // fare: imlecin ortadan uzaklığı kadar döner; klavyeyle yön verilince fare susar, oynatılınca geri gelir
     if (x || y || D.kon) { FARE.et = 0; FARE.yol = 0; } // konmuş kuş farenin peşinden dönmez
      else if (FARE.yol > 26) FARE.et = damp(FARE.et, 1, 6, dt);
