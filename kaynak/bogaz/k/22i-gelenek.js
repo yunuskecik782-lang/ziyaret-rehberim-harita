@@ -53,7 +53,7 @@ function gunSec(k, o = {}) {
 }
 function gunYaz() { const S = OZEL[GEL.sec]; for (const b of $$('.ozS button')) b.setAttribute('aria-pressed', b.dataset.k === GEL.sec); for (const e of $$('.ozN')) { e.hidden = !S.git; if (S.git) { e.firstElementChild.textContent = S.not; e.lastElementChild.textContent = S.git[1]; } } }
 function gelenekKur() {
-  for (const s of $$('.ozS')) for (const k in OZEL) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = OZEL[k].ad; b.onclick = () => { gunSec(k); if (O.dur) ciz(0, odakYer()); }; s.append(b); }
+  for (const s of $$('.ozS')) for (const k in OZEL) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = OZEL[k].ad; b.onclick = () => { if (O.stil) stilSec(0, true); gunSec(k); if (O.dur) ciz(0, odakYer()); }; s.append(b); }
   for (const e of $$('.ozN button')) e.onclick = () => { if (OZEL[GEL.sec].git) mahyaGit(); }; gunYaz();
 }
 // Yazı yanarken önündeki caminin adı yazılmaz, yazı okunur kalır

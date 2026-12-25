@@ -22,7 +22,7 @@ function havaSec(k, sessiz, gecici) { if (!Object.hasOwn(HAVALAR, k)) return; HA
 function mevsimSec(k, sessiz, gecici) { if (!Object.hasOwn(MEVSIMLER, k)) return; HAVA.mev = k; if (!gecici) { kayit.yaz('mevsim', k); GOC.mevE = null; } havaYaz(); if (O.dur) havaHemen(); const m = MEVSIMLER[mevsim()]; if (!sessiz && O.durum === 'uc' && !O.dur && $('hvP').hidden) altyazi(m.ad, mevsimSoz(), 3); }
 function havaYaz() { for (const [s, k] of [['.hvS', HAVA.sec], ['.mvS', HAVA.mev]]) for (const e of $$(s + ' button')) e.setAttribute('aria-pressed', e.dataset.k === k); for (const e of $$('.mvS button[data-k=oto]')) e.title = 'Bugünün mevsimi: ' + MEVSIMLER[bugunMevsim(GELENEK_GUN())].ad; }
 function havaKur() {
-  for (const [s, L, f] of [['.hvS', HAVALAR, havaSec], ['.mvS', MEVSIMLER, mevsimSec]]) for (const S of $$(s)) for (const k in L) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L[k].ad; b.onclick = () => { f(k); if (O.dur) ciz(0, odakYer()); }; S.append(b); }
+  for (const [s, L, f] of [['.hvS', HAVALAR, havaSec], ['.mvS', MEVSIMLER, mevsimSec]]) for (const S of $$(s)) for (const k in L) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L[k].ad; b.onclick = () => { if (O.stil) stilSec(0, true); f(k); if (O.dur) ciz(0, odakYer()); }; S.append(b); }
   const h = QS.get('hava') ?? kayit.al('hava'), m = QS.get('mevsim') ?? kayit.al('mevsim'); if (Object.hasOwn(HAVALAR, h || '')) HAVA.sec = h; if (Object.hasOwn(MEVSIMLER, m || '')) HAVA.mev = m; havaYaz(); havaAdim(60); $('hvX').onclick = () => havaPanel(false);
 }
 function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; if (a) { kilitBirak(); kesfetPanel(false); } $('hvP').hidden = !a; document.body.classList.toggle('hvA', a); $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
@@ -31,7 +31,7 @@ function havaAdim(dt) {
   const H = HAVALAR[O.eski ? 'acik' : HAVA.sec], st = U.uStil.value, d = (k, h, v) => { HAVA[k] = Math.abs(HAVA[k] - h) < .002 ? h : damp(HAVA[k], h, v, dt); };
   d('ortu', H.ortu, .8); d('kapali', H.kapali, .55); d('sis', H.sis, .45); d('yag', H.yag, .5); d('kar', H.kar, .5); d('ortme', H.kar * (HAVA.kar > .3 ? 1 : 0), H.kar ? .30 : .30); d('islak', Math.max(HAVA.yag > .2 ? 1 : 0, 0), H.yag ? .45 : .035);
   const m = mevsimRenk(); for (let i = 0; i < 3; i++) HAVA.m[i] = Math.abs(HAVA.m[i] - m[i]) < .002 ? m[i] : damp(HAVA.m[i], m[i], .8, dt);
-  const a = st ? 0 : 1; U.uHava.value.set(HAVA.yag * a, HAVA.ortme * a, HAVA.islak * a * (1 - HAVA.ortme), HAVA.kapali * a); U.uMev.value.set(HAVA.m[0], HAVA.m[1], HAVA.m[2], HAVA.kar * a);
+  const a = st ? 0 : 1; U.uHava.value.set(HAVA.yag * a, HAVA.ortme * a, HAVA.islak * a * (1 - HAVA.ortme), HAVA.kapali * a); const b = st > 2 ? 0 : 1; U.uMev.value.set(HAVA.m[0] * b, HAVA.m[1] * b, HAVA.m[2] * b, HAVA.kar * a); // gravür, minyatür ve suluboyada ağaçlar hep yapraklıdır
   HAVA.isik = 1 - .62 * HAVA.kapali * a; HAVA.poz = 1 + (.55 - .25 * HAVA.ortme) * HAVA.kapali * a * (1 - U.uGece.value);
 }
 // Pus: zamanAdim'in hesapladığı sabah pusunun üstüne havanın sisi biner

@@ -74,7 +74,7 @@ function suKur(ok, dl) {
      void main(){vec3 w=vec3(uCam.x+position.x,0.,uCam.z+position.z);vQ=w.xz;float gr=max(position.y,.4),d=length(w-uCam);vec2 gu=(w.xz-uGeoR.xy)*uGeoR.zw;float sd=all(lessThan(abs(gu-.5),vec2(.5)))?textureLod(tGeo,gu,0.).g:-300.;float sk=mix(.18,1.,sat(-sd/120.));
      vec3 D=textureLod(tD0,w.xz/uL.x,max(0.,log2(gr*uN/uL.x)+.5)).xyz*(1.-smoothstep(900.,2600.,d))+textureLod(tD1,w.xz/uL.y,max(0.,log2(gr*uN/uL.y)+.5)).xyz*(1.-smoothstep(150.,520.,d));w+=D*sk;
      vec2 q=(vQ-uDal.xy)*uDal.z+.5;if(all(lessThan(abs(q-.5),vec2(.49))))w.y+=textureLod(tDal,q,0.).r*.9;vP=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-    fragmentShader: GL.hepsi + /* glsl */`layout(location=0) out vec4 oC;in vec3 vP;in vec2 vQ;uniform sampler2D tD0,tD1,tS0,tS1,tS2,tYans,tDal;uniform vec3 uL;uniform mat4 uYM;uniform vec4 uDal,uTekne[${TEKNE_N}];uniform float uTekneH[${TEKNE_N}],uStil;
+    fragmentShader: GL.hepsi + /* glsl */`layout(location=0) out vec4 oC;in vec3 vP;in vec2 vQ;uniform sampler2D tD0,tD1,tS0,tS1,tS2,tYans,tDal;uniform vec3 uL;uniform mat4 uYM;uniform vec4 uDal,uTekne[${TEKNE_N}];uniform float uTekneH[${TEKNE_N}];
     vec4 yansi(vec3 P,vec3 r,float D){vec4 q=uYM*vec4(P+r*D,1.);vec2 u=q.xy/q.w;if(q.w<=0.)return vec4(0.);u=clamp(u,vec2(.002),vec2(.998));return textureLod(tYans,u,0.);}
     void main(){
       vec3 V=uCam-vP;float dist=length(V);V/=dist;vec2 gu=(vP.xz-uGeoR.xy)*uGeoR.zw;vec4 ge=vec4(-40.,-400.,0.,0.);if(all(lessThan(abs(gu-.5),vec2(.5))))ge=texture(tGeo,gu);float sd=ge.g,dep=max(-ge.r,0.);if(ge.r>3.)discard;
