@@ -65,7 +65,7 @@ function haritaCiz() { const c = $('hrtT'), r = $('hrtC').getBoundingClientRect(
   g.save(); g.translate(X(D.p.x), Z(D.p.z)); g.rotate(Math.atan2(D.il.x, -D.il.z)); g.fillStyle = '#2459b8'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 // Gemi mekâna bakarak durur. Köprüye çok yakınsa kamera köprünün içinde kalmasın diye en yakın açık suya kaydırılır
 function gemiAciga(m) {
-  const g = GEMI, x0 = g.p.x, z0 = g.p.z, yon = (x, z) => Math.atan2(-(m.x - x), -(m.z - z)) + (KAM.aspect < 1 ? .16 : .4), en = kopruUstu(m.x, m.z) ? 105 : 0; // köprü seçildiyse karşıdan bakılır
+  const g = GEMI, x0 = g.p.x, z0 = g.p.z, yon = (x, z) => Math.atan2(-(m.x - x), -(m.z - z)) + (KAM.aspect < 1 ? .16 : .4), en = kopruUstu(m.x, m.z) ? 105 : KIZ.q && Math.hypot(m.x - KIZ.q.x, m.z - KIZ.q.z) < 9 ? 104 : 0; // köprü seçildiyse karşıdan bakılır; Kız Kulesi'nin taş adacığına düz giden tekne çarpmaz
   for (let r = 0; r <= 260; r += 13) for (let i = 0; i < (r ? 16 : 1); i++) { const x = x0 + Math.cos(i / 16 * TAU) * r, z = z0 + Math.sin(i / 16 * TAU) * r, y = yon(x, z), s = Math.sin(y), c = Math.cos(y); if (Math.hypot(x - m.x, z - m.z) >= en && [-60, -40, -20, 0, 20, 40, 60, 75].every(u => { const a = x + s * u, b = z + c * u; return !kopruUstu(a, b) && (u < -20 || u > 40 || kiyi(a, b) < -20); })) { g.p.x = x; g.p.z = z; g.yaw = y; return; } }
 }
 function git(m, ilk) { // seçilen mekânın deniz tarafına götürür, yüzünü mekâna döner
