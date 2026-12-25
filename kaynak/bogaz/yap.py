@@ -4,7 +4,7 @@
 # Önce bir kez: cd kaynak/bogaz && npm ci (küçültme aracı esbuild, sürümü package.json'da sabit)
 # Girdi: k/*.js (ad sırasıyla birleşir), arayuz/ (yazı tipi, stil, gövde). Çıktı: /bogaz/index.html ve /bogaz/oyun.js
 # /bogaz/*.bin ve muzik.mp3 hazır durur; bu betik onları değiştirmez, yalnızca ?v= damgasını içeriklerinden hesaplar.
-import base64, glob, hashlib, json, os, subprocess, sys
+import base64, glob, hashlib, json, os, re, subprocess, sys
 B = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(B, '..', '..', 'bogaz')
 oku = lambda *p: open(os.path.join(B, *p), encoding='utf-8').read()
 IMZA = '/*! three.js r188, (c) 2010-2026 three.js authors, MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE | Yazi tipi: Plus Jakarta Sans, SIL OFL 1.1 */\n'
@@ -14,6 +14,9 @@ EK = sys.argv[sys.argv.index('--ek') + 1] if '--ek' in sys.argv else None; ek = 
 if EK and '--tek' not in sys.argv: sys.exit('--ek yalnızca --tek ile çalışır')
 acik = IMZA + ''.join(sade(open(f, encoding='utf-8').read()) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js')) + ek('*.js'), key=os.path.basename))
 GOVDE = oku('arayuz', 'govde.html').replace('@@UFUK@@', oku('arayuz', 'ufuk.svg').strip())  # silüeti arayuz/ufuk.py çizer
+# Ziyaretçi metinlerinde haber kuruluşu ve unvanlı kişi adı olmaz (kural 25 Aralık 2026): bulunursa derleme durur
+YASAK = re.search(r'TRT|CNN|NTV|Habert[üu]rk|H[üu]rriyet|Milliyet|Memurlar\.net|gazetevatan|Oksijen|Daily Sabah|dailysabah|Anadolu Ajansı|S[öo]zc[üu]\b|Cumhuriyet Gazetesi|haber(?:in|lerin)e göre|(?:Doç|Prof|Yrd|Öğr)\. ?(?:Dr|Gör|Üy)?\.? ?[A-ZÇĞİÖŞÜ][a-zçğıöşü]+', GOVDE + ''.join(re.findall(r"'[^'\n]{4,}'|`[^`]{4,}`|\"[^\"\n]{4,}\"", acik)))
+if YASAK: sys.exit('Ziyaretçi metninde günümüz kişisi ya da haber kuruluşu adı var: ' + YASAK.group())
 ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + GOVDE).encode())
 MUZIK = ('halic', 'kanat', 'fener')  # duraklatma ekranından seçilen öteki parçalar; seçilmeden indirilmez (kaynak/bogaz/muzik/)
 for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'cibali.json', 'donati.json', *(f'muzik-{m}.mp3' for m in MUZIK)): ozet.update(open(os.path.join(D, f), 'rb').read())
