@@ -43,9 +43,10 @@ function konAdim(dt) {
     else if (q.d === 1) { q.t += dt; const h = Math.hypot(q.v.x, q.v.z) || 1, k = 1 + dt * (h < 10 ? 1.4 : 0), d = (q.h - .5) * 1.1 * dt, x = q.v.x * k, z = q.v.z * k; q.v.x = x * Math.cos(d) - z * Math.sin(d); q.v.z = x * Math.sin(d) + z * Math.cos(d); q.v.y = damp(q.v.y, .8, .7, dt); q.p.addScaledVector(q.v, dt); if (q.t > 6) { q.d = 2; q.t = 8 + q.h * 16; } }
     else if (q.d === 2) { q.t -= dt; if (q.t <= 0 && u > 48) { q.d = 3; const t = q.h * TAU * 7; q.p.set(e.x + Math.cos(t) * 40, e.y + 13 + q.h * 6, e.z + Math.sin(t) * 40); q.t = 0; } else if (q.t <= 0) q.t = 3; }
     else { q.t += dt; _w.copy(e).sub(q.p); const l = _w.length(); if (l < .35) { q.d = 0; } else { const s = Math.min(l * 1.1 + 1.2, 11); q.v.copy(_w).multiplyScalar(s / l); q.v.y += Math.min(1.5, l * .05); q.p.addScaledVector(q.v, Math.min(dt, l / s)); } if (u < E) { q.d = 1; q.t = 0; q.v.y = 4; } }
-    if (q.d === 2 || n >= KON.EN) continue; if (q.d) { q.w = Math.atan2(-q.v.x, -q.v.z); q.f += dt * (q.tur ? 17 : 11) * (q.d === 1 && q.t < 1.2 ? 1.5 : 1); } a.set([q.p.x, q.p.y, q.p.z, q.w], n * 4); b.set([q.f, q.d ? 1 : 0, q.tur, q.h], n * 4); n++;
+    if (q.d === 2 || n >= KON.EN) continue; if (q.d) { q.w = Math.atan2(-q.v.x, -q.v.z); q.f += dt * (q.tur ? 17 : 11) * (q.d === 1 && q.t < 1.2 ? 1.5 : 1); } const o = n * 4; a[o] = q.p.x; a[o + 1] = q.p.y; a[o + 2] = q.p.z; a[o + 3] = q.w; b[o] = q.f; b[o + 1] = q.d ? 1 : 0; b[o + 2] = q.tur; b[o + 3] = q.h; n++;
   }
-  for (const k of ['iA', 'iB']) { A[k].clearUpdateRanges(); A[k].addUpdateRange(0, n * 4); A[k].needsUpdate = true; } KON.m.geometry.instanceCount = n; if (!n) KON.m.visible = false;
+  if (!n) { KON.m.visible = false; KON.m.geometry.instanceCount = 0; return; }
+  for (const k of ['iA', 'iB']) { A[k].clearUpdateRanges(); A[k].addUpdateRange(0, n * 4); A[k].needsUpdate = true; } KON.m.geometry.instanceCount = n;
   if (kalk > 2 && !(KON.ses > O.t)) { KON.ses = O.t + 4; if (SES?.acik) SES.havalanis(.4, 0); }
 }
 const _kon = new V3();

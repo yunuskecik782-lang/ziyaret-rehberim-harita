@@ -5,8 +5,10 @@
 // Gövde: t kıçtan (0) başa (1). en(t) yarı genişlik, yk(t) küpeşte, dip(t) su altı; bant(j) sıranın rengi. İç güverte ic kadar aşağıda
 function tekneOr(B, L, o) {
   const n = o.kes || 40, m = 9, z = t => lerp(L / 2, -L / 2, t), P = s => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, e = o.en(t), y = o.yk(t), d = o.dip(t), R = []; for (let j = 0; j <= m; j++) { const v = j / m, a = Math.pow(v, .85); R.push([s * e * Math.pow(Math.sin(a * PI / 2), lerp(o.kes0 ?? .55, 1.25, Math.pow(t, 2.2))) * lerp(.90, 1, v), lerp(-d, y, v), z(t) - (o.acik ?? 1.2) * Math.pow(v, 1.5) * Math.pow(sat((t - .72) / .28), 1.8)]); } return R; });
-  const A = P(1); for (const s of [1, -1]) { yuzeyOr(B, s > 0 ? A : P(-1), j => o.bant(j / m)); yuzeyOr(B, A.map(r => { const q = r[m]; return [[s * q[0], q[1], q[2]], [s * (q[0] + .04), q[1] + .09, q[2]], [s * Math.max(0, q[0] - .15), q[1] + .09, q[2]], [s * Math.max(0, q[0] - .17), q[1] - o.ic, q[2]]]; }), j => j < 2 ? o.kup : o.icR); }
-  yuzeyOr(B, A.map(r => { const q = r[m], e = Math.max(.01, q[0] - .14), y = q[1] - o.ic; return [[-e, y, q[2]], [0, y + .02, q[2]], [e, y, q[2]]]; }), o.gv, MZ.TAHTA, (i, j) => [(j - 1) * A[i][m][0], z(i / n)]); { const r = A[0], K = [...r.map(q => [q[0], q[1], q[2]])]; for (let j = 0; j < m; j++) B.dort([-K[j][0], K[j][1], K[j][2]], [K[j][0], K[j][1], K[j][2]], [K[j + 1][0], K[j + 1][1], K[j + 1][2]], [-K[j + 1][0], K[j + 1][1], K[j + 1][2]], o.bant((j + .5) / m), MZ.BOYA); } return z;
+  // iç yüz ve güverte, gövdenin o yükseklikteki eninden taşmaz
+  const ici = r => { const y = r[m][1] - o.ic; let j = m; while (j > 1 && r[j - 1][1] > y) j--; const a = r[j - 1], b = r[j], t = sat((y - a[1]) / (b[1] - a[1] || 1)); return [Math.max(0, Math.min(lerp(a[0], b[0], t) - .07, r[m][0] - .17)), y, lerp(a[2], b[2], t)]; };
+  const A = P(1); for (const s of [1, -1]) { yuzeyOr(B, s > 0 ? A : P(-1), j => o.bant(j / m)); yuzeyOr(B, A.map(r => { const q = r[m], g = ici(r); return [[s * q[0], q[1], q[2]], [s * (q[0] + .04), q[1] + .09, q[2]], [s * Math.max(0, q[0] - .15), q[1] + .09, q[2]], [s * g[0], g[1], g[2]]]; }), j => j < 2 ? o.kup : o.icR); }
+  yuzeyOr(B, A.map(r => { const [e0, y, w] = ici(r), e = Math.max(.01, e0 + .02); return [[-e, y, w], [0, y + .02, w], [e, y, w]]; }), o.gv, MZ.TAHTA, (i, j) => [(j - 1) * A[i][m][0], z(i / n)]); { const r = A[0], K = [...r.map(q => [q[0], q[1], q[2]])]; for (let j = 0; j < m; j++) B.dort([-K[j][0], K[j][1], K[j][2]], [K[j][0], K[j][1], K[j][2]], [K[j + 1][0], K[j + 1][1], K[j + 1][2]], [-K[j + 1][0], K[j + 1][1], K[j + 1][2]], o.bant((j + .5) / m), MZ.BOYA); } return z;
 }
 const yeniBitir = (K, B, T, kurek, tip = 4) => { const m = katman(new THREE.Mesh(B.geo(), yapiMalzemesi(tip, kurek)), 0, 1, 2); m.frustumCulled = false; K.add(m); if (T) { const t = T.mesh(); t.frustumCulled = false; K.add(t); } return K; };
 // ── SÜRAT TEKNESİ ──
@@ -20,7 +22,7 @@ function suratKur(ham, uR, kurek) {
   // iki dıştan takma motor, güneşlik, seyir fenerleri, tutamaklar
   for (const s of [-1, 1]) { const x = s * .46, zz = L / 2 + .30; B.torna(x, .62, zz, [[.16, 0], [.24, .10], [.25, .58], [.17, .74], [0, .78]], 12, [.055, .06, .065], MZ.BOYA, { yum: true }); B.kutu(x, .90, zz, .53, .07, .53, [.62, .10, .05], MZ.BOYA); B.kutu(x, -.62, zz + .02, .14, 1.3, .26, [.055, .06, .065], MZ.BOYA); B.kutu(x, .42, zz - .26, .24, .34, .30, [.09, .095, .10], MZ.BOYA); }
   for (const s of [-1, 1]) { T.ekle([s * 1.16, .95, .35], [s * 1.02, 2.28, .95], .032, Kr); T.ekle([s * 1.16, .95, 1.75], [s * 1.02, 2.28, 1.45], .032, Kr); T.ekle([s * .5, 1.42, -4.2], [s * 1.05, 1.36, -2.6], .02, Kr); T.ekle([s * .5, 1.42, -4.2], [s * .42, 1.14, -4.2], .02, Kr); B.kutu(s * .30, 1.10, -4.62, .12, .10, .16, s > 0 ? [.05, .9, .25] : [1, .06, .04], MZ.ISIK); } B.kutu(0, 2.26, 1.2, 2.3, .07, 1.9, La, MZ.BOYA); B.kutu(0, 2.33, 1.2, 2.34, .03, 1.94, Bz, MZ.BOYA); B.kutu(0, 2.36, 1.9, .10, .30, .10, Kr, MZ.BOYA); B.kutu(0, 2.66, 1.9, .14, .12, .14, [1, .95, .82], MZ.ISIK);
-  yeniBitir(K, B, T, kurek); bayrakKur(K, uR, .62, 1.75, 4.55, .9); K.scale.setScalar(1.15); return K;
+  yeniBitir(K, B, T, kurek); bayrakKur(K, uR, .62, 2.3, 4.5, .9); K.scale.setScalar(1.15); return K;
 }
 // ── BALIKÇI TEKNESİ ──
 function balikciKur(ham, uR, kurek) {
@@ -63,5 +65,5 @@ function simitAt() {
 function simitAdim(dt) {
   if (!SIM.L.length) return; for (const q of SIM.L) { q.t += dt; q.v.y -= 7.4 * dt; q.p.addScaledVector(q.v, dt); if (q.p.y < .15) { q.bit = 1; DAL.ekle(q.p.x, q.p.z, .6, 2.6); SES?.sicrat(q.p, .16); } }
   for (const m of CN.mr) if (m.sim) { if (m.sim.bit) { m.sim = null; continue; } if (m.sim.t > .45 && m.p.distanceTo(m.sim.p) < 2.4) { m.sim.bit = 2; m.sim = null; m.v.y += 5; SIM.say++; SES?.marti(); if (SIM.say === 1) altyazi('Martı simidi kaptı', 'Bir tane daha atın, gelen çoğalır', 3); else if (SIM.say === 10) altyazi('On simit, on dost', 'Martılar bu gemiyi unutmaz', 3.5); } }
-  SIM.L = SIM.L.filter(q => !q.bit); SIM.m.forEach((m, i) => { const q = SIM.L[i]; m.visible = !!q; if (q) { m.position.copy(q.p); m.rotation.set(q.t * 7, q.t * 3, 0); } });
+  for (const m of CN.mr) if (m.sim?.bit) m.sim = null; SIM.L = SIM.L.filter(q => !q.bit); SIM.m.forEach((m, i) => { const q = SIM.L[i]; m.visible = !!q; if (q) { m.position.copy(q.p); m.rotation.set(q.t * 7, q.t * 3, 0); } });
 }
