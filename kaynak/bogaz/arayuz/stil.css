@@ -61,7 +61,7 @@ body.oda .oyun,body.oda #durB,body.oda #joy,body.oda .dgm,body.oda #nisan,body.o
 .dilim{display:inline-flex;padding:3px;gap:2px;border-radius:11px;background:var(--cam);border:1px solid var(--cizgi);pointer-events:auto}.dilim button{padding:10px 14px;border-radius:8px;font-size:13.5px;white-space:nowrap}.dilim button:hover{background:rgba(160,200,255,.12)}.dilim button[aria-pressed=true]{background:var(--ak);color:#07101f;text-shadow:none}
 /* günün saati */
 .saat label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;font-size:13px;color:var(--sis)}.saat label output{font-variant-numeric:tabular-nums;color:var(--ak);font-size:15px}
-.saat{--ray:linear-gradient(90deg,#1a2a5c 0%,#5b5f9e 6%,#ff9d7a 9%,#ffd9a0 12%,#8fc4f4 20%,#6fb0f0 34%,#9cc9ee 48%,#ffcf7d 55.5%,#ff8a56 58.7%,#8a5a96 61.5%,#22336b 66%,#0d1838 80%,#1a2a5c 100%);transition:opacity .25s}.saat.kapali{opacity:.32;pointer-events:none}
+.saat{--ray:linear-gradient(90deg,#1a2a5c 0%,#5b5f9e 6%,#ff9d7a 9%,#ffd9a0 12%,#8fc4f4 20%,#6fb0f0 34%,#9cc9ee 48%,#ffcf7d 55.5%,#ff8a56 58.7%,#8a5a96 61.5%,#22336b 66%,#0d1838 80%,#1a2a5c 100%);transition:opacity .25s}.saat.kapali{pointer-events:none}.saat.kapali input,.saat.kapali .anlar{opacity:.32}
 .anlar{display:flex;flex-wrap:wrap;gap:0 14px}.anlar button{padding:6px 0;font-size:13px;font-weight:500;color:var(--sis);border-bottom:2px solid transparent}.anlar button:hover{color:var(--ak)}.anlar button[aria-pressed=true]{border-color:var(--su);color:var(--ak);font-weight:700}
 /* ── gezi sırasında ekrandaki araçlar ── */
 .oyun{opacity:0;transition:opacity .6s}body.uc .oyun{opacity:1}body.olcum .oyun,body.olcum #durB,body.foto .oyun,body.foto #altyazi{opacity:0!important;pointer-events:none!important}

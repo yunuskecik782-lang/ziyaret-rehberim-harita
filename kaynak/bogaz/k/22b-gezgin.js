@@ -22,7 +22,7 @@ function hatKur() {
   HATLAR = katman(new THREE.Mesh(g, m), 0); HATLAR.frustumCulled = false; HATLAR.renderOrder = 4; HATLAR.visible = false; SAHNE.add(HATLAR);
 }
 function stilSec(n, sessiz) {
-  O.stil = n = (n + STIL.length) % STIL.length; U.uStil.value = n; O.katOnce = null; if (n !== 1) katmanSec(0, true); U.uBulut.value.x = n ? 0 : .57; O.saatH = [O.saat, ...STIL_SAAT][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n === 1 || n === 2; document.body.dataset.stil = n;
+  O.stil = n = (n + STIL.length) % STIL.length; U.uStil.value = n; if (BUL) BUL.K.uSifir.value = 1; if (ISIK) ISIK.ilk = true; /* eski görünümün bulutu ve eski güneşin gölgesi yeni resme taşmasın */ O.katOnce = null; if (n !== 1) katmanSec(0, true); U.uBulut.value.x = n ? 0 : .57; O.saatH = [O.saat, ...STIL_SAAT][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n === 1 || n === 2; document.body.dataset.stil = n;
   for (const e of $$('[data-stil]')) if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', +e.dataset.stil === n); for (const e of $$('.saat')) e.classList.toggle('kapali', n > 0); saatYaz(); if (!sessiz) altyazi(STIL[n] + (n ? ' görünümü' : ' görünüm'), ['Günün saatini değiştirebilirsiniz', 'Kartografik maket: yollar, eş yükselti çizgileri, vapur hatları', 'Karanlık şehir, parlayan yollar ve hatlar', 'Eski kitaplardaki baskı resimler gibi: kâğıt ve mürekkep çizgisi', 'Osmanlı minyatürlerinin düz boyası, altın göğü ve pul pul denizi', 'Kâğıda sürülmüş ince boya'][n], 3);
 }
 function katmanSec(k, sessiz) { document.body.toggleAttribute('data-lejant', k > 0);
