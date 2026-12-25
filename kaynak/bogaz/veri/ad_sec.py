@@ -40,6 +40,11 @@ def parca(s): return re.findall(r"[^\W_]+",s.replace('İ','i').replace('I','i').
 W=set(parca(KURUM))|set(parca(YER))|{'mimar','sinan'}
 TR=re.compile(r'(?<!\w)(?:'+'|'.join(q for q in TARIHI.replace('\n','|').split('|') if q)+r')(?!\w)')
 KISALT=re.compile(r"(?<!\w)(?:İTÜ|İTU|İÜ|İ\.Ü|MSGSÜ|İBB|İMKB|BJK|KYK|FSM|TED|ÖZGEM|İSAM|İSİLAM|ASO|SEM|T\. ?C\.|K\.)(?!\w)")
+# haritadaki yazım yanlışları
+DUZELT={'Karacaahmet Sültan':'Karacaahmet Sultan','Bİlimleri':'Bilimleri','Rum ilkokulu':'Rum İlkokulu','altunizade':'Altunizade'}
+def duzelt(a):
+    for x,y in DUZELT.items(): a=a.replace(x,y)
+    return a
 def uygun(a):
     if re.search(r'(?i)şehit|öğretmen |prof|dr\.|doç|op\.',a) and not re.search(r'Üçşehitler|Şehitlik',a): return False
     k=KISALT.sub(' ',TR.sub(' ',a)); return all(w in W or w.isdigit() for w in parca(k))
@@ -52,4 +57,4 @@ if __name__=='__main__':
         n+=d['b'][i]; j=d['b'][i+1]
         if kal[j]: b+=[n-son,yeni.setdefault(j,len(yeni))]; son=n
     print('ad',len(ad),'→',len(yeni),'· bina',len(d['b'])//2,'→',len(b)//2)
-    d['ad']=[ad[j] for j in yeni]; d['b']=b; json.dump(d,open(Y,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+    d['ad']=[duzelt(ad[j]) for j in yeni]; d['b']=b; json.dump(d,open(Y,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
