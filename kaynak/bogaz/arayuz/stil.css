@@ -296,5 +296,5 @@ body.gemi:not(.dok) #tBir{bottom:138px}body.gemi:not(.dok):not(.yuru) #kesS{bott
 @media (orientation:portrait){body.dok.gemi:not(:has(#takim>button:nth-of-type(6))) #zum{top:calc(max(14px,env(safe-area-inset-top)) + 318px)}}@media (orientation:portrait) and (max-height:720px){body.dok.gemi #zum{display:none}}
 body.gemi:not(.dok) #a_uc::before{bottom:calc(100% + 56px)}
 /* yatay telefonda liste kayar; bilinen ile tahminin farkı ilk satırda dursun */
-@media (orientation:landscape){body.dok #lej:not([hidden]){display:flex;flex-direction:column}body.dok #lej span:has(i[style*=gradient]){order:-1}}
+@media (orientation:landscape){body.dok #lej:not([hidden]){display:flex;flex-direction:column}body.dok #lej span{margin-bottom:1px;line-height:1.25}body.dok #lej{margin-top:2px;padding:5px 6px 2px}body.dok #lej span:has(i[style*=gradient]){order:-1}}
 @media (min-width:2100px) and (min-height:1100px){body.gemi:not(.dok):not(.yuru) #kesS{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 178px)}body.gemi:not(.dok):not(.yuru):has(#tBir.gor) #kesS{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 250px)}}
