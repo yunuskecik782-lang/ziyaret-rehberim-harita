@@ -13,7 +13,10 @@ GOR=[0,0,0,0,3,3,3,3,3,3,2,2,2,1,1,3,1]  # ince tür -> çizimdeki dört tür: 0
 SINIF={k:S[t] for t,L in {'apartman':'apartments','müstakil ev':'house detached semidetached_house terrace bungalow','konut':'residential','okul':'school kindergarten college','üniversite':'university','sağlık':'hospital clinic','yurt':'dormitory','kamu':'government public civic post_office library fire_station military barracks','ibadet':'mosque church synagogue chapel religious temple','dükkân':'commercial retail supermarket','otel':'hotel','büro':'office','sanayi':'industrial warehouse factory hangar works','yardımcı':'shed garage garages carport roof parking service guardhouse hut kiosk toilets shelter greenhouse pavilion outbuilding storage_tank','kültür-spor':'museum sports_centre stadium grandstand sports_hall theatre','istasyon':'train_station transportation'}.items() for k in L.split()}
 ALT={'residential':'konut','outbuilding':'yardımcı','commercial':'dükkân','religious':'ibadet','education':'okul','civic':'kamu','medical':'sağlık','industrial':'sanayi','transportation':'istasyon','entertainment':'kültür-spor','service':'yardımcı','agricultural':'yardımcı','military':'kamu'}
 ALAN={'residential':'konut','school':'okul','kindergarten':'okul','college':'okul','education':'okul','university':'üniversite','hospital':'sağlık','clinic':'sağlık','military':'kamu','religious':'ibadet','commercial':'dükkân','retail':'dükkân','industrial':'sanayi','works':'sanayi','garages':'yardımcı','stadium':'kültür-spor'}
-AD=[('üniversite',r'üniversite|fakülte|rektörl|enstitü|konservatuvar'),('okul',r'okul(u|lar)?\b|lise|anaokul|kolej|öğretimevi'),('sağlık',r'hastane|poliklini|sağlık|tıp merkez|dispanser'),('yurt',r'yurdu|öğrenci yurt'),('ibadet',r'cami|mescit|mescid|kilise|sinagog|cemev'),('kültür-spor',r'müze|kültür merkez|spor salon|spor kompleks|sahnesi|tiyatro'),('kamu',r'belediye|kaymakam|karakol|emniyet|itfaiye|müftü|muhtarlı|vergi dairesi|adliye|valili|kütüphane|müdürlü|öğretmenevi')]
+AD=[('üniversite',r'üniversite|fakülte|rektörl|enstitü|konservatuvar'),('okul',r'okul(u|lar)?\b|lise|anaokul|kolej|öğretimevi'),('sağlık',r'hastane|poliklini|sağlı[kğ]|tıp merkez|dispanser'),('yurt',r'yurdu|öğrenci yurt'),('ibadet',r'cami|mescit|mescid|kilise|sinagog|cemev'),('kültür-spor',r'müze|kültür merkez|spor salon|spor kompleks|sahnesi|tiyatro'),('kamu',r'belediye|kaymakam|karakol|polis merkez|emniyet|itfaiye|müftü|muhtarlı|vergi dairesi|adliye|valili|kütüphane|müdürlü|öğretmenevi')]
+# kartta yazılacak adlar: yalnızca halka açık kurum ve yapı adları; blok, atölye, şirket, kulüp ve askerî adlar yazılmaz
+ADLI=re.compile('|'.join(d for _,d in AD)+r"|kampüs|yerleşke|akademi|eğitim merkez|araştırma merkez|bilim ve sanat merkez|sanat merkez|kongre merkez|konser salon|opera|semt konağı|kur[’']?an kursu|spor|stad|yüzme havuzu|saray|kasr|köşk|hamam|türbe|sarnı|medrese|ayazma|hospital|konsolos|patrikhane")
+ADSIZ=re.compile(r'asker|savunma|güvenlik|orduevi|lojman|kantin|yemekhane|blok|takımı|kulübü|a\.ş\.|\bşti')
 # Kadıköy Belediyesi Açık Veri Portalı, "2021 Kat Sayısına Göre Binaların Mahalle Dağılımı" (CC BY 4.0): 1-3, 4-6, 7-9, 10-14, 15 ve üstü katlı bina sayısı
 RESMI={'ACIBADEM':(178,993,125,23,1),'BOSTANCI':(261,451,323,266,63),'CADDEBOSTAN':(120,421,167,270,51),'CAFERAĞA':(344,1625,275,5,1),'DUMLUPINAR':(419,274,70,28,0),'EĞİTİM':(777,398,93,50,11),'ERENKÖY':(128,261,260,347,67),'FENERBAHÇE':(232,445,147,235,56),'FENERYOLU':(89,321,182,258,25),'FİKİRTEPE':(620,377,23,13,2),'GÖZTEPE':(145,397,384,370,58),'HASANPAŞA':(394,843,42,3,0),'KOŞUYOLU':(747,391,1,5,0),'KOZYATAĞI':(100,234,304,326,45),'MERDİVENKÖY':(533,486,335,199,14),'ON DOKUZ MAYIS':(180,244,258,230,42),'OSMANAĞA':(229,1079,207,6,0),'RASİMPAŞA':(342,1202,59,6,0),'SAHRAYICEDİT':(118,189,307,202,37),'SUADİYE':(89,571,206,296,56),'ZÜHTÜPAŞA':(144,271,63,37,12)}
 SIN=np.array([3,6,9,14]);dag=lambda k:np.bincount(np.searchsorted(SIN,k),minlength=5)
@@ -62,7 +65,7 @@ for w in(3,8,20):u,v=nd.gaussian_filter(SY,w),nd.gaussian_filter(AL,w);F+=[orn(v
 d,j=cKDTree(c).query(c,k=9);F+=[(s==k).astype(float) for k in range(1,len(TUR))]+[kendi.astype(float),osm.astype(float),np.log(a[j[:,1:]]+1).mean(1),np.log(a[j[:,1:]]+1).std(1),d[:,1],d[:,8]];F=np.array(F).T
 def komsu(tr,qi):  # katı bilinen komşuların ağırlıklı ortalaması
     d,i=cKDTree(c[tr]).query(c[qi],k=12);w=1/(d+25)*(d>=.01);u=np.log(y[tr][i]);m=(w*u).sum(1)/w.sum(1);return np.c_[m,d[:,1],(w*np.abs(u-m[:,None])).sum(1)/w.sum(1)]
-def ogren(tr,te):return HistGradientBoostingRegressor(max_iter=300,learning_rate=.05,max_leaf_nodes=18,min_samples_leaf=25,l2_regularization=2,loss='absolute_error').fit(np.c_[F[tr],komsu(tr,tr)],np.log(y[tr])).predict(np.c_[F[te],komsu(tr,te)])
+def ogren(tr,te):return HistGradientBoostingRegressor(max_iter=300,learning_rate=.05,max_leaf_nodes=18,min_samples_leaf=25,l2_regularization=2,loss='absolute_error',early_stopping=False,random_state=0).fit(np.c_[F[tr],komsu(tr,tr)],np.log(y[tr])).predict(np.c_[F[te],komsu(tr,te)])
 B=np.flatnonzero(bil);cv=np.zeros(len(c))
 for tr,te in GroupKFold(5).split(B,groups=(c[B,0]//250)*1000+(c[B,1]//250)):cv[B[te]]=ogren(B[tr],B[te])
 gur=np.random.default_rng(3).normal(0,.06,len(c));yv=lambda r:np.maximum(1,np.round(np.clip(np.exp(r),1,14))).astype(int)
@@ -85,7 +88,7 @@ kt=np.where((kay==0)&(a<30),np.minimum(kt,2),kt);kt=np.where((kay==0)&(s==S['yar
 # ── yazım ── bilinen katlar pakette zaten doğru; yalnızca tahminler ve güvenilmeyen kayıtlar değişir
 i0=0;ADL=[];AI={};DN=[];deg=collections.Counter()
 KAMU={S[k] for k in('okul','üniversite','sağlık','yurt','kamu','ibadet','kültür-spor','istasyon')}
-for kn,R in zip(kum,BN):
+for kn,R,oi in zip(kum,BN,(None,b1[0],0)):  # oi: uygulamadaki sıra numarası (B.i0); kuzey 0'dan başlar, orta b1[0]'dan, kule parçası dokunulmaz
     P=kn[0];N=len(R);e=E[i0:i0+N];K=bytearray(P[10]);T=bytearray(P[3]);L=bytearray(N)
     for i in range(N):
         k=e[i];sn=s[k];tr=GOR[sn]
@@ -94,9 +97,9 @@ for kn,R in zip(kum,BN):
         if T[p]>>5!=tr:deg['tür']+=1;T[p]=T[p]&31|tr<<5
         L[i]=int(kay[k])|int(kendi[k])<<2|int(sn)<<3
         if sn in KAMU:
-            v=bad[k] or (kad_[W[yer[k]]] if yer[k]>=0 and not kendi[k] and kc[W[yer[k]]]!='military' else '')
-            if v:DN+=[i0+i,AI.setdefault(v,len(AI))]
+            v=next((v for v in(bad[k],kad_[W[yer[k]]] if yer[k]>=0 and kc[W[yer[k]]]!='military' else '') if v and ADLI.search(alt_(v)) and not ADSIZ.search(alt_(v))),'')
+            if v and oi is not None:DN.append((oi+i,AI.setdefault(v,len(AI))))
     kn[0]=P[:3]+[bytes(T)]+P[4:10]+[bytes(K),bytes(L)];i0+=N
-print('değişen',dict(deg),'adlı kamu yapısı',len(DN)//2,'ad',len(AI));yaz('istanbul.bin',b1,kum[0][0]+kum[1][0]+P1[22:]);yaz('kuzey.bin',b2,kum[2][0]+P2[11:])
-for u in range(len(DN)-2,1,-2):DN[u]-=DN[u-2]
+DN.sort();print('değişen',dict(deg),'adlı kamu yapısı',len(DN),'ad',len(AI));yaz('istanbul.bin',b1,kum[0][0]+kum[1][0]+P1[22:]);yaz('kuzey.bin',b2,kum[2][0]+P2[11:])
+DN=[v for (a0,_),(a1,k) in zip([(0,0)]+DN,DN) for v in(a1-a0,k)]
 json.dump(dict(n=[len(R) for R in BN],ad=list(AI),b=DN),open(os.path.join(CIK,'donati.json'),'w'),ensure_ascii=False,separators=(',',':'));hh=np.bincount(kay[E],minlength=3);print('kat kaynağı: tahmin %d, yükseklikten %d, haritada %d'%tuple(hh))

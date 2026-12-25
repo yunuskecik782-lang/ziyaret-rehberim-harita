@@ -86,7 +86,7 @@ function binaBul(ex, ey) {
     t += clamp((y - Math.max(zy, 0)) * .35, 1.6, 60);
   } return null;
 }
-const semtAdi = (x, z) => { let b = null, d = 1500; for (const s of SEMT) { const u = Math.hypot(s.x - x, s.z - z); if (u < d) { d = u; b = s; } } return b ? b.ad : ''; };
+const semtAdi = (x, z, d = 1500) => { let b = null; for (const s of SEMT) { const u = Math.hypot(s.x - x, s.z - z); if (u < d) { d = u; b = s; } } return b ? b.ad : ''; };
 function sec(ex, ey) { // haritada dokunulan yeri tanır
   let b = null, d0 = 34; const ek = (x, y, z) => { _q.set(x, y, z).project(KAM); return _q.z > 1 ? 1e9 : Math.hypot((_q.x * .5 + .5) * innerWidth - ex, (-_q.y * .5 + .5) * innerHeight - ey); };
   for (const q of HUD.ad) if (q.m && !q.m.semt && +q.e.style.opacity) { const r = q.e.querySelector('span').getBoundingClientRect(); if (r.width && ex > r.left - 6 && ex < r.right + 6 && ey > r.top - 6 && ey < r.bottom + 12) return kartAc({ m: q.m }); }
@@ -110,7 +110,7 @@ function kartAc(b) {
   const K = $('kartY'), A = $('kartD'); A.innerHTML = ''; $('kartS').replaceChildren(); const dg = (t, f, ana) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; if (ana) e.className = 'ana'; e.onclick = () => { f(); }; A.append(e); }; let ad, soz, x, z; O.tur = null;
   if (b.tekne) { [ad, soz] = TEKNE_AD[b.tekne.tip]; const t = b.tekne; dg('Takip et', () => { D.git(t.x, t.z, clamp(t.boy * 3.4, 60, 420), undefined, .42); D.takip = t; kartKapat(); altyazi(ad, 'Takip ediliyor. Haritayı kaydırınca bırakır', 4); }, 1); }
   else if (b.m) { ({ ad, soz, x, z } = b.m); const m = b.m, gk = tarihKonu(ad); if (gk) dg(gk.bl || 'Tarihini aç', () => tarihAc(gk), 1); dg('Yaklaş', () => { D.git(x, z, clamp(m.h * 4.2 + 60, 150, 1200), undefined, .5); kartKapat(); }); dg(aracAl('marti').ile, () => { basla('marti', m); }, !gk); if (!gemiGitmez(m)) dg(aracAl('gemi').ile, () => { basla('gemi', m); }); if (m.soz && !m.anit) bilgiYaz(m, $('kartS'), A); }
-  else { const q = b.q, s = semtAdi(q.x, q.z); x = q.x; z = q.z; const su = kiyi(x, z) < 0; if (q.kat) [ad, soz] = binaSoz(q); else { ad = su ? 'Deniz' : 'Seçtiğiniz nokta'; soz = `Yükseklik ${Math.round(Math.max(0, q.y) / DIKEY)} metre.`; } if (s) soz = s + ' çevresi. ' + soz; const h = Math.max(12, (q.kat || 0) * KATY + 6), m = { ad: s || 'Seçilen nokta', soz: '', x, z, y: Math.max(0, yuk(x, z)) + h, h }; dg('Yaklaş', () => { D.git(x, z, 120, undefined, .5); kartKapat(); }); if (su && !gemiGitmez(m)) dg(aracAl('gemi').ile, () => basla('gemi', m), 1); else dg(aracAl('marti').ile, () => basla('marti', m), 1); }
+  else { const q = b.q, s = semtAdi(q.x, q.z, 620); /* en çok bir kilometre: uzaktaki semtin adı yazılmaz */ x = q.x; z = q.z; const su = kiyi(x, z) < 0; if (q.kat) [ad, soz] = binaSoz(q); else { ad = su ? 'Deniz' : 'Seçtiğiniz nokta'; soz = `Yükseklik ${Math.round(Math.max(0, q.y) / DIKEY)} metre.`; } if (s) soz = s + ' çevresi. ' + soz; const h = Math.max(12, (q.kat || 0) * KATY + 6), m = { ad: s || 'Seçilen nokta', soz: '', x, z, y: Math.max(0, yuk(x, z)) + h, h }; dg('Yaklaş', () => { D.git(x, z, 120, undefined, .5); kartKapat(); }); if (su && !gemiGitmez(m)) dg(aracAl('gemi').ile, () => basla('gemi', m), 1); else dg(aracAl('marti').ile, () => basla('marti', m), 1); }
   $('kartB').textContent = b.m?.rhb?.tam || ad; $('kartA').textContent = soz; K.classList.add('acik');
 }
 function kartKapat() { $('kartY').classList.remove('acik'); }
