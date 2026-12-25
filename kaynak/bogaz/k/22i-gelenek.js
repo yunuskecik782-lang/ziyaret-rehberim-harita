@@ -49,7 +49,7 @@ function sofraKur() {
 function gunSec(k, o = {}) {
   if (!Object.hasOwn(OZEL, k)) return; const S = OZEL[k]; GEL.sec = k; GEL.t = o.oto ? 1e3 : 0; gunYaz(); if (k === 'ramazan') GEL.ram ||= ramazanKur(); if (GEL.ram) GEL.ram.visible = k === 'ramazan';
   if (k === 'yok' && GEL.eski) { if (Math.abs(O.saat - OZEL.ramazan.sa) < .05) { O.akan = GEL.eski.akan; O.saat = GEL.eski.saat; saatYaz(); } GEL.eski = null; }
-  if (S.sa && !o.oto && !O.stil) { GEL.eski ??= { akan: O.akan, saat: O.saat }; O.akan = false; O.saat = S.sa; saatYaz(); } if (O.dur) gelenekAdim(0); if (S.soz && !o.sessiz && O.durum === 'uc' && !O.dur && (!DOK.var || $('hvP').hidden)) altyazi(S.soz, S.alt, 9);
+  if (S.sa && !o.oto && !O.stil) { GEL.eski ??= GEZGIN?.saatE || { akan: O.akan, saat: O.saat }; O.akan = false; O.saat = S.sa; saatYaz(); } if (O.dur) gelenekAdim(0); if (S.soz && !o.sessiz && O.durum === 'uc' && !O.dur && (!DOK.var || $('hvP').hidden)) altyazi(S.soz, S.alt, 9);
 }
 function gunYaz() { const S = OZEL[GEL.sec]; for (const b of $$('.ozS button')) b.setAttribute('aria-pressed', b.dataset.k === GEL.sec); for (const e of $$('.ozN')) { e.hidden = !S.git; if (S.git) { e.firstElementChild.textContent = S.not; e.lastElementChild.textContent = S.git[1]; } } }
 function gelenekKur() {

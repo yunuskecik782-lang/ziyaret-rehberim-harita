@@ -63,6 +63,7 @@ function telekler(o) {
   for (let i = 0; i < 3; i++) A.push({ t: 3.10 + i * .07, L: (1.05 - i * .2) * q, g: .11, no: 23, ust: .12 + i * .015, ko: .02, i }); for (let i = 0; i < 9; i++) A.push({ t: 1.28 - i * .10, L: lerp(1.35, 1.9, i / 8) * q, g: .27 * w, no: 24, ust: .30 - .012 * i, ko: lerp(.55, .30, i / 8) * q, i }); return A;
 }
 const TU = kaliteNo > 1 ? 5 : 3, TV = kaliteNo > 1 ? 11 : 9, KS = 40, KR = 14, KT = 12; // telek örgüsü, kol kesitleri, kuyruk telekleri
+const KAP = [.76, 1.46, 1.28, 0, -.16]; // kapanış: omuz, dirsek, bilek, burulma, sarkma
 class Marti {
   constructor(T) {
     this.T = T; const KEM = this.KEM = kemikler(T), TELEK = T.TELEK ??= telekler(T.telek); this.mo = new V3(T.olcek, T.olcek, T.olcek); this.kok = new THREE.Object3D(); this.kok.matrixAutoUpdate = false; this.b = KEM.map(k => { const o = new THREE.Object3D(); const u = k.u < 0 ? [0, 0, 0] : KEM[k.u].p; o.position.set(k.p[0] - u[0], k.p[1] - u[1], k.p[2] - u[2]); return o; }); KEM.forEach((k, i) => (k.u < 0 ? this.kok : this.b[k.u]).add(this.b[i]));
@@ -108,16 +109,17 @@ class Marti {
   // d: {faz, amp, fold, yuk, donus, dikme, cene, bakY, bakX, ayak, fren, hiz}
   guncelle(dt, d) {
     const B = this.b, s = this.s, T = this.T, KAN = T.KAN, BACAK = T.BACAK; this.zaman += dt; const k = (n, x, y, z) => B[KID[n]].rotation.set(x, y, z), f = d.faz, A = d.amp, sn = Math.sin(f), cs = Math.cos(f), t = this.zaman, W = d.fren || 0;
-    for (const q of ['fold', 'yuk', 'cene', 'bakY', 'bakX', 'ayak', 'donus', 'dikme']) s[q] = damp(s[q], d[q] || 0, q === 'cene' ? 14 : q === 'fold' ? 5 : 6, dt); s.yay = damp(s.yay, Math.max(W, sat(Math.abs(d.donus || 0) * .9)), 4, dt); const vur = sat(sn) * A, kal = sat(-sn) * A;
+    for (const q of ['fold', 'yuk', 'cene', 'bakY', 'bakX', 'ayak', 'donus', 'dikme', 'kap']) s[q] = damp(s[q] || 0, d[q] || 0, q === 'cene' ? 14 : q === 'fold' ? 5 : 6, dt); const KP = s.kap; // kap: konmuş kuşun gövdeye kapanan kanadı
+     s.yay = damp(s.yay, Math.max(W, sat(Math.abs(d.donus || 0) * .9)), 4, dt); const vur = sat(sn) * A, kal = sat(-sn) * A;
     // gövde vuruşla salınır, kafa ufukta sabit kalır
     k('gogus', -.03 * cs * A, 0, 0); k('bel', .04 * Math.cos(f - .7) * A + W * .08, -s.donus * .05, 0); k('boyun', .10 * (1 - s.fold) + .03 * cs * A + s.bakX * .22 - W * .22, s.bakY * .30 + .02 * Math.sin(t * .53), -s.bakY * .06);
-    k('kafa', -.12 * (1 - s.fold) + s.bakX * .26 - W * .24 + s.cene * .10, s.bakY * .42 + .03 * Math.sin(t * .37), -s.bakY * .12 + .02 * Math.sin(t * .7)); k('cene', -s.cene * .46, 0, 0);
+    k('kafa', -.12 * (1 - s.fold) + s.bakX * .26 - W * .24 + s.cene * .10 - KP * .10, s.bakY * .42 + .03 * Math.sin(t * .37), -s.bakY * .12 + .02 * Math.sin(t * .7)); k('cene', -s.cene * .46, 0, 0);
     k('kuyruk', s.dikme * .28 + .05 * Math.cos(f - 1.2) * A - W * .30 + .02 * Math.sin(t * 1.1), -s.donus * .16, s.donus * .38); for (const a of 'RL') k('bacak' + a, -.10 + s.ayak * 1.15 + .02 * Math.sin(t * 1.7 + (a === 'R' ? 0 : 2)), 0, 0);
     // kanat iskeleti: süzülürken iç kanat yukarı, el hafif aşağı; yukarı çekişte bilek kırılır
     for (const [sg, a, tr] of [[1, 'R', d.kR || 0], [-1, 'L', d.kL || 0]]) {
       const fo = clamp(s.fold * .96 + kal * .42 + tr * .16 + .05, 0, 1), yk = s.yuk, titre = (1 - A) * .018 * Math.sin(t * 2.1 + sg) * (d.hiz || 1), D = T.durus;
-      B[KID['S' + a]].rotation.set(-.04 - .16 * vur + .16 * kal + W * .22, -sg * (.55 * fo - .10 * vur - .05 * W), sg * (lerp(D[0] + .05 * (yk - 1), .12, s.fold) + A * D[3] * (.66 * cs + .02) + titre), 'YZX');
-      B[KID['E' + a]].rotation.set(0, sg * .86 * fo, sg * (.24 * A * D[3] * Math.cos(f - .6) - D[1] - .04 * s.fold), 'YZX'); B[KID['W' + a]].rotation.set(-.10 * vur, -sg * (1.12 * fo), sg * (.46 * A * D[3] * Math.cos(f - 1.05) - D[2] + .04 * yk + .02 * Math.sin(t * 1.3 + sg)), 'YZX');
+      B[KID['S' + a]].rotation.set(-.04 - .16 * vur + .16 * kal + W * .22 + KP * KAP[3], -sg * (.55 * fo - .10 * vur - .05 * W + KP * KAP[0]), sg * (lerp(D[0] + .05 * (yk - 1), .12, s.fold) + A * D[3] * (.66 * cs + .02) + titre * (1 - KP) + KP * KAP[4]), 'YZX');
+      B[KID['E' + a]].rotation.set(0, sg * (.86 * fo + KP * KAP[1]), sg * (.24 * A * D[3] * Math.cos(f - .6) - D[1] - .04 * s.fold), 'YZX'); B[KID['W' + a]].rotation.set(-.10 * vur, -sg * (1.12 * fo + KP * KAP[2]), sg * (.46 * A * D[3] * Math.cos(f - 1.05) - D[2] + .04 * yk + .02 * Math.sin(t * 1.3 + sg)), 'YZX');
     }
     this.kok.updateMatrixWorld(true); const m = new M4(); for (let i = 0; i < B.length; i++) { m.multiplyMatrices(B[i].matrixWorld, this.inv[i]); m.toArray(this.mat, i * 16); }
     this.M.compose(this.poz, this.yon, this.mo); for (const q of [this.govde, this.zar]) { q.matrix.copy(this.M); q.matrixWorld.copy(this.M); }

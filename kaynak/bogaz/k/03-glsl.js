@@ -8,7 +8,7 @@ const U = { // bütün malzemelerin paylaştığı değerler
   uYakin: { value: new V4(0, 0, 0, 1) }, uStil: { value: 0 }, uKatman: { value: 0 }, uIz: { value: new V4(0, 1, 1, 0) }, // izometrik bakış: maket ışığının gücü, çizgi payı, uzaklık payı
   uTakip: { value: new V4() },
   uGuc: { value: 0 }, uHava: { value: new V4() }, uMev: { value: new V4() }, // hava: yağmur, kar örtüsü, ıslaklık, kapalılık · mevsim: bahar, güz, kış, yağan kar
-  tSky: { value: null }, tAmb: { value: null }, tDome: { value: null }, tNoise: { value: null }, tGeo: { value: null }, tShadow: { value: null },
+  tSky: { value: null }, tAmb: { value: null }, tDome: { value: null }, tNoise: { value: null }, tKop: { value: null }, tGeo: { value: null }, tShadow: { value: null },
   uShM: { value: [new M4(), new M4(), new M4()] }, uShTex: { value: new V3(.05, .4, 3) },
   uGeoR: { value: new V4() }, uBulut: { value: new V4(.62, 0, 0, 1) }, uSis: { value: new V4(1 / 9000, 260, 0, 0) },
 };

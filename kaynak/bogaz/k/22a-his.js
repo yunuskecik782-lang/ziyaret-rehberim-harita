@@ -22,7 +22,7 @@ function gostergeSec(n) { kayit.yaz('sade', ['0', '2', '1'][n]); document.body.c
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
 function sakinAdim() {
-  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('hfK').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
+  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('hfK').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──
@@ -35,7 +35,7 @@ function yaklasAdim(dt) { const d = (TUS.Uzak ? 1 : 0) - (TUS.Yakin ? 1 : 0); if
 // Tuşun üstünde yazana bakılır: Türkçe klavyede + ve − başka yerdedir
 const yakTus = e => e.key === '+' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'PageUp' ? 'Yakin' : e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract' || e.code === 'PageDown' ? 'Uzak' : null;
 function hisKur() {
-  HIS.gy = dilimKur('gorS', GORUS, () => HIS.gorus, gorusSec); dilimKur('ruzS', RUZGAR, () => HIS.ruzgar, ruzgarSec); dilimKur('gosS', GOSTERGE, gosterge, gostergeSec);
+  HIS.gy = dilimKur('gorS', GORUS, () => HIS.gorus, gorusSec); dilimKur('ruzS', RUZGAR, () => HIS.ruzgar, ruzgarSec); HIS.gsy = dilimKur('gosS', GOSTERGE, gosterge, gostergeSec);
   for (const [b, k] of [['zYak', 'Yakin'], ['zUzak', 'Uzak']]) { const e = $(b), ac = () => { TUS[k] = true; yaklas(k === 'Yakin' ? .86 : 1.16); }, kapa = () => { TUS[k] = false; }; e.addEventListener('pointerdown', q => { q.preventDefault(); ac(); }); for (const o of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(o, kapa); e.onclick = q => { if (!q.detail) yaklas(k === 'Yakin' ? .7 : 1.4); e.blur(); }; }
   // silinmiş göstergeleri geri getiren dokunuş, altında kalan düğmeye basmış sayılmaz
   let yut = 0; addEventListener('pointerdown', e => { yut = O.sakin && e.pointerType !== 'mouse' && !e.target.closest?.('button,a,#bilgi,#kartY,#gz') ? Infinity : 0; }, { capture: true, passive: true }); for (const o of ['pointerup', 'pointercancel']) addEventListener(o, () => { if (yut) yut = performance.now() + 400; }, { capture: true, passive: true });

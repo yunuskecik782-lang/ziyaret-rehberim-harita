@@ -26,7 +26,7 @@ function stilSec(n, sessiz) {
   for (const e of $$('[data-stil]')) if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', +e.dataset.stil === n); for (const e of $$('.saat')) e.classList.toggle('kapali', n > 0); saatYaz(); if (!sessiz) altyazi(STIL[n] + (n ? ' görünümü' : ' görünüm'), ['Günün saatini değiştirebilirsiniz', 'Kartografik maket: yollar, eş yükselti çizgileri, vapur hatları', 'Karanlık şehir, parlayan yollar ve hatlar', 'Eski kitaplardaki baskı resimler gibi: kâğıt ve mürekkep çizgisi', 'Osmanlı minyatürlerinin düz boyası, altın göğü ve pul pul denizi', 'Kâğıda sürülmüş ince boya'][n], 3);
 }
 function katmanSec(k, sessiz) { document.body.toggleAttribute('data-lejant', k > 0);
-  if (k && O.stil !== 1) { const e = O.stil; stilSec(1, true); O.katOnce = e; } else if (!k && O.katOnce != null) { const e = O.katOnce; O.katman = 0; stilSec(e, true); return; } O.katman = k; U.uKatman.value = k; for (const e of $$('#kat button')) e.setAttribute('aria-pressed', +e.dataset.k === k); const L = $('lej'); if (!L) return; const q = KATMAN[k]; L.hidden = !k; if (k) { L.innerHTML = ''; for (const [c, t] of q.a) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, t); L.append(s); } const n = document.createElement('small'); n.textContent = q.n; L.append(n); }
+  if (k && O.stil !== 1) { const e = O.stil; stilSec(1, true); O.katOnce = e; } else if (!k && O.katOnce != null) { const e = O.katOnce; O.katman = 0; stilSec(e, true); return; } O.katman = k; U.uKatman.value = k; for (const e of $$('#kat [data-k]')) e.setAttribute('aria-pressed', +e.dataset.k === k); const L = $('lej'); if (!L) return; const q = KATMAN[k]; L.hidden = !k; if (k) { L.innerHTML = ''; for (const [c, t] of q.a) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, t); L.append(s); } const n = document.createElement('small'); n.textContent = q.n; L.append(n); }
 }
 // ─────────────────────────────────────────────────────────────
 //  HARİTA MODU: şehrin üstünde serbest kamera. Sürükle, yaklaş, döndür, bir binaya ya da gemiye dokun
@@ -42,7 +42,7 @@ class Gezgin {
     for (const p of kollar()) if (p && p.connected) { x += olu(p.axes[0] || 0, .13); z += olu(p.axes[1] || 0, .13); a += olu(p.axes[2] || 0, .13); e -= olu(p.axes[3] || 0, .13); d += (p.buttons[6]?.value || 0) - (p.buttons[7]?.value || 0); break; }
     if (x || z) { const v = h.d * .9 * dt * (TUS.ShiftLeft || TUS.ShiftRight ? 2.4 : 1), c = Math.cos(h.a), s = Math.sin(h.a); h.x += (x * c + z * s) * v; h.z += (z * c - x * s) * v; this.takip = null; this.yk = 6; O.elle = O.t; } if (a || e || d) { h.a += a * dt * 1.3; h.e += e * dt; h.d *= Math.exp(d * dt * 1.4); this.yk = 6; O.elle = O.t; }
     if (this.takip) { h.x = this.takip.x; h.z = this.takip.z; } if (O.tur) this.turAdim(dt);
-    this.iz = Math.abs(this.iz - (this.izo ? 1 : 0)) < .002 ? this.izo ? 1 : 0 : damp(this.iz, this.izo ? 1 : 0, 3.2, dt); h.d = clamp(h.d, 42, this.izo ? 2600 : 5600); h.e = this.izo ? clamp(h.e, .56, 1.2) : clamp(h.e, lerp(.16, .62, smooth(500, 4200, h.d)), 1.53); h.x = clamp(h.x, G.x0 + 60, G.x1 - 60); h.z = clamp(h.z, G.z0 + 60, G.z1 - 60);
+    const iv = this.izo && !(O.kam.gec < 1) ? 1 : 0; /* kuştan ya da tekneden gelirken önce kamera süzülür, mercek sonra daralır */ this.iz = Math.abs(this.iz - iv) < .002 ? iv : damp(this.iz, iv, 3.2, dt); h.d = clamp(h.d, 42, this.izo ? 2600 : 5600); h.e = this.izo ? clamp(h.e, .56, 1.2) : clamp(h.e, lerp(.16, .62, smooth(500, 4200, h.d)), 1.53); h.x = clamp(h.x, G.x0 + 60, G.x1 - 60); h.z = clamp(h.z, G.z0 + 60, G.z1 - 60);
     const k = this.takip ? 5 : this.yk; y.x = damp(y.x, h.x, k, dt); y.z = damp(y.z, h.z, k, dt); y.d = Math.exp(damp(Math.log(y.d), Math.log(h.d), Math.min(k, 7), dt)); y.a = damp(y.a, h.a, k * 1.2, dt); y.e = damp(y.e, h.e, k * 1.2, dt); this.zy = damp(this.zy, Math.max(0, yuk(y.x, y.z)), 3, dt); this.yaz(); this.hiz = 0;
   }
   // İzometrik bakışta mercek daralır, kamera aynı oranda geri çekilir: kadraj değişmez, koşut çizgiler koşut kalır
@@ -50,10 +50,11 @@ class Gezgin {
   // Ayrıntı ve gölge seçimi bu göze göre yapılır: kamera uzaklaşsa da şehir aynı ayrıntıyla çizilir
   goz(o) { const y = this.y, q = Math.cos(y.e) * y.d; return o.set(y.x + Math.sin(y.a) * q, this.zy + Math.sin(y.e) * y.d, y.z + Math.cos(y.a) * q); }
   izoGec(v = !this.izo, sessiz) {
-    if (v === this.izo) return; this.izo = v; this.takip = null; O.elle = O.t; for (const b of $$('#bakS button')) b.setAttribute('aria-pressed', (b.dataset.b === '1') === v);
-    if (v) { const h = this.h; h.a = (Math.round((h.a - PI / 4) / (PI / 2)) + .5) * PI / 2; h.e = .80; h.d = Math.min(h.d, 2200); this.yk = 2.6; if (!O.stil && ISIK.el > 6) { this.saatE = { akan: O.akan, saat: O.saat }; O.akan = false; O.saat = IZO_SAAT; saatYaz(); } }
-    else if (this.saatE) { if (Math.abs(O.saat - IZO_SAAT) < .05 && !O.akan) { O.akan = this.saatE.akan; O.saat = this.saatE.saat; saatYaz(); } this.saatE = null; }
-    if (!sessiz) altyazi(v ? 'İzometrik bakış' : 'Kuş bakışı', v ? 'Şehrin maketi gibi: uzaktaki de yakındaki de aynı boyda' : '', 3);
+    if (v === this.izo) return; this.izo = v; O.elle = O.t; for (const b of $$('#bakS button')) b.setAttribute('aria-pressed', (b.dataset.b === '1') === v); $('bulI').setAttribute('aria-pressed', v); const h = this.h, E = this.once;
+    if (v) { const o = { a: h.a, e: h.e, d: h.d }; h.a = (Math.round((h.a - PI / 4) / (PI / 2)) + .5) * PI / 2; h.e = .80; h.d = Math.min(h.d, 2200); this.once = { o, n: { a: h.a, e: h.e, d: h.d } }; this.yk = 2.6; if (!O.stil && ISIK.el > 6) { this.saatE = { akan: O.akan, saat: O.saat }; O.akan = false; O.saat = IZO_SAAT; saatYaz(); } }
+    else if (E) { for (const k of ['a', 'e', 'd']) if (Math.abs(h[k] - E.n[k]) < .001) h[k] = E.o[k]; this.once = null; this.yk = 2.6; } // elle değiştirilmeyen yön, eğim ve uzaklık girişteki yerine döner
+    if (!v && this.saatE) { if (Math.abs(O.saat - IZO_SAAT) < .05 && !O.akan) { O.akan = this.saatE.akan; O.saat = this.saatE.saat; saatYaz(); } this.saatE = null; }
+    if (!sessiz) altyazi(v ? 'İzometrik bakış' : 'Kuş bakışı', v ? O.stil || HAVA.mev !== 'oto' ? 'Şehrin maketi gibi' : 'Şehrin maketi gibi, yaz ağaçlarıyla' : '', 3);
   }
   // ekrandaki noktanın altındaki yer
   yer(ex, ey, o = _q) { _r.set(ex / innerWidth * 2 - 1, 1 - ey / innerHeight * 2, .5).unproject(KAM).sub(KAM.position).normalize(); if (_r.y > -.03) return null; const t = (KAM.position.y - this.zy) / -_r.y; return t > this.y.d * 6 * this.olcek ? null : o.copy(KAM.position).addScaledVector(_r, t); }

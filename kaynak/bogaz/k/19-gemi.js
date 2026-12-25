@@ -52,7 +52,7 @@ function bayrakKur(K, uR, boy, y, z, dip) {
 }
 // Sürüş ayarları, metre ve saniye. sonda: kıyıya bakılan noktalar (baş +), pay: kıyıya payı, don: [en az, eklenen, tam dönüş hızı], otur: dalgaya oturuşun örnek yerleri ve sertliği, kam: kameranın uzaklıkları
 const GEMI_TUR = {
-  tekne: { ad: 'Tekne', kur: tekneKur, boy: 14.3, iz: 17, cap: 21, turbo: .52, iv: .62, dur: .20, geri: 6, don: [.10, .62, 9], dumen: 4.4, yat: .36, kayma: 1, sonda: [6.9, 0, -5.7], pay: 7, en: 3.4, yan: 5.5, ust: 0,
+  tekne: { ad: 'Tekne', kur: tekneKur, boy: 14.3, iz: 17, cap: 21, turbo: .52, iv: .62, dur: .20, geri: 6, don: [.10, .62, 9], dumen: 4.4, yat: .36, kayma: 1, su: { kic: 6.1, mot: .95, bas: 3.2, en: 2.15, fis: .8 }, sonda: [6.9, 0, -5.7], pay: 7, en: 3.4, yan: 5.5, ust: 0,
     otur: { b: 5.46, k: -4.94, y: 1.95, bk: 1.15, yk: .75, hiz: 1 }, kam: { uz: 23, yuz: 16, y: 2.8, bak: 3.8, il: 11, yil: 4, guv: [0, 6.2, -1.2], foto: 28 } },
 };
 class Gemi {
@@ -63,14 +63,14 @@ class Gemi {
   // gövde ilk seçildiğinde kurulur, sonra saklanır
   turSec(ad) { const T = GEMI_TUR[ad]; if (this.tur === ad) return; for (const k in this.kabuk) this.kabuk[k].visible = k === ad; if (!this.kabuk[ad]) this.g.add(this.kabuk[ad] = T.kur(this.ham, this.uR, this.kurek)); this.tur = ad; this.T = T; this.anten = this.kabuk[ad].anten; this.ilk = true; }
   goster(g) { this.g.visible = g; }
-  koy(x, z, yaw, v = 0) { this.p.set(x, 0, z); this.yaw = yaw; this.v = this.hiz = v; this.dumen = this.yat = this.pitch = this.roll = 0; this.ilk = true; }
+  koy(x, z, yaw, v = 0) { this.p.set(x, 0, z); this.yaw = yaw; this.v = this.hiz = v; this.kac = 0; this.dumen = this.yat = this.pitch = this.roll = 0; this.ilk = true; }
   adim(dt, g) { // g: x dümen (sağ+), y gaz (ileri+), kanat = turbo, fren
     const T = this.T, v = this.v; this.carpma = 0; this.kukre = Math.max(0, this.kukre - dt); this.turbo = damp(this.turbo, g.kanat ? 1 : 0, 2.2, dt); this.fren = damp(this.fren, g.fren ? 1 : 0, 5, dt);
     const gaz = g.kanat ? 1 : clamp(g.y, -1, 1); this.gaz = damp(this.gaz, gaz, 4, dt); const cap = T.cap * (1 + T.turbo * this.turbo) * (T.itis ? T.itis(this, dt, gaz) : 1);
     if (T.yelkenli) yelkenAdim(this, dt, g, gaz); else if (g.fren) this.v = damp(v, 0, 1.5, dt); else if (gaz > .05) this.v = damp(v, cap * gaz, v > cap * gaz ? T.iv * .8 : T.iv, dt); else if (gaz < -.05) this.v = damp(v, v > .5 ? -2 : T.geri * gaz, v > .5 ? T.iv * 1.77 : T.iv * 1.3, dt); else this.v = damp(v, 0, T.dur, dt);
     if (T.kurekli) this.kurekAdim(dt, gaz); else if (T.cark) { this.kf = (this.kf - this.v * dt / T.cark + TAU) % TAU; this.kurek.value.x = this.kf; }
     const D = T.don; this.dumen = damp(this.dumen, g.x, T.dumen, dt); const av = Math.abs(this.v), yr = -this.dumen * (D[0] + D[1] * sat(av / D[2])) * (1 - .30 * sat(av / 32)) * (this.v < -.3 ? -1 : 1); this.yaw += yr * dt; this.v -= Math.abs(yr) * av * .10 * dt * Math.sign(this.v); this.yat = damp(this.yat, yr * sat(av / 16) * T.yat + (T.yelkenli ? this.yan : 0), T.kayma ? 3.2 : 1.1, dt);
-    this.il.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); const p = this.p; p.x += this.il.x * this.v * dt; p.z += this.il.z * this.v * dt;
+    this.il.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); const p = this.p, kc = this.kac = T.kayma ? damp(this.kac || 0, clamp(yr * .40, -.36, .36) * sat(av / 14), 2.6, dt) : 0, vi = this.v * Math.cos(kc), vy0 = this.v * Math.sin(kc); p.x += (this.il.x * vi - this.il.z * vy0) * dt; p.z += (this.il.z * vi + this.il.x * vy0) * dt; // hafif tekne dönüşte dışa savrulur
     // kıyı: burun, orta ve kıç ayrı ayrı bakılır
     const vur = (nx, nz, k) => { p.x += nx * k; p.z += nz * k; const ic = nx * this.il.x + nz * this.il.z, s = this.v * ic; if (s < -1.2) { this.carpma = Math.min(1, -s / 14); this.v *= T.kayma ? -.22 : -.08; } else this.v *= 1 - .8 * dt; const kr = this.il.x * nz - this.il.z * nx; this.yaw -= Math.sign(kr || 1) * dt * .9 * sat(av / 5 + .2) * Math.min(1, 14 / T.boy); };
     for (const q of T.sonda) { const x = p.x + this.il.x * q, z = p.z + this.il.z * q, d = kiyi(x, z) + T.pay; if (d > 0) { const y = kiyiYon(x, z); vur(-Math.cos(y), -Math.sin(y), Math.min(d, 6)); } for (const c of CARP) if (c[3] < 0 && c[4] > 0) { const dx = x - c[0], dz = z - c[1], r = c[2] + T.en, u = Math.hypot(dx, dz); if (u < r) vur(dx / (u || 1), dz / (u || 1), r - u); }
@@ -79,23 +79,46 @@ class Gemi {
     for (const t of CN.t) { const dx = p.x - t.x, dz = p.z - t.z; if (dx * dx + dz * dz > (t.boy * .5 + 14 + T.boy * .5) ** 2) continue; const c = Math.cos(t.yon), s = Math.sin(t.yon); for (const q of T.kayma ? [0] : T.sonda) { const X = dx + this.il.x * q, Z = dz + this.il.z * q, a = X * c + Z * s, b = -X * s + Z * c, A = t.boy * .5 + T.yan + .5, B = t.boy * (t.boy > 30 ? .10 : .17) + T.yan, e = Math.hypot(a / A, b / B); if (e < 1) { const na = a / (A * A), nb = b / (B * B), l = Math.hypot(na, nb) || 1, nx = (na * c - nb * s) / l, nz = (na * s + nb * c) / l; vur(nx, nz, Math.min((1 - e) * B, 1.5)); } } }
     if (O.sefer) seferGemi(this, dt, vur);
     // dalgaya oturuş: baş, kıç, sancak, iskele yükseklikleri
-    const D0 = this.dalga, W = T.otur; D0.zaman(U.uTime.value); const yx = -this.il.z, yz = this.il.x, h = (a, b) => D0.y(p.x + this.il.x * a + yx * b, p.z + this.il.z * a + yz * b), hb = h(W.b, 0), hk = h(W.k, 0), hr = h(0, W.y), hl = h(0, -W.y), ho = h(0, 0), kay = T.kayma * sat(av / 20), kR = this.ilk ? 1e3 : W.hiz; this.ilk = false;
-    p.y = damp(p.y, (hb + hk + hr + hl + ho) / 5 + T.kayma * .10 + kay * .38, 5.5 * kR, dt); this.pitch = damp(this.pitch, Math.atan2(hb - hk, W.b - W.k) * W.bk + T.kayma * .012 + .075 * kay * (1 - .45 * kay) + this.gaz * .018 * T.kayma, 4.6 * kR, dt); this.roll = damp(this.roll, Math.atan2(hr - hl, 2 * W.y) * W.yk + this.yat, 4.4 * kR, dt);
-    this.poz.copy(p); this.g.position.copy(p); this.g.rotation.set(this.pitch, this.yaw, this.roll); this.hiz = Math.abs(this.v); this.hv.copy(this.il).multiplyScalar(this.v); this.uR.value = damp(this.uR.value, sat(.35 + av / 22), 2, dt);
+    const D0 = this.dalga, W = T.otur; D0.zaman(U.uTime.value); const yx = -this.il.z, yz = this.il.x, h = (a, b) => D0.y(p.x + this.il.x * a + yx * b, p.z + this.il.z * a + yz * b), hb = h(W.b, 0), hk = h(W.k, 0), hr = h(0, W.y), hl = h(0, -W.y), ho = h(0, 0), kay = T.kayma * sat(av / 20), kR = this.ilk ? 1e3 : W.hiz;
+    if (T.kayma) this.sekis(dt, (hb + hk + hr + hl + ho) / 5 + .10 + kay * .38, Math.atan2(hb - hk, W.b - W.k) * W.bk + .012 + .085 * kay * (1 - .55 * kay), Math.atan2(hr - hl, 2 * W.y) * W.yk + this.yat, av); this.ilk = false;
+    if (!T.kayma) p.y = damp(p.y, (hb + hk + hr + hl + ho) / 5 + T.kayma * .10 + kay * .38, 5.5 * kR, dt), this.pitch = damp(this.pitch, Math.atan2(hb - hk, W.b - W.k) * W.bk + T.kayma * .012 + .075 * kay * (1 - .45 * kay) + this.gaz * .018 * T.kayma, 4.6 * kR, dt), this.roll = damp(this.roll, Math.atan2(hr - hl, 2 * W.y) * W.yk + this.yat, 4.4 * kR, dt);
+    this.poz.copy(p); this.g.position.copy(p); this.g.rotation.set(this.pitch, this.yaw, this.roll); this.hiz = Math.abs(this.v); this.hv.set(this.il.x * vi - this.il.z * vy0, 0, this.il.z * vi + this.il.x * vy0); this.uR.value = damp(this.uR.value, sat(.35 + av / 22), 2, dt);
     for (const k of KOPRULER) { const q = k.y.bul(p.x, p.z); if (q && q.k < -4 && Math.abs(q.s) < 9) { this.kopruAlti = 9; this.kopruAd = k.ad; } }
-    if (this.anten) this.anten.rotation.y -= dt * TAU / 2.5; T.iz2 ? T.iz2(this, dt, av) : this.iz(dt, av, hb);
+    if (this.anten) this.anten.rotation.y -= dt * TAU / 2.5; T.iz2 ? T.iz2(this, dt, av) : this.iz(dt, av);
+  }
+  // Hafif teknenin sudaki oynayışı: yaylı oturuş, hızlanınca kalkan burun, dalga sırtından havalanıp suya vurma
+  sekis(dt, h, pb, rb, av) {
+    if (this.ilk) { this.p.y = this.hy = h; this.pitch = pb; this.roll = rb; this.vy = this.vp = this.vr = this.vh = this.ivme = 0; this.vo = this.v; this.vurma = 0; return; }
+    const p = this.p, n = Math.max(1, Math.ceil(dt / .012)), d = dt / n, hiz = this.T.otur.hiz; this.vh = damp(this.vh, clamp((h - this.hy) / Math.max(dt, .004), -6, 6), 14, dt); this.hy = h; this.ivme = damp(this.ivme, clamp((this.v - this.vo) / Math.max(dt, .004), -14, 14), 5, dt); this.vo = this.v; pb += clamp(this.ivme * .014, -.07, .085);
+    const w = 5.6 * hiz, wp = 5.2 * hiz, wr = 4.8 * hiz; let vur = 0;
+    for (let i = 0; i < n; i++) {
+      const u = p.y - h, te = sat(1 - (u - .03) / .26), v0 = this.vy - this.vh; if (this.hava && te > .55) { if (v0 < -.45 && this.vb > .45) { vur = sat((-v0 - .2) / 2); this.vb = 0; } this.hava = false; } else if (te < .4) this.hava = true; this.vb = (this.vb || 0) + d;
+      this.vy += (te > 0 ? clamp(-w * w * u, -9.8, 46) - 2 * .40 * w * v0 * te : -9.8) * d; p.y += this.vy * d; this.vp += (wp * wp * (pb - this.pitch) * (.25 + .75 * te) - 2 * .46 * wp * this.vp) * d; this.pitch += this.vp * d; this.vr += (wr * wr * (rb - this.roll) - 2 * .50 * wr * this.vr) * d; this.roll += this.vr * d;
+    }
+    if (p.y < h - .55) { p.y = h - .55; this.vy = Math.max(this.vy, 0); } this.vurma = vur * sat(av / 9);
   }
   // Kürek çekişi: f evresi 0..π suda, π..2π havada. Tekne çekişte ilerler, toparlanışta süzülür
   kurekAdim(dt, gaz) {
     const cek = Math.abs(gaz) > .05, tm = (.36 + .22 * Math.abs(gaz) + .10 * this.turbo) * TAU * (this.T.tempo || 1), f0 = this.kf; this.selam = Math.max(0, this.selam - dt); this.kg = damp(this.kg, cek && !this.selam ? 1 : 0, 2.4, dt); this.kf = (this.kf + dt * tm * (this.kf < PI ? .92 : 1.08) * (this.kg > .04 ? 1 : 0)) % TAU;
     this.vurus = this.kg > .3 && f0 > this.kf ? 1 : 0; if (this.vurus) this.kurekSes = 1; this.v *= 1 + (Math.sin(this.kf) > 0 ? .20 : -.17) * this.kg * dt; this.kurek.value.set(this.kf, this.kg * (gaz < 0 ? -1 : 1), damp(this.kurek.value.z, this.selam > 0 ? 1 : 0, 3, dt), 0);
   }
-  iz(dt, av, hb) { // pruva dalgası, kıç köpüğü, serpinti
-    if (av < .6) return; const S = GEMI_OLCEK, p = this.p, r = () => Math.random() - .5, il = this.il, yx = -il.z, yz = il.x, k = sat(av / 20), yer = (a, b) => [p.x + il.x * a * S + yx * b * S, p.z + il.z * a * S + yz * b * S];
-    { const [x, z] = yer(-4.6 * Math.sign(this.v), 0); DAL.ekle(x, z, 2.5, 5 + 12 * k); } for (const s of [-1, 1]) { const [x, z] = yer(2.6, 1.7 * s); DAL.ekle(x, z, 1.7, 4 + 9 * k); }
-    const carp = sat((hb - p.y + .3) * 1.2), say = n => { let q = n * dt; q = Math.floor(q) + (Math.random() < q % 1 ? 1 : 0); return q; };
-    for (const s of [-1, 1]) { for (let i = say((46 + 90 * carp) * k * k); i--;) { const a = lerp(3.6, .8, Math.random()), [x, z] = yer(a, (1.2 + .5 * (1 - a / 4)) * s), d = 3 + 6 * k * Math.random(); PRC.ekle(PR.SERPINTI, x, p.y + .4, z, this.hv.x * .55 + yx * s * d + r() * 2, 1.2 + 3.4 * k * Math.random() + 2.5 * carp, this.hv.z * .55 + yz * s * d + r() * 2, .6 + Math.random() * .7, .32, 1.9, 1.2, 6, .55 + .4 * k); } for (let i = say(70 * k * k); i--;) { const [x, z] = yer(3 * Math.random() + .5, 1.45 * s), d = 4 + 8 * k * Math.random(); PRC.ekle(PR.DAMLA, x, p.y + .4, z, this.hv.x * .7 + yx * s * d, 2 + 5 * k * Math.random(), this.hv.z * .7 + yz * s * d, 1, .03 + .03 * Math.random(), 0, .25, 9.8, 1); } }
-    for (let i = say(60 * k); i--;) { const [x, z] = yer(-4.7, r() * 1.7); PRC.ekle(PR.SERPINTI, x, p.y + .15, z, this.hv.x * .15 + r() * 4, 1 + 3.2 * k * Math.random(), this.hv.z * .15 + r() * 4, .7 + Math.random() * .8, .4, 2.2, 1.2, 5, .6 * k + .15); }
+  // pervane suyu, burundan iki yana açılan dalga ve su perdesi. Ölçüler T.su: kıç, pervane arası, suyun kesildiği yer, yarım en, kuyruk fıskiyesi
+  iz(dt, av) {
+    if (av < .5) return; const T = this.T, W = T.su, p = this.p, r = () => Math.random() - .5, il = this.il, yx = -il.z, yz = il.x, k = sat(av / 20), m = sat((av - 5) / 12), yon = Math.sign(this.v) || 1, yer = (a, b) => [p.x + il.x * a + yx * b, p.z + il.z * a + yz * b], say = n => { const q = n * dt; return Math.floor(q) + (Math.random() < q % 1 ? 1 : 0); };
+    const t = this.izT = (this.izT || 0) + dt, e = W.en / 2.15, bas = lerp(W.bas * 1.5, W.bas * .55, m), hv = this.hv, da = this.hava ? .25 : 1, ic = Math.sign(this.roll) * sat(Math.abs(this.roll) * 3), V = this.vurma || 0;
+    for (const s of [-1, 1]) { // iki pervane izi: hızla değişen, birbirinden bağımsız atımlar
+      const a = .78 + .30 * Math.sin(t * 9.1 + s * 2) + .26 * Math.sin(t * 23.7 + s), [x, z] = yer(-W.kic * yon, W.mot * s + r() * .5 * e); DAL.ekle(x, z, 1.3 * e, (3 + 8 * k) * da, (3 + 13 * k) * a * da * (av > 21 ? av / 21 : 1));
+      const [X, Z] = yer(bas, W.en * .86 * s); DAL.ekle(X, Z, 1.25 * e, 4 + 9 * k, (3 + 15 * k * k + 30 * V) * (.75 + .5 * Math.sin(t * 13.3 + s * 4)));
+      const [A, B] = yer(bas - W.kic * .7, (W.en + 1.1 + 1.6 * m) * s); if (m > .15) DAL.ekle(A, B, .8 * e, 0, 5.5 * m * (.5 + .7 * Math.sin(t * 17.9 + s * 3)) * da); // savrulan suyun geri düştüğü şerit
+    }
+    for (const s of [-1, 1]) {
+      const g = (1 + .8 * ic * s) * (.55 + .6 * m) + 2.6 * V; // yatan yan daha çok su atar
+      for (let i = say(420 * k * k * g * e); i--;) { const a = bas + .8 - Math.random() * (W.kic * .95 + bas * .4), [x, z] = yer(a, W.en * s * (.94 + .08 * Math.random())), d = (2.6 + 6.5 * k * Math.random()) * (1 + V); PRC.ekle(PR.DAMLA, x, Math.max(.1, p.y - .1), z, hv.x * .62 + yx * s * d + r(), 1 + (3.6 * k + 3 * V) * Math.random(), hv.z * .62 + yz * s * d + r(), .8 + .5 * Math.random(), .009 + .017 * Math.random() ** 2, 0, .35, 9.8, .8); }
+      for (let i = say(120 * k * k * g * e); i--;) { const a = bas + .5 - Math.random() * W.kic * .8, [x, z] = yer(a, W.en * s), d = 2.4 + 5 * k * Math.random(); PRC.ekle(PR.SERPINTI, x, Math.max(.05, p.y - .15), z, hv.x * .55 + yx * s * d + r(), .9 + (2.2 * k + 2.6 * V) * Math.random(), hv.z * .55 + yz * s * d + r(), .5 + Math.random() * .5, .20 * e, 1.35, .8, 7, .66 + .3 * k); }
+      for (let i = say(190 * k * k * W.fis); i--;) { const [x, z] = yer(-W.kic - .3, W.mot * s + r() * .5); PRC.ekle(PR.DAMLA, x, .15, z, hv.x * (.30 + .25 * Math.random()) + r() * 2.4, (2 + 5 * Math.random()) * k * W.fis, hv.z * (.30 + .25 * Math.random()) + r() * 2.4, .9 + .4 * Math.random(), .010 + .018 * Math.random() ** 2, 0, .3, 9.8, .8); }
+      for (let i = say(48 * k); i--;) { const [x, z] = yer(-W.kic - .2, W.mot * s + r() * .9); PRC.ekle(PR.SERPINTI, x, .12, z, hv.x * .28 + r() * 2, .7 + 2.6 * k * Math.random() * W.fis, hv.z * .28 + r() * 2, .5 + Math.random() * .5, .28 * e, 1.3, .8, 8, .6 * k + .12); }
+    }
+    if (V > .15) { for (let i = 26 * V * e; i-- > 0;) { const s = i % 2 ? 1 : -1, [x, z] = yer(bas + r() * 3, W.en * s), d = 4 + 6 * Math.random(); PRC.ekle(PR.SERPINTI, x, .2, z, hv.x * .6 + yx * s * d, 1.5 + 4 * V * Math.random(), hv.z * .6 + yz * s * d, .6 + .5 * Math.random(), .3 * e, 1.7, .9, 8, .85); } SES?.sicrat(p, .18 + .4 * V); }
   }
 }
 // açık denizde nokta: verilen konumu kıyıdan en az d metre açığa taşır

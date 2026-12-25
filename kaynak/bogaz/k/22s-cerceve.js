@@ -47,12 +47,15 @@ function cerCiz(g, t, ad, resim) {
 }
 // Kâğıdın ekrandaki yeri: panelin üstüne, panel yandaysa (yatay telefon) soluna sığan en büyük boy
 function cerYer(t) { const o = cerOlcu(t), P = $('fotoP').getBoundingClientRect(), ay = 12, yan = P.top < innerHeight * .3, ew = (yan ? P.left : innerWidth) - 2 * ay, eh = Math.max(110, (yan ? innerHeight : P.top) - 2 * ay), s = Math.min(ew / o.w, eh / o.h); return { s, x: ay + (ew - o.w * s) / 2, y: ay + (eh - o.h * s) / 2, w: o.w * s, h: o.h * s, o }; }
-// Pencerede açıkça görünen, en öndeki ve ortaya en yakın mekân kartın adı olur; küçücük kalan ya da tepenin ardındaki yer sayılmaz
+// Ekran yerini (-1..1) çerçevenin penceresine göre yeniden yazar, büyütme oranını verir; çerçeve yoksa dokunmaz
+function cerPay(v) { const q = O.foto && O.cer && CER.q; if (!q) return 1; const [x, y, w, h] = q.o.p, W = w * q.s, H = h * q.s; v.x = ((v.x * .5 + .5) * innerWidth - q.x - x * q.s) / W * 2 - 1; v.y = 1 - ((.5 - v.y * .5) * innerHeight - q.y - y * q.s) / H * 2; return innerHeight / H; }
+// Pencerenin ortasına en yakın duran yerin adı kartın adı olur: büyük mekânlar, rehberin durakları ve anıtlar. Ortada tanınan bir yer yoksa kart İstanbul der
 function cerAd(q) {
-  const [px, py, pw, ph] = q.o.p, X0 = q.x + px * q.s, Y0 = q.y + py * q.s, W = pw * q.s, H = ph * q.s, P5 = KAM.projectionMatrix.elements[5]; let b = null, bp = 0;
-  for (const m of MEKAN) {
-    let en = 9; for (const k of [.5, .85]) { _hv.set(m.x, m.y - m.h * k, m.z).project(KAM); if (_hv.z > 1 || _hv.z < -1) continue; const u = ((_hv.x * .5 + .5) * innerWidth - X0) / W * 2 - 1, v = ((-_hv.y * .5 + .5) * innerHeight - Y0) / H * 2 - 1; if (Math.abs(u) < .85 && Math.abs(v) < .92) en = Math.min(en, u * u + v * v); } if (en > 2) continue;
-    const boy = m.h * P5 / 2 / -_hv.set(m.x, m.y - m.h * .5, m.z).applyMatrix4(KAM.matrixWorldInverse).z * innerHeight / H; if (boy < .06 || !D.harita && ardinda(m, KAM.position)) continue; const p = (.35 + m.on * .13) * Math.exp(-en * 1.5) * Math.min(1, boy * 4); if (p > bp) { bp = p; b = m; }
+  const [px, py, pw, ph] = q.o.p, X0 = q.x + px * q.s, Y0 = q.y + py * q.s, W = pw * q.s, H = ph * q.s, P5 = KAM.projectionMatrix.elements[5]; let b = null, bp = .12;
+  for (const L of [MEKAN, REHBER.ad, ANIT.ad]) for (const m of L) {
+    let en = 9; for (const k of [.2, .55, .9]) { _hv.set(m.x, m.y - m.h * k, m.z).project(KAM); if (_hv.z > 1 || _hv.z < -1) continue; const u = ((_hv.x * .5 + .5) * innerWidth - X0) / W * 2 - 1, v = ((-_hv.y * .5 + .5) * innerHeight - Y0) / H * 2 - 1; if (Math.abs(u) < .8 && Math.abs(v) < .9) en = Math.min(en, u * u * (W > H ? W / H : 1) + v * v); } if (en > 1) continue;
+    const boy = m.h * P5 / 2 / -_hv.set(m.x, m.y - m.h * .5, m.z).applyMatrix4(KAM.matrixWorldInverse).z * innerHeight / H; if (boy < (en < .02 ? .018 : .06) || !D.harita && ardinda(m, KAM.position)) continue;
+    const p = (m.on ? .6 + m.on * .045 : .75) * Math.exp(-en * 7) * Math.min(1, .5 + boy * 2.5); if (p > bp) { bp = p; b = m; }
   }
   return b ? b.ad : 'İstanbul';
 }
@@ -76,4 +79,4 @@ function fotoVer(cv, pay) {
     if (!pay) return indir(); navigator.share({ files: [new File([b], ad, { type: 'image/png' })] }).catch(e => { if (e.name !== 'AbortError') indir(); }); // vazgeçilirse bir şey inmez
   }, 'image/png');
 }
-function cerceveKur() { for (const b of $$('#fC button')) b.onclick = () => { b.blur(); cerSec(+b.dataset.c); }; $('fS').hidden = !PAYLAS; $('fS').onclick = () => { O.kaydet = 2; }; }
+function cerceveKur() { for (const b of $$('#fC button')) b.onclick = () => cerSec(+b.dataset.c); $('fS').hidden = !PAYLAS; $('fS').onclick = () => { O.kaydet = 2; }; }

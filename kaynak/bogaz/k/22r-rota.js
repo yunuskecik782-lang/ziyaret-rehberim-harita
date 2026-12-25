@@ -72,12 +72,12 @@ function rotaTikla(x, z, k) {
 function rotaDugme() { for (const b of $$('#hrtB2 button')) b.onclick = e => { if (e.detail) b.blur(); hrtSek(b.dataset.sek); }; $('bulR').onclick = () => { kesfetPanel(false); haritaAc('rota'); }; }
 
 // ── Uçarken ── Bir durağın adına dokununca ya da tıklayınca kartı açılır
-function adDokun(ex, ey) { for (const q of HUD.ad) if (q.m && !q.m.semt && !q.m.anit && +q.e.style.opacity) { const r = q.e.querySelector('span').getBoundingClientRect(); if (r.width && ex > r.left - 10 && ex < r.right + 10 && ey > r.top - 10 && ey < r.bottom + 22) { bilgiAc(q.m, 24); return true; } } return false; }
+function adDokun(ex, ey) { for (const q of HUD.ad) if (q.m && !q.m.semt && !q.m.anit && +q.e.style.opacity) { const r = q.e.querySelector('span').getBoundingClientRect(); if (r.width && ex > r.left - 10 && ex < r.right + 10 && ey > r.top - 10 && ey < r.bottom + 22) { bilgiAc(q.m, 18, 1); return true; } } return false; }
 function adDinle() {
   const cv = $('tuval'); let b = null; cv.addEventListener('pointerdown', e => { b = b === null && e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
   cv.addEventListener('pointerup', e => { const q = b; b = null; if (q && performance.now() - q.t < 330 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && O.durum === 'uc' && !D.harita && !O.dur && !O.foto && !O.tarih && !O.seyir && !O.gezi && !O.sefer && !O.oda && !COCUK.ac && !FARE.kilit) adDokun(q.x, q.y); }); cv.addEventListener('pointercancel', () => { b = null; });
 }
 // Rehberdeki bir durağın çok yakınından geçilirse kartı bir kez, sık olmamak üzere kendiliğinden açılır
-function rehberYakin() { if (O.bilT || O.t < (O.rhT || 0) || D.p.y > 230 || gosterge() === 2 || COCUK.ac) return; for (const m of REHBER.ad) { const k = 'r' + m.rhb.dk; if (O.gor[k] || Math.hypot(m.x - D.p.x, m.z - D.p.z) > m.tani) continue; O.gor[k] = 1; O.rhT = O.t + 40; O.yb = O.t + 9; bilgiAc(m, 9); break; } }
+function rehberYakin() { if (O.bilT || O.t < (O.rhT || 0) || D.p.y > 230 || gosterge() === 2 || COCUK.ac) return; for (const m of REHBER.ad) { const k = 'r' + m.rhb.dk; if (O.gor[k] || Math.hypot(m.x - D.p.x, m.z - D.p.z) > m.tani) continue; O.gor[k] = 1; O.rhT = O.t + 40; O.yb = O.t + 9; bilgiAc(m, 8); break; } }
 // Kartta: bu yer hangi güzergâhın kaçıncı durağı
 function rotaSatiri(dk, S) { const d = REHBER.d.get(dk); if (!d) return; const b = document.createElement('button'), i = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; b.className = 'rst'; b.style.setProperty('--rk', d.R.renk); i.textContent = `${rotaAdi(d.R.ad)}, ${d.no}. durak`; s.textContent = 'güzergâhı haritada aç'; b.append(i, s); b.onclick = () => { bilgiKapat(); kartKapat(); haritaAc('rota', d.R.id); }; S.append(b); }

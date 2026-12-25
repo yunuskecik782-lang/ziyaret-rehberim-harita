@@ -14,6 +14,13 @@ function gurultuKur() {
   const n2 = hedef(512, 512, { type: THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
   fsCiz(fsMat(GL_GUR + `in vec2 vUv;out vec4 o;void main(){vec3 p=vec3(vUv,.5);float a=pfbm(p,4.,6)*.95+.5,b=wfbm(vec3(vUv,.2),7.);float c=pfbm(p,32.,3)*.9+.5,r=1.-abs(pfbm(vec3(vUv,.8),6.,5))*3.;o=vec4(sat(a),sat(b*1.1-.05),sat(c),sat(r));}`), n2);
   U.tNoise.value = n2.texture;
+  const kp = hedef(512, 512, { type: THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
+  fsCiz(fsMat(GL_GUR + `in vec2 vUv;out vec4 o;
+   float goz(vec2 p,float per,float s){p*=per;vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 u=vec2(x,y),q=u+.08+.84*h33(vec3(mod(i+u,per),s)).xy-f;float d=length(q);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sat((b-a)*1.55);}
+   void main(){vec2 w=vec2(pfbm(vec3(vUv,.13),5.,4),pfbm(vec3(vUv,.61),5.,4)),v=vUv+w*.10,z=vUv+w*.05+vec2(pfbm(vec3(vUv,.37),19.,2),pfbm(vec3(vUv,.83),19.,2))*.018;
+   float A=goz(v,6.,3.),B=goz(z,15.,7.),C=goz(z,37.,11.),E=goz(vUv,80.,5.),n=sat(pfbm(vec3(vUv,.45),9.,4)*.9+.5);
+   o=vec4(sat(A*.46+B*.30+C*.16+(n-.5)*.35),sat(B*.44+C*.34+E*.14+(n-.5)*.25),E,n);}`), kp);
+  U.tKop.value = kp.texture;
   const vol = (n, frag) => {
     const t = new THREE.WebGL3DRenderTarget(n, n, n, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, generateMipmaps: true });
     t.texture.wrapR = THREE.RepeatWrapping; const m = fsMat(GL_GUR + frag, { uZ: { value: 0 } });
