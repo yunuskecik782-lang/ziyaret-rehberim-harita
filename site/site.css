@@ -77,8 +77,11 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 .acilir:hover > button .ic, .acilir.acik > button .ic { transform: rotate(180deg); }
 /* Güzergâhlar listesi: üst şeridin altında, ekranın ortasında açılan geniş pano. Her rota gerçek durak konumlarından çizilmiş küçük bir haritayla. */
 .acilir-kutu { position: fixed; z-index: 61; top: calc(var(--ust-h) - 2px); left: 50%; width: min(700px, calc(100vw - 32px)); padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--cizgi); box-shadow: 0 2px 4px rgba(16,36,66,.06), 0 30px 60px -24px rgba(16,36,66,.42); display: grid; gap: 10px; opacity: 0; visibility: hidden; transform: translate(-50%, -6px); transition: opacity .2s, transform .3s var(--yay), visibility 0s .3s; }
-.acilir-kutu::before { content: ""; position: absolute; left: 0; right: 0; top: -26px; height: 26px; }
+/* Düğmeden kutuya inen köprü yalnızca düğmenin altındadır: kutu boyunca uzanırsa yandaki başlıkların alt yarısını örter, liste kapanmaz ve tıklama geçmez. */
+.acilir::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc((var(--ust-h) - 100%) / 2); min-height: 18px; visibility: hidden; } .acilir:hover::after { visibility: visible; }
 .acilir:hover .acilir-kutu, .acilir.acik .acilir-kutu { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+/* Fare başlığın üstünden yalnızca geçiyorsa liste açılmaz */
+.acilir:hover:not(.acik) .acilir-kutu { transition-delay: .12s; }
 .guz-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 2px 8px; }
 .guz-bas b { display: block; font: 800 1.02rem/1.2 var(--fd); color: var(--ink); }
 .guz-bas small { display: block; margin-top: 3px; font: 600 .78rem/1.2 var(--ft); color: var(--soluk); }
