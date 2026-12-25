@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  KONMA: S basılı tutulunca kuş alçalır, altındaki dama, rıhtıma, çimene ya da suya konar
-//  kon: 0 uçuyor · 1 iniyor · 2 konmuş · 3 havalanıyor
+//  kon: 0 uçuyor · 1 iniyor · 2 konmuş (W ile yürür) · 3 havalanıyor
 // ─────────────────────────────────────────────────────────────
 const _kne = new THREE.Euler(0, 0, 0, 'YXZ'), KNM = { h: null, k: null, m: null, b: new Uint8Array(4), F: 90 };
 // Noktanın altındaki çizilmiş en yüksek yüzey: tepeden bakan küçücük bir kameranın derinliği okunur. Araç ve yaya sayılmaz; açık suda -9 döner
@@ -26,28 +26,59 @@ function konmaBak(u, dt, g) {
   const p = u.p; if ((u.kb = (u.kb || 0) - dt) <= 0) { u.kb = .2; u.kx = p.x + u.hv.x * .15; u.kz = p.z + u.hv.z * .15; u.ky = konYuzey(u.kx, u.kz, p.y + .8); } // ince çatılar ve kubbeler yükseklik haritasında yoktur: altındaki yüzeye bakılır
   if (u.ky === null) return; const su = suda(u.ky), tb = su ? 0 : u.ky; if (!su && p.y < tb + 1.1) p.y = damp(p.y, tb + 1.1, 16, dt); if (u.hiz > 9) return; if (p.y > tb + 4.6) { if (su || p.y > zemin(p.x, p.z) + 2.2 || !konDam(u)) return; } if (kiyi(p.x, p.z) < 0 && konGemi(p, 6)) return;
   if (su && !u.T.ayak.perde) { if (O.konIst) O.konIst = 0; if (O.t > (O.konmazT || 0)) { O.konmazT = O.t + 12; altyazi(u.T.ad + ' suya konmaz', 'Kıyıya ya da bir dama inin', 4); } return; }
-  u.kon = 1; u.kt = 0; u.kv = Math.min(3, u.hiz); u.kb2 = 0;
+  konBasla(u);
+}
+function konBasla(u) { u.kon = 1; u.kt = 0; u.kv = Math.min(3, u.hiz); u.kb2 = 0; u.yw = u.yh = u.yS = u.yH = u.ye = 0; u.kay = null; }
+// Belli bir yere kondurur: kuş hedefin ardında, yukarıda belirir, süzülüp iner
+function konHedef(u, x, z, bx, bz) { const l = Math.hypot(bx - x, bz - z), ix = (bx - x) / l, iz = (bz - z) / l, y = yuk(x, z); u.koy(x - ix * 13, y + 7, z - iz * 13, Math.atan2(-ix, -iz)); u.hiz = 6; u.kx = x; u.kz = z; u.ky = konYuzey(x, z, y + 3); konBasla(u); }
+// ── Yürüyüş ── yh hız, yf adım evresi, yw ayağın yere basma payı, ye yerin eğimi, yk önü kapalı
+const ADM = { on: new V3(), b: new V3() };
+// Önündeki yer: basamağa çıkar, alçak yerden iner; duvar, mezar taşı, su ya da dam kenarı durdurur. Bir seferde tek ölçüm: sırayla yüzey ve önündeki engel
+function admBak(u) {
+  const p = u.p, k = u.T.olcek / .105, tb = u.ky, t = u.yo = (u.yo || 0) + 1 & 1;
+  if (t || u.yk) { const a = (.26 + u.yh * .10) * k, y = konYuzey(p.x + u.il.x * a, p.z + u.il.z * a, tb + 1.0 * k); if (suda(y)) return 2; if (y - tb > .42 * k) return 1; if (tb - y > .85) return 3; u.ye = damp(u.ye || 0, clamp((y - tb) / a, -.5, .5), 6, .12); u.ky = y; if (t) return 0; }
+  const a = (.42 + u.yh * .20) * k; ADM.b.set(p.x, u.ky + .50 * k, p.z); ADM.on.set(p.x + u.il.x * a, u.ky + .50 * k, p.z + u.il.z * a); return konAcik(ADM.b, ADM.on) ? 0 : 1;
+}
+function admYuru(u, dt, g, su) {
+  const T = u.T, p = u.p, k = Math.sqrt(T.ayak.boy * T.olcek / .18), ist = g.yuru ? (su ? 1.1 : g.kosu ? 2.7 : 1.05) * k * g.yuru : 0, kay = u.kt < 1.3 && !g.yuru; u.yh = damp(u.yh || 0, ist, kay ? 2.4 : ist > u.yh ? 5 : 8, dt); if (u.yh < .03 && !ist) u.yh = 0;
+  if (u.yh > 0) {
+    if (su) { const x = p.x + u.il.x * .9, z = p.z + u.il.z * .9; if (kiyi(x, z) > -.8) u.yh = 0; else if (Math.random() < dt * 4) DAL.ekle(p.x, p.z, .8, 1.4); }
+    else { if ((u.yb = (u.yb || 0) - dt) <= 0) { u.yb = .07; u.yk = admBak(u); }
+      if (u.yk) { u.yh = 0; if (g.yuru && O.t > (O.admT || 0)) { O.admT = O.t + 9; altyazi(u.yk === 1 ? 'Önü kapalı' : u.yk === 2 ? 'Kıyıya geldi' : 'Kenara geldi', DOK.var ? 'Yana dönün ya da kanat düğmesine dokunun' : 'A ve D ile dönün, Boşluk ile havalanın', 2.6); } } }
+    p.x += u.il.x * u.yh * dt; p.z += u.il.z * u.yh * dt;
+  } else { u.yb = Math.min(u.yb || 0, .02); u.ye = damp(u.ye || 0, 0, 3, dt); }
+  // adım sıklığı: basan ayak yerde kaymayacak kadar; yerinde dönerken küçük adımlar
+  const h = u.yh / T.olcek / T.ayak.boy, don = su ? 0 : Math.abs(g.x), S = Math.min(.95, .42 + h * .09), b = lerp(.64, .42, sat((h - 5) / 9)), f0 = u.yf || 0, f = u.yh > .05 ? h * b / S : don > .1 ? 2.1 * don : 0; u.yS = damp(u.yS || 0, f ? u.yh > .05 ? S : .16 : 0, 9, dt); u.yB = b; u.yH = damp(u.yH || 0, f ? u.yh > .05 ? .30 + .10 * sat(h / 12) : .16 : 0, 9, dt);
+  if (f) u.yf = (f0 + f * dt) % 1; else { const q = Math.round(f0 * 2) / 2; u.yf = damp(f0, q, 6, dt) % 1; } // durunca ayaklar yan yana gelir
+  if (f && !su && Math.floor(f0 * 2) !== Math.floor(u.yf * 2) && u.yh > .3 && SES?.acik && SES.pat) SES.pat(.05 + .03 * sat(h / 10));
 }
 function konmaAdim(u, dt, g) {
   const T = u.T, K = T.ucus, p = u.p, su = suda(u.ky); u.t += dt; u.kt += dt; u.vurus = u.carpma = 0; u.termal = 0; u.kukre = Math.max(0, u.kukre - dt);
-  const tb = su ? konSu(p.x, p.z) - T.olcek * .4 : u.ky, ayak = su ? 0 : u.kay ??= T.olcek * 3, hy = tb + ayak; let amp = 0, fold = 1, ay = su ? .05 : T.dur?.[0] ?? .86, fr = 0, pit = T.dur?.[1] ?? .24, vy = 0;
+  const tb = su ? konSu(p.x, p.z) - T.olcek * .4 : u.ky, ayak = su ? 0 : u.kay ??= u.e.durY(.24), hy = tb + ayak; let uzan = 0, kap = 0, amp = 0, fold = 1, ay = su ? .05 : T.dur?.[0] ?? .86, fr = 0, pit = T.dur?.[1] ?? .24, vy = 0;
   if (u.kon < 3 && g.kanat && u.kt > .25) { u.kon = 3; u.kt = 0; u.hiz = 2; }
   if (u.kon === 1) { // iniş: gövde dikleşir, ayaklar uzanır, kanat son anda toplanır
-    const d = p.y - hy; amp = .95; fold = 0; ay = 1; fr = 1; pit = .42 * sat(d / 1.2) + .1; vy = -clamp(d * 1.9, .55, 7); u.kv = damp(u.kv, 0, 2.4, dt); if (!su) { p.x = damp(p.x, u.kx, 2.6, dt); p.z = damp(p.z, u.kz, 2.6, dt); if (Math.hypot(p.x - u.kx, p.z - u.kz) > 1.2) vy = Math.max(vy, -1); } u.hiz = u.kv; if (d < 2.4 && !u.kb2) { u.kb2 = 1; const y = konYuzey(p.x, p.z, p.y + .8); if (su || Math.abs(y - u.ky) < 3) u.ky = y; } // son metrede bir kez daha bakılır
-    if (d < .035 || u.kt > 9) { u.kon = 2; u.kt = 0; u.hiz = 0; p.y = hy; vy = 0; if (su) { DAL.ekle(p.x, p.z, 1.4, 5); SES?.sicrat(p, .25); } olay('kondu'); birKez('kondu', `${T.ad} kondu`, DOK.var ? 'Kanat düğmesiyle yeniden havalanın' : 'A ve D ile dönün, W ya da Boşluk ile havalanın', 5); }
-  } else if (u.kon === 2) { if (su && (u.kg = (u.kg || 0) - dt) < 0) { u.kg = .4; if (konGemi(p, 10)) { u.kon = 3; u.kt = 0; u.hiz = 2; } } /* üstüne gemi gelen kuş kalkar */ p.y = damp(p.y, hy, su ? 9 : 14, dt); u.hiz = 0; u.yaw -= g.x * 2.1 * dt; if (su && Math.abs(g.x) > .2 && Math.random() < dt * 5) DAL.ekle(p.x, p.z, .9, 1.6); }
-  else { // havalanış: önce dik yükselir, damların üstüne çıkınca ileri atılır
-    const h = zemin(p.x + u.il.x * 7, p.z + u.il.z * 7), a = Math.max(zemin(p.x, p.z), h) + 2.4, k = sat(u.kt * 3); amp = 1; fold = 0; ay = sat(1 - u.kt * 1.2); fr = .55 * (1 - sat(u.kt - .4)); pit = .55; vy = (3 + 6 * sat(u.kt * 1.4)) * k; u.yaw -= g.x * 1.6 * dt; u.hiz = damp(u.hiz, p.y > a - 1.5 ? 15 : 2.5, 2.6, dt);
+    // yaklaşırken süzülür, son metrelerde gövde dikleşir, kanatlar geriye büyük vurur, bacaklar öne uzanır; birkaç koşar adımla durur
+    const d = p.y - hy, s = sat(1 - d / 2.6); amp = lerp(.45, 1, smooth(0, .5, s)); fold = 0; ay = 1; uzan = smooth(.15, .8, s); fr = lerp(.6, 1, s); pit = lerp(.18, .62, smooth(.1, .85, s)) * (1 - .35 * smooth(.45, .05, d)); vy = -clamp(d * 1.9, .62, 7); u.kv = damp(u.kv, su ? .8 : 1.7 * smooth(3, .4, d), 2.4, dt);
+    if (!su && d > .9) { const x = u.kx - u.il.x * .7, z = u.kz - u.il.z * .7; const l = Math.hypot(x - p.x, z - p.z), a = Math.min(1 - Math.exp(-2.6 * dt), 6.5 * dt / Math.max(l, .001)); p.x += (x - p.x) * a; p.z += (z - p.z) * a; if (l > 1.2) vy = Math.max(vy, l > 4 ? -2.2 : -1.4); } u.hiz = u.kv; if (d < 2.4 && !u.kb2) { u.kb2 = 1; const y = konYuzey(p.x + u.il.x * .3, p.z + u.il.z * .3, p.y + .8); if (su || Math.abs(y - u.ky) < 3) u.ky = y; } // son metrede bir kez daha bakılır
+    if (d < .035 || u.kt > 9) { u.kon = 2; u.kt = 0; u.hiz = 0; p.y = hy; vy = 0; u.yb = 0; u.yf = Math.random() < .5 ? .1 : .6; u.yh = su ? .7 : Math.max(1.5, u.kv); u.silk = .95 + Math.random() * .3; if (!su) { u.yk = admBak(u); if (u.yk) u.yh = 0; } if (su) { DAL.ekle(p.x, p.z, 1.4, 5); SES?.sicrat(p, .25); } olay('kondu'); birKez('kondu', `${T.ad} kondu`, DOK.var ? 'Sol yarıda yukarı kaydırın, yürüsün. Kanat düğmesi havalandırır' : `W ile ${su ? 'yüzer' : 'yürür'}, Shift ile koşar, A ve D ile döner. Boşluk havalandırır`, 6); }
+  } else if (u.kon === 2) { if (su && (u.kg = (u.kg || 0) - dt) < 0) { u.kg = .4; if (konGemi(p, 10)) { u.kon = 3; u.kt = 0; u.hiz = 2; } } /* üstüne gemi gelen kuş kalkar */ u.yaw -= g.x * (u.yh > 1.6 ? 1.7 : 2.1) * dt; u.il.set(-Math.sin(u.yaw), 0, -Math.cos(u.yaw)); admYuru(u, dt, g, su); p.y = damp(p.y, hy, su ? 9 : 13, dt); u.hiz = 0;
+    // inişten hemen sonra kanatlar açık kalır, koşu bitince toplanır; ardından tüylerini silkeler
+    const ac = 1 - smooth(.12, .85, u.kt); kap = 1 - ac; fold = 1 - ac * .85; amp = .55 * (1 - smooth(0, .55, u.kt)); fr = .7 * ac; pit = lerp(pit, .46, ac) - .05 * sat(u.yh / 2); { const q = u.kt - u.silk; if (q > 0 && q < .75) { const e = Math.sin(q / .75 * PI); u.sl = e * Math.sin(q * 58); kap = 1 - .16 * e; } else u.sl = 0; } if (su && Math.abs(g.x) > .2 && Math.random() < dt * 5) DAL.ekle(p.x, p.z, .9, 1.6); }
+  else { // havalanış: çömelir, sıçrar, dik yükselir, damların üstüne çıkınca ileri atılır
+    const h = zemin(p.x + u.il.x * 7, p.z + u.il.z * 7), a = Math.max(zemin(p.x, p.z), h) + 2.4, ck = su ? 0 : .13, k = sat((u.kt - ck) * 3.4); amp = u.kt < ck ? .3 : 1; fold = 0; ay = sat(1 - (u.kt - ck) * 1.1); fr = .55 * (1 - sat(u.kt - .4)); pit = .55; vy = (3 + 6 * sat(u.kt * 1.4)) * k; u.yaw -= g.x * 1.6 * dt; u.hiz = damp(u.hiz, p.y > a - 1.5 ? 15 : 2.5, 2.6, dt);
     if (p.y > a && u.kt > .7 || u.kt > 5) { u.kon = 0; u.hiz = Math.max(u.hiz, 13); u.pitch = .38; u.pv = 0; u.rv = 0; u.amp = 1; u.fren = 0; u.fold = 0; }
   }
-  u.il.set(-Math.sin(u.yaw), 0, -Math.cos(u.yaw)); u.hv.copy(u.il).multiplyScalar(u.hiz); u.hv.y = vy; p.addScaledVector(u.hv, dt); if (u.kon === 1 && p.y < hy) p.y = hy;
-  u.amp = damp(u.amp, amp, amp ? 7 : 5, dt); u.fold = damp(u.fold, fold, fold ? 4.2 : 9, dt); u.fren = damp(u.fren, fr, 5, dt); u.pitch = damp(u.pitch, pit * (su ? .3 : 1), 5, dt); u.roll = damp(u.roll, su && u.kon === 2 ? .05 * Math.sin(u.t * 1.1) : 0, 5, dt); u.yuk = damp(u.yuk, 1, 4, dt); u.deniz = su; u.irt = p.y - tb;
+  u.il.set(-Math.sin(u.yaw), 0, -Math.cos(u.yaw)); u.hv.copy(u.il).multiplyScalar(u.hiz); u.hv.y = vy; p.addScaledVector(u.hv, dt); if (u.kon === 1 && p.y < hy) p.y = hy; if (u.kon === 3 && !su && u.kt < .13) p.y = hy - T.olcek * T.ayak.boy * .34 * Math.sin(sat(u.kt / .13) * PI * .5);
+  u.amp = damp(u.amp, amp, amp ? 7 : 5, dt); u.fold = damp(u.fold, fold, fold ? 4.2 : 9, dt); u.fren = damp(u.fren, fr, 5, dt); u.pitch = damp(u.pitch, pit * (su ? .3 : 1), u.kon === 1 ? 6 : 5, dt); const yv = u.kon === 2 && !su ? sat(u.yh / .7) : 0, ev = (u.yf || 0) * TAU; u.roll = damp(u.roll, su && u.kon === 2 ? .05 * Math.sin(u.t * 1.1) : .075 * yv * Math.sin(ev), 10, dt); u.yuk = damp(u.yuk, 1, 4, dt); u.deniz = su; u.irt = p.y - tb;
   if (u.amp > .02) { const f0 = u.faz; u.faz += TAU * (K.cirp[0] + K.cirp[1] * u.amp + .5) * dt; if (u.faz >= TAU) u.faz -= TAU; if (u.amp > .3 && (f0 < .42 || f0 > 5.5) && u.faz >= .42 && u.faz < 2) u.vurus = u.amp; }
   // konmuşken arada başını çevirir, etrafına bakar
   if (u.kon === 2) { if ((u.kbt = (u.kbt || 0) - dt) <= 0) { u.kbt = 1.2 + Math.random() * 2.6; u.kbh = Math.random() < .3 ? 0 : (Math.random() - .5) * 2; u.kbx = (Math.random() - .5) * .5; } } else { u.kbh = 0; u.kbx = 0; }
-  u.bakY = damp(u.bakY, clamp((u.kbh || 0) - g.x * .5, -1, 1), 4.5, dt); u.bakX = damp(u.bakX, u.kbx || 0, 4, dt); u.poz.copy(p); u.e.yon.setFromEuler(_kne.set(u.pitch, u.yaw, u.roll)); const cn = u.kukre > 0 ? sat(u.kukre * 2) * (.55 + .45 * Math.sin(u.kukre * 24)) : 0;
-  u.e.guncelle(dt, { faz: u.faz, amp: u.amp < .03 ? 0 : u.amp, fold: u.fold, yuk: 1, donus: u.kon === 2 ? 0 : -g.x * .5, dikme: 0, cene: cn, bakY: u.bakY, bakX: u.bakX, ayak: ay, fren: u.fren, hiz: .02 + u.amp, hizMs: u.hiz, kR: 0, kL: 0, kap: u.kon === 2 ? 1 : 0 });
-  if (u.kon === 2 && !su) u.kay = damp(u.kay, u.poz.y - u.e.ayakP.y, 6, dt); // ayağın ucu tam yüzeye değsin
+  u.bakY = damp(u.bakY, clamp((u.kbh || 0) - g.x * .5, -1, 1), 4.5, dt); u.bakX = damp(u.bakX, u.kbx || 0, 4, dt); u.poz.copy(p); u.poz.y += T.olcek * .055 * yv * Math.cos(ev * 2); u.yw = damp(u.yw || 0, su ? 0 : u.kon === 2 ? 1 : u.kon === 3 ? 1 - smooth(.12, .26, u.kt) : 0, u.kon === 2 ? 22 : 30, dt);
+  // yem arar gibi eğilme: dururken arada bir ya da S basılıyken
+  if (u.kon === 2 && !u.yh && !su) { if ((u.ybt = (u.ybt ?? 5) - dt) < 0) { u.ybt = 5 + Math.random() * 8; u.ygt = 1.1; } } else u.ygt = 0; u.ygt = Math.max(0, (u.ygt || 0) - dt); u.yeg = damp(u.yeg || 0, u.kon === 2 && !u.yh && !su && (u.ygt > 0 || g.in) ? 1 : 0, 6, dt); const eg = u.yeg * (.85 + .15 * Math.sin(u.t * 9)), pt = u.pitch - eg * .42, rl = u.roll + (u.kon === 2 ? (u.sl || 0) * .09 : 0);
+  u.e.yon.setFromEuler(_kne.set(pt, u.yaw + yv * .05 * Math.sin(ev), rl)); const cn = u.kukre > 0 ? sat(u.kukre * 2) * (.55 + .45 * Math.sin(u.kukre * 24)) : 0;
+  u.e.guncelle(dt, { faz: u.faz, amp: u.amp < .03 ? 0 : u.amp, fold: u.fold, yuk: 1, donus: u.kon === 2 ? 0 : -g.x * .5, dikme: 0, cene: cn, bakY: u.bakY, bakX: u.bakX, ayak: ay, fren: u.fren, hiz: .02 + u.amp, hizMs: u.hiz, kR: 0, kL: 0, kap: u.kon === 2 ? kap : 0, uzan: u.kon === 1 ? uzan : 0, egil: eg, dik: u.dk = damp(u.dk || 0, u.kon === 2 ? su ? .8 : lerp(1, .55, sat((u.yh - 1.2) / 1.5)) : u.kon === 1 ? .35 * uzan : 0, 6, dt), bas: yv ? .20 * yv * Math.sin(ev * 2 + .6) : 0, yer: u.yw > .01 ? { w: u.yw, yv, f: u.yf || 0, S: (u.yS || 0) * T.ayak.boy, h: (u.yH || 0) * T.ayak.boy, b: u.yB || .62, y: u.poz.y - u.ky, eg: u.ye || 0, pit: pt, rol: rl } : null });
+  if (!su) u.kay = u.kon === 2 ? damp(u.kay, u.e.durY(pt, yv), 9, dt) : u.e.durY(.3); // ayağın altı tam yüzeye değsin
 }
 // Menüden "Buraya kon": ziyaretçi başka komut verene ya da kuş konana kadar alçalır
 // S'ye bir kez basınca kuş havada durur; W, Boşluk ya da dalış yeniden uçurur

@@ -39,19 +39,26 @@ function cibGecit(B, T, ak) {
   for (const P of CIB_V.ray) for (let i = 2; i < P.length; i += 2) { const n = (x, z) => [x, yuk(x, z) + .05, z]; T.ekle(n(P[i - 2], P[i - 1]), n(P[i], P[i + 1]), .055, [.46, .45, .44]); } kopruEkle('Unkapanı geçidi', y, { pay: 2 });
 }
 // ── Zemin boyası ── [renk, en (0 dolgu), kesik, çizgiler]: taş, kaldırım, çim, patika, ray yatağı, ray, peron, asfalt, bordür, çizgi, ada kenarı, travers, beton
-const CIB_RENK = ['#9b9386', '#8b8478', '#4f7a2e', '#968c7b', '#6b5b47', '#c9c6bf', '#a09a90', '#4b4b4d', '#b6b1a6', '#cfd3da', '#aaa498', '#7d7162', '#625f5a'];
-async function cibBoya(j, k, ara) { // k: birim başına piksel
+const CIB_RENK = ['#9b9386', '#8b8478', '#4f7a2e', '#968c7b', '#6b5b47', '#c9c6bf', '#a09a90', '#4b4b4d', '#b6b1a6', '#cfd3da', '#aaa498', '#7d7162', '#625f5a', '#4d742d', '#aaa599', '#8f887c']; // 13: mezar toprağı, 14: avlu mermeri, 15: parke yol
+// Zemini ayrıntılı boyanan bölgeler: en yakın olan indirilir, uzaklaşınca bırakılır. k: ayara göre birim başına piksel; son: boyaya eklenen ince işler
+const BOLGE = [{ ad: 'cibali', x: -2320, z: -240, k: [2, 3, 4.6, 4.6] }, { ad: 'karaca', x: 1106, z: 803, k: [1.7, 2.6, 3.4, 4], son: (g, k, b, ara) => krcMezarBoya(g, k, b[0], b[1], ara) }];
+async function cibBoya(j, k, ara, son) { // k: birim başına piksel
   const [x0, z0, x1, z1] = j.b, c = document.createElement('canvas'), g = c.getContext('2d'), s = k / 10; c.width = Math.round((x1 - x0) * k); c.height = Math.round((z1 - z0) * k); g.lineJoin = 'round'; g.lineCap = 'butt';
   const yol = (a, kapali) => { let x = a[0], z = a[1]; g.moveTo(x * s, z * s); for (let i = 2; i < a.length; i += 2) g.lineTo((x += a[i]) * s, (z += a[i + 1]) * s); if (kapali) g.closePath(); };
-  for (const [r, en, kes, L] of j.k) { g.fillStyle = g.strokeStyle = CIB_RENK[r]; if (!en) for (const H of L) { g.beginPath(); for (const a of H) yol(a, true); g.fill('evenodd'); } else { g.lineWidth = Math.max(en * k, .8); g.setLineDash(kes ? kes.map(v => v * k) : []); g.beginPath(); for (const a of L) yol(a); g.stroke(); } if (ara) await ara(); }
+  for (const [r, en, kes, L] of j.k) { g.fillStyle = g.strokeStyle = CIB_RENK[r]; if (!en) for (const H of L) { g.beginPath(); for (const a of H) yol(a, true); g.fill('evenodd'); } else { g.lineWidth = Math.max(en * k, .8); g.setLineDash(kes ? kes.map(v => v * k) : []); g.beginPath(); for (const a of L) yol(a); g.stroke(); } if (ara) await ara(); } g.setLineDash([]); if (son) await son(g, k, j.b, ara || (() => {}));
   return c;
 }
-async function cibIndir() {
-  CIB.hal = 1; try {
-    const j = JSON.parse(new TextDecoder().decode(await Promise.race([veri('cibali'), new Promise((r, h) => setTimeout(() => h(new Error('zaman aşımı')), 25e3))]))), c = await cibBoya(j, [2, 3, 4.6, 4.6][kaliteNo], () => new Promise(r => setTimeout(r, 0))), t = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.premultiplyAlpha = true; t.colorSpace = 'srgb'; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.onUpdate = () => { c.width = c.height = 1; }; CIB.u.tCib.value = t; CIB.hal = 2;
-  } catch (e) { CIB.hal = 0; CIB.bek = 20; console.warn('Cibali zemini inemedi', e); }
+async function cibIndir(b = CIB.b || BOLGE[0]) {
+  CIB.b = b; CIB.hal = 1; try {
+    const j = JSON.parse(new TextDecoder().decode(await Promise.race([veri(b.ad), new Promise((r, h) => setTimeout(() => h(new Error('zaman aşımı')), 25e3))]))), c = await cibBoya(j, b.k[kaliteNo], () => new Promise(r => setTimeout(r, 0)), b.son), t = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.premultiplyAlpha = true; t.colorSpace = 'srgb'; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.onUpdate = () => { c.width = c.height = 1; };
+    CIB.u.tCib.value = t; CIB.u.uCibR.value.set(j.b[0], j.b[1], 1 / (j.b[2] - j.b[0]), 1 / (j.b[3] - j.b[1])); CIB.hal = 2;
+  } catch (e) { CIB.hal = 0; CIB.bek = 20; console.warn(b.ad + ' zemini inemedi', e); }
 }
-function cibAdim(dt) { const u = Math.hypot(BAKAN.x + 2320, BAKAN.z + 240, Math.max(0, BAKAN.y - 300)); if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && u < 1700) cibIndir(); if (CIB.hal === 2) CIB.u.uCibG.value = O.eski ? 0 : Math.min(1, CIB.u.uCibG.value + dt * 1.4); if (CIB.yat) for (const m of CIB.yat) m.visible = u < 1900 && !O.eski; }
+const bolgeUzak = b => Math.hypot(BAKAN.x - b.x, BAKAN.z - b.z, Math.max(0, BAKAN.y - 300));
+function cibAdim(dt) {
+  const b = BOLGE.find(b => bolgeUzak(b) < 1700), G = CIB.u.uCibG, birak = b && b !== CIB.b && CIB.hal === 2; if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && b) cibIndir(b); if (birak && !G.value) { CIB.u.tCib.value.dispose(); CIB.u.tCib.value = null; CIB.hal = 0; }
+  if (CIB.hal === 2) G.value = O.eski ? 0 : clamp(G.value + dt * (birak ? -3 : 1.4), 0, 1); if (CIB.yat) { const u = bolgeUzak(BOLGE[0]); for (const m of CIB.yat) m.visible = u < 1900 && !O.eski; }
+}
 GL.cibUni = `uniform sampler2D tCib;uniform vec4 uCibR;uniform float uCibG;`;
 GL.cibZemin = /* glsl */`{vec2 cu=(x-uCibR.xy)*uCibR.zw;if(uCibG>0.&&cu.x>0.&&cu.y>0.&&cu.x<1.&&cu.y<1.){vec4 cb=texture(tCib,cu);vec2 ck=min(cu,1.-cu)/uCibR.zw;cb*=uCibG*smoothstep(0.,14.,min(ck.x,ck.y));if(cb.a>.004){vec3 cr=cb.rgb/cb.a;float cl=dot(cr,vec3(.3,.6,.1)),ye=smoothstep(.02,.07,cr.g-max(cr.r,cr.b)),ko=max(smoothstep(.12,.085,cl),smoothstep(.004,.03,cr.b-cr.r))*(1.-ye);if(uStil>.5){dY=mix(dY,(ko-.5)*4.,cb.a);park=mix(park,ye,cb.a);dP=mix(dP,-3.,cb.a);an.r=mix(an.r,ye,cb.a);an.g*=1.-cb.a;}
       vec2 ks=abs(fract(mat2(.848,.530,-.530,.848)*x/vec2(1.55,.78))-.5);vec3 ta=cr*(.80+.30*a+.10*b)*mix(1.,.86+.28*h12(floor(mat2(.848,.530,-.530,.848)*x/vec2(1.55,.78))),yak);ta*=1.-.20*smoothstep(.455,.5,max(ks.x,ks.y))*smoothstep(120.,30.,dist)*(1.-ko);

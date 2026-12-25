@@ -26,10 +26,11 @@ function yuzeyAgi(f, a, b, h) { // naive surface nets
   const N = [], AO = [], e = h * .5; for (let i = 0; i < P.length; i += 3) { let [x, y, z] = [P[i], P[i + 1], P[i + 2]]; for (let t = 0; t < 2; t++) { const gx = f(x + e, y, z) - f(x - e, y, z), gy = f(x, y + e, z) - f(x, y - e, z), gz = f(x, y, z + e) - f(x, y, z - e), L = Math.hypot(gx, gy, gz) || 1; const n = [gx / L, gy / L, gz / L]; if (t) { N.push(...n); let o = 0; for (const [r, w] of [[h * 2, .5], [h * 5, .35], [h * 11, .25]]) o += w * sat((r - f(x + n[0] * r, y + n[1] * r, z + n[2] * r)) / r); AO.push(clamp(1 - o, .15, 1)); } else { const d = clamp(f(x, y, z), -h * .5, h * .5); x -= n[0] * d; y -= n[1] * d; z -= n[2] * d; P[i] = x; P[i + 1] = y; P[i + 2] = z; } } } return { P, N, I, AO };
 }
 // ── kemikler ──
-const KID = {}; ['gogus', 'boyun', 'kafa', 'cene', 'bel', 'kuyruk', 'SR', 'ER', 'WR', 'bacakR', 'SL', 'EL', 'WL', 'bacakL'].forEach((k, i) => { KID[k] = i; });
+const KID = {}; ['gogus', 'boyun', 'kafa', 'cene', 'bel', 'kuyruk', 'SR', 'ER', 'WR', 'bacakR', 'SL', 'EL', 'WL', 'bacakL', 'dizR', 'ayakR', 'dizL', 'ayakL'].forEach((k, i) => { KID[k] = i; });
+const DIZ = .40; // bacağın kısa üst parçasının payı: geriye bükülen eklem burada
 function kemikler(T) { // T.govdeK: gövde kemiklerinin yeri; kanat ve bacaklar iki yana aynalanır
   const L = [], ek = (ad, p, u) => { L[KID[ad]] = { ad, p, u: u === undefined ? -1 : KID[u] }; }, g = T.govdeK; ek('gogus', g.gogus); ek('boyun', g.boyun, 'gogus'); ek('kafa', g.kafa, 'boyun'); ek('cene', g.cene, 'kafa'); ek('bel', g.bel, 'gogus'); ek('kuyruk', g.kuyruk, 'bel');
-  for (const [s, a] of [[1, 'R'], [-1, 'L']]) { const m = p => [p[0] * s, p[1], p[2]]; ek('S' + a, m(T.KAN.S), 'gogus'); ek('E' + a, m(T.KAN.E), 'S' + a); ek('W' + a, m(T.KAN.W), 'E' + a); ek('bacak' + a, m(T.BACAK), 'bel'); } return L;
+  for (const [s, a] of [[1, 'R'], [-1, 'L']]) { const m = p => [p[0] * s, p[1], p[2]]; ek('S' + a, m(T.KAN.S), 'gogus'); ek('E' + a, m(T.KAN.E), 'S' + a); ek('W' + a, m(T.KAN.W), 'E' + a); ek('bacak' + a, m(T.BACAK), 'bel'); const [x, y, z] = T.BACAK, b = T.ayak.boy; ek('diz' + a, m([x, y - .02, z + b * DIZ]), 'bacak' + a); ek('ayak' + a, m([x, y - .02, z + b]), 'diz' + a); } return L;
 }
 function omurgaAgirlik(T, z) { const g = T.govdeK, S = [[-20, g.kafa[2], 'kafa'], [g.kafa[2], g.boyun[2], 'boyun'], [g.boyun[2], g.bel[2], 'gogus'], [g.bel[2], g.kuyruk[2], 'bel'], [g.kuyruk[2], 20, 'kuyruk']]; let i = S.findIndex(b => z < b[1]); if (i < 0) i = S.length - 1; const b = S[i], L = Math.min(b[1] - b[0], 1.6), t0 = (z - b[0]) / L, t1 = (b[1] - z) / L; if (t0 < .5 && i > 0) return [KID[b[2]], .5 + t0, KID[S[i - 1][2]], .5 - t0]; if (t1 < .5 && i < S.length - 1) return [KID[b[2]], .5 + t1, KID[S[i + 1][2]], .5 - t1]; return [KID[b[2]], 1, 0, 0]; }
 // derili ağ toplayıcı — tür: 0 tüy 1 gaga 2 göz 3 ağız içi 5 düz renk (ayak)
@@ -49,8 +50,8 @@ function kusGeo(T) {
   for (const s of [-1, 1]) {
     { const g = new THREE.SphereGeometry(R0, 28, 20), a = g.attributes.position, b = g.attributes.normal, t0 = E.p.length / 3; for (let i = 0; i < a.count; i++) E.v([a.getX(i) + gx * s, a.getY(i) + gy, a.getZ(i) + gz], [b.getX(i), b.getY(i), b.getZ(i)], [a.getX(i) * s / R0, a.getY(i) / R0, a.getZ(i) / R0], [0, 0, 0, 2], kf); for (const k of g.index.array) E.x.push(k + t0); }
     // ayak: uçarken kuyruğun altına uzanır, yavaşlayınca iner
-    const Y = T.ayak, w = () => [KID['bacak' + (s > 0 ? 'R' : 'L')], 1], c = Y.renk, [bx, by, bz] = [BACAK[0] * s, BACAK[1], BACAK[2]], uc = [[-.34, -.10, 1.02], [0, -.14, 1.20], [.32, -.10, 1.00]].map(q => [bx + q[0] * Y.par, by + q[1] * Y.par, bz + Y.boy + q[2] * Y.par]), bil = [bx, by - .02, bz + Y.boy];
-    E.tup([[bx, by + .10, bz - .2], [bx, by, bz + Y.boy * .246], [bx, by - .03, bz + Y.boy * .634], bil], [.16, .105, .075, .095], 8, 5, c, w); for (const u of uc) E.tup([bil, [lerp(bil[0], u[0], .5), lerp(bil[1], u[1], .5) + .04, lerp(bil[2], u[2], .5)], u, [u[0], u[1] - .05, u[2] + .13]], [.07, .055, .045, .008], 6, 5, c, w);
+    const Y = T.ayak, e = s > 0 ? 'R' : 'L', wb = () => [KID['bacak' + e], 1], wd = () => [KID['diz' + e], 1], w = () => [KID['ayak' + e], 1], c = Y.renk, [bx, by, bz] = [BACAK[0] * s, BACAK[1], BACAK[2]], L = Y.boy, uc = [[-.34, -.10, 1.02], [0, -.14, 1.20], [.32, -.10, 1.00]].map(q => [bx + q[0] * Y.par, by + q[1] * Y.par, bz + L + q[2] * Y.par]), bil = [bx, by - .02, bz + L], ek = [bx, by - .02, bz + L * DIZ];
+    E.tup([[bx, by + .16, bz - .30], [bx, by + .02, bz + L * .10], [bx, by - .02, bz + L * .28]], [.30, .20, .10], 8, 5, Y.but || c, wb); E.tup([[bx, by, bz + L * .20], [bx, by - .02, bz + L * .33], ek], [.095, .085, .105], 8, 5, c, wb); E.tup([ek, [bx, by - .02, bz + L * .47], [bx, by - .03, bz + L * .72], [bx, by - .02, bz + L * .94], bil], [.105, .082, .070, .080, .095], 8, 5, c, wd); for (const u of uc) E.tup([bil, [lerp(bil[0], u[0], .5), lerp(bil[1], u[1], .5) + .04, lerp(bil[2], u[2], .5)], u, [u[0], u[1] - .05, u[2] + .13]], [.085, .060, .045, .008], 6, 5, c, w); E.tup([bil, [bx, by - .06, bz + L - .22]], [.05, .012], 5, 5, c, w);
     if (Y.perde) for (let i = 0; i < 2; i++) for (const y of [1, -1]) { const A = bil, B = uc[i], C = uc[i + 1], M = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2, (B[2] + C[2]) / 2 - .20], k = [A, B, M, C].map(p => E.v(p, [0, y, 0], p, [.70, .33, .05, 5], w())); E.x.push(...(y > 0 ? [k[0], k[2], k[1], k[0], k[3], k[2]] : [k[0], k[1], k[2], k[0], k[2], k[3]])); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(E.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(E.n, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(E.r, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(E.c, 4)); g.setAttribute('aI', new THREE.Uint16BufferAttribute(E.i, 4)); g.setAttribute('aW', new THREE.Float32BufferAttribute(E.w, 4)); g.setIndex(E.x); return T.geo = g;
@@ -114,7 +115,8 @@ class Marti {
     // gövde vuruşla salınır, kafa ufukta sabit kalır
     k('gogus', -.03 * cs * A, 0, 0); k('bel', .04 * Math.cos(f - .7) * A + W * .08, -s.donus * .05, 0); k('boyun', .10 * (1 - s.fold) + .03 * cs * A + s.bakX * .22 - W * .22, s.bakY * .30 + .02 * Math.sin(t * .53), -s.bakY * .06);
     k('kafa', -.12 * (1 - s.fold) + s.bakX * .26 - W * .24 + s.cene * .10 - KP * .10, s.bakY * .42 + .03 * Math.sin(t * .37), -s.bakY * .12 + .02 * Math.sin(t * .7)); k('cene', -s.cene * .46, 0, 0);
-    k('kuyruk', s.dikme * .28 + .05 * Math.cos(f - 1.2) * A - W * .30 + .02 * Math.sin(t * 1.1), -s.donus * .16, s.donus * .38); for (const a of 'RL') k('bacak' + a, -.10 + s.ayak * 1.15 + .02 * Math.sin(t * 1.7 + (a === 'R' ? 0 : 2)), 0, 0);
+    k('kuyruk', s.dikme * .28 + .05 * Math.cos(f - 1.2) * A - W * .30 + .02 * Math.sin(t * 1.1), -s.donus * .16, s.donus * .38); this.bacaklar(d, s, t); { const by = B[KID.boyun], kf = B[KID.kafa], q = d.dik || 0, e = d.egil || 0, dk = q * (1 - e); // konunca boyun dikleşir, kafa ufka bakar; yürürken kafa ileri geri gelir
+      by.position.set(0, T.govdeK.boyun[1] - T.govdeK.gogus[1] + dk * .10, T.govdeK.boyun[2] - T.govdeK.gogus[2] + (d.bas || 0) + dk * T.dik * .55); by.rotation.x += dk * T.dik - e * .75; kf.rotation.x -= dk * (T.dik * .92 + (d.yer?.pit || 0)) + e * .55; }
     // kanat iskeleti: süzülürken iç kanat yukarı, el hafif aşağı; yukarı çekişte bilek kırılır
     for (const [sg, a, tr] of [[1, 'R', d.kR || 0], [-1, 'L', d.kL || 0]]) {
       const fo = clamp(s.fold * .96 + kal * .42 + tr * .16 + .05, 0, 1), yk = s.yuk, titre = (1 - A) * .018 * Math.sin(t * 2.1 + sg) * (d.hiz || 1), D = T.durus;
@@ -123,7 +125,23 @@ class Marti {
     }
     this.kok.updateMatrixWorld(true); const m = new M4(); for (let i = 0; i < B.length; i++) { m.multiplyMatrices(B[i].matrixWorld, this.inv[i]); m.toArray(this.mat, i * 16); }
     this.M.compose(this.poz, this.yon, this.mo); for (const q of [this.govde, this.zar]) { q.matrix.copy(this.M); q.matrixWorld.copy(this.M); }
-    this.telekHesap(d, vur, kal, cs * A); const P = (n, x, y, z, o) => o.set(x, y, z).applyMatrix4(B[KID[n]].matrixWorld).applyMatrix4(this.M); P('kafa', 0, -.12, T.gaga[0] - T.gaga[1] - T.govdeK.kafa[2] + .04, this.agizP); P('kuyruk', 0, 0, 2.6, this.kuyP); P('bacakR', -BACAK[0], -.1, T.ayak.boy + .88, this.ayakP); const a0 = P('kafa', 0, 0, 0, new V3()); this.agizD.copy(P('kafa', 0, -.10, -3, new V3())).sub(a0).normalize(); this.atIlk = false;
+    this.telekHesap(d, vur, kal, cs * A); const P = (n, x, y, z, o) => o.set(x, y, z).applyMatrix4(B[KID[n]].matrixWorld).applyMatrix4(this.M); P('kafa', 0, -.12, T.gaga[0] - T.gaga[1] - T.govdeK.kafa[2] + .04, this.agizP); P('kuyruk', 0, 0, 2.6, this.kuyP); P('ayakR', -BACAK[0], -.08, .88, this.ayakP); const a0 = P('kafa', 0, 0, 0, new V3()); this.agizD.copy(P('kafa', 0, -.10, -3, new V3())).sub(a0).normalize(); this.atIlk = false;
+  }
+  // Ayakta duran kuşun gövdesi yerden ne kadar yukarıda (oyun birimi)
+  durY(pit, yv = 0) { const [, y, z] = this.T.BACAK; return (this.T.ayak.boy * (.90 - .07 * yv) - y * Math.cos(pit) + z * Math.sin(pit)) * this.T.olcek; }
+  // Bacaklar. d.yer yoksa uçuş duruşu. d.yer: { w basma payı, f evre, S adım boyu, h ayağın kalkışı, b yerde kalma payı, y gövdenin yerden yüksekliği, eg yerin eğimi, pit, rol }: ayak yere basınca kaymaz, eklemler ona göre bükülür
+  bacaklar(d, s, t) {
+    const B = this.b, T = this.T, [bx, by, bz] = T.BACAK, L = T.ayak.boy, L1 = L * DIZ, L2 = L * (1 - DIZ), q = d.yer, uz = d.uzan || 0, P = (q ? q.pit : 0) + B[KID.bel].rotation.x + B[KID.gogus].rotation.x;
+    for (const [sg, a] of [[1, 'R'], [-1, 'L']]) {
+      let r1 = -.10 + s.ayak * 1.15 + .02 * Math.sin(t * 1.7 + (sg > 0 ? 0 : 2)), r2 = 0, r3 = 0; if (uz) { r1 = lerp(r1, 2.02 + sg * .10 - P, uz); r2 = -.18 * uz; r3 = .95 * uz; }
+      if (q && q.w > 0) {
+        const ey = bx * sg * Math.sin(q.rol) + by * Math.cos(q.rol), HY = q.y / T.olcek + ey * Math.cos(q.pit) - bz * Math.sin(q.pit), HZ = ey * Math.sin(q.pit) + bz * Math.cos(q.pit), f = (((q.f + (sg > 0 ? 0 : .5)) % 1) + 1) % 1; let z = 0, y = 0, k = PI; // f < b: ayak yerde, geriye kayar; sonra havada öne gelir
+        if (f < q.b) z = lerp(-.5, .5, f / q.b) * q.S; else { const u = (f - q.b) / (1 - q.b), e = u * u * (3 - 2 * u); z = lerp(.5, -.5, e) * q.S; y = Math.sin(u * PI) * q.h; k = PI - .95 * Math.sin(u * PI) * sat(q.h * 3) + .22 * smooth(.7, 1, u) * sat(q.h * 3); }
+        z += HZ - L * lerp(.27, .06, q.yv); const vy = y + .07 + q.eg * -z - HY, vz = z - HZ, D = clamp(Math.hypot(vy, vz), Math.abs(L1 - L2) + .05, L1 + L2 - .004), fi = Math.atan2(-vy, vz), g1 = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1)), g2 = Math.acos(clamp((L2 * L2 + D * D - L1 * L1) / (2 * L2 * D), -1, 1)), a1 = fi - g1, a2 = fi + g2;
+        r1 = lerp(r1, a1 - P, q.w); r2 = lerp(r2, a2 - a1, q.w); r3 = lerp(r3, k + Math.atan(q.eg) - a2, q.w);
+      }
+      B[KID['bacak' + a]].rotation.set(r1, 0, 0); B[KID['diz' + a]].rotation.set(r2, 0, 0); B[KID['ayak' + a]].rotation.set(r3, 0, 0);
+    }
   }
   telekHesap(d, vur, kal, sal) {
     const B = this.b, Y = this.T, KAN = Y.KAN, TELEK = Y.TELEK, zp = this.zp, zn = this.zn, T = this.zaman, hz = d.hiz || 1, s = this.s; let k = 0;
