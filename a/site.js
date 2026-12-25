@@ -37,33 +37,81 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
   });
 
   /* ——— Ana sayfa: kayan kapak ———
-     Kaydırma tarayıcının kendisinindir (scroll-snap); betik düğmeleri ve 8 saniyede bir geçişi ekler. Arada hiçbir şey hareket etmez.
-     Ziyaretçi kapağa dokununca, kaydırınca ya da bir alana girince otomatik geçiş tamamen durur; hareketi azaltan cihazda hiç başlamaz. */
+     Kaydırma tarayıcının kendisinindir (scroll-snap); betik sekmeleri ve 8 saniyede bir geçişi ekler. Saat, seçili sekmenin üstündeki çizgidir:
+     çizgi dolunca sıradaki duyuru gelir. Ziyaretçi kapağa dokununca, kaydırınca ya da bir alana girince otomatik geçiş tamamen durur;
+     hareketi azaltan cihazda hiç başlamaz. */
   const kser = $("#kapak-ser");
   if (kser) {
-    const ray = $(".kapak-ray", kser), slayt = [...ray.children], nk = $$("[data-kapak]", kser), dur = $(".kapak-dur", kser);
+    const ray = $(".kapak-ray", kser), sek = $(".kapak-sek", kser), slayt = [...ray.children], nk = $$("[data-kapak]", kser), dur = $(".kapak-dur", kser);
     const az = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
-    let su = 0, sayac = 0, ustunde = false, gorunur = true, bekle = 0;
-    const yaz = () => { bekle = 0; su = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); slayt.forEach((x, i) => { x.inert = i !== su; if (x.dataset.seyir !== undefined) x.classList.toggle("acik", i === su); }); nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); };
+    let su = -1, saat = null, calis = false, ustunde = false, gorunur = true, bekle = 0;
     const git = (i) => ray.scrollTo({ left: ((i + slayt.length) % slayt.length) * ray.clientWidth, behavior: az ? "auto" : "smooth" });
-    // Düğme yerinde kalır, yalnızca simgesi değişir: gizlenseydi basılan düğme parmağın altından kayardı.
-    const dugme = () => { dur.classList.toggle("durdu", !sayac); dur.setAttribute("aria-label", sayac ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); };
-    const durdur = () => { clearInterval(sayac); sayac = 0; dugme(); };
+    const beklet = () => { if (saat) { if (ustunde || !gorunur || document.hidden) saat.pause(); else if (saat.playState === "paused") saat.play(); } };
     // data-tur: slayt kaç geçiş boyunca yerinde kalır (tanıtım videoları sırayla görünsün diye)
-    let tur = 0; const baslat = () => { sayac = setInterval(() => { if (!ustunde && gorunur && !document.hidden && ++tur >= (+slayt[su].dataset.tur || 1)) { tur = 0; git(su + 1); } }, 8000); dugme(); };
+    const kur = () => { if (saat) saat.cancel(); saat = null; if (!calis) return; saat = $("i", nk[su]).animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 8000 * (+slayt[su].dataset.tur || 1)); saat.onfinish = () => git(su + 1); beklet(); };
+    const yaz = () => {
+      bekle = 0; const y = Math.min(slayt.length - 1, Math.max(0, Math.round(ray.scrollLeft / (ray.clientWidth || 1)))); if (y === su) return; su = y;
+      slayt.forEach((x, i) => { x.inert = i !== su; x.classList.toggle("acik", i === su); });
+      nk.forEach((b, i) => (i === su ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+      sek.scrollTo({ left: nk[su].offsetLeft - (sek.clientWidth - nk[su].offsetWidth) / 2, behavior: az ? "auto" : "smooth" }); kur();
+    };
+    // Düğme yerinde kalır, yalnızca simgesi değişir: gizlenseydi basılan düğme parmağın altından kayardı.
+    const calistir = (c) => { calis = c; dur.classList.toggle("durdu", !c); dur.setAttribute("aria-label", c ? "Otomatik geçişi durdur" : "Otomatik geçişi başlat"); kur(); };
+    const durdur = () => { if (calis) calistir(false); };
     ray.addEventListener("scroll", () => { if (!bekle) bekle = requestAnimationFrame(yaz); }, { passive: true });
-    kser.addEventListener("click", (e) => { const b = e.target.closest("[data-kapak],[data-kapak-git]"); if (b) git(b.dataset.kapak ? +b.dataset.kapak : su + +b.dataset.kapakGit); });
+    kser.addEventListener("click", (e) => { const b = e.target.closest("[data-kapak],[data-kapak-git]"); if (b) { durdur(); git(b.dataset.kapak ? +b.dataset.kapak : su + +b.dataset.kapakGit); } });
     addEventListener("resize", () => ray.scrollTo({ left: su * ray.clientWidth, behavior: "instant" }));
     yaz();
     if (!az) {
-      dur.hidden = false; dur.addEventListener("click", () => (sayac ? durdur() : baslat()));
-      for (const o of ["pointerdown", "wheel"]) ray.addEventListener(o, durdur, { passive: true });
+      kser.classList.add("hareketli"); dur.hidden = false; dur.addEventListener("click", () => calistir(!calis));
+      for (const o of ["pointerdown", "wheel"]) for (const k of [ray, sek]) k.addEventListener(o, durdur, { passive: true });
       kser.addEventListener("focusin", (e) => { if (e.target !== dur) durdur(); });
-      kser.addEventListener("click", (e) => { if (e.target.closest("[data-kapak],[data-kapak-git]")) durdur(); });
-      kser.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") ustunde = true; }); kser.addEventListener("pointerleave", () => { ustunde = false; });
-      if (window.IntersectionObserver) new IntersectionObserver((l) => { gorunur = l[l.length - 1].isIntersecting; }, { threshold: .5 }).observe(kser);
-      baslat();
+      kser.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { ustunde = true; beklet(); } }); kser.addEventListener("pointerleave", () => { ustunde = false; beklet(); });
+      document.addEventListener("visibilitychange", beklet);
+      if (window.IntersectionObserver) new IntersectionObserver((l) => { gorunur = l[l.length - 1].isIntersecting; beklet(); }, { threshold: .5 }).observe(kser);
+      calistir(true);
     }
+  }
+
+  /* ——— Martı: "Ziyaret Rehberim" yazısından kalkar, "Seyr-i İstanbul"un üstüne konar, biraz durur ve uçup gider; o dururken küçük martılar
+     yazının üstünden geçer. Baştan başlar. Telefonda aynısı açılan menüde oynar. Hareketi azaltan cihazda martı yazının üstünde öylece durur. ——— */
+  const MARTI = (() => {
+    const g = (sinif, ic_) => `<svg class="${sinif}" viewBox="0 0 40 32">${ic_}</svg>`, C = 'stroke="#23406E" stroke-width="1" stroke-linejoin="round"';
+    const govde = `<path d="M3 21C8 20 9 15.5 17 13.8C22 12.8 26 14 28 12.4C30 10.6 33.6 10.8 34.8 13.4C35.4 17.4 30 22.6 20 22.8C13 23 8 21.6 3 21Z" fill="#fff" ${C}/><path d="M34.6 12.9L39 15L34.7 15.7Z" fill="#F29A2E"/><circle cx="32.2" cy="13.4" r="1" fill="#14284A"/>`;
+    const kanat = (r) => `<path d="M26 16C24 8 17 2 6 0C8 8 11 14 17 18Z" fill="${r}" ${C}/><path d="M6 0C7 4 8 7 9.6 10L13.4 3.4C11 1.8 8.6.6 6 0Z" fill="#23406E"/>`;
+    return { ucan: g("m-kanat m-arka", kanat("#8EA5C6")) + g("m-ucan", govde) + g("m-kanat m-on", kanat("#B9CAE2")), konan: g("m-konan", `<path d="M18.5 22V27.4M22 22V27.4" stroke="#F29A2E" stroke-width="1.5" stroke-linecap="round"/>${govde}<path d="M26 16C20 13.4 10 15.6 2 21.6C11 22.6 22 21.8 26 16Z" fill="#B9CAE2" ${C}/><path d="M9 18.4C6.4 19.4 4 20.6 2 21.6C5 22 8 22 11 21.7Z" fill="#23406E"/>`) };
+  })();
+  function marti(kap, ad, bas) {
+    const kat = document.createElement("span"); kat.className = "marti-kat"; kat.setAttribute("aria-hidden", "true"); kat.innerHTML = `<span class="marti">${MARTI.ucan}${MARTI.konan}</span>`; kap.append(kat);
+    const m = kat.firstElementChild, k = kap.getBoundingClientRect(), a = ad.getBoundingClientRect(), punto = parseFloat(getComputedStyle(ad).fontSize), L = [];
+    // Konacağı yer: son harflerin tepesi. Ayaklar kutunun 27/32'sindedir.
+    const X1 = a.right - k.left - 32, Y1 = a.top + a.height / 2 - punto * .39 - k.top - 20.5, X0 = bas ? bas.right - k.left - 14 : 0, Y0 = bas ? bas.top - k.top - 20 : Y1;
+    const yer = (x, y, d = 0, s = 1) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${d.toFixed(1)}deg) scaleX(${s})`;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az") { m.classList.add("marti-dur"); m.style.transform = yer(X1, Y1); $$(".m-ucan, .m-kanat", m).forEach((x) => x.remove()); return () => kat.remove(); }
+    const T = 16000, KALK = 900, KON = 5300, GIT = 12600, SON = 15000, oynat = (el, l) => L.push(el.animate(l.map((o) => ({ ...o, offset: o.t / T, t: undefined })).map(({ t, ...o }) => o), { duration: T, iterations: Infinity }));
+    const ucus = [{ t: 0, transform: yer(X0, Y0), opacity: 0 }, { t: 350, transform: yer(X0, Y0), opacity: 1 }, { t: KALK, transform: yer(X0, Y0), opacity: 1 }], N = 28, tepe = Math.min(Y0, Y1) - 3;
+    for (let i = 1; i < N; i++) { const u = i / N, e = u * u * (3 - 2 * u) * .55 + u * .45, kal = Math.min(1, u / .16), in_ = Math.max(0, (u - .86) / .14); ucus.push({ t: KALK + (KON - KALK) * u, transform: yer(X0 + (X1 - X0) * e, Y0 + (tepe - Y0) * kal * (2 - kal) + (Y1 - tepe) * in_ * in_ + Math.sin(u * 15) * 1.6 * (1 - in_), u < .16 ? -14 * (1 - u / .16) : in_ ? -12 * in_ : Math.cos(u * 15) * -3), opacity: 1 }); }
+    const dur = (t, y = 0, s = 1) => ucus.push({ t, transform: yer(X1, Y1 + y, 0, s), opacity: 1 });
+    dur(KON); dur(7900); dur(8020, -4); dur(8140); dur(9300); dur(9301, 0, -1); dur(11200, 0, -1); dur(11201); dur(GIT);
+    for (let i = 1; i <= 12; i++) { const u = i / 12; ucus.push({ t: GIT + (SON - GIT) * u, transform: yer(X1 + 280 * u * (.4 + .6 * u), Math.max(-2, Y1 - 40 * u * (2 - u)), -16 * Math.min(1, u * 3)), opacity: u > .7 ? (1 - u) / .3 : 1 }); }
+    ucus.push({ t: T, transform: yer(X0, Y0), opacity: 0 }); oynat(m, ucus);
+    const gor = (v) => [[0, 0], [KALK, 0], [KALK + 1, 1], [KON, 1], [KON + 1, 0], [GIT, 0], [GIT + 1, 1], [T, 1]].map(([t, q]) => ({ t, opacity: q ^ v }));
+    oynat($(".m-ucan", m), gor(0)); oynat($(".m-konan", m), gor(1));
+    // Kanatlar yalnızca uçarken çırpar; yolun ortasında kısa bir süzülüş vardır
+    for (const [s, gec] of [[".m-on", 0], [".m-arka", 40]]) {
+      const l = [{ t: 0, transform: "scaleY(1)", opacity: 0 }, { t: KALK, transform: "scaleY(1)", opacity: 0 }]; let yon = 1;
+      const cirp = (b, son, suz) => { l.push({ t: b + 1, transform: "scaleY(1)", opacity: 1 }); for (let t = b + 130 + gec; t < son - 40; t += 135) { yon = -yon; l.push({ t, transform: `scaleY(${suz && t > suz[0] && t < suz[1] ? .5 : yon > 0 ? 1 : -.62})`, opacity: 1 }); } l.push({ t: son, transform: "scaleY(1)", opacity: 1 }, { t: son + 1, transform: "scaleY(1)", opacity: 0 }); };
+      cirp(KALK, KON, [2900, 3900]); l.push({ t: GIT, transform: "scaleY(1)", opacity: 0 }); cirp(GIT, SON); l.push({ t: T, transform: "scaleY(1)", opacity: 0 }); oynat($(s, m), l);
+    }
+    // Yazı, martı konunca hafifçe esner
+    oynat(ad, [[0, 0], [KON, 0], [KON + 130, 2.2], [KON + 330, -.8], [KON + 520, 0], [GIT, 0], [GIT + 120, 1.4], [GIT + 340, 0], [T, 0]].map(([t, y]) => ({ t, transform: `translateY(${y}px)` })));
+    // Üstünden geçen küçük martılar
+    [[6300, 0, 3400], [6750, 6, 3700], [7000, -3, 3300]].forEach(([t0, dy, sure]) => {
+      const q = document.createElement("span"); q.className = "marti-k"; q.innerHTML = MARTI.ucan; kat.append(q); const l = [{ t: 0, transform: yer(0, 0), opacity: 0 }], x0 = a.left - k.left - 74, x1 = a.right - k.left + 66, y0 = Math.max(4, Y1 - 6);
+      for (let i = 0; i <= 14; i++) { const u = i / 14; l.push({ t: t0 + sure * u, transform: yer(x0 + (x1 - x0) * u, y0 + dy + 5 - Math.sin(u * 5) * 4 - u * 5), opacity: Math.min(1, u / .16, (1 - u) / .16) }); } l.push({ t: T, transform: yer(0, 0), opacity: 0 }); oynat(q, l);
+      $$(".m-kanat", q).forEach((s) => { const w = [{ t: 0, transform: "scaleY(1)" }, { t: t0, transform: "scaleY(1)" }]; let yon = 1; for (let t = t0 + 150; t < t0 + sure; t += 170) { yon = -yon; w.push({ t, transform: `scaleY(${yon > 0 ? 1 : -.6})` }); } w.push({ t: T, transform: "scaleY(1)" }); oynat(s, w); });
+    });
+    return () => { L.forEach((x) => x.cancel()); kat.remove(); };
   }
 
   /* ——— Tanıtım videoları ve oda ışıkları (ana sayfanın ilk slaytı, /seyr-i-istanbul/) ———
@@ -152,9 +200,18 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
   function menuAc(a) {
     document.body.classList.toggle("menu-acik", a); mb.setAttribute("aria-expanded", a); mb.setAttribute("aria-label", a ? "Menüyü kapat" : "Menü");
     menu.inert = !a; document.documentElement.style.overflow = a ? "hidden" : "";
+    if (martiSok || a) setTimeout(martiKur, 60);
   }
   mb.addEventListener("click", () => menuAc(!document.body.classList.contains("menu-acik")));
   menu.addEventListener("click", (e) => { if (e.target.closest("a") || e.target.classList.contains("menu-zemin")) menuAc(false); });
+  // Martının yolu ekrandaki yerlerden hesaplanır; yazı tipi yüklenince ve pencere değişince yeniden kurulur. Telefonda menü açılınca başlar.
+  let martiSok = null, martiBekle = 0;
+  function martiKur() {
+    if (martiSok) martiSok(); martiSok = null; const u = $(".gezin .seyir-ad"), m = $(".menu-ic .seyir-ad");
+    if (u && u.offsetParent) martiSok = marti($(".ust-ic"), u, $(".ust .marka-y").getBoundingClientRect()); else if (m && document.body.classList.contains("menu-acik")) martiSok = marti(m.closest(".m"), m, null);
+  }
+  addEventListener("resize", () => { clearTimeout(martiBekle); martiBekle = setTimeout(martiKur, 200); });
+  Promise.resolve(document.fonts && document.fonts.ready).then(() => setTimeout(martiKur, 500));
   addEventListener("keydown", (e) => { if (e.key === "Escape") menuAc(false); });
   genis.addEventListener("change", () => menuAc(false));
   addEventListener("pageshow", (e) => { if (e.persisted) menuAc(false); });
