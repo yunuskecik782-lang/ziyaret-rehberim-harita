@@ -25,8 +25,8 @@ const QS = new URLSearchParams(location.search);
 const KALITE = [
   { ad: 'Düşük',  pr: .62, msaa: 0, sh: 1024, fft: 128, bulut: .30, bAdim: 44, yans: .30, evMenzil: .34, agac: .35, sis: 8,  suHalka: 140, suDilim: 180 },
   { ad: 'Orta',   pr: .82, msaa: 2, sh: 1536, fft: 128, bulut: .38, bAdim: 60, yans: .40, evMenzil: .56, agac: .6,  sis: 12, suHalka: 220, suDilim: 300 },
-  { ad: 'Yüksek', pr: 1,   msaa: 4, sh: 2048, fft: 256, bulut: .58, bAdim: 96, yans: .50, evMenzil: 1,   agac: 1,   sis: 18, suHalka: 280, suDilim: 400 },
-  { ad: 'Ultra',  pr: 1,   msaa: 4, sh: 3072, fft: 256, bulut: .75, bAdim: 128, yans: .75, evMenzil: 1.5, agac: 1,  sis: 26, suHalka: 320, suDilim: 480 },
+  { ad: 'Yüksek', pr: 1,   msaa: 4, sh: 2048, fft: 256, bulut: .58, bAdim: 96, yans: .50, evMenzil: 1,   agac: 1,   sis: 18, kose: 9, suHalka: 280, suDilim: 400 },
+  { ad: 'Ultra',  pr: 1,   msaa: 4, sh: 3072, fft: 256, bulut: .75, bAdim: 128, yans: .75, evMenzil: 1.5, agac: 1,  sis: 26, kose: 14, suHalka: 320, suDilim: 480 },
 ];
 let EKRAN_KARTI = '', GUC = 0, YAZILIM = false;
 const sakla = { al(k) { try { return localStorage.getItem('zr.bogaz.' + k); } catch (e) { return null; } }, yaz(k, v) { try { localStorage.setItem('zr.bogaz.' + k, v); } catch (e) { /* gizli pencere */ } } };
