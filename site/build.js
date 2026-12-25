@@ -286,6 +286,9 @@ const alt = `<footer class="alt"><div class="kap alt-ic">
 /* Site içi arama penceresi (site.js açar). Dizin a/ara.json dosyasındadır; aşağıda ARA_S sayfa ve bölüm adlarını toplar. */
 const ARA_KUTU = `<dialog class="ara" id="ara" aria-labelledby="ara-b"><div class="ara-ic"><form class="ara-ust" role="search"><h2 class="gizli" id="ara-b">Sitede ara</h2>${ic("ara")}<label class="gizli" for="ara-q">Durak, rota ya da sayfa ara</label><input id="ara-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Durak, cami, türbe ya da semt ara"><button class="ara-kapa" type="button" aria-label="Aramayı kapat">${ic("x")}</button></form><p class="gizli" id="ara-say" role="status" aria-live="polite"></p><div class="ara-sonuc" id="ara-sonuc"></div><p class="ara-alt"><span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></p></div></dialog>`;
 const ARA_S = [];
+/* Yapay zekâ asistanı (site/asistan.js). Ayarları site/asistan-ayar.json dosyasındadır; üç değerden biri boşken sitede hiç görünmez. */
+const AS = JSON.parse(oku("site/asistan-ayar.json")), AS_ACIK = !!(AS.projectId && AS.appId && AS.recaptcha);
+const asistanAc = () => (AS_ACIK ? `<button class="as-ac" type="button" aria-haspopup="dialog" aria-expanded="false" hidden>${ic("spark")}<span>Rehbere sor</span></button>\n` : "");
 
 // Leaflet değişmez; kendi sürüm damgasıyla sunulur ki site güncellenince ziyaretçi 147 KB'ı yeniden indirmesin. kaynak/build.js aynı adresi kullanır.
 const LEAFLET = "1.9.4";
@@ -347,7 +350,7 @@ ${kirinti}${govde}
 </main>
 ${altsiz || yalin ? "" : alt}
 ${sekme(s)}
-<div class="bildirim" role="status" aria-live="polite"></div>
+${altsiz || yalin ? "" : asistanAc()}<div class="bildirim" role="status" aria-live="polite"></div>
 ${veri ? `<script type="application/json" id="veri">${JSON.stringify(veri).replace(/</g, "\\u003c")}</script>\n` : ""}</body>
 </html>
 `;
@@ -697,6 +700,13 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li><b>Yayın:</b> site GitHub Pages üzerinde yayınlanır. GitHub, sunucu kayıtlarında IP adresini tutabilir.</li>
 <li><b>Yazı tipleri</b> sitenin kendi adresinden gelir; başka bir yazı tipi hizmeti kullanılmaz.</li>
 </ul>`],
+    ...(AS_ACIK ? [["asistan", "Yapay zekâ asistanı", `<ul class="yalin-liste">
+<li>“Rehbere sor” penceresine yazdığın soru, o sohbetteki son mesajlar ve sitenin ilgili bilgileri Google’ın Gemini hizmetine gönderilir; cevap oradan gelir. Pencereyi açmazsan hiçbir şey gönderilmez.</li>
+${AS.ucretsiz ? "<li>Google, yazılanları hizmetini geliştirmek için kullanabilir ve görevlileri okuyabilir. Adını, telefonunu, sağlık bilgini ya da başka kişisel bilgini yazma.</li>" : "<li>Adını, telefonunu, sağlık bilgini ya da başka kişisel bilgini yazma.</li>"}
+<li>Kötüye kullanımı önlemek için pencere açılınca Google reCAPTCHA çalışır; IP adresin ve tarayıcı bilgin Google’a görünür.</li>
+<li>Konumun ve hesap bilgin gönderilmez. Sohbet bize gelmez; yalnızca bu sekmede tutulur, sekme kapanınca ya da “Yeni sohbet” deyince silinir.</li>
+<li>Cevaplar yapay zekâ ile üretilir ve yanlış olabilir. Saat ve ücretleri ilgili kurumdan doğrula.</li>
+</ul>`]] : []),
     ["iletisim-formu", "İletişim formu", `<ul class="yalin-liste">
 <li><a href="${yol.iletisim}">İletişim</a> formunda yazdığın konu, mesaj ve istersen eklediğin ad, e-posta ve sayfa bilgisi “Gönder”e bastığında bize gelir. Göndermeden hiçbir şey iletilmez.</li>
 <li>Gönderiler sitenin WordPress.com hesabında (Automattic) saklanır. WordPress.com, istenmeyen iletileri ayıklamak için IP adresini ve tarayıcı bilgini de kaydeder.</li>
@@ -836,7 +846,7 @@ const BELGE_V = { jspdf: "4.2.1", maplibre: "5.24.2", ag: IC.ulasim.ag, ucret: I
   durak: Object.fromEntries(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.k, { ad: d.ad, hon: d.hon, tur: d.tur, yer: d.yer, acik: d.acik, saat: d.saat, yak: d.yak, p: [d.lat, d.lng] }]))) };
 const dosyalar = {
   "site.css": oku("site/site.css") + "\n" + ZEMIN_CSS,
-  "site.js": `/* Ziyaret Rehberim · sayfa betiği. site/site.js dosyasından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, ...yol })};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + oku("site/site.js"),
+  "site.js": `/* Ziyaret Rehberim · sayfa betiği. site/site.js dosyasından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + oku("site/site.js"),
   "yol.js": oku("kaynak/yol.js"),
   "hesap.js": oku("kaynak/hesap.js"),
   // Rotayı PDF belge yapan araç; yalnızca düğmeye basılınca yüklenir. Harita biçimini gl.js'ten, karekodu qr.js'ten alır.
@@ -844,6 +854,33 @@ const dosyalar = {
   "leaflet.js": "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, ""),
   "leaflet.css": "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + oku(LF + "leaflet.css").split("\n").filter((l) => !l.includes("url(")).join("\n"),
 };
+/* Asistanın bilgisi: sitede yayınlanan metinler numaralı bölümlere ayrılır, asistan soruya uyanları seçip Gemini'ye verir.
+   Yalnızca ziyaretçinin sitede de görebildiği bilgi girer; panelde bekleyen notlar (veri/rehber.json) girmez. */
+if (AS_ACIK) {
+  const parca = [], duz = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const ekle = (ad, u, metin) => parca.push({ id: parca.length + 1, ad: duz(ad), u, metin: duz(metin) });
+  for (const r of ROTALAR) {
+    ekle(`Rota ${r.no}: ${r.name}`, r.yol, `${r.lede} ${r.duraklar.length} durak, ${r.km}, ${r.sure}. ${r.m.about.join(" ")} Başlangıç: ${r.m.how.start} Yol boyunca: ${r.m.how.along} Dönüş: ${r.m.how.back} ${r.m.tip.join(" ")} Duraklar sırayla: ${r.duraklar.map((d) => d.ad).join(", ")}.`);
+    for (const d of r.duraklar) ekle(d.ad, r.yol + "#durak-" + d.n, `Rota ${r.no} (${r.name}), ${d.n}. durak. ${[d.tur, d.yer, d.acik, d.saat && "Ziyaret: " + d.saat, d.yak && "Haritadaki konumu yaklaşıktır"].filter(Boolean).join(". ")}`);
+  }
+  const U = IC.ucret, T = IC.ulasim;
+  ekle("Ulaşım ücretleri ve İstanbulkart", yol.ucret, `${U.kart.map((x) => x.join(": ")).join("; ")}. ${U.kartNot} ${U.kartIpucu.map((x) => x.join(": ")).join(" ")}`);
+  ekle("Türbe ziyaret saatleri", yol.ucret, `Her gün açık türbeler (yaz; kış): ${U.turbeAcik.map((x) => `${x[0]} ${x[1]}; ${x[2]}`).join(" · ")}. Pazartesi kapalı türbeler (yaz; kış): ${U.turbePzt.map((x) => `${x[0]} ${x[1]}; ${x[2]}`).join(" · ")}. ${U.turbeNot} ${U.dip}`);
+  ekle("Müze saatleri ve ücretleri", yol.ucret, `Sıra: müze, kapalı gün, saat, yerli ücreti, yabancı ücreti. ${U.muze.map((x) => x.join(" | ")).join("; ")}. ${U.muzeIpucu.map((x) => x.join(": ")).join(" ")} ${U.dip}`);
+  for (const h of T.hatlar) ekle(`${h.kod} ${h.ad}`, yol.ulasim, `${h.acik} Duraklar: ${h.duraklar.map((x) => x.filter(Boolean).join(": ")).join("; ")}`);
+  ekle("Otobüs hatları", yol.ulasim, T.otobus.map((x) => x.join(", ")).join("; "));
+  ekle("Toplu taşıma sefer saatleri ve aktarma", yol.ulasim, `${T.sefer.map((x) => x.join(": ")).join("; ")}. ${T.seferNot} ${T.aktarma}`);
+  ekle("Havalimanından ulaşım", yol.ulasim, T.hava.metin);
+  for (const a of IC.adab.gruplar) ekle("Ziyaret âdâbı: " + a.baslik, yol.adab, a.maddeler.map((x) => `${x[1]}: ${x[2]}`).join(" "));
+  for (const b of YARDIM) for (const x of b[2]) ekle(x[0], yol.yardim + "#" + b[0], x[1]);
+  ekle("Seyr-i İstanbul", yol.seyir, "Üç boyutlu Boğaz gezisi: tarayıcıda martı ya da kaptan olarak İstanbul Boğazı gezilir.");
+  ekle("İletişim", yol.iletisim, "İstek, öneri, şikâyet ve hata bildirimi için form.");
+  const ozetM = ROTALAR.map((r) => `Rota ${r.no} ${r.name} (${r.duraklar.length} durak, ${r.km}, ${r.sure}): ${r.duraklar.map((d) => [d.ad, d.yer, d.saat].filter(Boolean).join(" · ")).join("; ")}`).join("\n");
+  io.yaz("a/asistan.json", JSON.stringify({ ozet: duz(ozetM.replace(/\n/g, " ¶ ")).replace(/ ¶ /g, "\n"), parca }));
+  io.kopya("kaynak/vendor/firebase/firebase-ai.mjs", "a/firebase-ai.mjs");
+  dosyalar["asistan.js"] = `const ZR_AS = ${JSON.stringify({ ...AS, apiKey: oku("kaynak/hesap.js").match(/const FB_API = "([^"]*)"/)[1], sdk: KOK + "a/firebase-ai.mjs?v=13.5.1", gizlilik: yol.gizlilik, ic: { spark: ICON.spark, x: ICON.x, fwd: ICON.fwd },
+    ornek: ["Süleymaniye Camii saat kaçta açık?", "Pazartesi hangi türbeler kapalı?", "Yarım günde hangi rotayı gezebilirim?"] })};\n` + oku("site/asistan.js");
+}
 SURUM = ozet8(Object.values(dosyalar).join("\n"));
 for (const [ad, ic2] of Object.entries(dosyalar)) io.yaz("a/" + ad, ic2);
 // Yazı tipleri (SIL Open Font License 1.1; lisans metinleri kaynak/vendor/yazi/ içinde). Site ve harita uygulaması aynı iki dosyayı kullanır.

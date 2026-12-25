@@ -1366,3 +1366,55 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 @media (max-width: 781px) {
   .seyir-fr { flex-wrap: nowrap; gap: 6px; margin-top: 10px; } .seyir-fr button { flex: 1; min-width: 0; padding: 0; } .seyir-fr button::before, .seyir-fr i { top: 20px; } .seyir-fr span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* ——— Yapay zekâ asistanı (site/asistan.js) ——— */
+.as-ac { position: fixed; z-index: 57; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 24px; background: var(--koyu); color: #fff; font: 700 .92rem/1 var(--fd); cursor: pointer; box-shadow: 0 10px 24px -10px rgba(16,36,66,.6); }
+.as-ac:hover { background: var(--koyu2); }
+.as-ac .ic { width: 20px; height: 20px; }
+.as-acik .as-ac { visibility: hidden; }
+.as { position: fixed; z-index: 120; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 20px; width: 392px; height: min(620px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--kagit); border: 1px solid var(--cizgi2); border-radius: 16px; box-shadow: 0 30px 60px -28px rgba(10,24,46,.55), 0 2px 8px rgba(10,24,46,.12); overflow: hidden; }
+.as[hidden] { display: none; }
+.as-bas { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-bottom: 1px solid var(--cizgi); }
+.as-sim { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--yan-h); color: var(--koyu); }
+.as-sim .ic { width: 20px; height: 20px; }
+.as-ad { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.as-ad b { font: 750 1rem/1.1 var(--fd); color: var(--ink); }
+.as-ad small { font-size: .78rem; color: var(--soluk); }
+.as-bas button { border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: 8px; min-height: 44px; }
+.as-bas button:hover { background: var(--yuzey2); }
+.as-yeni { padding: 0 10px; font: 650 .82rem/1 var(--fd); }
+.as-kapa { flex: none; width: 44px; display: grid; place-items: center; }
+.as-kapa .ic { width: 20px; height: 20px; }
+.as-liste { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; background: var(--yuzey); }
+.as-m { max-width: 88%; padding: 10px 13px; border-radius: 12px; font-size: .94rem; line-height: 1.5; color: var(--metin); overflow-wrap: anywhere; }
+.as-m p { margin: 0; } .as-m p + p, .as-m p + ul, .as-m ul + p { margin-top: 8px; }
+.as-m ul { margin: 0; padding-left: 18px; } .as-m li + li { margin-top: 4px; } .as-m b { color: var(--ink); }
+.as-rehber { align-self: flex-start; background: #fff; border: 1px solid var(--cizgi); }
+.as-sen { align-self: flex-end; background: var(--koyu); color: #fff; }
+.as-hata { background: var(--yuzey2); }
+.as-kay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: .8rem; color: var(--soluk); }
+.as-kay a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--cizgi2); border-radius: 8px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.as-kay a:hover { background: var(--yan-h); }
+.as-ornek { display: grid; gap: 8px; justify-items: start; }
+.as-ornek button { min-height: 44px; padding: 8px 13px; border: 1px solid var(--cizgi2); border-radius: 10px; background: #fff; color: var(--ink); font: 600 .88rem/1.3 var(--ft); text-align: left; cursor: pointer; }
+.as-ornek button:hover { background: var(--yan-h); }
+.as-bekle { display: inline-flex; gap: 5px; padding: 6px 0; }
+.as-bekle i { width: 7px; height: 7px; border-radius: 50%; background: var(--soluk); animation: asBekle 1.1s infinite; }
+.as-bekle i:nth-child(2) { animation-delay: .15s; } .as-bekle i:nth-child(3) { animation-delay: .3s; }
+@keyframes asBekle { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+.as-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 6px; border-top: 1px solid var(--cizgi); }
+.as-form textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 120px; padding: 11px 12px; border: 1px solid var(--cizgi2); border-radius: 10px; background: #fff; color: var(--ink); font: 400 16px/1.3 var(--ft); resize: none; }
+.as-form button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--koyu); color: #fff; cursor: pointer; }
+.as-form button[disabled] { opacity: .5; cursor: default; }
+.as-form .ic { width: 20px; height: 20px; }
+.as-ince { margin: 0; padding: 0 14px 11px; font-size: .74rem; line-height: 1.4; color: var(--soluk); }
+.as-ince a { color: inherit; }
+@media (max-width: 899px) {
+  .as-ac { right: 14px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
+  .as-ac .ic { width: 24px; height: 24px; }
+  .as-ac span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .menu-acik .as-ac { visibility: hidden; }
+  .as { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+}
+@media (prefers-reduced-motion: reduce) { .as-bekle i { animation: none; opacity: .6; } }
+@media print { .as, .as-ac { display: none; } }
