@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 const RADAR_MENZIL = [[310, '500 m'], [620, '1 km'], [1240, '2 km'], [2480, '4 km']]; // birim; yatayda metre karşılığı
 const RADAR_ISIN = 720; // bir turdaki ışın
-const RADAR_DAR = '(max-height:719px),(max-width:1255px)'; // küçük radar; stil.css aynı koşula bakar
+const RADAR_DAR = '(max-height:660px)'; // alçak pencerede radar da küçük harita gibi küçülür; stil.css aynı koşula bakar
 class Radar {
   constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.m = 1; this.a = 0; this.hedef = null; this.yakin = 1e9; this.gecis = null; this.boyut(); }
   get R() { return RADAR_MENZIL[this.m][0]; }
@@ -12,7 +12,7 @@ class Radar {
   menzil(d) { const n = RADAR_MENZIL.length; this.m = d ? clamp(this.m + d, 0, n - 1) : (this.m + 1) % n; this.zemin(); this.tam = true; return this.ad; }
   // Ekranın her noktası hangi ışına ve uzaklığa denk geliyor: ışın dönünce yalnız o dilimin noktaları yazılır
   boyut() {
-    const dok = document.body.classList.contains('dok'), az = this.az = dok || matchMedia(RADAR_DAR).matches, en = dok ? 116 : az ? 152 : 226, n = this.n = this.cv.width = this.cv.height = Math.round(Math.min(2.6, (devicePixelRatio || 1) * (innerWidth >= 2100 && innerHeight >= 1100 ? 1.3 : 1)) * en), u = this.u = n / en, h = n / 2, r1 = this.r1 = h - (az ? 13 : 19) * u, B = this.B = Math.ceil(r1) + 2, A = RADAR_ISIN;
+    const dok = document.body.classList.contains('dok'), en = dok ? 116 : matchMedia(RADAR_DAR).matches ? 140 : 188, n = this.n = this.cv.width = this.cv.height = Math.round(Math.min(2.6, (devicePixelRatio || 1) * (innerWidth >= 2100 && innerHeight >= 1100 ? 1.3 : 1)) * en), u = this.u = n / en, h = n / 2, r1 = this.r1 = h - 13 * u, B = this.B = Math.ceil(r1) + 2, A = RADAR_ISIN;
     this.P = new Float32Array(A * B); this.b = tuval(n, n); this.g = this.b.getContext('2d'); this.im = this.g.createImageData(n, n); const say = new Uint32Array(A + 1), L = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = x + .5 - h, dy = y + .5 - h, r = Math.hypot(dx, dy); if (r > r1) continue; const a = (Math.atan2(dx, -dy) / TAU * A + A) % A, q = Math.min(A - 1, a | 0); say[q + 1]++; L.push(q, y * n + x, a - q, r); }
     for (let i = 0; i < A; i++) say[i + 1] += say[i]; const o = say.slice(), m = L.length / 4; this.ilk = say; this.px = new Uint32Array(m); this.pa = new Float32Array(m); this.pr = new Float32Array(m); for (let i = 0; i < m; i++) { const k = o[L[i * 4]]++; this.px[k] = L[i * 4 + 1]; this.pa[k] = L[i * 4 + 2]; this.pr[k] = L[i * 4 + 3]; }
     // yankı rengi: gölgede kalan kara çelik mavisi, orta yankı kehribar, güçlü yankı açık sarı
@@ -24,8 +24,7 @@ class Radar {
     // üst katman: uzaklık halkaları, çerçeve, derece bölüntüsü
     o.lineWidth = u * .8; o.strokeStyle = 'rgba(150,205,255,.17)'; for (let i = 1; i < 4; i++) { o.beginPath(); o.arc(h, h, r1 * i / 4, 0, 7); o.stroke(); } o.strokeStyle = 'rgba(150,205,255,.10)'; o.beginPath(); for (let a = 0; a < 360; a += 30) { const s = Math.sin(a * RAD), k = -Math.cos(a * RAD); o.moveTo(h + s * r1 * .25, h + k * r1 * .25); o.lineTo(h + s * r1, h + k * r1); } o.stroke();
     d = o.createRadialGradient(h, h, r1, h, h, h); d.addColorStop(0, '#0a1422'); d.addColorStop(.12, '#172638'); d.addColorStop(.8, '#101c2c'); d.addColorStop(1, '#22354c'); o.fillStyle = d; o.beginPath(); o.arc(h, h, h - .5 * u, 0, 7); o.arc(h, h, r1, 0, 7, true); o.fill('evenodd'); o.strokeStyle = 'rgba(120,190,255,.55)'; o.lineWidth = u; o.beginPath(); o.arc(h, h, r1, 0, 7); o.stroke(); o.strokeStyle = 'rgba(160,200,240,.22)'; o.beginPath(); o.arc(h, h, h - u, 0, 7); o.stroke();
-    o.textAlign = 'center'; o.textBaseline = 'middle'; const az = this.az; for (let a = 0; a < 360; a += az ? 30 : 5) { const s = Math.sin(a * RAD), k = -Math.cos(a * RAD), q = az ? 2.6 : a % 30 ? a % 10 ? 2.2 : 3.6 : 5; o.strokeStyle = `rgba(190,220,255,${a % 30 ? .42 : .9})`; o.beginPath(); o.moveTo(h + s * r1, h + k * r1); o.lineTo(h + s * (r1 + q * u), h + k * (r1 + q * u)); o.stroke(); const yn = { 0: 'K', 90: 'D', 180: 'G', 270: 'B' }[a]; if (a % 30 || az && !yn) continue; const y1 = r1 + (az ? 7.4 : 11.8) * u; o.font = yn ? F(800, az ? 9.5 : 11) : F(600, 8); o.fillStyle = yn ? '#fff' : 'rgba(190,214,242,.85)'; o.fillText(yn || String(a).padStart(3, '0'), h + s * y1, h + k * y1 + .4 * u); }
-    if (az) return; o.font = F(600, 8.2); o.textAlign = 'left'; for (const i of [2, 4]) { const t = mesafe(this.R * METRE * i / 4), a = 45 * RAD, r = r1 * i / 4 - (i === 4 ? 30 : 0) * u, x = h + Math.sin(a) * r + 2 * u, y = h - Math.cos(a) * r - 4 * u, w = o.measureText(t).width; o.fillStyle = 'rgba(4,11,21,.72)'; o.fillRect(x - 2.5 * u, y - 5.5 * u, w + 5 * u, 11 * u); o.fillStyle = 'rgba(196,222,250,.92)'; o.fillText(t, x, y + .4 * u); }
+    o.textAlign = 'center'; o.textBaseline = 'middle'; for (let a = 0; a < 360; a += 30) { const s = Math.sin(a * RAD), k = -Math.cos(a * RAD), q = 2.6; o.strokeStyle = 'rgba(190,220,255,.9)'; o.beginPath(); o.moveTo(h + s * r1, h + k * r1); o.lineTo(h + s * (r1 + q * u), h + k * (r1 + q * u)); o.stroke(); const yn = { 0: 'K', 90: 'D', 180: 'G', 270: 'B' }[a]; if (!yn) continue; const y1 = r1 + 7.4 * u; o.font = F(800, 9.5); o.fillStyle = '#fff'; o.fillText(yn, h + s * y1, h + k * y1 + .4 * u); }
   }
   // Tek ışın: kıyı çizgisi güçlü yankı verir; arkadaki yamaç ve binalar antene bakıyorsa parlar, önündekinin gölgesinde kalıyorsa söner
   isin(j, D) {
