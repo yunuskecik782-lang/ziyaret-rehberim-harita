@@ -1,13 +1,16 @@
 // ─────────────────────────────────────────────────────────────
 //  GÖRÜNÜM BİÇEMİ VE HARİTA KATMANLARI
 // ─────────────────────────────────────────────────────────────
-const STIL = ['Gerçekçi', 'Kâğıt harita', 'Işıklı gece'];
+const STIL = ['Gerçekçi', 'Kâğıt harita', 'Işıklı gece', 'Gravür', 'Minyatür', 'Suluboya'], STIL_SAAT = [10.6, 22.4, 9.4, 12.2, 10]; // gerçekçi dışındakilerde günün saati sabittir
+const saatMetin = s => Math.floor(s) + '.' + String(Math.floor(s * 60 % 60 / 5) * 5).padStart(2, '0');
 const KATMAN = [
   { ad: 'Sade' },
   { ad: 'Bina türü', a: [['#d8a85a', 'Konut'], ['#3a78c9', 'Ticaret, büro, otel'], ['#b8345f', 'Okul, hastane, kamu'], ['#6f6f80', 'Sanayi, depo'], ['#2aa79c', 'Cami ve anıt yapılar']], n: 'Tür bilgisi: OpenStreetMap ve Overture Maps. İşaretlenmemiş binalar konut sayılır.' },
   { ad: 'Kat sayısı', a: [['#e8dfa8', '1-3 kat'], ['#f0a843', '4-5 kat'], ['#dc4a2a', '6-9 kat'], ['#8c1f58', '10-20 kat'], ['#40207e', '20 kattan çok']], n: 'Haritada katı yazmayan binaların katı tahminîdir (ortalama hata 1,6 kat).' },
   { ad: 'Yeşil alan', a: [['#2f9e45', 'Ağaçlar'], ['#1f7a34', 'Park, koru, mezarlık']], n: 'Ağaçlar: Meta ve WRI, 1 metrelik ağaç boyu haritası (CC BY 4.0).' },
   { ad: 'Ulaşım', a: [['#f0701c', 'Ana yollar'], ['#e6e6de', 'Sokaklar'], ['#ffffff', 'Vapur hatları']], n: 'Yollar ve vapur hatları: OpenStreetMap.' },
+  { ad: 'Yükselti', a: [['#86c07c', 'Deniz kıyısı'], ['#dcd888', '30 m'], ['#e8b45c', '70 m'], ['#cf7a48', '130 m'], ['#a05a5e', '230 m ve üstü']], n: 'İnce çizgi 10 metrede, kalın çizgi 50 metrede bir. Yükseklik: Terrain Tiles.' },
+  { ad: 'Yokuş', a: [['#5cb876', 'Düz'], ['#ebd24a', 'Hafif yokuş (%5)'], ['#ee8f2c', 'Yokuş (%10)'], ['#cf3038', 'Dik yokuş (%15 ve üstü)']], n: 'Zeminin eğimi, yaklaşık. Yürüyüşünüzü buna göre seçebilirsiniz. Yükseklik: Terrain Tiles.' },
 ];
 let HATLAR = null;
 // Vapur hatları: suyun üstünde akan kesik çizgiler; harita ve ışıklı gece görünümünde çıkar
@@ -15,12 +18,12 @@ function hatKur() {
   const p = [], b = [], ix = []; for (const [, P] of cizgiler('vap1', 'vap2')) { let s = 0; const n = P.length / 2; for (let i = 0; i < n; i++) { const x = P[i * 2] + G.x0, z = P[i * 2 + 1] + G.z0, a = Math.max(0, i - 1), c = Math.min(n - 1, i + 1); let dx = P[c * 2] - P[a * 2], dz = P[c * 2 + 1] - P[a * 2 + 1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; if (i) s += Math.hypot(P[i * 2] - P[i * 2 - 2], P[i * 2 + 1] - P[i * 2 - 1]); const o = p.length / 3; p.push(x, 0, z, x, 0, z); b.push(-dz, dx, 1, s, -dz, dx, -1, s); if (i) ix.push(o - 2, o - 1, o, o - 1, o + 1, o); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aB', new THREE.Float32BufferAttribute(b, 4)); g.setIndex(p.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : ix);
   const m = malzeme({ side: THREE.DoubleSide, transparent: true, depthWrite: false, vertexShader: `uniform vec3 uCam;in vec4 aB;out vec3 vP;out vec2 vS;void main(){vec3 p=position;p.y=1.6;float d=distance(uCam,p);p.xz+=aB.xy*aB.z*max(1.1,d*.0016);vP=p;vS=vec2(aB.w,aB.z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: GL.fragBas + `in vec2 vS;void main(){float d=distance(uCam,vP),k=max(1.,floor(log2(max(d,300.)/300.))+1.);float f=fract((vS.x-uTime*5.)/(22.*k));float a=smoothstep(.0,.06,f)*smoothstep(.60,.54,f)*smoothstep(1.,.6,abs(vS.y));vec3 i=(uKeyCol*max(uKeyDir.y,.1)+ambient(vec3(0.,1.,0.)))/PI;vec3 c=uStil<1.5?vec3(.97)*i*(uKatman>3.5?1.5:.9):vec3(.02,.20,.24);oC=vec4(c,a*(uKatman>3.5?1.:.62));}` });
+    fragmentShader: GL.fragBas + `in vec2 vS;void main(){float d=distance(uCam,vP),k=max(1.,floor(log2(max(d,300.)/300.))+1.);float f=fract((vS.x-uTime*5.)/(22.*k));float a=smoothstep(.0,.06,f)*smoothstep(.60,.54,f)*smoothstep(1.,.6,abs(vS.y));vec3 i=(uKeyCol*max(uKeyDir.y,.1)+ambient(vec3(0.,1.,0.)))/PI;vec3 c=uStil<1.5?vec3(.97)*i*(uKatman>3.5&&uKatman<4.5?1.5:.9):vec3(.02,.20,.24);oC=vec4(c,a*(uKatman>3.5&&uKatman<4.5?1.:.62));}` });
   HATLAR = katman(new THREE.Mesh(g, m), 0); HATLAR.frustumCulled = false; HATLAR.renderOrder = 4; HATLAR.visible = false; SAHNE.add(HATLAR);
 }
 function stilSec(n, sessiz) {
-  O.stil = n = (n + 3) % 3; U.uStil.value = n; if (n !== 1) katmanSec(0, true); U.uBulut.value.x = n ? 0 : .57; O.saatH = [O.saat, 10.6, 22.4][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n > 0; document.body.dataset.stil = n;
-  for (const e of $$('[data-stil]')) if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', +e.dataset.stil === n); for (const e of $$('.saat')) e.classList.toggle('kapali', n > 0); if (!sessiz) altyazi(STIL[n] + ' görünüm', ['Günün saatini değiştirebilirsiniz', 'Kartografik maket: yollar, eş yükselti çizgileri, vapur hatları', 'Karanlık şehir, parlayan yollar ve hatlar'][n], 3);
+  O.stil = n = (n + STIL.length) % STIL.length; U.uStil.value = n; if (n !== 1) katmanSec(0, true); U.uBulut.value.x = n ? 0 : .57; O.saatH = [O.saat, ...STIL_SAAT][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n === 1 || n === 2; document.body.dataset.stil = n;
+  for (const e of $$('[data-stil]')) if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', +e.dataset.stil === n); for (const e of $$('.saat')) e.classList.toggle('kapali', n > 0); if (!sessiz) altyazi(STIL[n] + ' görünüm', ['Günün saatini değiştirebilirsiniz', 'Kartografik maket: yollar, eş yükselti çizgileri, vapur hatları', 'Karanlık şehir, parlayan yollar ve hatlar', 'Eski kitaplardaki baskı resimler gibi: kâğıt ve mürekkep çizgisi', 'Osmanlı minyatürlerinin düz boyası, altın göğü ve pul pul denizi', 'Kâğıda sürülmüş ince boya'][n], 3);
 }
 function katmanSec(k, sessiz) { document.body.toggleAttribute('data-lejant', k > 0);
   if (k && O.stil !== 1) stilSec(1, true); O.katman = k; U.uKatman.value = k; for (const e of $$('#kat button')) e.setAttribute('aria-pressed', +e.dataset.k === k); const L = $('lej'); if (!L) return; const q = KATMAN[k]; L.hidden = !k; if (k) { L.innerHTML = ''; for (const [c, t] of q.a) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, t); L.append(s); } const n = document.createElement('small'); n.textContent = q.n; L.append(n); }
