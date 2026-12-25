@@ -362,7 +362,10 @@ const haplar = (r) => `<div class="haplar">${r.m.pills.map((p) => `<span class="
 // "Ziyaret ettim" ilerlemesi: hangi durakların sayılacağı data-ilerleme içinde anahtarlarıyla durur; site.js bu cihazdaki işaretlerden doldurur.
 const anahtarlar = (r) => r.duraklar.map((d) => d.k).join(" ");
 const ilerleme = (r, sinif = "") => `<div class="ilerleme${sinif ? " " + sinif : ""}" data-ilerleme="${anahtarlar(r)}" hidden><span class="il-yol"><i></i></span><small></small></div>`;
-const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 3}"><div class="rkart-g"><img src="${GORSEL}rota-${r.id}-960.webp" srcset="${GORSEL}rota-${r.id}-640.webp 640w, ${GORSEL}rota-${r.id}-960.webp 960w" sizes="(max-width: 781px) 92vw, 440px" decoding="async" alt="${esc(r.name)} güzergâhının harita önizlemesi" width="960" height="540" loading="lazy"><span class="no">${r.no}</span><i>© OpenStreetMap</i></div>
+// Rota haritalarını kaynak/rota-gorsel.js çizer; her boy Retina ekrana yetecek genişliğe kadar sunulur.
+const rotaSet = (r) => [640, 960, 1600, 2400].map((g) => `${GORSEL}rota-${r.id}-${g}.webp?v=2 ${g}w`).join(", ");
+const HARITA_ATIF = "© OpenMapTiles © OpenStreetMap";
+const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 3}"><div class="rkart-g"><img src="${GORSEL}rota-${r.id}-960.webp?v=2" srcset="${rotaSet(r)}" sizes="(max-width: 781px) 92vw, 440px" decoding="async" alt="${esc(r.name)} güzergâhının harita önizlemesi" width="960" height="540" loading="lazy"><span class="no">${r.no}</span><i>${HARITA_ATIF}</i></div>
 <div class="rkart-y"><span class="kicker">Rota ${r.no} · ${esc(r.kicker)}</span><h3><a href="${r.yol}">${esc(r.name)}</a></h3><p>${esc(r.lede)}</p>${haplar(r)}${ilerleme(r)}
 <div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada başlat</a></div></div></article>`;
 
@@ -407,7 +410,7 @@ const KAT = [["sahabe", "r1", "sahabe", "Sahâbe-i Kirâm"], ["padisah", "r3", "
 const DUYURU = [["", ROTALAR.length + " rota", "Hazır güzergâhlar", yol.guz, `${TOPLAM} durak: sahâbe kabirleri, padişah türbeleri, tarihî camiler ve kara surları.`], ["2026-12-22", "22 Aralık", "Haritamız yenilendi", yol.olustur, "Daha akıcı; yakınlaştırınca sokak adları net."], ["2026-12-23", "23 Aralık", "Seyr-i İstanbul açıldı", yol.seyir, "Martı ol, tekneyi sür ya da şehre haritadan bak."], ["2026-12-21", "21 Aralık", "Ziyaret defteri", yol.rotalarim, "Gördüğün durakları işaretle, listende kalsın."]].slice(0, 3);
 // Kapakta her rota ayrıntısıyla bir slayttır: harita, tanıtım, ilk duraklar ve başlangıç noktası. Metinler rota verisinden gelir.
 const KAPAK_DURAK = 4;
-const kapakRota = (r) => `<div class="kapak-ic kapak-rota ${r.id}"><div class="kapak-rh"><img src="${GORSEL}rota-${r.id}-960.webp" srcset="${GORSEL}rota-${r.id}-640.webp 640w, ${GORSEL}rota-${r.id}-960.webp 960w" sizes="(max-width: 781px) 100vw, 56vw" alt="${esc(r.name)} güzergâhının haritası" width="960" height="540" loading="lazy" decoding="async"><i>© OpenStreetMap</i></div>
+const kapakRota = (r) => `<div class="kapak-ic kapak-rota ${r.id}"><div class="kapak-rh"><picture><source media="(max-width: 781px)" srcset="${rotaSet(r)}" sizes="100vw"><img src="${GORSEL}kapak-${r.id}-1140.webp" srcset="${[760, 1140, 1520, 2280].map((g) => `${GORSEL}kapak-${r.id}-${g}.webp ${g}w`).join(", ")}" sizes="max(52vw, 740px)" alt="${esc(r.name)} güzergâhının haritası" width="760" height="720" loading="lazy" decoding="async"></picture><i>${HARITA_ATIF}</i></div>
 <div class="kapak-ry"><span class="goz">Rota ${r.no} · ${esc(r.kicker)}</span><h2>${esc(r.name)}</h2><p>${esc(r.lede)}</p>${haplar(r)}
 <ol class="kapak-dz">${r.duraklar.slice(0, KAPAK_DURAK).map((d) => `<li><b>${d.n}</b><span>${esc(d.ad)}</span></li>`).join("")}<li class="son"><b>+${r.duraklar.length - KAPAK_DURAK}</b><span>durak daha</span></li></ol>
 <p class="kapak-bas"><b>Nereden başlanır?</b> ${r.m.how.start}</p>

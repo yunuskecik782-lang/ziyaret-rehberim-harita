@@ -158,8 +158,9 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   sonradan değişip kaymaz.
 - "Rotayı başlat" (adım adım tarif) aynı düz (2B) Leaflet haritasında çalışır; ek kütüphane yüklenmez, dokununca hemen açılır.
 - `onizleme/`: sitede kullanılan görseller. `ana-kapak.jpg` (ve küçük hâli `ana-kapak-k.jpg`) site sahibinin gönderdiği fotoğraftır;
-  kaynağı ve lisansı henüz yazılmadı. `ana-harita.jpg` ve `rota-r1…r6.jpg` OpenStreetMap haritası üzerinde üretilmiştir
-  (© OpenStreetMap katkıda bulunanlar). `zr-simgeler.png` simge şerididir: Lucide (ISC) ve Tabler Icons (MIT) simgelerinden derlenmiştir.
+  kaynağı ve lisansı henüz yazılmadı. `ana-harita.jpg` OpenStreetMap haritası üzerinde üretilmiştir
+  (© OpenStreetMap katkıda bulunanlar). `rota-r*` ve `kapak-r*` görsellerini `node kaynak/rota-gorsel.js` çizer (OpenFreeMap karoları, © OpenMapTiles © OpenStreetMap);
+  bir rotanın durakları değişince yeniden çalıştırılır, `site/build.js` içindeki `rotaSet` sayısı (`?v=`) artırılır. `zr-simgeler.png` simge şerididir: Lucide (ISC) ve Tabler Icons (MIT) simgelerinden derlenmiştir.
 
 Arama motorları: site sayfaları açıktır (`sitemap.xml`). Hesabım, Rotalarım, 404, yönetim paneli ve tek başına harita uygulaması (`/harita/`) kapalıdır (`noindex`).
 
