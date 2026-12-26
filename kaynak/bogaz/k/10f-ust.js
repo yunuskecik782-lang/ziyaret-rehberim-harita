@@ -116,7 +116,7 @@ function ustY(x, z, ux, uz, kopru) {
 }
 // Çok uzakta çizilmez: haritada binalarla birlikte kalkar. Uzaktaki tabliyenin gölgesi de çizilmez
 function ustLod(x, z) {
-  const uz = [2200, 3000, 4400, 7000][kaliteNo], go = [200, 450, 2000, 3500][kaliteNo], bat = IL.bat > 0, f = m => { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius; m.visible = !bat && d < uz; if (d < go) m.layers.enable(1); else m.layers.disable(1); };
+  const uz = [2200, 2600, 4400, 7000][kaliteNo], go = [200, 400, 2000, 3500][kaliteNo], bat = IL.bat > 0, f = m => { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius; m.visible = !bat && d < uz; if (d < go) m.layers.enable(1); else m.layers.disable(1); };
   for (const m of UST.hucre) f(m); for (const T of IL.K.values()) if (T.ustM && T.hazir) f(T.ustM);
 }
 // Ana yolların şerit ve kenar çizgileri: yalnızca kameranın çevresinde, zemine oturan ince bir kaplama. Kamera ilerledikçe parça parça yenilenir, tek çizimdir
