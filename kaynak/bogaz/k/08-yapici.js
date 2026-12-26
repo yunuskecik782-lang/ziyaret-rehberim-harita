@@ -70,10 +70,13 @@ function yapiMlz(cok, kes) { // cok 5: 3'ün aynısı, kesme yüksekliği yerden
      if(m==5){em+=vC*(.03+gec*max(gu.x,.15))*3.;al=vec3(.3);}
      if(m==6||m==11){al*=.86+.25*b;F0=vec3(m==6?.10:.05);ro=.42;}
      if(m==7){al=vec3(.055,.055,.058)*(.8+.4*a);float s=smoothstep(.12,.08,abs(abs(vU.x)-3.6))*step(.5,fract(vU.y/12.))+smoothstep(.12,.08,abs(abs(vU.x)-7.3))+smoothstep(.10,.06,abs(abs(vU.x)-.35));al=mix(al,vec3(.6),s*(.8-.55*smoothstep(.12,.5,g0)));ro=.7;em+=al*vec3(1.,.66,.34)*gec*gu.x*1.1;}
+     if(m==50){float w=vU.w,x=vU.x,k=min(x,w-x),n=max(1.,floor((w-1.)/2.15)),sr=(w-1.1)/n,yk=1.-smoothstep(.10,.5,g0);al=vec3(.060,.062,.066)*(.72+.42*a+.12*b);al*=1.-.16*smoothstep(.55,.2,abs(fract((x-.55)/sr+.0)-.5))*yk;float ke=smoothstep(.17,.10,abs(k-.5)),q=(x-.55)/sr,cz=smoothstep(.09,.05,abs(q-floor(q+.5))*sr)*step(.5,q)*step(q,n-.5)*step(.52,fract(vU.y/7.5));al=mix(al,vec3(.56,.55,.52),(ke*.8+cz)*(.85-.45*smoothstep(.1,.4,g0))*(1.-smoothstep(.4,1.1,g0))*step(4.,w));ro=.9;float u_=texture(tNoise,vP.xz/61.).r;u_*=u_;em+=al*vec3(1.,.66,.34)*gec*gu.x*(.5+1.2*u_)+vec3(1.,.60,.24)*(w>6.?.08+.30*u_:.03)*uGece*gu.x*smoothstep(280.,1300.,dist);}
+     if(m==51){float w=abs(vU.w),x=vU.x-w*.5,g=g0,ry=smoothstep(.075+g*.5,.04,abs(abs(x)-.445)),tr=step(abs(x),.78)*step(.42,fract(vU.y/.38))*(1.-smoothstep(.08,.3,g));if(vU.w<0.){al=vec3(.075,.076,.08)*(.75+.5*a);}else{al=vC*(.62+.75*a);al=mix(al,vec3(.30,.285,.26)*(.8+.4*b),tr*.8);al=mix(al,al*.8,smoothstep(.9,1.2,abs(x)));}al=mix(al,vec3(.34,.31,.29),ry*(1.-smoothstep(.25,.7,g)));F0=mix(F0,vec3(.25),ry*.6);ro=mix(.9,.45,ry);}
+     if(m==52){float g=fwidth(vU.x),y=vU.y,p=max(max(step(abs(fract(vU.x/2.2)-.5),.035),step(.93,y)),step(.42,fract(vU.x/.26))*step(.16,y)*step(y,.86));if(g<.12&&p<.5)discard;if(g>=.12&&ign(gl_FragCoord.xy)>.55&&y<.93)discard;al*=.86+.25*b;F0=vec3(.08);ro=.5;}
      if(m==8){vec2 t=vU.xy*vec2(3.2,2.6);float ol=mix(.5+.5*sin(t.x*6.283),.5,smoothstep(.2,.7,g0*3.));al*=(.6+.5*ol)*(.6+.75*a);}
      if(m==9){em+=vC*(4.+2.*sin(uTime*9.+vP.y*2.));}
      // gece alttan aydınlatma
-     em+=al*vec3(1.,.63,.30)*vU.w*mix(gec,smoothstep(.13,.03,uSunDir.y)*(6.-5.*uGece),step(.825,vU.w)*step(vU.w,.835))*(gu.x*.36+gu.y*1.2)*(.35+.65*sat(.7-N.y*.5))*(.42+.78*sat(.5+.55*dot(N.xz,vec2(.83,.56))))*(.7+.5*a);
+     em+=al*vec3(1.,.63,.30)*(m>49&&m<53?0.:vU.w)*mix(gec,smoothstep(.13,.03,uSunDir.y)*(6.-5.*uGece),step(.825,vU.w)*step(vU.w,.835))*(gu.x*.36+gu.y*1.2)*(.35+.65*sat(.7-N.y*.5))*(.42+.78*sat(.5+.55*dot(N.xz,vec2(.83,.56))))*(.7+.5*a);
      STIL_SIMGE float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,ro,F0,ao,sh)+em;
      if(uGecis==2.)r=mix(pusRenk(-V),r,exp(-pusOD(uCam,-V,dist)*.6));oC=vec4(min(r,vec3(80.)),1.);}`.replace('STIL_SIMGE', GL.stilSimge)
   });

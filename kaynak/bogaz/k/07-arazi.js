@@ -56,7 +56,7 @@ function araziKur() {
      { float kd=smoothstep(-2.5-s1,-2.5+s1,dY)*yk*(1.-smoothstep(.5,.8,an.r))*(1.-.7*uIlce.z);vec2 kf=abs(fract(x/1.25)-.5);vec3 kl=mix(vec3(.255,.245,.228),vec3(.315,.302,.280),h12(floor(x/1.25)))*(.76+.4*a);kl*=1.-.22*smoothstep(.45,.5,max(kf.x,kf.y))*smoothstep(110.,30.,dist);al=mix(al,kl,kd);
        float bo=smoothstep(-.42-s1,-.42+s1,dY);al=mix(al,vec3(.40,.385,.36)*(.8+.3*b),bo*yk*smoothstep(500.,150.,dist));
        float ro=smoothstep(-s1*.8,s1*.8,dY);float an_=smoothstep(-.6,.6,dA);vec3 as=mix(vec3(.088,.087,.087),vec3(.060,.062,.066),an_)*(.72+.52*b);as*=mix(1.,.82+.34*d_,yak);as=mix(as,vec3(.125,.118,.108)*(.75+.5*e_),(1.-an_)*smoothstep(.56,.62,c)*.7);as=mix(as,as*.72,smoothstep(.9,.1,dY)*.6);
-       float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*an_;as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro*mix(1.,.45+.55*an_,uIlce.z)); }
+       float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*smoothstep(.7,.95,dA);as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro*mix(1.,.45+.55*an_,uIlce.z)); }
      CIB_ZEMIN
      al=mix(al,mix(vec3(.30,.255,.18),vec3(.36,.32,.245),e_)*(.75+.4*b),uKum*smoothstep(9.5,4.,sd)*(1.-smoothstep(-2.5,-1.,dY))); // karoların kıyısı: kumsal
      al=mix(al,vec3(.016,.055,.062),gol);

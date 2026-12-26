@@ -100,6 +100,7 @@ const _ag = new Float32Array(12);
 function agacYaz(a, b, r, k, x0, z0) { const o = _ag, f = k * 4; a[f] = Math.round((o[0] - x0) * 32); a[f + 1] = Math.round((yuk(o[0], o[1]) - .3) * 64); a[f + 2] = Math.round((o[1] - z0) * 32); a[f + 3] = o[2] * 5000; b[f] = o[3] * 40; b[f + 1] = Math.min(255, o[4] * 16); b[f + 2] = Math.min(255, o[5] * 16); b[f + 3] = o[6]; r[f] = Math.sqrt(o[7]) * 340; r[f + 1] = Math.sqrt(o[8]) * 340; r[f + 2] = Math.sqrt(o[9]) * 340; r[f + 3] = o[10] * 255; }
 let agacTaban;
 async function agacKur(J0, J1, A = AG) {
+  agacAyikla(A); await soluk();
   const AG = A, D = A.D || VERI.agac, sey = [.5, .22, 0, 0][kaliteNo], [g0, g1, gu] = agacTaban ||= [agacGeo(0), kaliteNo ? agacGeo(1) : null, agacGeo(-1)], nb = PB / 8; let top = 0;
   for (let I = 0; I < Math.ceil(AG.w / nb); I++) for (let J = J0; J < Math.min(J1, Math.ceil(AG.h / nb)); J++) {
     const L = []; for (let j = J * nb; j < Math.min(AG.h, (J + 1) * nb); j++) for (let i = I * nb; i < Math.min(AG.w, (I + 1) * nb); i++) if (D[j * AG.w + i] && hash2(i + 333, j + 77) >= sey) L.push(j * AG.w + i); if (!L.length) continue;

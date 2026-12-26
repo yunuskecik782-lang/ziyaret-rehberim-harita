@@ -73,19 +73,8 @@ const IL_YAPI = [
 for (const q of IL_YAPI) { const o = q[2], P = o.P; if (P && q[1] !== yoros) { const Y = cizgiYol(P); q.L = Y.L; for (let d = 0; d <= Y.L; d += 7) { const p = Y.al(d); BOSLUK.push([p.x, p.z, 5]); } const p = Y.al(Y.L / 2); q.x = p.x; q.z = p.z; } else { q.x = P ? 4714 : o.x; q.z = P ? -10836 : o.z; BOSLUK.push([q.x, q.z, q[3]]); } }
 { const yer = { yss: [5593, -12524], yusa: [4185, -9724], yoros: [4752, -10850], rumelifeneri: [5610, -14669], anadolufeneri: [7691, -13514], silefeneri: [31818, -10796], moglova: [-5756, -7890], uzunkemer: [-5270, -10320], kovukkemer: [-4208, -8720], guzelcekemer: [-5471, -6948], cekmecekopru: [-22510, -55], silivrikopru: [-40046, -4002], buyukada: [6050, 10350], havalimani: [-13585, -16505] }; for (const k in yer) YER[k] = { x: yer[k][0], y: 0, z: yer[k][1] }; }
 // Karo açılınca: önce uzak hâli kurulur, yakın hâlini anitGuncelle yaklaşınca kurar
-// Haritada köprü diye işaretli yolun suyun üstünde kalan kısmı: düz tabliye, ayaklar. P: [x, z, y] dizisi
-function yolKopru(B, { P, w, ray }) {
-  B.f = .5; const n = P.length, S = P.map((p, i) => { const a = P[Math.max(i - 1, 0)], b = P[Math.min(i + 1, n - 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dz / l * w / 2, -dx / l * w / 2]; }), ust = ray ? [.36, .34, .32] : [.085, .087, .092], yan = [.56, .55, .52]; let son = 0;
-  for (let i = 1; i < n; i++) { const p = P[i - 1], q = P[i], s = S[i - 1], t = S[i], k = (r, f, y) => [r[0] + f[0], r[2] + y, r[1] + f[1]], e = f => [-f[0], -f[1]]; B.dort(k(p, e(s), 0), k(q, e(t), 0), k(q, t, 0), k(p, s, 0), ust, 0); B.dort(k(p, e(s), -1.5), k(q, e(t), -1.5), k(q, e(t), .5), k(p, e(s), .5), yan, 0); B.dort(k(q, t, -1.5), k(p, s, -1.5), k(p, s, .5), k(q, t, .5), yan, 0);
-    son += Math.hypot(q[0] - p[0], q[1] - p[1]); if (son > 34 && kiyi(q[0], q[1]) < 0) { son = 0; B.kutu(q[0], -6, q[1], 2, q[2] + 4.6, 2, yan, 0); } }
-}
-function ilKopruler(T) {
-  for (const [s, P] of T.kpr || []) { const Q = [], w = YOL.KAL[s]; for (let i = 2; i < P.length; i += 2) { const x0 = T.kx + P[i - 2], z0 = T.kz + P[i - 1], dx = T.kx + P[i] - x0, dz = T.kz + P[i + 1] - z0, m = Math.max(1, Math.round(Math.hypot(dx, dz) / 7)); for (let j = i > 2 ? 1 : 0; j <= m; j++) { const x = x0 + dx * j / m, z = z0 + dz * j / m; Q.push([x, z, 0, kiyi(x, z)]); } }
-    for (let i = 0; i < Q.length; i++) { if (Q[i][3] >= 2) continue; let a = i, b = i, su = 0; while (b < Q.length - 1 && (Q[b + 1][3] < 2 || Q[Math.min(b + 5, Q.length - 1)][3] < 2)) b++; i = b; su = Math.hypot(Q[b][0] - Q[a][0], Q[b][1] - Q[a][1]); if (su < 9 || su > 760 || Math.hypot(Q[a][0] - 5593, Q[a][1] + 12524) < 900) continue;
-      const ka = a, kb = b; while (a > 0 && ka - a < 7) a--; while (b < Q.length - 1 && b - kb < 7) b++; const R = Q.slice(a, b + 1).map((q, j) => { const uz = Math.max(ka - a - j, a + j - kb, 0); return [q[0], q[1], Math.max(yuk(q[0], q[1]) + .22, 4.6 - uz * .62)]; }), o = { P: R, w, ray: s === 7 }, c = R[R.length >> 1]; yapiKoy(T, yolKopru, o, c[0], c[1], su, 'yol köprüsü'); } }
-}
 function yapiKoy(T, f, o, x, z, L, ad) { try { const B = new Anit(false), l = [{ f, o }]; f(B, o); const uz = B.ag(x, z); if (!uz) return; SAHNE.add(uz); const K = { cx: x, cz: z, T: (L || 60) + 60, l, uz, yk: null, y: uz.geometry.boundingSphere.center.y / 64 }; ANIT.K.push(K); (T.yapi ??= []).push(K); } catch (e) { console.warn('Yapı kurulamadı', ad, e); } }
-function ilYapiAc(T) { ilKopruler(T); for (const q of IL_YAPI) if (q.x >= T.kx && q.x < T.kx + IL.KB && q.z >= T.kz && q.z < T.kz + IL.KB) yapiKoy(T, q[1], q[2], q.x, q.z, q.L, q[0]); }
+function ilYapiAc(T) { for (const q of IL_YAPI) if (q.x >= T.kx && q.x < T.kx + IL.KB && q.z >= T.kz && q.z < T.kz + IL.KB) yapiKoy(T, q[1], q[2], q.x, q.z, q.L, q[0]); }
 function ilYapiSil(T) { for (const K of T.yapi || []) { for (const m of [K.uz, K.yk]) if (m) { SAHNE.remove(m); m.geometry.dispose(); } if (ANIT.is?.q === K) ANIT.is = null; ANIT.K.splice(ANIT.K.indexOf(K), 1); } T.yapi = null; }
 // ── Yavuz Sultan Selim Köprüsü ── iki eğik ayaklı kule, ana kablo ve kulelerden inen eğik askılar
 function yssKur() {

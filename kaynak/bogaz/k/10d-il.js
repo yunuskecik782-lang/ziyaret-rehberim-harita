@@ -93,10 +93,12 @@ async function karoAc(T) {
   } if (!(j & 31)) await soluk(5); }
   if (T.iptal) return; Object.assign(T, { HM, SD: sd, PM, DN, OBS: HM.slice() });
   // yollar ve alanlar
-  const L = T.L = Array.from({ length: 8 }, () => []); for (const [t, P] of cizgiler(b[16], b[17])) { L[t & 7].push(P); if (t & 8 && ((t & 7) < 4 || (t & 7) === 7)) (T.kpr ??= []).push([t & 7, P]); } const AL = cizgiler(b[18], b[19]); T.alan = alanDoku(AL, IL.KB, IL.KB); await soluk(5);
+  if (b[21]?.length) T.ust = ustCoz(b[21], b[22], b[23], b[24], T.kx, T.kz);
+  const L = T.L = Array.from({ length: 8 }, () => []); T.Lu = Array.from({ length: 8 }, () => []); for (const [t, P] of cizgiler(b[16], b[17])) { P.tek = t & 32; (t & 16 ? T.Lu : L)[t & 7].push(P); } const AL = cizgiler(b[18], b[19]); T.alan = alanDoku(AL, IL.KB, IL.KB); await soluk(5);
   T.cad = new Uint8Array(201 * 201); const dol = new Uint8Array(300 * 300), iz = (P, f, ad) => { for (let i = 2; i < P.length; i += 2) { const dx = P[i] - P[i - 2], dz = P[i + 1] - P[i - 1], m = Math.ceil(Math.hypot(dx, dz) / ad); for (let j = 0; j <= m; j++) f(P[i - 2] + dx * j / m, P[i - 1] + dz * j / m); } };
   for (let s = 0; s < 3; s++) for (const P of L[s]) iz(P, (x, z) => { const a = Math.round(x / 12), c = Math.round(z / 12); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) if (a + u >= 0 && a + u < 201 && c + v >= 0 && c + v < 201) T.cad[(c + v) * 201 + a + u] = 1; }, 6);
-  for (let s = 0; s < 5; s++) for (const P of L[s]) { const r = YOL.KAL[s] / 2 + 1.5; iz(P, (x, z) => { for (let u = -r; u <= r; u += 5) for (let v = -r; v <= r; v += 5) { const a = (x + u) / 8 | 0, c = (z + v) / 8 | 0; if (a >= 0 && a < 300 && c >= 0 && c < 300) dol[c * 300 + a] = 1; } }, 5); } await soluk(5);
+  for (let s = 0; s < 5; s++) for (const P of yolHep(T, s)) { const r = YOL.KAL[s] / 2 + 1.5; iz(P, (x, z) => { for (let u = -r; u <= r; u += 5) for (let v = -r; v <= r; v += 5) { const a = (x + u) / 8 | 0, c = (z + v) / 8 | 0; if (a >= 0 && a < 300 && c >= 0 && c < 300) dol[c * 300 + a] = 1; } }, 5); }
+  if (AL.some(([t]) => t === 10)) { const m = tuval(300, 300), q = m.getContext('2d', { willReadFrequently: true }); q.fillStyle = q.strokeStyle = '#f00'; for (const [t, P] of AL) if (t === 10) { q.beginPath(); ilYolu(q, P, 1 / 8); q.fill(); q.stroke(); } const d = q.getImageData(0, 0, 300, 300).data; for (let i = 0; i < 9e4; i++) if (d[i * 4] > 60) dol[i] = 1; } /* dere ve havuz: içine ağaç dikilmez */ await soluk(5);
   // binalar
   let duv = []; const uG = new THREE.DataTexture(Uint16Array.from(HM, THREE.DataUtils.toHalfFloat), n, n, THREE.RedFormat, THREE.HalfFloatType); uG.minFilter = uG.magFilter = THREE.LinearFilter; uG.needsUpdate = true; T.geo = uG; T.eM = turet(SEHIR.eM, { tGeo: { value: uG }, uGeoR: { value: new V4(T.x0 - 6, T.z0 - 6, 1 / (n * 12), 1 / (n * 12)) } });
   if (nb) { const B = T.B = binaCoz(kumeAl(b, 0, nb, np, 2e6 + T.no * 16384), T); B.g = { x0: T.kx, z0: T.kz, w: 75, h: 75 }; for (let i = 0; i < nb; i++) { const a = (B.x[i] - T.kx) / 8 | 0, c = (B.z[i] - T.kz) / 8 | 0; for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) if (a + u >= 0 && a + u < 300 && c + v >= 0 && c + v < 300) dol[(c + v) * 300 + a + u] = 1; } await soluk(5); duv = await bolgeKur(B, T); }
@@ -109,13 +111,13 @@ async function karoAc(T) {
     const d = q.getImageData(0, 0, 100, 100).data, mez = new Uint8Array(1e4), D = new Uint8Array(9e4); for (let i = 0; i < 1e4; i++) mez[i] = d[i * 4] > 90;
     for (let j = 0; j < 300; j++) { for (let i = 0; i < 300; i++) { const k = j * 300 + i; if (dol[k]) continue; const x = T.kx + i * 8 + 4, z = T.kz + j * 8 + 4; if (icG(x, z)) continue; const o = (Math.min(j, 299) / 3 | 0) * 101 + (i / 3 | 0), f = (ye[o] & 15) / 15, g = (ye[o] >> 4) / 15, a = Math.round((x - T.x0) / 12), c = Math.round((z - T.z0) / 12), kk = c * n + a; if (sd[kk] < 7 || PM[kk] < 0) continue; const mq = (j / 3 | 0) * 100 + (i / 3 | 0); if (d[mq * 4 + 2] > 120) continue; const me = mez[mq], tr = DN[kk] < 0, h = hash2(i + T.no * 7, j + 3), pr = Math.max(f * .86, me ? .42 : g * .26, tr ? .010 : .055); if (h > pr) continue; const v = vnoise(x / 260 + 4, z / 260), s = f > .4 ? 3 + Math.floor(v * 3 + hash2(i, j + 51) * 1.6) : 1 + Math.floor(hash2(i, j + 51) * 4.4); D[k] = clamp(s, 1, 7) | Math.floor(hash2(i + 5, j) * 4) << 3; } if (!(j & 31)) await soluk(5); }
     await agacKur(0, 1e9, { w: 300, h: 300, b: 8, x0: T.kx, z0: T.kz, D, mez, T, BOY: AG.BOY, pi: Math.round((T.kx - G.x0) / PB), pj: Math.round((T.kz - G.z0) / PB) }); }
-  if (T.iptal) return karoSil(T); karoMini(T);
+  if (T.iptal) return karoSil(T); karoMini(T); if (T.ust) { ustKaro(T); await soluk(5); if (T.iptal) return karoSil(T); }
   T.ar = await ARAZI.karo(T, { tYol: { value: T.rt.texture }, tAlan: { value: T.alan }, uYolR: { value: new V4(T.kx, T.kz, 1 / IL.KB, 1 / IL.KB) }, uKum: { value: 1 } }); if (T.iptal) return karoSil(T);
-  ARAZI.ekle(T.ar); if (T.cm) T.cm.visible = true; for (const q of T.parca()) q.gizli = false; T.hazir = true; IL.kn = (IL.kn || 0) + 1; ilYapiAc(T); ilGrup(); if (!ILY.kesin && T.kx <= 5593 && T.kx + IL.KB > 5593 && T.kz <= -12524 && T.kz + IL.KB > -12524) { ILY.kesin = true; yssKur(); } ARAZI.lod(BAKAN.x, BAKAN.z); if (ISIK) ISIK.ilk = true;
+  ARAZI.ekle(T.ar); if (T.cm) T.cm.visible = true; for (const q of T.parca()) q.gizli = false; if (T.ustM) T.ustM.visible = true; T.hazir = true; IL.kn = (IL.kn || 0) + 1; ilYapiAc(T); ilGrup(); if (!ILY.kesin && T.kx <= 5593 && T.kx + IL.KB > 5593 && T.kz <= -12524 && T.kz + IL.KB > -12524) { ILY.kesin = true; yssKur(); } ARAZI.lod(BAKAN.x, BAKAN.z); if (ISIK) ISIK.ilk = true;
 }
 const turet = (m, u) => { const n = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side }); n.uniforms = { ...m.uniforms, ...u }; return n; };
 function karoSil(T) {
-  T.iptal = true; T.hazir = false; IL.K.delete(T.no); ilYapiSil(T); if (T.ar) ARAZI.cikar(T.ar); const S = new Set(T.parca());
+  T.iptal = true; T.hazir = false; IL.K.delete(T.no); ilYapiSil(T); ustSil(T); if (T.ar) ARAZI.cikar(T.ar); const S = new Set(T.parca());
   const sok = m => { if (!m?.geometry) return; SAHNE.remove(m); const g = m.geometry; for (const k of Object.keys(g.attributes)) if (!g.attributes[k].isInstancedBufferAttribute) g.deleteAttribute(k); g.setIndex(null); g.dispose(); }; // ortak ağın dizileri kalır, yalnızca karonun kendi dizileri silinir
   for (const q of S) { for (const k of ['eY', 'eU', 'aY', 'aO', 'aU', 'cati']) sok(q[k]); SEHIR.parca.delete(q.k); } if (S.size) { let k = 0; for (const q of PARCA) if (!S.has(q)) PARCA[k++] = q; PARCA.length = k; }
   if (T.cm) { sok(T.cm); for (const [A, L] of [[CARP, T.carp], [MINARE, T.min]]) { const s = new Set(L); let k = 0; for (const q of A) if (!s.has(q)) A[k++] = q; A.length = k; } } T.eM?.dispose(); T.geo?.dispose(); T.alan?.dispose(); T.rt?.dispose(); T.mini = null; ilGrup();
@@ -148,7 +150,7 @@ function ilBoya({ nx, nz, SD, PM, DN, HM }, kn) {
 // Açık karonun radar haritası: kıyısı ve sokakları belli
 function karoMini(T) {
   const c = tuval(480, 480), g = c.getContext('2d'), k = 480 / IL.KB; g.imageSmoothingQuality = 'high'; g.drawImage(ilBoya(T, 5), 1.5, 1.5, 200, 200, 0, 0, 480, 480); g.lineJoin = g.lineCap = 'round';
-  for (const [s, en, r] of [[4, 1.1, '#f4efe2'], [3, 1.4, '#fbf7ec'], [2, 2, '#fffdf6'], [1, 2.8, '#f7d98b'], [0, 3.4, '#f2b84b']]) { g.strokeStyle = r; g.lineWidth = en; g.beginPath(); for (const P of T.L[s]) { g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); } g.stroke(); }
+  for (const [s, en, r] of [[4, 1.1, '#f4efe2'], [3, 1.4, '#fbf7ec'], [2, 2, '#fffdf6'], [1, 2.8, '#f7d98b'], [0, 3.4, '#f2b84b']]) { g.strokeStyle = r; g.lineWidth = en; g.beginPath(); for (const P of yolHep(T, s)) { g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); } g.stroke(); }
   T.mini = c;
 }
 function ilMini() {
