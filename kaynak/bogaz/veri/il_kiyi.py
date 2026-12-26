@@ -42,7 +42,13 @@ def main():
         if not ic and (dz<.10 or L/w<5) or p.intersects(kaya) and not ic:continue   # doğal burun ve kayalık arazide kalır
         lim=liman.intersects(p) or asker.intersects(p);A.append((p,'isk' if w<3.4 else 'mol' if lim and not marina.intersects(p) or bogaz(c[0]) else 'dal'))
     # köşeli liman molleri: haritada liman alanı çizilmemiş olsa da beton
-    dy('dar kara',collections.Counter(t for _,t in A));DP=shapely.unary_union([p.buffer(.06) for p,t in A]);S2=shapely.make_valid(S.union(DP));SU=shapely.STRtree(duz(S))
+    dy('dar kara',collections.Counter(t for _,t in A));DP=shapely.unary_union([p.buffer(.06) for p,t in A]);S2=shapely.make_valid(S.union(DP))
+    # mendireğin geniş başı arazide yalnız bir adacık olarak kalıyorsa o da mendireğe katılır
+    for r in [shapely.Polygon(r) for p in duz(S2) for r in p.interiors]:
+        if r.area>2600 or r.intersects(EL) or r.intersects(kaya) or dolu(r):continue
+        k=[i for i,(p,t) in enumerate(A) if t=='dal' and p.distance(r)<.5]
+        if k:g=shapely.unary_union([r.buffer(.2)]+[A[i][0].buffer(.1) for i in k]);A=[q for i,q in enumerate(A) if i not in k]+[(p,'dal') for p in duz(g)]
+    DP=shapely.unary_union([p.buffer(.06) for p,t in A]);S2=shapely.make_valid(S.union(DP));SU=shapely.STRtree(duz(S))
     # ana kıyı: parça parça sınıf
     H=[];say=collections.Counter()
     for p in duz(S2):
@@ -88,7 +94,8 @@ def main():
             KP.append((shapely.get_coordinates(e.representative_point())[0],halka(e,6 if ic else 5)))
     dy('çokgen',collections.Counter(r[0] for _,g in KP for r in g))
     # bağlı tekneler: yüzer iskelenin iki yanı, marinanın rıhtımı, balıkçı barınağı. (x, z, yön, boy, tür: 0 motoryat 1 yelkenli 2 balıkçı 3 sandal)
-    rg=np.random.default_rng(7);D_=shapely.unary_union([S2]);YB=shapely.unary_union(YZ);su=shapely.make_valid(D_.difference(YB.buffer(.1)));SP=shapely.STRtree(duz(su));dl=duz(su);[kb(v) for v in dl];iz=collections.defaultdict(list);TK=[]
+    rg=np.random.default_rng(7);D_=shapely.make_valid(S2.difference(shapely.unary_union([p.buffer(2.6 if t=='dal' else .15,quad_segs=2) for p,t in A])));   # tekne mendireğin taş eteğine de girmez
+    YB=shapely.unary_union(YZ);su=shapely.make_valid(D_.difference(YB.buffer(.1)));SP=shapely.STRtree(duz(su));dl=duz(su);[kb(v) for v in dl];iz=collections.defaultdict(list);TK=[]
     def dene(x,z,nx,nz,L,tur,bos=.4):
         en=L*(.29 if tur!=1 else .27)+.25;a=np.array([x+nx*bos,z+nz*bos]);b=a+np.array([nx,nz])*L;y=np.array([-nz,nx])*en/2;q=shapely.Polygon([a+y,b+y,b-y,a-y])
         if not any(dl[i].contains(q) for i in SP.query(q)):return False
@@ -112,6 +119,8 @@ def main():
     for l in shapely.get_parts(shapely.line_merge(mk)):
         if l.length>9:
             for yon in(1,-1):dizi(l,yon,8.5,.62,[.6,.32,.08,0])
+    # mendireğin açık denize bakan yüzüne tekne bağlanmaz
+    mg=marina.buffer(6);kb(mg);kb(S);disa=lambda q:shapely.Point(q[0]+math.cos(q[2])*46,q[1]+math.sin(q[2])*46);TK[n1:]=[q for q in TK[n1:] if mg.contains(disa(q)) or not S.contains(disa(q).buffer(34,quad_segs=2))]
     n2=len(TK);kor=shapely.unary_union([shapely.make_valid(q.difference(q.buffer(-34,quad_segs=2).buffer(34,quad_segs=2))) for q in duz(D_)]);yk=shapely.unary_union([p.buffer(62,quad_segs=2) for p,t in A if t!='mol' or p.area<900]);kor=shapely.make_valid(kor.intersection(yk)).difference(shapely.unary_union([marina.buffer(10),liman.buffer(20),MER.buffer(-5)]));bk=shapely.boundary(D_).intersection(shapely.make_valid(kor.buffer(.6)))
     for l in shapely.get_parts(shapely.line_merge(bk)) if not bk.is_empty else []:
         if l.length>14 and 'Line' in l.geom_type:

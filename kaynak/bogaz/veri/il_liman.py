@@ -9,7 +9,7 @@ SAHA=[   # ad, çokgen, vinç aralığı, gemi, doluluk
 ]
 TERSANE=[('tuzla',[(13760,12230),(13900,12640),(14010,12760),(14210,12860),(14440,12760),(14620,12530),(14560,12330),(14660,12160),(14790,12240),(14950,12100),(15160,12560),(14700,13010),(14020,13010),(13560,12640)])]
 def main():
-    K=pickle.load(open('kiyi.pkl','rb'));S=K['S2'];shapely.prepare(S);B=np.load('kat_il.npz');rg=np.random.default_rng(11);E=[];ZM=[];say=collections.Counter()   # E: (tür, x, z, yön, a, b)
+    K=pickle.load(open('kiyi.pkl','rb'));S=shapely.make_valid(K['S2'].difference(shapely.unary_union([p.buffer(3 if t=='dal' else 1) for p,t in K['A']]+[p.buffer(1.5) for p in shapely.get_parts(K['iskl'])])));shapely.prepare(S);B=np.load('kat_il.npz');rg=np.random.default_rng(11);E=[];ZM=[];say=collections.Counter()   # E: (tür, x, z, yön, a, b)
     t,gy=oku('i_yol',['geometry','class','subtype']);yc=np.array([str(v) for v in t['class'].to_pylist()]);ana=np.isin(yc,('motorway','trunk','primary','secondary','tertiary','residential','unclassified'));gy=gy[ana];TY=shapely.STRtree(gy);dy('yollar')
     for ad,P,vinc,gemi,dol in SAHA:
         P=shapely.make_valid(shapely.Polygon(P));kara=shapely.make_valid(P.difference(S));m=shapely.contains_xy(P.buffer(20),*B['c'].T);h=np.sqrt(B['a'][m])*O/2+1.5
