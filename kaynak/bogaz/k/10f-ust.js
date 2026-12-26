@@ -8,7 +8,7 @@ const UST = { L: [], hucre: [], B: 2400, iz: null, REF: [.5, .8, 1.2, 1.8, 2.7, 
 // nokta bayrakları: 1 sol korkuluk, 2 sağ korkuluk, 4 ayak, 8 köprü, 16 zemindeki ray, 32 bu uçta merdiven. P: x, z çeyrek; y sekizde bir birim
 function ustCoz(b1, b2, b3, b4, x0, z0) {
   const L = [], C = cizgiler(b1, b2, Int32Array); let o = 0, q = 0, y = 0; const v = () => { let r = 0, s = 0, c; do { c = b3[o++]; r |= (c & 127) << s; s += 7; } while (c > 127); return r & 1 ? -(r + 1 >> 1) : r >> 1; };
-  for (const [t, P] of C) { const n = P.length / 2, X = new Float32Array(n), Z = new Float32Array(n), Y = new Float32Array(n), F = b4.subarray(q, q + n); q += n; for (let i = 0; i < n; i++) { X[i] = x0 + P[i * 2] / 4; Z[i] = z0 + P[i * 2 + 1] / 4; y += v(); Y[i] = y / 8; } L.push({ k: t & 16 ? (t & 7) === 4 ? 9 : 8 : t & 7, gomulu: t & 8, en: UST.REF[t >> 5], s: t >> 5, n, X, Z, Y, F }); } return L;
+  for (const [t, P] of C) { const n = P.length / 2, X = new Float32Array(n), Z = new Float32Array(n), Y = new Float32Array(n), F = b4.slice(q, q + n) /* dilim açılmış dosyanın tamamını bellekte tutar, kopya tutmaz */; q += n; for (let i = 0; i < n; i++) { X[i] = x0 + P[i * 2] / 4; Z[i] = z0 + P[i * 2 + 1] / 4; y += v(); Y[i] = y / 8; } L.push({ k: t & 16 ? (t & 7) === 4 ? 9 : 8 : t & 7, gomulu: t & 8, en: UST.REF[t >> 5], s: t >> 5, n, X, Z, Y, F }); } return L;
 }
 // Merkez kurulurken dışarının arazisi daha inmemiştir: kenardaki nokta içeri alınır
 const ustZ = (x, z) => IL.var || icG(x, z) ? yuk(x, z) : yuk(clamp(x, G.x0, G.x1 - .01), clamp(z, G.z0, G.z1 - .01));
