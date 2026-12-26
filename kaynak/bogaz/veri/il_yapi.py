@@ -1,6 +1,6 @@
 # Sıradan bina gibi duran ya da hiç bulunmayan yapılar -> yapi.pkl
 #   DIR direkler: x z boy tür (tabanı gezi arazisinden, yönü tellerden bulur);  TEL iki direk arası: a b tür  (enerji hatları, verici direkleri, rüzgâr türbinleri; il.bin'e girer)
-#   E tek yapılar: tür x z yön ölçü rasgele (20 tank, 21 silo, 22 radar kulesi);  P çokgenler: tür, köşeler (0 sera, 1 sundurma, 2 peron, 3 tribün, 4 hangar)
+#   E tek yapılar: tür x z yön ölçü rasgele (20 tank, 21 silo, 22 radar kulesi);  P çokgenler: tür, köşeler (0 sera, 1 sundurma, 2 peron, 3 tribün, 4 hangar, 5 spor sahası, 6 silo bloğu, 7 açık hava trafo merkezi)
 #   SIL bunların yerine geçtiği binaların sırası (i_bina), OY aynı binaların ortası
 from il_ortak import *
 import pickle,time,collections
@@ -119,6 +119,21 @@ def main():
                     continue
             if tur==2 and A_<90:continue
             P.append((5,cc,tur*32+int(rg.integers(32))))
+    # açık hava trafo merkezi: sahanın binasız kalan en büyük dikdörtgeni; kapalı ve yer altındaki alınmaz
+    for i in al('substation'):
+        q=tg[i]
+        if q.get('location') in('indoor','underground','rooftop') or q.get('building','no')!='no' or q.get('covered')=='yes':continue
+        for p in shapely.get_parts(g[i]):
+            if p.geom_type!='Polygon' or not 350<p.area<60000:continue
+            bi=[gb[j] for j in tb.query(p,'intersects')];a0=p.area
+            if bi:p=max(shapely.get_parts(p.difference(shapely.union_all(bi).buffer(1.2,join_style='mitre'))),key=lambda e:e.area,default=None)
+            if p is None or p.is_empty or p.area<max(260,.4*a0):continue
+            cc=dortgen(p)[0];m=cc.mean(0)
+            for k_ in(.94,.86,.78,.70,.60,.50):
+                r=shapely.Polygon(m+(cc-m)*k_)
+                if r.intersection(p).area>.965*r.area:break
+            else:continue
+            if r.area>240:P.append((7,m+(cc-m)*k_,int(rg.integers(256))))
     dy('çokgen',collections.Counter(p[0] for p in P))
     # açık havadaki istasyon ve otobüs peronları
     n=0

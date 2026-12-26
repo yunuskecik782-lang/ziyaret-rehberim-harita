@@ -5,7 +5,7 @@ import sys,pickle,time,os,collections
 from multiprocessing import Pool
 from sekil import eksen,imza
 T0=time.time();dy=lambda *a:print(*a,round(time.time()-T0),'sn',flush=True);CIK=sys.argv[1]
-ALTUR={'grass':1,'park':1,'garden':1,'playground':1,'dog_park':1,'recreation_ground':1,'flowerbed':1,'golf_course':1,'nursery':1,'allotments':1,'cemetery':2,'grave_yard':2,'plaza':4,'pedestrian':4,'schoolyard':4,'school':4,'university':4,'college':4,'kindergarten':4,'hospital':4,'religious':4,'marina':4,'apron':3,'parking':5,'industrial':14,'works':14,'runway':7,'taxiway':7,'construction':6,'brownfield':6,'quarry':6,'landfill':6,'railway':6,'bare_rock':6,'pier':8,'breakwater':8,'sand':9,'beach':9,'water_park':10,'swimming_pool':10,'wood':11,'forest':11,'scrub':12,'heath':12,'shrub':12}
+ALTUR={'grass':1,'park':1,'garden':1,'playground':1,'dog_park':1,'recreation_ground':1,'flowerbed':1,'golf_course':1,'nursery':1,'allotments':1,'cemetery':2,'grave_yard':2,'plaza':4,'pedestrian':4,'schoolyard':4,'school':4,'university':4,'college':4,'kindergarten':4,'hospital':4,'religious':4,'marina':4,'apron':3,'parking':5,'industrial':14,'works':14,'substation':14,'dam':3,'runway':7,'taxiway':7,'construction':6,'brownfield':6,'quarry':6,'landfill':6,'railway':6,'bare_rock':6,'pier':8,'breakwater':8,'sand':9,'beach':9,'water_park':10,'swimming_pool':10,'wood':11,'forest':11,'scrub':12,'heath':12,'shrub':12}
 SIRA={11:0,12:1,14:1.4,3:1.5,7:1.6,4:2,5:3,6:4,2:5,1:6,9:7,10:8,8:9}   # 3 beton saha (apron), 7 düz asfalt (pist, liman), 14 sanayi sahası (asfalt, beton ve ot karışık)
 def hazirla():
     """bütün veriyi karolara dağıtır -> karo.pkl"""

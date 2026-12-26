@@ -19,6 +19,15 @@ for no,c,p in K['P']:
 t,g=oku('i_altyapi2',['geometry','class']);cl=np.array([str(v) for v in t['class'].to_pylist()]);NK=collections.defaultdict(list);tut=set()
 NO=[(tu,ar,shapely.get_coordinates(shapely.centroid(g[cl==ad]))) for tu,ad,ar in((0,'bus_stop',9),(1,'crossing',7),(2,'traffic_signals',5),(4,'bench',2))]
 t,g=oku('i_kullanim2',['geometry','class']);cl=np.array([str(v) for v in t['class'].to_pylist()]);NO.append((3,12,shapely.get_coordinates(shapely.point_on_surface(g[cl=='playground']))))
+def trafoM(b1,b2):
+    # haritada koca otopark diye çizilmiş trafo merkezi sahası sanayi zemini olur
+    L=cizgiCoz(b1,b2);T=shapely.STRtree([shapely.Polygon(p[1]) for p in K['P'] if p[0]==7]);n=0
+    for i,(t_,P) in enumerate(L):
+        if t_==5 and len(P)>2:
+            p=shapely.make_valid(shapely.Polygon(np.array(P)+(GX0,GZ0)))
+            if p.area>9000 and any(shapely.intersection(T.geometries[j],p).area>.5*T.geometries[j].area for j in T.query(p,'intersects')):L[i]=(14,P);n+=1
+    if n:print('trafo sahası sayılan otopark',n);b1,b2=cizgi(L);open('kampus_iz.txt','w').write(hashlib.sha1(b1+b2).hexdigest())
+    return b1,b2
 def kampusM(b1,b2):
     iz=lambda a,b:hashlib.sha1(a+b).hexdigest()
     if os.path.exists('kampus_iz.txt') and open('kampus_iz.txt').read()==iz(b1,b2):return b1,b2   # daha önce bölünmüş
@@ -52,7 +61,7 @@ for q in ['m']+sorted(VAR):
     f=f'{BOG}/istanbul.bin' if q=='m' else f'{BOG}/il/{q[0]}-{q[1]}.bin';b,S=ac(f);n=48 if q=='m' else 28;eski=len(S)>n;S=list(S[:n]);S+=[b'']*(n-len(S))
     if not R[q] and not eski and not NK[q] and q!='m':continue
     L=sorted(R[q],key=lambda e:(e[0],e[1][1][0]));U=list(cizgi(L)) if L else [b'',b'']
-    if q=='m':S[33],S[34]=kampusM(S[33],S[34]);o=K['OY'];o=o[(o[:,0]>GX0)&(o[:,0]<GX1)&(o[:,1]>GZ0)&(o[:,1]<GZ1)]-(GX0,GZ0);o=o[np.argsort(o[:,0])];U.append(kod(o[:,0]*4,'<u2')+kod(o[:,1]*4,'<u2'));print('merkezde kalkan',len(o))
+    if q=='m':S[33],S[34]=trafoM(*kampusM(S[33],S[34]));o=K['OY'];o=o[(o[:,0]>GX0)&(o[:,0]<GX1)&(o[:,1]>GZ0)&(o[:,1]<GZ1)]-(GX0,GZ0);o=o[np.argsort(o[:,0])];U.append(kod(o[:,0]*4,'<u2')+kod(o[:,1]*4,'<u2'));print('merkezde kalkan',len(o))
     while len(U)<(3 if q=='m' else 2):U.append(b'')
     if NK[q]:N=np.array([(a,min(65535,max(0,round(b_))),min(65535,max(0,round(c)))) for a,b_,c in NK[q]]);N=N[np.lexsort((N[:,2],N[:,1]>>8,N[:,0]))];dz=np.diff(N[:,2],prepend=0)&65535;U.append(b''.join(np.uint8(v).tobytes() for v in(N[:,1]>>8,N[:,1]&255,dz&255,dz>>8,N[:,0])))
     Z=paketle(b,S+(U if any(U) else []));open(f,'wb').write(Z)
