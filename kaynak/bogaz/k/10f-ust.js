@@ -23,7 +23,12 @@ class UstAg {
     const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = c[0] - a[0], i = c[1] - a[1], j = c[2] - a[2], x = f * j - g * i, y = g * h - e * j, z = e * i - f * h, l = 127 / (Math.hypot(x, y, z) || 1), t = this.t; this.t += 3;
     for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.nr.push(x * l, y * l, z * l, 0); this.c.push(r[0] * 255, r[1] * 255, r[2] * 255, 0); this.u.push(q[0], q[2], m, w); } this.ix.push(t, t + 1, t + 2);
   }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.nr, Math.round), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(Uint8Array.from(this.c, Math.round), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(this.u), 4)); g.setIndex(this.t > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.ix), 1) : new THREE.BufferAttribute(new Uint16Array(this.ix), 1)); g.computeBoundingSphere(); return g; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.nr, Math.round), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(Uint8Array.from(this.c, Math.round), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(this.u), 4)); g.setIndex(this.t > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.ix), 1) : new THREE.BufferAttribute(new Uint16Array(this.ix), 1)); this.incele(g); g.computeBoundingSphere(); return g; }
+  // üçgenler kalından inceye dizilir; uzaktaki parçada korkuluk gibi incecik olanlar çizilmez (ustLod)
+  incele(g) {
+    const p = this.p, ix = this.ix, n = ix.length / 3, s = new Uint8Array(n), b = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const a = ix[i * 3] * 3, c = ix[i * 3 + 1] * 3, e = ix[i * 3 + 2] * 3, x = p[c] - p[a], y = p[c + 1] - p[a + 1], z = p[c + 2] - p[a + 2], u = p[e] - p[a], v = p[e + 1] - p[a + 1], w = p[e + 2] - p[a + 2], h = Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u) / (Math.sqrt(Math.max(x * x + y * y + z * z, u * u + v * v + w * w, (u - x) ** 2 + (v - y) ** 2 + (w - z) ** 2)) || 1); b[s[i] = h > 1.6 ? 0 : h > .8 ? 1 : h > .35 ? 2 : 3]++; }
+    const o = [0, b[0], b[0] + b[1], b[0] + b[1] + b[2]], k = o.slice(1).concat(n).map(q => q * 3), d = g.index.array; for (let i = 0; i < n; i++) { const j = o[s[i]]++ * 3; d[j] = ix[i * 3]; d[j + 1] = ix[i * 3 + 1]; d[j + 2] = ix[i * 3 + 2]; } g.userData.kes = k;
+  }
 }
 const UST_KAL = [1.25, 1.2, 1.1, .95, .85, .5, .45, 1.3], UST_BT = [.47, .455, .425], UST_DV = [.43, .41, .375], UST_KR = [.55, .54, .51];
 // Refüj: dar olanı beton korkuluk, genişi bordürlü yeşil şerit; arazinin üstüne oturur
@@ -116,7 +121,7 @@ function ustY(x, z, ux, uz, kopru) {
 }
 // Çok uzakta çizilmez: haritada binalarla birlikte kalkar. Uzaktaki tabliyenin gölgesi de çizilmez
 function ustLod(x, z) {
-  const uz = [2200, 2600, 4400, 7000][kaliteNo], go = [200, 400, 2000, 3500][kaliteNo], bat = IL.bat > 0, f = m => { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius; m.visible = !bat && d < uz; if (d < go) m.layers.enable(1); else m.layers.disable(1); };
+  const uz = [2200, 2600, 4400, 7000][kaliteNo], go = [200, 400, 2000, 3500][kaliteNo], inc = [1 / 900, 1 / 1200, 1 / 1900, 1 / 2600][kaliteNo], bat = IL.bat > 0, f = m => { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius; m.visible = !bat && d < uz; const k = m.geometry.userData.kes, h = Math.hypot(Math.max(0, d), BAKAN.y || 0) * inc; if (k) m.geometry.setDrawRange(0, k[h > 1.6 ? 0 : h > .8 ? 1 : h > .35 ? 2 : 3]); if (d < go) m.layers.enable(1); else m.layers.disable(1); };
   for (const m of UST.hucre) f(m); for (const T of IL.K.values()) if (T.ustM && T.hazir) f(T.ustM);
 }
 // Ana yolların şerit ve kenar çizgileri: yalnızca kameranın çevresinde, zemine oturan ince bir kaplama. Kamera ilerledikçe parça parça yenilenir, tek çizimdir
