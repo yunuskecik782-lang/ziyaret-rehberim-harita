@@ -58,8 +58,8 @@ async function hzOlc(n = 24, enCok = 900) { const L = []; let o = 0; await new P
 const SALON = (() => { try { return parent !== window && parent.zrSalon || null; } catch (e) { return null; } })();
 const odakYer = () => O.tarih ? tarihOdakYer() : O.seyir ? O.seyir.odak : D.odak || D.poz;
 const BAKAN = new V3(); // ayrıntı seçiminin baktığı göz; izometrik bakışta kameradan yakındır
-/* Kadraj dışındaki sabit parçalar sırayla ekran kartına yollanır (kare başına bir parça, tek üçgen); işlemcideki kopyaları bırakılır */
-const YUKLE = { L: [], t: 0, m: new V3(), ortak: new Set(), cizildi: false, once: null };
+/* Kadraj dışındaki sabit parçalar sırayla ekran kartına yollanır (kare başına bir, açılışta üç parça; tek üçgen); işlemcideki kopyaları bırakılır */
+const YUKLE = { L: [], t: 0, m: new V3(), ortak: new Set(), n: 0 };
 function kadrajda(o) {
   const g = o.geometry.boundingSphere, c = YUKLE.m.copy(g.center).applyMatrix4(o.matrixWorld).applyMatrix4(KAM.matrixWorldInverse), r = g.radius * o.matrixWorld.getMaxScaleOnAxis() * 1.05 + 2;
   const b = KAM.fov * PI / 360, y = Math.atan(Math.tan(b) * KAM.aspect);
@@ -78,18 +78,18 @@ function yukleSec() {
   }
   const o = YUKLE.L.pop(); if (!o || !o.visible || !o.parent || !o.geometry.attributes.position?.array) return null;
   o.frustumCulled = false; if (!YUKLE.ortak.has(o.geometry) && !kadrajda(o)) o.geometry.setDrawRange(0, 3); /* aynı ağı kullanan eşi kadrajda olabilir */
-  YUKLE.cizildi = false; const once = YUKLE.once = Object.hasOwn(o, 'onBeforeRender') ? o.onBeforeRender : null; o.onBeforeRender = function (...q) { YUKLE.cizildi = true; once?.apply(this, q); }; return o;
+  const k = { o, cizildi: false, once: Object.hasOwn(o, 'onBeforeRender') ? o.onBeforeRender : null }; o.onBeforeRender = function (...q) { k.cizildi = true; k.once?.apply(this, q); }; return k;
 }
-function yukleBitir(o) {
-  const g = o.geometry; o.frustumCulled = true; g.setDrawRange(0, 1 / 0); if (YUKLE.once) o.onBeforeRender = YUKLE.once; else delete o.onBeforeRender;
-  if (!YUKLE.cizildi) return; /* üst grubu gizlenmiş parça hiç yollanmadı, dizisi durur */
+function yukleBitir({ o, once, cizildi }) {
+  const g = o.geometry; o.frustumCulled = true; g.setDrawRange(0, 1 / 0); if (once) o.onBeforeRender = once; else delete o.onBeforeRender;
+  if (!cizildi) return; /* üst grubu gizlenmiş parça hiç yollanmadı, dizisi durur */
   for (const a of [...Object.values(g.attributes), g.index]) if (a?.onUploadCallback === diziBirak) a.array = null; /* açılışta kanca takılmadan yollananlar */
 }
 function ciz(dt, odak) {
   if (O.tarih?.K.ciz?.(dt)) return;
   R.info.reset(); KAM.updateMatrixWorld(); SAHNE.updateMatrixWorld(); const izo = D.harita && D.iz > 0 && O.durum === 'uc' && !O.tarih && !O.seyir && !O.olc; if (izo) { D.goz(BAKAN); U.uIz.value.set(O.stil ? 0 : D.iz * (1 - U.uGece.value), D.olcek, clamp(D.y.d * .02, .6, 24) * D.olcek / KAM.near, 0); } else { BAKAN.copy(KAM.position); U.uIz.value.set(0, 1, 1, 0); } U.uCam.value.copy(BAKAN); Teller.px.value = 2 * Math.tan(KAM.fov * PI / 360) / SON.h * (izo ? D.olcek : 1); U.uTime.value += dt; U.uBulut.value.y += dt * 9; U.uBulut.value.z += dt * 4;
   yagisAdim(dt); const degisti = ISIK.guncelle(); if (dt > 0) OKY.guncelle(dt); DAL.guncelle(odak.x, odak.z, dt); SU.visible = false; ilAdim(dt); ARAZI.lod(BAKAN.x, BAKAN.z); sehirLod(BAKAN); ustLod(BAKAN.x, BAKAN.z); kiyiLod(BAKAN.x, BAKAN.z); hatAdim(BAKAN, dt); seritGuncelle(BAKAN); yakinGuncelle(BAKAN); anitGuncelle(BAKAN); samAdim(BAKAN, dt); galataGuncelle(BAKAN); statAdim(dt); cibAdim(dt); krcAdim(); sahilAdim(); konAdim(dt); if (O.tarih || O.seyir) simitAdim(dt);
-  ISIK.golgeler(odak, KAM, BAKAN); { const hz = Math.abs(ISIK.el - (O.elOnce ?? 99)); O.elOnce = ISIK.el; if (hz > .06) O.kubbeTam = 3; BUL.kubbe(kare < 2 || O.kubbeTam-- > 0); } if (!O.tarih?.yu && (O.kesme || AYAR.yuk < 3 && (kaliteNo > 2 || kare < 3 || (kare & 1 && (kare & 2 || !AYAR.yuk && (kaliteNo || BAKAN.y < 45) && kiyi(BAKAN.x, BAKAN.z) < 300) && (AYAR.yuk < 2 || kare & 4))))) { if (AYAR.yuk > 2) ISIK.yansimaSil(SON.yans); else ISIK.yansit(KAM, SON.yans, SU.material.uniforms); O.kesme = false; } SU.visible = true; yakinYol(KAM, BAKAN); R.setRenderTarget(SON.ana); R.setClearColor(0, 1); const yk = yukleSec(); R.render(SAHNE, KAM); if (yk) yukleBitir(yk); U.uCam.value.copy(KAM.position);
+  ISIK.golgeler(odak, KAM, BAKAN); { const hz = Math.abs(ISIK.el - (O.elOnce ?? 99)); O.elOnce = ISIK.el; if (hz > .06) O.kubbeTam = 3; BUL.kubbe(kare < 2 || O.kubbeTam-- > 0); } if (!O.tarih?.yu && (O.kesme || AYAR.yuk < 3 && (kaliteNo > 2 || kare < 3 || (kare & 1 && (kare & 2 || !AYAR.yuk && (kaliteNo || BAKAN.y < 45) && kiyi(BAKAN.x, BAKAN.z) < 300) && (AYAR.yuk < 2 || kare & 4))))) { if (AYAR.yuk > 2) ISIK.yansimaSil(SON.yans); else ISIK.yansit(KAM, SON.yans, SU.material.uniforms); O.kesme = false; } SU.visible = true; yakinYol(KAM, BAKAN); R.setRenderTarget(SON.ana); R.setClearColor(0, 1); const yk = []; for (let i = YUKLE.n++ < 150 ? 3 : 1; i--;) { const k = yukleSec(); if (k) yk.push(k); } R.render(SAHNE, KAM); yk.forEach(yukleBitir); U.uCam.value.copy(KAM.position);
   vp.multiplyMatrices(KAM.projectionMatrix, KAM.matrixWorldInverse); BUL.guncelle(SON.ana.depthTexture, KAM, kare ? pvp : vp, kare); SON.birlestir(); PRC?.ciz();
   const g = U.uSunDir.value, s = g.clone().multiplyScalar(1e4).add(KAM.position), on = g.dot(KAM.getWorldDirection(new V3())) > .1; s.project(KAM); SON.F.uGS.value.set(s.x * .5 + .5, s.y * .5 + .5, on && g.y > -.03 ? 1 - smooth(1.1, 1.9, Math.max(Math.abs(s.x), Math.abs(s.y))) : 0); SON.F.uPoz.value = ISIK.poz; SON.F.uHedef.value = lerp(.32, .20, smooth(-3.5, -11, ISIK.el)) * (D?.harita && !O.stil ? 1 + 1.5 * smooth(5000, 26000, D.y.d) : 1); SON.bitir(dt || .001); pvp.copy(vp); kare++;
 }
