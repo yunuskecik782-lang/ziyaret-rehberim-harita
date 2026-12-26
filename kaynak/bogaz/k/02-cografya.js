@@ -102,12 +102,13 @@ function uzaklikHaritasi(duvarlar, K) {
   YOL.duvarEkle = L => { R.setRenderTarget(rt); R.autoClear = false; rt.texture.generateMipmaps = false; for (const q of L) q.a.paylas = true, ciz(q.a, q.n, q.x - G.x0, q.z - G.z0, 1 / 32, 0, 6, 1, [0, 0, 0, 1]); bitir(); mat.dispose(); };
 }
 // Kameranın baktığı yerin ince yol haritası: geniş haritada bir pikselden dar kalan patikanın kenarı boncuk boncuk görünür, burada düzgündür
-const YY = { u: { tYolY: { value: null }, uYolY: { value: new V4(0, 0, 1, 0) } }, rt: null, F: null, x: 1e9, z: 1e9, kn: -1, v: new V3() };
+const YY = { u: { tYolY: { value: null }, uYolY: { value: new V4(0, 0, 1, 0) } }, rt: null, F: null, x: 1e9, z: 1e9, kn: -1, bek: 0, v: new V3() };
 const yolKutu = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); c = Math.max(c, P[i]); b = Math.min(b, P[i + 1]); d = Math.max(d, P[i + 1]); } return [a, b, c, d]; };
 const yolKutular = l => { if (l.kutu?.length === l.length * 4) return l.kutu; const k = l.kutu = new Float32Array(l.length * 4); l.forEach((P, i) => k.set(yolKutu(P), i * 4)); return k; };
 function yakinYol(kamera, p = kamera.position) { // p: ayrıntı seçiminin baktığı göz
   const N = kaliteNo ? 1024 : 768, px = kaliteNo > 1 ? 1.1 : kaliteNo ? 1.25 : 1.6, B = N * px, d = kamera.getWorldDirection(YY.v), h = p.y - Math.max(0, yuk(p.x, p.z)); YY.u.uYolY.value.w = h < B * .55 ? 1 : 0; if (h >= B * .55) return;
-  const l = Math.min(B * .36, h * Math.hypot(d.x, d.z) / Math.max(-d.y, .02)), m = Math.hypot(d.x, d.z) || 1, x = p.x + d.x / m * l, z = p.z + d.z / m * l; if (YY.kn === (IL.kn || 0) && Math.hypot(x - YY.x, z - YY.z) < B * .10) return;
+  const l = Math.min(B * .36, h * Math.hypot(d.x, d.z) / Math.max(-d.y, .02)), m = Math.hypot(d.x, d.z) || 1, x = p.x + d.x / m * l, z = p.z + d.z / m * l; const uz = Math.hypot(x - YY.x, z - YY.z); if (YY.kn === (IL.kn || 0) && uz < B * .10) return;
+  if (uz < B * .16 && R.info.render.calls > 40 && ++YY.bek < 5) return; YY.bek = 0; // yansımanın da çizildiği ağır kareye rastlarsa birkaç kare bekler
   YY.x = x; YY.z = z; YY.kn = IL.kn || 0; const x0 = Math.round(x - B / 2), z0 = Math.round(z - B / 2);
   if (!YY.rt) { YY.rt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); YY.F = yolFircasi(B, B); YY.u.tYolY.value = YY.rt.texture; }
   const { mat, mesh, sah, cam, ciz } = YY.F, ac = R.autoClear, eski = R.getRenderTarget(), sy = R.getClearAlpha(); R.setRenderTarget(YY.rt); R.setClearColor(0, 0); R.clear(); R.autoClear = false;
@@ -118,7 +119,7 @@ function yakinYol(kamera, p = kamera.position) { // p: ayrıntı seçiminin bakt
   };
   const kaynak = [[null, YOL.L, UST.L, G.x0, G.z0, G.x1, G.z1]]; if (IL.K) for (const T of IL.K.values()) if (T.L && T.hazir) kaynak.push([T, T.L, T.ust, T.kx, T.kz, T.kx + IL.KB, T.kz + IL.KB]);
   for (const [K, L, U, X, Z, X1, Z1] of kaynak) { if (X > x0 + B || Z > z0 + B || X1 < x0 || Z1 < z0) continue; L.forEach((l, s) => { if (s !== 7) boya(l, s, K, X, Z); }); const r = U && refujBoya(U, X, Z); if (r?.length) boya(r, 0, K || 1, X, Z); }
-  mesh.geometry = YY.bos ||= new THREE.BufferGeometry(); R.setRenderTarget(eski); R.setClearColor(0, sy); R.autoClear = ac; YY.u.uYolY.value.set(x0, z0, 1 / B, 1);
+  mesh.geometry = YY.bos ||= new THREE.BufferGeometry(); R.setRenderTarget(eski); R.setClearColor(0, sy); R.autoClear = ac; YY.u.uYolY.value.set(x0, z0, 1 / B, 1); return true;
 }
 function orn(A, x, z, T = G) { // çift doğrusal örnekleme
   const n = T.nx, fx = clamp((x - T.x0) / T.c, 0, n - 1.001), fz = clamp((z - T.z0) / T.c, 0, T.nz - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * n + i;
