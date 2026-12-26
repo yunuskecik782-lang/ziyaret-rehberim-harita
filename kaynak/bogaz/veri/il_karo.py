@@ -5,8 +5,8 @@ import sys,pickle,time,os,collections
 from multiprocessing import Pool
 from sekil import eksen,imza
 T0=time.time();dy=lambda *a:print(*a,round(time.time()-T0),'sn',flush=True);CIK=sys.argv[1]
-ALTUR={'grass':1,'park':1,'garden':1,'playground':1,'dog_park':1,'recreation_ground':1,'flowerbed':1,'golf_course':1,'nursery':1,'allotments':1,'cemetery':2,'grave_yard':2,'plaza':4,'pedestrian':4,'schoolyard':4,'school':4,'university':4,'college':4,'kindergarten':4,'hospital':4,'religious':4,'marina':4,'apron':4,'parking':5,'industrial':5,'works':5,'runway':5,'taxiway':5,'construction':6,'brownfield':6,'quarry':6,'landfill':6,'railway':6,'bare_rock':6,'pier':8,'breakwater':8,'sand':9,'beach':9,'water_park':10,'swimming_pool':10,'wood':11,'forest':11,'scrub':12,'heath':12,'shrub':12}
-SIRA={11:0,12:1,4:2,5:3,6:4,2:5,1:6,9:7,10:8,8:9}
+ALTUR={'grass':1,'park':1,'garden':1,'playground':1,'dog_park':1,'recreation_ground':1,'flowerbed':1,'golf_course':1,'nursery':1,'allotments':1,'cemetery':2,'grave_yard':2,'plaza':4,'pedestrian':4,'schoolyard':4,'school':4,'university':4,'college':4,'kindergarten':4,'hospital':4,'religious':4,'marina':4,'apron':3,'parking':5,'industrial':7,'works':7,'runway':7,'taxiway':7,'construction':6,'brownfield':6,'quarry':6,'landfill':6,'railway':6,'bare_rock':6,'pier':8,'breakwater':8,'sand':9,'beach':9,'water_park':10,'swimming_pool':10,'wood':11,'forest':11,'scrub':12,'heath':12,'shrub':12}
+SIRA={11:0,12:1,3:1.5,7:1.6,4:2,5:3,6:4,2:5,1:6,9:7,10:8,8:9}   # 3 beton saha (apron), 7 düz asfalt (pist, sanayi, liman)
 def hazirla():
     """bütün veriyi karolara dağıtır -> karo.pkl"""
     import shapely.ops
@@ -43,6 +43,9 @@ def hazirla():
         for l in shapely.get_parts(p):
             if l.geom_type=='LineString' and l.length>3:KR[k]['y'].append((M[a_],shapely.get_coordinates(l)))
     dagit(np.array(Y),24,yek);dy('yol',len(Y));Z=[];ZT=[]
+    for ad,p in pickle.load(open('liman.pkl','rb'))['ZM']:
+        for e in shapely.get_parts(shapely.simplify(p,1.)):
+            if e.geom_type=='Polygon' and e.area>200:Z.append(e);ZT.append(7)   # liman ve tersane sahası (il_liman.py)
     for f in('i_kullanim','i_altyapi','i_arazi','i_su'):
         t,g=oku(f);q=t['class'].to_pylist();il=shapely.intersects(ip,g);ic=shapely.contains(mer,g)
         if f=='i_su':q=['x']*len(g);W=shapely.from_wkb(pickle.load(open('su.pkl','rb'))['boya']);g=W;q=['swimming_pool']*len(W);il=np.ones(len(W),bool);ic=~il
@@ -54,7 +57,7 @@ def hazirla():
                 if q[i] not in('pier','breakwater','runway','taxiway'):continue
                 p=p.buffer({'pier':1.6,'breakwater':3.,'runway':17.,'taxiway':7.}[q[i]],cap_style='flat')
             for r in shapely.get_parts(p):
-                if r.geom_type!='Polygon' or r.area<(20 if k in(1,8,10) else 90) or r.area>4e5 and k in(4,5,6) and q[i] not in('apron','quarry'):continue
+                if r.geom_type!='Polygon' or r.area<(20 if k in(1,8,10) else 90) or r.area>4e5 and k in(3,4,5,6,7) and q[i] not in('apron','quarry','runway','taxiway'):continue
                 r=shapely.make_valid(r.simplify(.8 if r.area<4000 else 2.2))
                 for e in shapely.get_parts(r):
                     if e.geom_type=='Polygon' and e.area>14:Z.append(e);ZT.append(k)
@@ -98,14 +101,14 @@ _S={}
 def karo(w):
     (i,j),K=w
     if not _S:
-        T=np.load('taban.npz');_S.update(T={k:T[k] for k in T});_S['deniz']=shapely.from_wkb(pickle.load(open('su.pkl','rb'))['deniz']);_S['da']=shapely.STRtree(_S['deniz'])
+        T=np.load('taban.npz');_S.update(T={k:T[k] for k in T});KY=pickle.load(open('kiyi.pkl','rb'));_S['deniz']=shapely.get_parts(KY['ISL']);_S['dar']=[p for p,_ in KY['A']];_S['dt']=shapely.STRtree(_S['dar']);_S['da']=shapely.STRtree(_S['deniz'])
         t,go=oku('i_ortu');so=np.array(t['subtype'].to_pylist());t,ga=oku('i_arazi');ca=np.array([str(v) for v in t['class'].to_pylist()]);_S['orman']=np.concatenate((go[so=='forest'],ga[np.isin(ca,('wood','forest'))]));_S['ot']=_S['orman'],shapely.STRtree(_S['orman']);q=go[so=='shrub'];_S['cali']=q,shapely.STRtree(q);_S['hava']=havaalani()
     x0,z0=KX0+i*KB,KZ0+j*KB;p=168;c=3;n=(KB+2*p)//c+1;b=shapely.box(x0-p,z0-p,x0+KB+p,z0+KB+p);kes=lambda G,T_:[shapely.intersection(G[k],b) for k in T_.query(b,'intersects')]
     su=np.asarray(raster(kes(_S['deniz'],_S['da']),x0-p,z0-p,n,n,c))>0;sd=np.full((n,n),999.) if not su.any() else np.full((n,n),-999.) if su.all() else (nd.distance_transform_edt(~su)-nd.distance_transform_edt(su))*c;sd=nd.gaussian_filter(sd.astype(np.float32),1.4);SD=sd[p//c-4:-(p//c-4):4,p//c-4:-(p//c-4):4];assert SD.shape==(203,203),SD.shape
     u=24;g=np.arange(-6,107)*u/1.;X,Z=np.meshgrid(x0+g,z0+g);H=nd.gaussian_filter(yukseklik(X,Z),.65)[5:-5,5:-5];assert H.shape==(103,103)
-    f=8;m=KB//f+1;r=lambda q:nd.gaussian_filter((np.asarray(raster(q,x0,z0,m,m,f))>0).astype(np.float32),1.4)[::3,::3];W=r(kes(*_S['ot']));cl=r(kes(*_S['cali']));ye=r([q for k,q in K['a'] if k in(1,2)]);W=np.maximum(W,cl*.30);W*=1-r([shapely.intersection(q,b) for q in _S['hava'] if q.intersects(b)]+[q for k,q in K['a'] if k in(4,5,6)])
+    f=8;m=KB//f+1;r=lambda q:nd.gaussian_filter((np.asarray(raster(q,x0,z0,m,m,f))>0).astype(np.float32),1.4)[::3,::3];W=r(kes(*_S['ot']));cl=r(kes(*_S['cali']));ye=r([q for k,q in K['a'] if k in(1,2)]);W=np.maximum(W,cl*.30);W*=1-r([shapely.intersection(q,b) for q in _S['hava'] if q.intersects(b)]+[q for k,q in K['a'] if k in(3,4,5,6,7)])
     # denizin ortasına düşen yapı alınmaz (3 birimlik kıyı uzaklığıyla)
-    K['b']=[q for q in K['b'] if sd[min(n-1,max(0,round((q[1]-z0+p)/c))),min(n-1,max(0,round((q[0]-x0+p)/c)))]>-14]
+    K['b']=[q for q in K['b'] if sd[min(n-1,max(0,round((q[1]-z0+p)/c))),min(n-1,max(0,round((q[0]-x0+p)/c)))]>-14 and not len(_S['dt'].query(shapely.Point(q[0],q[1]),'intersects'))]   # mendirek ve iskele kendi ağıyla çizilir (il_kiyi.py), üstündeki kulübe alınmaz
     yog=np.zeros((51,51),np.float32)
     for x,y,L,kd,tr,bl in K['b']:yog[min(50,round((y-z0)/48)),min(50,round((x-x0)/48))]+=sum(q[2][4]*q[2][5] if q[0]=='r' else abs(imza(q[2][:,:2])) for q in L)
     yog=nd.gaussian_filter(yog,.8,mode='nearest')/48**2;B,nb,npr=bina_yaz(K['b'],x0,z0);hil=lambda x,y:(int((y-z0)//150),int((x-x0)//10) if int((y-z0)//150)%2 else -int((x-x0)//10));Y=[(k,P[a:a+251]-[x0,z0]) for k,P in K['y'] for a in range(0,len(P)-1,250)];Y.sort(key=lambda e:(e[0]&7,)+hil(*(e[1][0]+[x0,z0])));y1,y2=cizgi(Y);A=[]
@@ -119,7 +122,9 @@ def karo(w):
 if __name__=='__main__':
     if 'ara' in sys.argv or not os.path.exists('karo.pkl'):hazirla()
     os.makedirs(CIK,exist_ok=True);KR=pickle.load(open('karo.pkl','rb'))
+    if 'kiyi' in sys.argv:   # yalnız denizi gören karolar
+        KY=pickle.load(open('kiyi.pkl','rb'))['ISL'];shapely.prepare(KY);KR={k:v for k,v in KR.items() if KY.intersects(shapely.box(KX0+k[0]*KB-170,KZ0+k[1]*KB-170,KX0+k[0]*KB+KB+170,KZ0+k[1]*KB+KB+170))}
     with Pool(3) as p:R=list(p.imap_unordered(karo,sorted(KR.items(),key=lambda k:-len(k[1]['b'])),chunksize=4))
-    S=np.zeros((KNZ,KNX),np.uint16)
+    S=np.load('karo.npy') if 'kiyi' in sys.argv else np.zeros((KNZ,KNX),np.uint16)
     for i,j,n,*_ in R:S[j,i]=n+1
     np.save('karo.npy',S);b=np.array([r[3] for r in R]);dy('karo',len(R),'toplam',b.sum()//1024,'KB en büyük',np.sort(b)[-5:]//1024,'ortanca',int(np.median(b))//1024,'yol',sum(r[4] for r in R),'alan',sum(r[5] for r in R))

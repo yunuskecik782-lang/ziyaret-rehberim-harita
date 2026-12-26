@@ -38,9 +38,9 @@ function araziKur() {
      float yk=smoothstep(.04,.26,yogun)*(1.-.9*smoothstep(.25,.7,park));vec3 al=mix(cim,kent,yk);al=mix(al,vec3(.17,.14,.105)*(.7+.5*b),smoothstep(.80,.62,N.y)*.7);
      // park, meydan, otopark, şantiye, havuz
      { float cz2=smoothstep(.25,.6,an.r+(b-.5)*.12);al=mix(al,mix(cim,mix(vec3(.052,.095,.026),vec3(.068,.078,.044),uMev.z)*(.65+.6*b)*(.8+.35*e_),.62),cz2);
-       vec2 tg=fract(x/1.9),tb=fract(x/vec2(3.8,7.6));vec3 tas=mix(vec3(.27,.255,.235),vec3(.36,.345,.315),h12(floor(x/1.9)))*(.72+.45*a);tas*=1.-.22*smoothstep(.07,.0,min(tg.x,tg.y))*smoothstep(160.,40.,dist);al=mix(al,tas,smoothstep(.55,.85,an.g));
-       float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55);al=mix(al,as,ot*.9);
-       float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
+       vec2 tg=fract(x/1.9),tb=fract(x/vec2(3.8,7.6));vec3 tas=mix(vec3(.27,.255,.235),vec3(.36,.345,.315),h12(floor(x/1.9)))*(.72+.45*a);tas*=1.-.22*smoothstep(.07,.0,min(tg.x,tg.y))*smoothstep(160.,40.,dist);float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));vec2 bs=abs(fract(x/6.2)-.5);vec3 blk=mix(vec3(.205,.200,.188),vec3(.275,.268,.250),h12(floor(x/6.2)))*(.72+.45*a);blk*=1.-.34*smoothstep(.485,.5,max(bs.x,bs.y))*smoothstep(200.,50.,dist);blk*=1.-.30*smoothstep(.62,.80,d_);al=mix(al,mix(tas,blk,tp),smoothstep(.55,.85,an.g));
+       float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55*(1.-tp));as*=mix(1.,.86+.5*smoothstep(.45,.75,d_)*yak,tp);al=mix(al,as,ot*.9);
+       tp*=1.-smoothstep(.10,.30,an.g);al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
      karPay=1.-.72*smoothstep(-s1,s1,dY)*yk;
      // uzak mahalleler: gerçek ev çizilmeyen yerde çatı mozaiği
      

@@ -10,7 +10,7 @@ PAY={0:5.,1:5.,2:5.,3:4.8,4:4.6,5:3.6,6:3.4,7:5.8}      # altta kalan yolun üst
 EGIM={0:.055,1:.07,2:.08,3:.10,4:.12,5:.5,6:.9,7:.04}    # yükselmenin yol boyunca sönmesi
 T0=time.time();dy=lambda *a:print(*a,round(time.time()-T0),'sn',flush=True)
 def main():
-    Z=Zemin(sys.argv[1],sys.argv[2]);P=[p for p in parcalar() if not p['kapali'] and (p['ok'] or p['kopru'])];G=np.array([p['g'] for p in P]);KP=np.array([p['kopru'] for p in P])
+    Z=Zemin(sys.argv[1],sys.argv[2]);P=parcalar();NO=np.array([i for i,p in enumerate(P) if not p['kapali'] and (p['ok'] or p['kopru'])]);P=[P[i] for i in NO];G=np.array([p['g'] for p in P]);KP=np.array([p['kopru'] for p in P])
     # elle kurulan köprüler: ayak izi ve yüksekliği
     EL=[];EY=[]
     for k in json.load(open(f'{sys.argv[2]}/kopruler.json')):A=np.array(k['A']);EL.append(shapely.LineString(A[:,:2]).buffer(k['w']/2+4,cap_style='flat'));EY.append(A)
@@ -21,10 +21,15 @@ def main():
     # çizge: köşeler ortaksa yollar bağlıdır
     an={};X=[];E=[];DZ={}
     def dugum(x,z):
-        k=(round(x*40),round(z*40))
-        for q in(k,(k[0]+1,k[1]),(k[0]-1,k[1]),(k[0],k[1]+1),(k[0],k[1]-1)):
-            if q in an:return an[q]
-        an[k]=len(X);X.append((x,z));return an[k]
+        # aynı kavşağın köşesi parçadan parçaya birkaç santim kayabilir: 9 cm içindeki en yakın düğüm alınır
+        k=(math.floor(x/.1),math.floor(z/.1));en=.09;ix=-1
+        for a in(-1,0,1):
+            for b in(-1,0,1):
+                for j in an.get((k[0]+a,k[1]+b),()):
+                    m=math.hypot(X[j][0]-x,X[j][1]-z)
+                    if m<en:en=m;ix=j
+        if ix<0:ix=len(X);X.append((x,z));an.setdefault(k,[]).append(ix)
+        return ix
     for i in I:
         c=shapely.get_coordinates(G[i]);st=7. if KP[i] else 11.;D=[dugum(*c[0])]
         for p,q in zip(c,c[1:]):
@@ -116,5 +121,5 @@ def main():
                 a_,b_=max(0,q[bas]-1),min(len(D)-1,q[j]+1);bas=j+1
                 if b_>a_:S.append([SK[i],D[a_:b_+1],0,i])
     dy('çizgi',len(S),'köprü',sum(s[2] for s in S),'uzunluk km',round(sum(np.hypot(*(np.diff(X[s[1]],axis=0)).T).sum() for s in S)/O/1000))
-    pickle.dump(dict(S=S,X=X,y=y,yT=yT,sd=sd,r=r,P=[(P[i]['k'],bool(KP[i]),int(sv[i]),P[i]['ty'],P[i]['ray']) for i in range(len(P))],U=U,V=V,EI=EI,el=np.flatnonzero(KP&el)),open('ust0.pkl','wb'),protocol=5);dy('yazıldı')
+    pickle.dump(dict(S=S,X=X,y=y,yT=yT,sd=sd,r=r,P=[(P[i]['k'],bool(KP[i]),int(sv[i]),P[i]['ty'],P[i]['ray']) for i in range(len(P))],U=U,V=V,EI=EI,el=NO[np.flatnonzero(KP&el)]),open('ust0.pkl','wb'),protocol=5);dy('yazıldı')
 if __name__=='__main__':main()

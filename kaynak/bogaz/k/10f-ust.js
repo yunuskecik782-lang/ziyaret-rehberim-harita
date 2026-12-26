@@ -19,6 +19,10 @@ class UstAg {
     const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = d[0] - a[0], i = d[1] - a[1], j = d[2] - a[2]; let x = f * j - g * i, y = g * h - e * j, z = e * i - f * h; const l = 127 / (Math.hypot(x, y, z) || 1); x *= l; y *= l; z *= l; const t = this.t; this.t += 4;
     this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); for (let k = 0; k < 4; k++) { this.nr.push(x, y, z, 0); this.c.push(r[0] * 255, r[1] * 255, r[2] * 255, 0); } this.u.push(ua[0], ua[1], m, w, ub[0], ub[1], m, w, uc[0], uc[1], m, w, ud[0], ud[1], m, w); this.ix.push(t, t + 1, t + 2, t, t + 2, t + 3);
   }
+  uc(a, b, c, r, m, w = 0) { // deseni yer koordinatından gelen üçgen
+    const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = c[0] - a[0], i = c[1] - a[1], j = c[2] - a[2], x = f * j - g * i, y = g * h - e * j, z = e * i - f * h, l = 127 / (Math.hypot(x, y, z) || 1), t = this.t; this.t += 3;
+    for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.nr.push(x * l, y * l, z * l, 0); this.c.push(r[0] * 255, r[1] * 255, r[2] * 255, 0); this.u.push(q[0], q[2], m, w); } this.ix.push(t, t + 1, t + 2);
+  }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.nr, Math.round), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(Uint8Array.from(this.c, Math.round), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(this.u), 4)); g.setIndex(this.t > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.ix), 1) : new THREE.BufferAttribute(new Uint16Array(this.ix), 1)); g.computeBoundingSphere(); return g; }
 }
 const UST_KAL = [1.25, 1.2, 1.1, .95, .85, .5, .45, 1.3], UST_BT = [.47, .455, .425], UST_DV = [.43, .41, .375], UST_KR = [.55, .54, .51];
@@ -88,17 +92,18 @@ function ustCiz(A, q, carp) {
     if (carp && kiyi(cx, cz) < 2) carp.push([cx, cz, h * .5 + 1, -99, y1]);
   }
 }
-const ustMesh = A => { if (!A.t) return null; const m = katman(new THREE.Mesh(A.geo(), yapiMalzemesi()), 0, 1, 2); m.matrixAutoUpdate = false; m.renderOrder = 1; return m; };
+const ustMesh = (A, su) => { if (!A.t) return null; const m = katman(new THREE.Mesh(A.geo(), yapiMalzemesi()), 0, 1, ...su ? [2] : []); /* kıyıda duran parça suya yansır */ m.matrixAutoUpdate = false; m.renderOrder = 1; return m; };
 // Karonun üst yapısı: karo açılınca kurulur, silinince gider
 function ustKaro(T) {
-  const A = new UstAg(); for (const q of T.ust) ustCiz(A, q, T.carpU ??= []); T.ustM = ustMesh(A); if (T.ustM) { T.ustM.visible = false; SAHNE.add(T.ustM); } if (T.carpU?.length) CARP.push(...T.carpU);
+  const A = new UstAg(), c = T.carpU ??= []; for (const q of T.ust || []) ustCiz(A, q, c); if (T.kiyi) { kiyiCiz(A, T.kiyi, c); T.yat = yatKur(T.kiyi.T); } T.ustM = ustMesh(A, T.kiyi); if (T.ustM) { T.ustM.visible = false; SAHNE.add(T.ustM); } if (T.carpU?.length) CARP.push(...T.carpU);
 }
-function ustSil(T) { if (T.ustM) { SAHNE.remove(T.ustM); T.ustM.geometry.dispose(); T.ustM = null; } if (T.carpU?.length) { const s = new Set(T.carpU); let k = 0; for (const q of CARP) if (!s.has(q)) CARP[k++] = q; CARP.length = k; } T.carpU = T.ust = null; }
-// Ayrıntılı merkez: istanbul.bin'in son dört bölümü, 2400 birimlik gözlere dizilir
+function ustSil(T) { if (T.ustM) { SAHNE.remove(T.ustM); T.ustM.geometry.dispose(); T.ustM = null; } if (T.carpU?.length) { const s = new Set(T.carpU); let k = 0; for (const q of CARP) if (!s.has(q)) CARP[k++] = q; CARP.length = k; } if (T.yat) yatSil(T.yat); T.carpU = T.ust = T.kiyi = T.yat = null; }
+// Ayrıntılı merkez: istanbul.bin'in son bölümleri, 2400 birimlik gözlere dizilir
 async function ustKur() {
-  const L = UST.L, H = new Map(); if (!L.length) return;
-  for (const q of L) { const i = q.n >> 1, k = Math.floor((q.X[i] - G.x0) / UST.B) * 100 + Math.floor((q.Z[i] - G.z0) / UST.B); let l = H.get(k); if (!l) H.set(k, l = []); l.push(q); }
-  for (const l of H.values()) { const A = new UstAg(); for (let i = 0; i < l.length; i++) { ustCiz(A, l[i], CARP); if (!(i % 40)) await soluk(5); } const m = ustMesh(A); if (m) { SAHNE.add(m); UST.hucre.push(m); } await soluk(); }
+  const L = UST.L, H = new Map(), goz = (x, z) => { const k = Math.floor((x - G.x0) / UST.B) * 100 + Math.floor((z - G.z0) / UST.B); let l = H.get(k); if (!l) H.set(k, l = [[], [], []]); return l; };
+  for (const q of L) goz(q.X[q.n >> 1], q.Z[q.n >> 1])[0].push(q); for (const g of KIYI.G?.G || []) goz(g.L[0].X[0], g.L[0].Z[0])[1].push(g); for (const t of KIYI.G?.B || []) goz(t[0], t[1])[2].push(t);
+  for (const [l, kiy, lim] of H.values()) { const A = new UstAg(); for (let i = 0; i < l.length; i++) { ustCiz(A, l[i], CARP); if (!(i % 40)) await soluk(5); } for (const g of kiy) { kiyiGrup(A, g, CARP); await soluk(5); } for (const t of lim) { limanCiz(A, t, CARP); await soluk(5); } const m = ustMesh(A, kiy.length + lim.length); if (m) { SAHNE.add(m); UST.hucre.push(m); } await soluk(); }
+  { const Y = new Map(); for (const t of KIYI.G?.T || []) { const k = Math.floor((t[0] - G.x0) / 1200) * 100 + Math.floor((t[1] - G.z0) / 1200); let l = Y.get(k); if (!l) Y.set(k, l = []); l.push(t); } for (const l of Y.values()) KIYI.yat.push(...yatKur(l)); }
   ustIzgara(L);
 }
 // Merkezde araçlar tabliyenin ve rampanın üstünden gider: 40 birimlik gözlerde hangi parça nerede
@@ -109,8 +114,11 @@ function ustIzgara(L) {
 function ustY(x, z, ux, uz, kopru) {
   const l = UST.iz?.get(Math.floor(x / 40) * 4096 + Math.floor(z / 40)); if (!l) return null; let en = 2.4, y = null; for (let e = 0; e < l.length; e += 2) { const q = l[e], i = l[e + 1]; if (!kopru && q.F[i] & 8) continue; const ax = q.X[i], az = q.Z[i], dx = q.X[i + 1] - ax, dz = q.Z[i + 1] - az, L = dx * dx + dz * dz || 1; if (Math.abs(dx * ux + dz * uz) < .8 * Math.sqrt(L)) continue; const t = sat(((x - ax) * dx + (z - az) * dz) / L), d = Math.hypot(ax + dx * t - x, az + dz * t - z) + (q.F[i] & 8 && kopru ? 0 : kopru ? .4 : 0); if (d < en) { en = d; y = lerp(q.Yy[i], q.Yy[i + 1], t); } } return y;
 }
-// Çok uzakta çizilmez: haritada binalarla birlikte kalkar
-function ustLod(x, z) { const uz = [2400, 3400, 7000, 9000][kaliteNo], bat = IL.bat > 0; for (const m of UST.hucre) { const s = m.geometry.boundingSphere; m.visible = !bat && Math.hypot(s.center.x - x, s.center.z - z) - s.radius < uz; } for (const T of IL.K.values()) if (T.ustM && T.hazir) T.ustM.visible = !bat; }
+// Çok uzakta çizilmez: haritada binalarla birlikte kalkar. Uzaktaki tabliyenin gölgesi de çizilmez
+function ustLod(x, z) {
+  const uz = [2200, 3000, 4400, 7000][kaliteNo], go = [200, 450, 2000, 3500][kaliteNo], bat = IL.bat > 0, f = m => { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - x, s.center.z - z) - s.radius; m.visible = !bat && d < uz; if (d < go) m.layers.enable(1); else m.layers.disable(1); };
+  for (const m of UST.hucre) f(m); for (const T of IL.K.values()) if (T.ustM && T.hazir) f(T.ustM);
+}
 // Ana yolların şerit ve kenar çizgileri: yalnızca kameranın çevresinde, zemine oturan ince bir kaplama. Kamera ilerledikçe parça parça yenilenir, tek çizimdir
 const SERIT = { m: null, x: 1e9, z: 1e9, R: [0, 420, 620, 800][kaliteNo], is: null, bek: null, mL: null, mal: null };
 const SERIT_NO = () => { let n = 0; for (const T of IL.K.values()) if (T.hazir) n += T.no + 1; return n; }; // inen karolar değişince çizgiler yeniden kurulur
@@ -124,7 +132,7 @@ function seritGuncelle(k) {
   const S = SERIT, R = S.R; if (!R || !YOL.L) return; const yer = k.y - Math.max(0, ustZ(k.x, k.z)), ac = yer < R * .9 && !O.eski; if (S.m) S.m.visible = ac; if (!ac) return;
   if (!S.is && (Math.hypot(k.x - S.x, k.z - S.z) > R * .22 || S.no !== SERIT_NO())) { S.x = k.x; S.z = k.z; S.no = SERIT_NO(); S.mL ??= seritHat(YOL.L, G.x0, G.z0, YOL.yerde); const L = [], al = l => { for (const h of l) if (h.a < k.x + R && h.b > k.x - R && h.c < k.z + R && h.d > k.z - R) L.push(h); }; al(S.mL); for (const T of IL.K.values()) if (T.hazir && T.L && Math.abs(T.kx + IL.KB / 2 - k.x) < IL.KB / 2 + R && Math.abs(T.kz + IL.KB / 2 - k.z) < IL.KB / 2 + R) al(T.serit ??= seritHat(T.L, T.kx, T.kz, P => [P])); S.is = { L, i: 0, A: new UstAg(), x: k.x, z: k.z }; }
   const q = S.is; if (!q) return; const t0 = performance.now(); while (q.i < q.L.length && performance.now() - t0 < 2.5) seritCiz(q.A, q.L[q.i++], q.x, q.z, R); if (q.i < q.L.length) return; S.is = null;
-  if (S.m) { SAHNE.remove(S.m); S.m.geometry.dispose(); S.m = null; } if (!q.A.t) return; if (!S.mal) { const a = yapiMalzemesi(); S.mal = Object.assign(Object.create(Object.getPrototypeOf(a)), a, { uuid: a.uuid + 's' }); /* aynı birimler, aynı program; yalnızca derinlik payı ayrı */ S.mal.polygonOffset = true; S.mal.polygonOffsetFactor = -1.5; S.mal.polygonOffsetUnits = -6; } S.m = katman(new THREE.Mesh(q.A.geo(), S.mal), 0); S.m.matrixAutoUpdate = false; S.m.renderOrder = 1; SAHNE.add(S.m);
+  if (S.m) { SAHNE.remove(S.m); S.m.geometry.dispose(); S.m = null; } if (!q.A.t) return; if (!S.mal) { const a = yapiMalzemesi(); S.mal = Object.assign(Object.create(Object.getPrototypeOf(a)), a, { uuid: a.uuid + 's' }); Object.defineProperty(S.mal, 'id', { value: 1e6 + a.id }); /* çizim sıralaması numarayla yapılır */ /* aynı birimler, aynı program; yalnızca derinlik payı ayrı */ S.mal.polygonOffset = true; S.mal.polygonOffsetFactor = -1.5; S.mal.polygonOffsetUnits = -6; } S.m = katman(new THREE.Mesh(q.A.geo(), S.mal), 0); S.m.matrixAutoUpdate = false; S.m.renderOrder = 1; SAHNE.add(S.m);
 }
 // Yolun, tabliyenin ve rayın içine düşen ağaç dikilmez
 function agacAyikla(A) {

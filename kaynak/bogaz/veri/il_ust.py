@@ -80,9 +80,10 @@ def main():
         # ayaklar: alttaki yolun üstüne basmaz, birkaç birim kayabilir
         ad=[j for j in range(1,len(z)-1) if f[j] and f[j-1] and acik[j]>2.1]
         if ad:
-            ad=np.array(ad);bs=yakin(c[ad],h[ad],np.full(len(ad),i),1.1,True);ad=ad[~bs]
-            for j in ad:
-                if L[j]-son>=ar*(1.35 if yT[z[j]]<0 else 1):B[j]|=4;son=L[j];ayk+=1
+            ad=np.array(ad);bs=yakin(c[ad],h[ad],np.full(len(ad),i),1.1,True);dar=yakin(c[ad],h[ad],np.full(len(ad),i),-1.3,True)
+            for n_,j in enumerate(ad):
+                # açıklık çok uzadıysa ayak alttaki yolun kenarına da basar
+                if not bs[n_] and L[j]-son>=ar*(1.35 if yT[z[j]]<0 else 1) or not dar[n_] and L[j]-son>=ar*1.9:B[j]|=4;son=L[j];ayk+=1
         kose=np.flatnonzero(np.r_[True,B[1:]&59!=B[:-1]&59]|((B&4)>0));t=rdp(np.c_[c,h*1.6],kose,.22 if k<5 else .16);t=np.array(sorted(set(t)))
         # uzun düzlüklerde de ara nokta: alttaki araziyi yakalar
         q=[t[0]]
@@ -120,12 +121,16 @@ def main():
         for a in(c,c[::-1]):
             q=AC.get(an(a[0]))
             if q is None or q['k']>3 and q['k']!=7:continue
-            L=shapely.LineString(a);u=np.array(L.interpolate(9).coords[0])-a[0];u/=np.hypot(*u)+1e-9;h=ZM.oku(np.array([a[0][0],a[0][0]+u[0]*22,a[0][0]+u[0]*34]),np.array([a[0][1],a[0][1]+u[1]*22,a[0][1]+u[1]*34]))[0];AG.append((q['k'],a[0],u,int(max(h[1:])-h[0]>3.4),h[0]))
-    yz_=0
+            L=shapely.LineString(a);u=np.array(L.interpolate(9).coords[0])-a[0];u/=np.hypot(*u)+1e-9;h=ZM.oku(np.array([a[0][0],a[0][0]+u[0]*14,a[0][0]+u[0]*22]),np.array([a[0][1],a[0][1]+u[1]*14,a[0][1]+u[1]*22]))[0];AG.append((q['k'],a[0],u,int(max(h[1:])-h[0]>4.4),h[0]))
+    # ağzın kutusundan başka bir yol ya da ray geçiyorsa duvar o yolu keser: çizilmez. Yan yana iki ağız üst üste binerse yalnız biri kalır
+    AK=[p for p in PR if not p['kapali'] and not p['kopru'] and (p['k']<6 or p['k']==7)];AT=shapely.STRtree([p['g'] for p in AK]);dol=[];kes=0;AG.sort(key=lambda q:q[0]);yz_=0
     for k,a,u,yam,h in AG:
         if h<.6:continue
+        w=W[k]/2+1.2;v=np.array([-u[1],u[0]]);kut=lambda f0,f1,e:shapely.Polygon([a+u*f0+v*e,a+u*f1+v*e,a+u*f1-v*e,a+u*f0-v*e]);ku=kut(1.2,14.,w)
+        if any(shapely.length(shapely.intersection(ku.buffer(W[AK[j]['k']]*.35),AK[j]['g']))>(4. if shapely.distance(AK[j]['g'],shapely.Point(a))<.2 else .5) for j in AT.query(ku.buffer(4),'intersects')) or any(ku.intersection(q).area>.12*ku.area for q in dol):kes+=1;continue
+        dol.append(ku)
         ekle(4|16|k<<5,np.array([a,a+u*8]),16|yam);yz_+=yam
-    dy('tünel ağzı',len(AG),'yamaçta',yz_)
+    dy('tünel ağzı',len(dol),'yolu keseceği için çizilmeyen',kes,'yamaçta',yz_)
     # refüjler (il_refuj.py): zeminde, yüksekliği gezide araziden okunur
     for k,g,c in pickle.load(open('refuj.pkl','rb')):
         tip=5|16|int(np.argmin(np.abs(np.array(REF)-g)))<<5;o=(c[1:]+c[:-1])/2;kn=[kare(x,zz) for x,zz in o];s=0
