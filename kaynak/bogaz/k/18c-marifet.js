@@ -92,7 +92,7 @@ function vapurSakla(u) {
 // ── Her kare ──
 function marifetAdim(dt) {
   if (D !== MARTI) { marBirak(); return; } if (D.guc > 0) D.guc -= dt; if (MAR.t > 0 && (MAR.t -= dt) <= 0) { for (const m of CN.mr) m.sr = -1; MAR.n = 0; }
-  if (denizKusu() && !O.eski) { if (marSerbest()) { balikAdim(dt); simitKap(dt); } } else MAR.bal = null; avCiz(dt); marIz(); if (CN.vpT && !D.kon && !O.eski && (HUD.sayac & 1) && CN.vpT.d2 < 14400) vapurYokla(CN.vpT);
+  if (denizKusu() && !O.eski) { if (marSerbest()) { balikAdim(dt); simitKap(dt); } } else MAR.bal = null; avCiz(dt); marIz(); if (CN.vpT && !D.kon && !O.eski && !(HUD.sayac % 3) && CN.vpT.d2 < 25600) vapurYokla(CN.vpT);
 }
 // Sürü hemen yerine geçer: hatıra karesinde kuşun yanında görünür
 function suruDiz() { if (MAR.t > 0) for (const m of CN.mr) if (m.sr >= 0) { suruYer(m, m.p, U.uTime.value); if (HTR.ac) m.p.addScaledVector(D.il, 7); m.v.copy(D.il).multiplyScalar(18); } }
