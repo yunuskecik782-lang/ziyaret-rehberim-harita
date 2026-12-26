@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-//  KARACAAHMET MEZARLIĞI: ada ada mezarlar, duvarlar, kapılar, serviler, Şakirin Camii ve Süleyman Hilmi Tunahan'ın (k.s.) kabri
+//  KARACAAHMET MEZARLIĞI: ada ada mezarlar, duvarlar, kapılar, serviler, Şakirin Camii ve kubbeli kabir
 //  Yol, duvar ve ada sınırları haritadan (veri/karacaahmet.py). Tek tek mezarlar temsildir; hiçbir taşta yazı ya da ad yoktur
 // ─────────────────────────────────────────────────────────────
 // r: kıbleye göre dönüş (yerel −z kıble, +x mezarın baş ucu). KBR: kabrin mermer avlusunun ortası
@@ -80,7 +80,7 @@ function krcDuvar() {
     B.yer(x, y, z, r); for (const s of [-1, 1]) { B.kutu(s * 2.35, -1.6, 0, 1.15, 5.0, .95, U, 0); B.kirma(s * 2.35, 3.4, 0, 1.15, .95, .42, [.42, .44, .46], MZ.BOYA, .12); } const n = 12; for (let i = 0; i < n; i++) { const a = -Math.cos(i / n * PI), b = -Math.cos((i + 1) / n * PI), q = u => [u * 1.78, 1.62 + kemY(2, u, 3.56) * .72]; const [x0, y0] = q(a), [x1, y1] = q(b), k = i & 1 ? U : [.44, .40, .35]; for (const s of [-1, 1]) B.dort([x0, y0, s * .36], [x1, y1, s * .36], [x1, 3.42, s * .36], [x0, 3.42, s * .36], k, MZ.BOYA); B.dort([x0, y0, .36], [x0, y0, -.36], [x1, y1, -.36], [x1, y1, .36], U, MZ.BOYA); } B.kutu(0, 3.38, 0, 3.7, .30, .92, U, MZ.BOYA); B.geri(); }
   const e = katman(new THREE.Mesh(B.geo(), yapiMalzemesi()), 0, 1); e.matrixAutoUpdate = false; SAHNE.add(e); KRC.duvar = e;
 }
-// ── Süleyman Hilmi Tunahan'ın (k.s.) kabri ── yedi mermer sütun üzerinde etrafı açık bir kubbe; mermer avlu, çiçek yatakları, şimşirler
+// ── Kubbeli kabir ── yedi mermer sütun üzerinde etrafı açık bir kubbe; mermer avlu, çiçek yatakları, şimşirler
 const KBR_A = [.50, .495, .475], YES = g => [10 / 255, .082 * g, .026 * g]; // YES: kışın da yeşil kalan yaprak
 function yaprakKume(B, x, y, z, r, yk, g = 1) { B.torna(x, y, z, [[r * .55, 0], [r * .92, r * .30 * yk], [r, r * .72 * yk], [r * .80, r * 1.32 * yk], [r * .42, r * 1.68 * yk], [0, r * 1.80 * yk]], B.s(6, 12), YES(g), MZ.YAPRAK, { yum: true }); }
 function mermerCerceve(B, x, z, w, d, h, k, r = KBR_A) { for (const s of [-1, 1]) { B.blok(x, 0, z + s * (d - k) / 2, w, h, k, r, MZ.DAMAR, r, MZ.DAMAR); B.blok(x + s * (w - k) / 2, 0, z, k, h, d - k * 2, r, MZ.DAMAR, r, MZ.DAMAR); } }
@@ -88,7 +88,7 @@ function yatak(B, x, y, z, w, d, g, n, t) { // dikili toprak: alçak, sık yapra
   const nx = B.s(2, Math.max(3, Math.round(w / .24))), nz = B.s(2, Math.max(3, Math.round(d / .24))), Y = (i, j) => y + (i && j && i < nx && j < nz ? .10 + .11 * hash2(i * 7 + t, j * 11 + t) : 0), p = (i, j) => [x - w / 2 + w * i / nx, Y(i, j), z - d / 2 + d * j / nz]; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) B.dort(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), YES(g * (.8 + .4 * hash2(i + t, j))), MZ.YAPRAK);
   if (B.yk) for (let i = 0; i < n; i++) { const a = hash2(i, t + 3), b = hash2(i + 40, t), c = [[.55, .03, .045], [.74, .70, .62], [.62, .16, .27], [.70, .46, .05]][(i + t) % 4]; mzCicek(B, x + (a - .5) * w * .86, y + .10, z + (b - .5) * d * .86, .11, c); }
 }
-function* tunahanKabri(B) {
+function* kubbeliKabir(B) {
   const W = KBR.w, D = KBR.d, A = KBR_A, n = 7, Rk = 2.12, S = 2 * Rk * Math.sin(PI / n), ap = Rk * Math.cos(PI / n), X = -1.2, Z = -.2; B.f = .83; /* bu pay gün batarken yanan ışığı seçer (08-yapici.js) */
   // avlu: mermer kenar, ak karolar, araya serpilmiş küçük koyu karolar
   B.blok(0, -6, 0, W * 2, 6, D * 2, [.42, .415, .395], MZ.DAMAR, [.52, .52, .505], MZ.DAMAR); mermerCerceve(B, 0, 0, W * 2 + .3, D * 2 + .3, .26, .42);
@@ -136,6 +136,6 @@ function* sakirinCami(B) {
 // Yapıların yeri; 09-simge.js çağırır (ağaç ve bina boşlukları şehir kurulmadan önce bilinmeli)
 function krcYerlestir() {
   { const x = 1048.4, z = 554.9, q = { x, z, r: KRC.r }; basBos(q, 46, 62, 1); const y = Math.max(yuk(x, z), yuk(x + 8, z + 14), yuk(x - 8, z - 14)); YER.sakirin = { x, y, z }; basEkle(sakirinCami, x, y + .1, z, KRC.r); for (const [a, b, h] of [[0, -15, 17], [-9, -15, 9], [9, -15, 9], [0, -25, 9], [0, 14, 4], [-18, 14, 5], [18, 14, 5]]) engelYaz(x + (a * Math.cos(KRC.r) + b * Math.sin(KRC.r)) * AO, z + (-a * Math.sin(KRC.r) + b * Math.cos(KRC.r)) * AO, 6, y + h * AY); }
-  { const { x, z, s, w, d } = KBR; BOSLUK.push([x, z, 7.4]); let y = -9; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) y = Math.max(y, yuk(x + a * w * s * AO, z + b * d * s * AO)); KBR.y = y + .12; YER.tunahan = { x: x - 1.2 * s * AO, y: KBR.y, z: z - .2 * s * AO }; basEkle(tunahanKabri, x, KBR.y, z, 0, s); CARP.push([YER.tunahan.x, YER.tunahan.z, 2.2, KBR.y + 3.6 * s * AY, KBR.y + 6.9 * s * AY]); }
+  { const { x, z, s, w, d } = KBR; BOSLUK.push([x, z, 7.4]); let y = -9; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) y = Math.max(y, yuk(x + a * w * s * AO, z + b * d * s * AO)); KBR.y = y + .12; YER.kabir = { x: x - 1.2 * s * AO, y: KBR.y, z: z - .2 * s * AO }; basEkle(kubbeliKabir, x, KBR.y, z, 0, s); CARP.push([YER.kabir.x, YER.kabir.z, 2.2, KBR.y + 3.6 * s * AY, KBR.y + 6.9 * s * AY]); }
   YER.karacaahmet = { x: 1262, y: yuk(1262, 930), z: 930 };
 }

@@ -30,7 +30,7 @@ function sakinAdim() {
 const ZUM = [.45, 5];
 function yaklas(k) {
   if (O.durum !== 'uc' || O.dur || O.olc || O.seyir || O.oda) return; if (O.tarih) { O.tarih.uzh = clamp(O.tarih.uzh * k, .36, 1.9); O.tarih.el = O.t; } else if (O.foto) { if (D.harita) D.yaklas(k); else O.fk.d = clamp(O.fk.d * k, D.gemi ? 9 : 1.4, 160); }
-  else if (D.harita) { O.elle = O.t; if (O.tur) { O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); } D.yaklas(k); } else O.kam.zh = clamp((O.kam.zh ?? 1) * k, ...ZUM); }
+  else if (D.harita) { O.elle = O.t; turBirak(); D.yaklas(k); } else O.kam.zh = clamp((O.kam.zh ?? 1) * k, ...ZUM); }
 const tekerlek = e => Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 6 : 1), -240, 240) * .0014);
 function yaklasAdim(dt) { const d = (TUS.Uzak ? 1 : 0) - (TUS.Yakin ? 1 : 0); if (d) yaklas(Math.exp(d * dt * 1.5)); O.kam.zum = damp(O.kam.zum ?? 1, O.kam.zh ?? 1, O.t < O.girT ? 1.3 : 9, dt); }
 // Tuşun üstünde yazana bakılır: Türkçe klavyede + ve − başka yerdedir
@@ -44,7 +44,7 @@ function hisKur() {
   for (const t of ['keydown', 'pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin']) addEventListener(t, uyan, { passive: true, capture: true });
   addEventListener('mousemove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) uyan(); }, { passive: true });
   // dizüstü dokunmatik yüzeyinde iki parmak: tarayıcı sayfayı değil, gezi görüntüyü büyütür
-  addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); let g0 = 1; for (const t of ['gesturestart', 'gesturechange', 'gestureend']) addEventListener(t, e => { e.preventDefault(); if (TEL) return; if (t === 'gesturechange') yaklas(clamp(g0 / e.scale, .5, 2)); g0 = e.scale; }, { passive: false });
+  addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); let g0 = 1, r0 = 0; for (const t of ['gesturestart', 'gesturechange', 'gestureend']) addEventListener(t, e => { e.preventDefault(); if (TEL) return; if (t === 'gesturechange') { yaklas(clamp(g0 / e.scale, .5, 2)); if (D.harita && O.durum === 'uc' && !O.dur && !O.tarih) D.don((e.rotation - r0) * RAD, 0); } g0 = e.scale; r0 = e.rotation; }, { passive: false });
 }
 // ── Rüzgâr ──
 // Kanat ucu buğusu: sert dönüşte ve dalışta iki kanadın ucundan çıkan ince şerit

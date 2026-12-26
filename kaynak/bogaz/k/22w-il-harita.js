@@ -12,7 +12,7 @@ function ilCizgiAg(S, uz) {
     vertexShader: `in vec4 iA;in vec2 iY;uniform vec4 uEk;uniform vec3 uEn;out vec3 vP;out vec3 vQ;
      void main(){vec3 a=vec3(iA.x,iY.x,iA.y),b=vec3(iA.z,iY.y,iA.w);a=mix(a,cameraPosition,.012);b=mix(b,cameraPosition,.012);vP=a;vec4 A=projectionMatrix*viewMatrix*vec4(a,1.),B=projectionMatrix*viewMatrix*vec4(b,1.);if(A.w<1.||B.w<1.){gl_Position=vec4(2.,2.,2.,1.);return;}
      vec2 s=(B.xy/B.w-A.xy/A.w)*uEk.xy;float L=length(s);vec2 d=L>1e-3?s/L:vec2(1.,0.),n=vec2(-d.y,d.x);float r=uEn.x*.5+1.;bool son=position.x>.5;vec2 o=(son?d:-d)*r+n*position.y*r;vec4 P=son?B:A;P.xy+=o/uEk.xy*P.w;vQ=vec3(son?L+r:-r,position.y*r,L);gl_Position=P;}`,
-    fragmentShader: GL.fragBas + `in vec3 vQ;uniform vec3 uEn;uniform vec4 uRk,uKn;void main(){if(uGecis>0.)discard;float d=length(vec2(max(max(-vQ.x,vQ.x-vQ.z),0.),vQ.y)),e=IC==1?uEn.y:uEn.x,a=smoothstep(e*.5+.6,e*.5-.6,d);vec3 is=duzIsik();vec3 c=(IC==1?uRk.rgb:uKn.rgb)*(uStil>1.5&&uStil<2.5?vec3(.42):is);float A=(IC==1?1.:uKn.a)*a*uRk.a;if(A<.01)discard;oC=vec4(c,A);}` })), 0);
+    fragmentShader: GL.fragBas + `in vec3 vQ;uniform vec3 uEn;uniform vec4 uRk,uKn;void main(){if(uGecis>0.)discard;float d=length(vec2(max(max(-vQ.x,vQ.x-vQ.z),0.),vQ.y)),e=IC==1?uEn.y:uEn.x,a=smoothstep(e*.5+.6,e*.5-.6,d);vec3 is=duzIsik();vec3 c=(IC==1?uRk.rgb:uKn.rgb)*(uStil>1.5?vec3(.42):is);float A=(IC==1?1.:uKn.a)*a*uRk.a;if(A<.01)discard;oC=vec4(c,A);}` })), 0);
   m.frustumCulled = false; m.visible = false; SAHNE.add(m); return m; }); return { M, u, sira(n) { M[0].renderOrder = n; M[1].renderOrder = n + .05; } };
 }
 async function ilSinir() {
