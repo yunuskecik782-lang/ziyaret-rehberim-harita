@@ -84,7 +84,7 @@ function hatPencere() {
 }
 function hatKamera(c) { // kare kartın penceresidir; kuş ortada değil, üçte bir çizgisinde durur
   c.fov = HTR.fov; if (c.view?.enabled) c.clearViewOffset(); const tv = Math.tan(c.fov * RAD / 2), p = c.position, d = _ht.subVectors(D.poz, p), y = Math.atan2(-d.x, -d.z) + Math.atan(HTR.kx * tv * c.aspect), e = Math.atan2(d.y, Math.hypot(d.x, d.z)) - Math.atan(HTR.ky * tv);
-  c.lookAt(p.x - Math.sin(y) * Math.cos(e), p.y + Math.sin(e), p.z - Math.cos(y) * Math.cos(e)); c.updateProjectionMatrix();
+  c.lookAt(p.x - Math.sin(y) * Math.cos(e), p.y + Math.sin(e), p.z - Math.cos(y) * Math.cos(e)); c.updateProjectionMatrix(); c.updateMatrixWorld(true); // karttaki yer adı bu bakışa göre seçilir
 }
 // ── Çekim ──
 function hatCek(cv) {
