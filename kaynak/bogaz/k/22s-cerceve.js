@@ -48,7 +48,7 @@ function cerCiz(g, t, ad, resim) {
   if (resim) g.drawImage(resim.k, resim.x, resim.y, resim.w, resim.h, x, y, W, H); else g.clearRect(x, y, W, H);
 }
 // Kâğıdın ekrandaki yeri: panelin üstüne, panel yandaysa (yatay telefon) soluna sığan en büyük boy
-function cerYer(t) { const o = cerOlcu(t), P = $(t === 4 ? 'hatP' : 'fotoP').getBoundingClientRect(), ay = 12, yan = P.top < innerHeight * .3, ew = (yan ? P.left : innerWidth) - 2 * ay, eh = Math.max(110, (yan ? innerHeight : P.top) - 2 * ay), s = Math.min(ew / o.w, eh / o.h); return { s, x: ay + (ew - o.w * s) / 2, y: ay + (eh - o.h * s) / 2, w: o.w * s, h: o.h * s, o }; }
+function cerYer(t) { const o = cerOlcu(t), P = $(t === 4 ? 'hatP' : 'fotoP').getBoundingClientRect(), ay = 12, yan = P.top < innerHeight * .3 && P.left > innerWidth * .25, ew = (yan ? P.left : innerWidth) - 2 * ay, eh = Math.max(90, (yan ? innerHeight : P.top) - 2 * ay), s = Math.min(ew / o.w, eh / o.h); return { s, x: ay + (ew - o.w * s) / 2, y: ay + (eh - o.h * s) / 2, w: o.w * s, h: o.h * s, o }; }
 // Ekran yerini (-1..1) çerçevenin penceresine göre yeniden yazar, büyütme oranını verir; çerçeve yoksa dokunmaz
 function cerPay(v) { const q = O.foto && O.cer && CER.q; if (!q) return 1; const [x, y, w, h] = q.o.p, W = w * q.s, H = h * q.s; v.x = ((v.x * .5 + .5) * innerWidth - q.x - x * q.s) / W * 2 - 1; v.y = 1 - ((.5 - v.y * .5) * innerHeight - q.y - y * q.s) / H * 2; return innerHeight / H; }
 // Pencerenin ortasına en yakın duran yerin adı kartın adı olur: büyük mekânlar, rehberin durakları ve anıtlar. Ortada tanınan bir yer yoksa kart İstanbul der

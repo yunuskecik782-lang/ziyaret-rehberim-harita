@@ -54,7 +54,7 @@ function balikAdim(dt) {
   if (d < 34 && u.fold > .3) u.yaw += clamp(angDiff(u.yaw, Math.atan2(-dx, -dz)), -1, 1) * 1.5 * dt; // dalan kuş sürüye doğru hafifçe döner
   if (d < 11 && u.poz.y < 4.6 && (u.fold > .16 || u.pitch < -.1) && !MAR.tut) { // kapış
     MAR.bal = null; MAR.balB = 16; avTut('balik'); const n = marSay('balik'), rn = Math.random; for (let i = 0; i < 4; i++) DAL.ekle(u.p.x + u.il.x * i * 1.4, u.p.z + u.il.z * i * 1.4, 1.6, 7); for (let i = 0; i < 34; i++) { const a = rn() * TAU, r = rn(); PRC.ekle(i % 3 ? PR.DAMLA : PR.SERPINTI, u.p.x, .3, u.p.z, Math.cos(a) * r * 5 + u.hv.x * .4, 3 + rn() * 6, Math.sin(a) * r * 5 + u.hv.z * .4, .7 + rn() * .4, i % 3 ? .06 : .7, i % 3 ? 0 : 1.6, .4, 9); }
-    SES?.sicrat(u.p, .5); u.hiz *= .86; u.pv += 1.1; u.pitch = Math.max(u.pitch, .12); O.sars = Math.max(O.sars, .16); altyazi(n === 1 ? 'Balık yakaladınız' : `${n}. balık`, n === 1 ? 'Su pırıldayınca dalın, yine yakalayın' : '', 3);
+    SES?.sicrat(u.p, .5); u.hiz *= .86; u.pv += 1.1; O.sars = Math.max(O.sars, .16); altyazi(n === 1 ? 'Balık yakaladınız' : `${n}. balık`, n === 1 ? 'Su pırıldayınca dalın, yine yakalayın' : '', 3);
   }
 }
 
@@ -75,10 +75,10 @@ const vapurM = (t, dt, o) => { const u = (t.u + t.hiz * (t.yv ?? 1) * dt / t.L) 
 function vapurBul(p) { const t = vapurYakin(34); if (!t || p.y > 44 || p.y < 5) return null; const dx = p.x - t.x, dz = p.z - t.z, c = Math.cos(t.yon), s = Math.sin(t.yon), a = dx * c + dz * s, y = dz * c - dx * s; return Math.abs(a) < t.boy * .5 + 6 && Math.abs(y) < 16 ? t : null; }
 function vapurTaze(t) { t.m.updateMatrixWorld(); if (CN.vpT === t) CN.vp?.updateMatrixWorld(); } // dam yoklanırken vapur kuşla aynı anda durmalı
 // Damın yüksekliği eksen boyunca, karede bir nokta ölçülür ve saklanır: konma anında kare takılmaz. Aynı biçimdeki vapurların damı birdir
-const VDAM = {}; function vapurYokla(t) { const q = VDAM[CN.vpT === t ? 'yakin' : t.tip + (t.boy | 0)] ??= []; if (q.length < 27) { const a = q.length - 13, c = Math.cos(t.yon), s = Math.sin(t.yon); vapurTaze(t); q.push(konYuzey(t.x + c * a - s * 1.6, t.z + s * a + c * 1.6, 26)); } return q; }
-function vapuraKon(u, t) { // damın düz ve açık, kuşa en yakın yeri
-  vapurYokla(t); const h = vapurYokla(t); if (h.length < 27) { u.vb = 0; return false; }
-  const c = Math.cos(t.yon), s = Math.sin(t.yon), a0 = clamp((u.p.x - t.x) * c + (u.p.z - t.z) * s, -t.boy * .26, t.boy * .26), Y = []; for (let i = 1; i < 26; i++) if (Math.abs(i - 13) <= t.boy * .30 && h[i] > 3.5 && Math.abs(h[i] - h[i - 1]) < .25 && Math.abs(h[i] - h[i + 1]) < .25) Y.push([i - 13, h[i]]); if (!Y.length) return false;
+const VDAM = {}; function vapurYokla(t) { const q = VDAM[CN.vpT === t ? 'yakin' : t.tip + (t.boy | 0)] ??= []; if (q.length < 81) { const a = q.length % 27 - 13, e = [1.6, 2.6, .6][q.length / 27 | 0], c = Math.cos(t.yon), s = Math.sin(t.yon); vapurTaze(t); q.push(konYuzey(t.x + c * a - s * e, t.z + s * a + c * e, 26)); } return q; }
+function vapuraKon(u, t) { // damın iki yanı da düz, kuşa en yakın yeri
+  vapurYokla(t); const h = vapurYokla(t); if (h.length < 81) { u.vb = 0; return false; }
+  const c = Math.cos(t.yon), s = Math.sin(t.yon), a0 = clamp((u.p.x - t.x) * c + (u.p.z - t.z) * s, -t.boy * .26, t.boy * .26), Y = []; for (let i = 1; i < 26; i++) if (Math.abs(i - 13) <= t.boy * .30 && h[i] > 3.5 && Math.abs(h[i] - h[i - 1]) < .25 && Math.abs(h[i] - h[i + 1]) < .25 && Math.abs(h[i] - h[i + 27]) < .25 && Math.abs(h[i] - h[i + 54]) < .25) Y.push([i - 13, h[i]]); if (!Y.length) return false;
   const uz = q => Math.abs(q[0] - a0), b = Y.reduce((m, q) => uz(q) < uz(m) ? q : m);
   u.kx = t.x + c * b[0] - s * 1.6; u.kz = t.z + s * b[0] + c * 1.6; u.ky = b[1]; u.kbz = 1; konBasla(u); u.kdr = 1; u.gem = t; vapurM(t, 0, _mM); _mI.copy(_mM).invert(); u.gl = _mr.copy(u.p).applyMatrix4(_mI).clone(); u.gh = _mr.set(u.kx, u.ky, u.kz).applyMatrix4(_mI).clone(); u.gy = t.yon; return true;
 }

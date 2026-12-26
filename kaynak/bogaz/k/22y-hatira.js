@@ -61,10 +61,11 @@ function hatPoz(x, y, z, yaw, don) { const M = MARTI; M.koy(x, y, z, yaw); for (
 // Kuşun hatıradan önceki hâli bütünüyle saklanır: "Buradayım" ve "Geziye dön" oraya getirir
 function hatSakla() { const M = MARTI, S = HTR.ilk = {}; for (const a of Object.keys(M)) S[a] = M[a]?.isVector3 ? M[a].clone() : M[a]; }
 function hatDon() { const M = MARTI, S = HTR.ilk; if (!S) return; for (const a in S) if (S[a]?.isVector3) M[a].copy(S[a]); else M[a] = S[a]; const k = O.kam; k.yaw = M.yaw; k.pitch = M.kon ? 0 : M.pitch; k.roll = k.bx = k.by = 0; k.bq = null; M.e.yon.setFromEuler(new THREE.Euler(M.kon ? M.pitch : 0, M.yaw, 0, 'YXZ')); }
+const canliYerles = () => { for (let i = 0; i < 3; i++) CN.guncelle(1 / 30, D, SU.material.uniforms); }; // yeni yerin vapurları ve kuşları görünür
 function hatYerSec(m) {
   if (m) { gorevSakla(); O.son.forEach(clearTimeout); O.son = []; O.tarihIste = 0; O.konIst = O.asili = O.aski = 0; O.basM = m; hatKon(m); const k = O.kam; k.yaw = MARTI.yaw; k.pitch = k.roll = k.bx = k.by = 0; k.bq = null; k.zk = 0; O.yb = O.t + 12; O.gor['y' + m.ad] = 1; }
-  else { if (HTR.yer) hatDon(); HTR.yer = null; HTR.kx = -.46; O.fk.a = O.kam.yaw + (D.kon ? .8 : .34); O.fk.b = D.kon ? .16 : .13; O.fk.d = 6.4 * D.T.kam; if (!D.kon) hatPoz(D.p.x, D.p.y, D.p.z, O.fk.a - .95, -.34); }
-  O.kesme = true; O.kara = 1; if (!D.kon) suruDiz(); for (let i = 0; i < 3; i++) CN.guncelle(1 / 30, D, SU.material.uniforms); CER.an = ''; CER.t = 0; hatYaz();
+  else { if (HTR.yer) hatDon(); HTR.yer = null; HTR.kx = -.46; if (D.gem) { canliYerles(); D.adim(1e-4, { x: 0, y: 0, bakY: 0 }); O.kam.yaw = D.yaw; } /* vapur üç kare yürüdü, damındaki kuş da onunla gider */ O.fk.a = O.kam.yaw + (D.kon ? .8 : .34); O.fk.b = D.kon ? .16 : .13; O.fk.d = 6.4 * D.T.kam; if (!D.kon) hatPoz(D.p.x, D.p.y, D.p.z, O.fk.a - .95, -.34); }
+  O.kesme = true; O.kara = 1; if (!D.kon) suruDiz(); if (m || !D.gem) canliYerles(); CER.an = ''; CER.t = 0; hatYaz();
 }
 const gorevSakla = () => { O.gorevE ??= { hava: HAVA.sec, mev: HAVA.mev, akan: O.akan, saat: O.saat, stil: O.stil }; };
 function hatIsik(v) { // ışık yalnızca hatıra süresince değişir, kapanınca eski saat geri gelir
