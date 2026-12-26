@@ -1,8 +1,9 @@
 /* Kapaktaki ve kartlardaki eskiz haritalar: kara siyah beyaz, deniz açık mavi ve kıyıya paralel ince mavi çizgilerle dolu (eski deniz haritalarındaki gibi).
-   node kaynak/eskiz-harita.js [r1 r3 …]   (Playwright; Python'da numpy, scipy, Pillow; karolar OpenFreeMap'ten iner)
+   node kaynak/eskiz-harita.js [r1 r3 manevi …]   (Playwright; Python'da numpy, scipy, Pillow; karolar OpenFreeMap'ten iner)
    Harita gerçektir, yalnızca çizimi değişir. Duraklar ve rota çizgisi görsele basılmaz: görselin ölçeği eskiz.json'a yazılır, site/build.js durakların
    yerini ondan hesaplayıp SVG olarak üstüne koyar (net kalır, canlanır, durak değişse de doğru kalır). Rotaya uzak bir durak eklenip görselin dışında
    kalırsa yeniden çalıştırılır, ardından site/build.js. Çıktı, onizleme/:
+     <rota>, site/gruplar.json'daki birden çok rotalı grubun kimliği de olabilir (ana sayfa).
      eskiz-<rota>-<genişlik>.webp    19:18, bilgisayarda kapak
      eskiz-<rota>-y-<genişlik>.webp  16:9, telefonda kapak ve rota kartı */
 const { chromium } = require("playwright"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
@@ -43,7 +44,8 @@ function bicim({ kagit, murekkep, kat, noktalar }) {
 (async () => {
   const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "eskiz-")), secili = process.argv.slice(2), yerler = fs.existsSync(JSN) ? JSON.parse(fs.readFileSync(JSN)) : {};
   const durak = (i) => D.RAW.filter((a) => a[0] === i).sort((a, c) => a[1] - c[1]).map((a) => [a[10], a[9]]), hepsi = D.ROUTES.map((r, i) => durak(i));
-  const isler = D.ROUTES.flatMap((r, i) => [["", r.id, hepsi[i]], ["-y", r.id + "-y", hepsi[i]]]).filter(([, ad]) => !secili.length || secili.includes(ad.replace("-y", "")));
+  const gruplar = JSON.parse(oku("../site/gruplar.json")).filter((g) => g.rota.length > 1).map((g) => [g.id, D.ROUTES.flatMap((r, i) => (g.rota.includes(r.id) ? hepsi[i] : []))]);
+  const isler = [...D.ROUTES.map((r, i) => [r.id, hepsi[i]]), ...gruplar].flatMap(([id, n]) => [["", id, n], ["-y", id + "-y", n]]).filter(([, ad]) => !secili.length || secili.includes(ad.replace("-y", "")));
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   for (const [tur, ad, n] of isler) {
     const [w, h, kat, pay] = BOY[tur], X = n.map((x) => x[0]), Y = n.map((x) => x[1]);
