@@ -8,9 +8,9 @@ const GZ = G; // ayrıntılı alanın ızgarası
 function araziKur() {
   const grup = new THREE.Group();
   // u: yol, alan ve yer; kaba: uzak karolar. Kabada yol ve parsel yoktur, kıyının ötesi hiç çizilmez
-  const malz = (u, kaba) => malzeme({ defines: kaba ? { KABA: 1 } : {}, uniforms: { ...u, ...CIB.u, ...IL.u },
+  const malz = (u, kaba) => malzeme({ defines: kaba ? { KABA: 1 } : {}, uniforms: { ...u, ...CIB.u, ...IL.u, ...YY.u },
     vertexShader: `in vec3 aGeo;out vec3 vP,vN,vG;void main(){vP=position;vN=normal;vG=aGeo;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vG;uniform sampler2D tYol,tAlan;uniform vec4 uYolR;CIB_UNI ILCE_UNI
+    fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vG;uniform sampler2D tYol,tAlan,tYolY;uniform vec4 uYolR,uYolY;CIB_UNI ILCE_UNI
     void main(){
 #ifdef KABA
      if(vG.x<0.)discard;
@@ -23,6 +23,7 @@ function araziKur() {
      bool ice=false;vec4 yo=vec4(0.);vec3 an=vec3(0.);
 #else
      vec2 yu=(x-uYolR.xy)*uYolR.zw;bool ice=yu.x>0.&&yu.y>0.&&yu.x<1.&&yu.y<1.;vec4 yo=ice?texture(tYol,yu):vec4(0.);vec3 an=ice?texture(tAlan,yu).rgb:vec3(0.);
+     if(ice&&uYolY.w>0.){vec2 yy=(x-uYolY.xy)*uYolY.z,yk_=abs(yy-.5);float yw=smoothstep(.497,.44,max(yk_.x,yk_.y));if(yw>0.)yo.rgb=mix(yo.rgb,textureLod(tYolY,yy,0.).rgb,yw);}
 #endif
     
      float dY=(yo.r-.5)*32.,dA=(yo.g-.5)*32.,dP=(yo.b-.5)*16.,dD=(1.-yo.a)*6.,ay=max(fwidth(x.x),fwidth(x.y)),yak=smoothstep(900.,120.,dist),s1=max(ay,.12);
