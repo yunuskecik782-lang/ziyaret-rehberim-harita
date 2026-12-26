@@ -141,7 +141,7 @@ function evMalzemesi() {
          float kp=step(abs(fract(vU.x/9.+sd)-.5),.17)*step(yer,2.6)*step(6.,L);al=mix(al,vec3(.16,.18,.2)*(.8+.3*step(.5,fract(yer*3.))),kp);em+=vec3(1.,.72,.42)*b*step(.72,h12(vec2(floor(vU.x/9.),sd*77.)))*uGece*gu.x*.5;
        }else{
        float hn=max(1.,floor(L/(cam_?1.15:tar?1.75:1.95)));float cw=L/hn;vec2 g=vec2(vU.x/cw,y/kat);vec2 id=floor(g),q=fract(g);vec2 fw=max(fwidth(g),1e-4);float cz=smoothstep(.30,.85,max(fw.x,fw.y));vec2 w=fw*.7;float ust=step(0.,g.y)*step(vU.y,vS.w-.35)*step(1.5,L)*step(.25,yer);bool kapi=!cam_&&L>2.6&&!(dk&&tip!=4);float kpx=(floor(hn*.5)+.5)*cw;if(kapi&&id.x==floor(hn*.5)&&(id.y+.27)*kat+.95-vT.y<2.3)ust=0.;float ks=h12(vP.xz*0.+vec2(floor(Nd.x*7.+Nd.z*13.)+.5,sd*331.));
-       bool sagir=!cam_&&tip!=3&&L>3.&&L<15.&&ks<.24;if(sagir)al=mix(al,vec3(.40,.385,.36)*yas*(.86+.2*h11(sd*41.)),.72); // komşuya bakan pencere açılmamış duvar, boyasız sıva
+       bool sagir=!cam_&&tip!=3&&L>3.&&L<10.&&ks<.24;if(sagir)al=mix(al,vec3(.40,.385,.36)*yas*(.86+.2*h11(sd*41.)),.72); // komşuya bakan pencere açılmamış duvar, boyasız sıva
        float ww=cam_?.45:.25+.07*h11(sd*29.);vec2 a=vec2(.5-ww,cam_?.10:.27),b=vec2(.5+ww,cam_?.96:.80);float oran=ww*1.05,ct=h11(sd*83.),tes=0.; // cam kulelerin dört cephesi: çerçeveli, yatay kuşaklı, dikey çıtalı, düz cam; aralarda tesisat katı
        if(cam_){oran=.74;if(ct<.30){}else if(ct<.55){a=vec2(-.2,.36);b=vec2(1.2,.97);oran=.60;}else if(ct<.80){a=vec2(.15,-.2);b=vec2(.85,1.2);oran=.68;}else{a=vec2(.015,.02);b=vec2(.985,.98);oran=.90;}
          tes=max(step(vS.w-kat*1.25,vU.y)*step(40.,vS.w),step(56.,vS.w)*step(14.5,mod(id.y+floor(sd*9.),16.)));if(yer<kat*1.9){a=vec2(.06,.0);b=vec2(.94,1.1);}}

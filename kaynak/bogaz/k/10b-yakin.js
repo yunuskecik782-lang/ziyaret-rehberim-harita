@@ -30,7 +30,7 @@ vec4 yolda(out vec2 yon,out float id,out float egim){yon=vec2(cos(iA.w),sin(iA.w
 function sokakMalzemeleri() {
   // Araç: 0 boya · 1 cam · 2 lastik ve alt · 3 ön far · 4 arka far
   YAKIN.mA = malzeme({ vertexShader: GL.temel + GL.yolda + /* glsl */`out vec3 vP,vN,vW;flat out vec3 vC;flat out vec2 vK;void main(){vec2 d;float id,eg;vec4 q=yolda(d,id,eg);float r=fract(id*17.31),t=fract(id*5.77);vec3 o=vec3(2.72,1.12,1.16),c;bool tr=iD.y>1.5;
-     bool taksi=r<.13,mini=r>.95&&iC.y>0.,oto=iC.y>0.&&iC.z>6.&&r>.90&&!mini;
+     bool taksi=r<(iC.y>0.?.13:.04),mini=r>.95&&iC.y>0.,oto=iC.y>0.&&iC.z>6.&&r>.90&&!mini;
      c=t<.34?vec3(.62,.62,.60):t<.50?vec3(.30,.31,.33):t<.68?vec3(.035,.036,.04):t<.80?vec3(.11,.12,.14):t<.88?vec3(.30,.025,.02):t<.95?vec3(.03,.07,.20):vec3(.16,.10,.05);
      vec3 p=position;float kab=step(.5,p.y);if(tr){o=vec3(13.,1.62,2.6);c=vec3(.60,.61,.62);}else if(oto){o=vec3(7.4,1.62,2.35);c=t<.6?vec3(.50,.09,.03):vec3(.62,.50,.10);}else if(mini){o=vec3(3.6,1.35,1.75);c=vec3(.55,.55,.53);}else if(taksi)c=vec3(.72,.42,.02);
      if(tr||oto||mini){p.x=mix(p.x,sign(p.x)*.5,kab);p.z=mix(p.z,sign(p.z)*.5,kab*.9);if(p.y>.5&&p.y<.62)p.y=.40;}
