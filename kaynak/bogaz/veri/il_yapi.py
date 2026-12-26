@@ -1,6 +1,6 @@
 # Sıradan bina gibi duran ya da hiç bulunmayan yapılar -> yapi.pkl
 #   DIR direkler: x z boy tür (tabanı gezi arazisinden, yönü tellerden bulur);  TEL iki direk arası: a b tür  (enerji hatları, verici direkleri, rüzgâr türbinleri; il.bin'e girer)
-#   E tek yapılar: tür x z yön ölçü rasgele (20 tank, 21 silo, 22 radar kulesi);  P çokgenler: tür, köşeler (0 sera, 1 sundurma, 2 peron, 3 tribün, 4 hangar, 5 spor sahası, 6 silo bloğu, 7 açık hava trafo merkezi)
+#   E tek yapılar: tür x z yön ölçü rasgele (20 tank, 21 silo, 22 radar kulesi);  P çokgenler: tür, köşeler (0 sera, 1 sundurma, 2 peron, 3 tribün, 4 hangar, 5 spor sahası, 6 silo bloğu, 7 açık hava trafo merkezi, 8 vapur iskelesi: il_iskele.py)
 #   SIL bunların yerine geçtiği binaların sırası (i_bina), OY aynı binaların ortası
 from il_ortak import *
 import pickle,time,collections
@@ -73,6 +73,9 @@ def main():
         dy(k,len(gor))
     # stat: çanak ve çatı 09h-stat.js ile 10e-il-yapit.js'te kurulur, üstündeki parçalar kalkar
     for x,z,r in((-682,-5662,72),(-12388,-3673,100)):SIL.update(int(j) for j in tb.query(shapely.Point(x,z).buffer(r),'intersects') if gb[j].area>1500 and gb[j].area/shapely.area(shapely.oriented_envelope(gb[j]))<.74 and shapely.Point(x,z).buffer(r).contains(gb[j].centroid))
+    # vapur iskeleleri: öteki çokgenlerden önce, binası onlardan sayılmasın
+    from il_iskele import iskeleler
+    m_=c=='ferry_terminal';P8,s8,_=iskeleler(np.array(adlar(t),object)[m_],g[m_],gb,cb,tb,rg);P+=P8;SIL|=s8;ISK=shapely.union_all([shapely.Polygon(q[1]).buffer(1.5) for q in P8]);dy('iskele',len(P8))
     # çokgen yapılar
     ku,gk=oku('i_kullanim');kc=np.array([str(v) for v in ku['class'].to_pylist()]);sa=gk[np.isin(kc,('pitch','track','stadium'))];ts=shapely.STRtree(sa)
     for k,no in(('greenhouse',0),('roof',1),('grandstand',3),('stadium',3),('hangar',4)):
@@ -142,7 +145,7 @@ def main():
         if q.get('tunnel')=='yes' or q.get('location')=='underground' or q.get('indoor')=='yes' or str(q.get('level','0')).startswith('-') or str(q.get('layer','0')).startswith('-') or q.get('station')=='subway' and 'location' not in q and q.get('subway')=='yes' and q.get('covered')!='no' and q.get('layer') is None and q.get('level') is None and False:continue
         if p.geom_type in('LineString','MultiLineString'):p=p.buffer(1.2,cap_style='flat')
         for r in shapely.get_parts(p):
-            if r.geom_type!='Polygon' or r.area<14:continue
+            if r.geom_type!='Polygon' or r.area<14 or ISK.intersection(r).area>.2*r.area:continue
             a0=r.area;us=[int(j) for j in tb.query(r,'intersects') if int(j) not in SIL];kes=[j for j in us if gb[j].area>3 and shapely.intersection(gb[j],r).area>1.5]
             for j in kes:   # peronun üstündeki küçük yapı kalkar, büyüğünün yeri perondan kesilir
                 if gb[j].area<90 and shapely.intersection(gb[j],r).area>.6*gb[j].area:SIL.add(j)

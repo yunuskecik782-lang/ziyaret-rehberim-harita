@@ -44,6 +44,11 @@ function tekneKur(ham, uR) {
 const BAYRAK_FRAG = GL.fragBas + `in vec3 vN;in vec2 vQ;void main(){GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);if(!gl_FrontFacing)N=-N;float e=fwidth(vQ.x)*.8+.002;float ay=smoothstep(e,-e,length(vQ-vec2(.5,.5))-.25)*smoothstep(-e,e,length(vQ-vec2(.5625,.5))-.2);
        vec2 y=vec2(.8208-vQ.x,vQ.y-.5);float a=atan(y.y,y.x),k=PI*2./5.;a=mod(a+k*.5,k)-k*.5;vec2 q=length(y)*vec2(cos(a),abs(sin(a)));vec2 A=vec2(.125,0.),B=.125*.38197*vec2(cos(PI/5.),sin(PI/5.));vec2 d=B-A,r=q-A;float s=(r.x*d.y-r.y*d.x)/length(d);float yl=smoothstep(e,-e,s);
        vec3 al=mix(vec3(.72,.008,.014),vec3(.88),max(ay,yl));float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 c=isikla(vP,N,V,al,.85,vec3(.03),1.,sh);c+=uKeyCol*al*.10*sh*sat(dot(-N,uKeyDir));oC=vec4(c,1.);}`;
+// Kıyıdan görünen dev direğin bayrağı: kumaş büyük olduğu için ağır dalgalanır. y bayrağın üst kenarı
+function bayrakDik(x, y, z, boy) {
+  const g = new THREE.PlaneGeometry(1.5, 1, 30, 8); g.translate(.75, -.5, 0); g.boundingSphere = new THREE.Sphere(new V3(.75, -.6, 0), 1.2); const f = malzeme({ side: THREE.DoubleSide, vertexShader: `uniform float uTime;out vec3 vP,vN;out vec2 vQ;void main(){vQ=uv*vec2(1.5,1.);float x=position.x,f=x*5.4-uTime*1.7+position.y*.9,a=.085*x;vec3 l=vec3(position.x*(1.-.05*x),position.y-x*x*.10-sin(f*.5+1.)*.02*x,sin(f)*a);vec4 w=modelMatrix*vec4(l,1.);vP=w.xyz;vN=mat3(modelMatrix)*normalize(vec3(-cos(f)*a*5.4,0.,1.));gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: BAYRAK_FRAG });
+  const b = katman(new THREE.Mesh(g, f), 0, 1, 2); b.rotation.y = .5; b.scale.setScalar(boy); b.position.set(x + .4, y, z); b.updateMatrixWorld(); SAHNE.add(b); return b;
+}
 // Türk bayrağı: kıç direğinde, ölçüleri 2983 sayılı kanundaki oranlarla
 function bayrakKur(K, uR, boy, y, z, dip) {
   const g = new THREE.PlaneGeometry(1.5, 1, 24, 10); g.translate(.75, 0, 0); const f = malzeme({ side: THREE.DoubleSide, uniforms: { uR }, vertexShader: `uniform float uTime,uR;out vec3 vP,vN;out vec2 vQ;void main(){vQ=uv*vec2(1.5,1.);float x=position.x,f=x*4.2-uTime*(5.+uR*5.),a=.13*x;vec3 l=vec3(position.x*(1.-.03*x),position.y-(1.-uR)*x*x*.16,sin(f)*a);vec4 w=modelMatrix*vec4(l,1.);vP=w.xyz;vN=mat3(modelMatrix)*normalize(vec3(-cos(f)*a*4.2,0.,1.));gl_Position=projectionMatrix*viewMatrix*w;}`,

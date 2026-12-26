@@ -62,7 +62,7 @@ function yapilarKur() {
   // TARİHİ YARIMADA: camiler, saray ve surlar 09b-anit.js'te; burada yalnızca oyunun kullandığı noktalar
   for (const [ad, la, lo] of [['sultanahmet', 41.00538, 28.97665], ['ayasofya', 41.00851, 28.97996], ['suleymaniye', 41.01624, 28.96382], ['yenicami', 41.01695, 28.97208], ['fatih', 41.01975, 28.94976], ['yavuz', 41.02661, 28.9513], ['topkapi', 41.0122, 28.9837], ['rustem', 41.01767, 28.96872], ['beyazit', 41.01028, 28.9653], ['nuruosmaniye', 41.01034, 28.97039], ['sehzade', 41.01388, 28.95709], ['kapalicarsi', 41.0107, 28.9681], ['misir', 41.01648, 28.9714], ['ayairini', 41.00988, 28.9811], ['bozdogan', 41.016, 28.9558]]) kon(ad, la, lo, 0);
   // BOĞAZ'IN BAŞYAPITLARI
-  basYerlestir(kon); semtYerlestir(kon); cibYerlestir(); krcYerlestir(); basKur(); // 09i-saray.js, 09j-semt.js
+  basYerlestir(kon); semtYerlestir(kon); cibYerlestir(); krcYerlestir(); basKur(); mntKur(); // 09i-saray.js, 09j-semt.js
   // RUMELİ HİSARI (09e-hisar.js)
   { hisarHazirla(); ayaHazirla(); hisarKur(); }
   // ÇAMLICA: cami + televizyon kulesi
@@ -74,7 +74,7 @@ function yapilarKur() {
   ekYapilar(B, L, kon);
   for (const [x, z, r] of camilerKur()) { BOSLUK.push([x, z, r * 1.5]); B.yer(x, yuk(x, z) + .5, z, KIBLE); const g = hash2(x | 0, z | 0); cami(B, { r, h: 13 + r * .6, yarim: g < .5 ? 2 : 4, renk: g < .5 ? KIREC : AKMER, min: r < 6 ? [[r * 1.5, r * 1.3, 30 + g * 10, 1, .95]] : [[r * 1.5, r * 1.3, 38, 1, .95], [-r * 1.5, r * 1.3, 38, 1, .95]] }); B.geri(); }
   // bayrak direği: Çamlıca
-  { const [x, z] = LL(41.0276, 29.0688), y = yuk(x, z); BOSLUK.push([x, z, 14]); T.ekle([x, y, z], [x, y + 96, z], .5, [.8, .8, .8]); YER.bayrak = { x, y: y + 96, z }; }
+  { const [x, z] = LL(41.0276, 29.0688), y = yuk(x, z); BOSLUK.push([x, z, 14]); T.ekle([x, y, z], [x, y + 96, z], .5, [.8, .8, .8]); SEHIR.byr = bayrakDik(x, y + 95.5, z, 15); }
   { const anM = (x, z, r) => new M4().compose(new V3(x, yuk(x, z), z), new Quat().setFromAxisAngle(new V3(0, 1, 0), r), new V3(OLCEK, .78, OLCEK)); GEL.yer = [{ M: anM(-1426, 1080, -2.335), x0: 30, x1: -31, y: 47, z: 56 }, { M: anM(-2093, 334, -2.405), x0: 33, x1: -34, y: 49, z: 50.5 }]; } // mahyanın asıldığı yerler (22i-gelenek.js)
   for (const g of B.parcala(620)) SAHNE.add(katman(new THREE.Mesh(g, yapiMalzemesi()), 0, 1, 2)); SAHNE.add(T.mesh(), L.mesh()); OYNAR.uc = B.p.length / 9;
 }
