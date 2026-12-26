@@ -237,7 +237,7 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 }
 
 /* ——— Ana sayfa: rota oluşturma ——— */
-.kat { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .kat a, .kat button { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 13px; padding: 11px 14px 11px 11px; border-radius: 14px; background: #fff; border: 1px solid var(--cizgi); box-shadow: 0 1px 2px rgba(16,36,66,.05), 0 12px 22px -18px rgba(16,36,66,.35); text-align: left; text-decoration: none; font: 800 1rem/1.18 var(--fd); letter-spacing: -.015em; color: var(--ink); overflow: hidden; transition: transform .5s var(--zip), background-color .3s, border-color .3s, box-shadow .3s; }
 /* Alttaki ince pirinç çizgi: üzerine gelince ve seçiliyken soldan sağa açılır. */
 .kat a::after, .kat button::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 2px; border-radius: 2px; background: var(--altin); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s var(--yay); }
@@ -250,8 +250,8 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 .kat a:hover .kat-sim, .kat button:hover .kat-sim { transform: rotate(-4deg) scale(1.07); }
 .kat [aria-pressed="true"], .kat .secili { border-color: rgba(16,36,66,.4); box-shadow: 0 0 0 3px rgba(16,36,66,.07), 0 18px 28px -18px rgba(16,36,66,.45); }
 .kat .tumu { --rc: var(--ink); }
-@media (max-width: 1180px) { .kat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .kat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kat a, .kat button { padding: 10px 10px 10px 11px; gap: 10px; grid-template-columns: 48px minmax(0, 1fr); border-radius: 10px; font-size: .9rem; } .kat-sim { width: 48px; height: 48px; border-radius: 9px; } }
+@media (max-width: 1180px) { .kat { grid-template-columns: repeat(6, minmax(0, 1fr)); } .kat > * { grid-column: span 2; } .kat > :nth-child(n + 4) { grid-column: span 3; } }
+@media (max-width: 620px) { .kat > :nth-child(n) { grid-column: auto; } .kat > .tumu:nth-child(n) { grid-column: 1 / -1; } .kat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kat a, .kat button { padding: 10px 10px 10px 11px; gap: 10px; grid-template-columns: 48px minmax(0, 1fr); border-radius: 10px; font-size: .9rem; } .kat-sim { width: 48px; height: 48px; border-radius: 9px; } }
 .cerceve { position: relative; height: clamp(600px, 82vh, 860px); border-radius: 16px; overflow: hidden; background: #E9ECEF; border: 1px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px var(--cizgi), var(--golge-ust); }
 .cerceve iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .cerceve-on { position: absolute; inset: 0; display: grid; align-content: end; justify-items: start; padding: 18px; text-decoration: none; color: #fff; }
@@ -270,7 +270,8 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 /* ——— Rota kartları ——— */
 .rkartlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 22px); }
 @media (max-width: 1040px) { .rkartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .rkartlar { grid-template-columns: 1fr; } }
+.rkartlar.ikili { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .rkartlar, .rkartlar.ikili { grid-template-columns: 1fr; } }
 .rkart { position: relative; display: grid; grid-template-rows: auto 1fr; border-radius: 14px; background: #fff; border: 1px solid var(--cizgi); box-shadow: var(--golge); overflow: hidden; transition: transform .6s var(--yay), box-shadow .4s, border-color .3s; }
 .rkart:hover { transform: translateY(-6px); border-color: var(--cizgi2); box-shadow: 0 2px 4px rgba(16,36,66,.06), 0 26px 44px -22px rgba(16,36,66,.4), 0 44px 80px -40px rgba(16,36,66,.36); }
 .rkart-g { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #E9ECEF; }
@@ -1292,6 +1293,14 @@ html:not(.js) .kapak-kon { display: none; }
   .kapak-rh { top: 50%; bottom: auto; width: 58%; aspect-ratio: 19 / 18; transform: translateY(-50%); } .kapak-ry { width: 41%; } .kapak-bas { display: none; }
   .kapak-rh picture::after { background: linear-gradient(90deg, #FBFAF6, rgba(251,250,246,0) 20%), linear-gradient(#FBFAF6, rgba(251,250,246,0) 12%, rgba(251,250,246,0) 88%, #FBFAF6); }
 }
+/* İki rotalı başlık: satırın başındaki nokta haritadaki durak noktasıyla aynıdır (dolu: birinci rota, içi boş: ikinci). */
+.eskiz-yol .ikinci circle { fill: #fff; stroke: #1D3557; }
+.grup-r { display: grid; width: 100%; max-width: 32rem; border-top: 1px solid var(--cizgi2); }
+.grup-r a { display: grid; grid-template-columns: 14px minmax(0, 1fr) 18px; align-items: center; gap: 13px; padding: 12px 2px; border-bottom: 1px solid var(--cizgi2); text-decoration: none; color: var(--ink); }
+.grup-r i { width: 13px; height: 13px; border-radius: 50%; background: #1D3557; box-shadow: inset 0 0 0 2.4px #1D3557; } .grup-r i.ikinci { background: #fff; }
+.grup-r b { display: block; font: 700 1.02rem/1.3 var(--fd); } .grup-r small { display: block; margin-top: 3px; font: 500 .86rem/1.35 var(--ft); color: var(--soluk); font-variant-numeric: tabular-nums; }
+.grup-r .ic { width: 17px; height: 17px; color: var(--soluk); transition: transform .35s var(--yay); } .grup-r a:hover .ic { transform: translateX(4px); } .grup-r a:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rkart.grup .grup-r { max-width: none; }
 /* Geçiş: gelen slaytın yazıları sırayla belirir, rota haritada çizilir, duraklar sırayla konar. ".hareketli" sınıfını site.js yalnızca hareket serbestse ekler; bir kez oynar. */
 .hareketli .kapak-ry > *, .hareketli .kapak-ic .kapak-kart > * { transition: opacity .55s linear, transform .8s var(--yay); transition-delay: calc(.12s + var(--s, 0) * .07s); }
 .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(2) { --s: 1; } .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(3) { --s: 3; } .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(4) { --s: 4; } .hareketli :is(.kapak-ry, .kapak-kart) > :nth-child(5) { --s: 5; } .hareketli .kapak-ry > :nth-child(6) { --s: 6; } .hareketli .kapak-ry > :nth-child(7) { --s: 7; }
