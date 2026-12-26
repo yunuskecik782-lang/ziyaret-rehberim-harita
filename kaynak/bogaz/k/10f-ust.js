@@ -100,24 +100,24 @@ function ustCiz(A, q, carp) {
 const ustMesh = (A, su) => { if (!A.t) return null; const m = katman(new THREE.Mesh(A.geo(), yapiMalzemesi()), 0, 1, ...su ? [2] : []); /* kıyıda duran parça suya yansır */ m.matrixAutoUpdate = false; m.renderOrder = 1; return m; };
 // Karonun üst yapısı: karo açılınca kurulur, silinince gider
 function ustKaro(T) {
-  const A = new UstAg(), c = T.carpU ??= []; for (const q of T.ust || []) ustCiz(A, q, c); if (T.kiyi) { kiyiCiz(A, T.kiyi, c); T.yat = yatKur(T.kiyi.T); } T.ustM = ustMesh(A, T.kiyi); if (T.ustM) { T.ustM.visible = false; SAHNE.add(T.ustM); } if (T.carpU?.length) CARP.push(...T.carpU);
+  const A = new UstAg(), c = T.carpU ??= []; for (const q of T.ust || []) ustCiz(A, q, c); if (T.kiyi) { kiyiCiz(A, T.kiyi, c); T.yat = yatKur(T.kiyi.T); } if (T.ypt) yapiCiz(A, T.ypt, c); T.ustM = ustMesh(A, T.kiyi); if (T.ustM) { T.ustM.visible = false; SAHNE.add(T.ustM); } if (T.carpU?.length) CARP.push(...T.carpU);
 }
-function ustSil(T) { if (T.ustM) { SAHNE.remove(T.ustM); T.ustM.geometry.dispose(); T.ustM = null; } if (T.carpU?.length) { const s = new Set(T.carpU); let k = 0; for (const q of CARP) if (!s.has(q)) CARP[k++] = q; CARP.length = k; } if (T.yat) yatSil(T.yat); T.carpU = T.ust = T.kiyi = T.yat = null; }
+function ustSil(T) { if (T.ustM) { SAHNE.remove(T.ustM); T.ustM.geometry.dispose(); T.ustM = null; } if (T.carpU?.length) { const s = new Set(T.carpU); let k = 0; for (const q of CARP) if (!s.has(q)) CARP[k++] = q; CARP.length = k; } if (T.yat) yatSil(T.yat); T.carpU = T.ust = T.kiyi = T.yat = T.ypt = null; }
 // Ayrıntılı merkez: istanbul.bin'in son bölümleri, 2400 birimlik gözlere dizilir
 async function ustKur() {
-  const L = UST.L, H = new Map(), goz = (x, z) => { const k = Math.floor((x - G.x0) / UST.B) * 100 + Math.floor((z - G.z0) / UST.B); let l = H.get(k); if (!l) H.set(k, l = [[], [], []]); return l; };
-  for (const q of L) goz(q.X[q.n >> 1], q.Z[q.n >> 1])[0].push(q); for (const g of KIYI.G?.G || []) goz(g.L[0].X[0], g.L[0].Z[0])[1].push(g); for (const t of KIYI.G?.B || []) goz(t[0], t[1])[2].push(t);
-  for (const [l, kiy, lim] of H.values()) { const A = new UstAg(); for (let i = 0; i < l.length; i++) { ustCiz(A, l[i], CARP); if (!(i % 40)) await soluk(5); } for (const g of kiy) { kiyiGrup(A, g, CARP); await soluk(5); } for (const t of lim) { limanCiz(A, t, CARP); await soluk(5); } const m = ustMesh(A, kiy.length + lim.length); if (m) { SAHNE.add(m); UST.hucre.push(m); } await soluk(); }
+  const L = UST.L, H = new Map(), goz = (x, z) => { const k = Math.floor((x - G.x0) / UST.B) * 100 + Math.floor((z - G.z0) / UST.B); let l = H.get(k); if (!l) H.set(k, l = [[], [], [], []]); return l; };
+  for (const q of L) goz(q.X[q.n >> 1], q.Z[q.n >> 1])[0].push(q); for (const g of KIYI.G?.G || []) goz(g.L[0].X[0], g.L[0].Z[0])[1].push(g); for (const t of KIYI.G?.B || []) goz(t[0], t[1])[2].push(t); for (const q of YPT.G || []) goz(q.X[0], q.Z[0])[3].push(q);
+  for (const [l, kiy, lim, yap] of H.values()) { const A = new UstAg(); for (let i = 0; i < l.length; i++) { ustCiz(A, l[i], CARP); if (!(i % 40)) await soluk(5); } for (const g of kiy) { kiyiGrup(A, g, CARP); await soluk(5); } for (const t of lim) { limanCiz(A, t, CARP); await soluk(5); } if (yap.length) { yapiCiz(A, yap, CARP); await soluk(5); } const m = ustMesh(A, kiy.length + lim.length); if (m) { SAHNE.add(m); UST.hucre.push(m); } await soluk(); }
   { const Y = new Map(); for (const t of KIYI.G?.T || []) { const k = Math.floor((t[0] - G.x0) / 1200) * 100 + Math.floor((t[1] - G.z0) / 1200); let l = Y.get(k); if (!l) Y.set(k, l = []); l.push(t); } for (const l of Y.values()) KIYI.yat.push(...yatKur(l)); }
-  ustIzgara(L);
+  UST.iz = ustIzgara(L);
 }
 // Merkezde araçlar tabliyenin ve rampanın üstünden gider: 40 birimlik gözlerde hangi parça nerede
 function ustIzgara(L) {
-  const M = UST.iz = new Map(); L.forEach(q => { if (q.F[0] & 16) return; for (let i = 0; i + 1 < q.n; i++) { const a = Math.floor((Math.min(q.X[i], q.X[i + 1]) - 2) / 40), b = Math.floor((Math.max(q.X[i], q.X[i + 1]) + 2) / 40), c = Math.floor((Math.min(q.Z[i], q.Z[i + 1]) - 2) / 40), d = Math.floor((Math.max(q.Z[i], q.Z[i + 1]) + 2) / 40); for (let x = a; x <= b; x++) for (let z = c; z <= d; z++) { const k = x * 4096 + z, l = M.get(k); l ? l.push(q, i) : M.set(k, [q, i]); } } });
+  const M = new Map(); L.forEach(q => { if (q.F[0] & 16) return; for (let i = 0; i + 1 < q.n; i++) { const a = Math.floor((Math.min(q.X[i], q.X[i + 1]) - 2) / 40), b = Math.floor((Math.max(q.X[i], q.X[i + 1]) + 2) / 40), c = Math.floor((Math.min(q.Z[i], q.Z[i + 1]) - 2) / 40), d = Math.floor((Math.max(q.Z[i], q.Z[i + 1]) + 2) / 40); for (let x = a; x <= b; x++) for (let z = c; z <= d; z++) { const k = x * 4096 + z, l = M.get(k); l ? l.push(q, i) : M.set(k, [q, i]); } } }); return M;
 }
 // (x, z) noktasındaki üst yol yüzeyi: ux, uz yönünde giden parça aranır; kopru yanlışsa yalnızca rampalara bakılır. Yoksa null
-function ustY(x, z, ux, uz, kopru) {
-  const l = UST.iz?.get(Math.floor(x / 40) * 4096 + Math.floor(z / 40)); if (!l) return null; let en = 2.4, y = null; for (let e = 0; e < l.length; e += 2) { const q = l[e], i = l[e + 1]; if (!kopru && q.F[i] & 8) continue; const ax = q.X[i], az = q.Z[i], dx = q.X[i + 1] - ax, dz = q.Z[i + 1] - az, L = dx * dx + dz * dz || 1; if (Math.abs(dx * ux + dz * uz) < .8 * Math.sqrt(L)) continue; const t = sat(((x - ax) * dx + (z - az) * dz) / L), d = Math.hypot(ax + dx * t - x, az + dz * t - z) + (q.F[i] & 8 && kopru ? 0 : kopru ? .4 : 0); if (d < en) { en = d; y = lerp(q.Yy[i], q.Yy[i + 1], t); } } return y;
+function ustY(x, z, ux, uz, kopru, M = UST.iz) {
+  const l = M?.get(Math.floor(x / 40) * 4096 + Math.floor(z / 40)); if (!l) return null; let en = 2.4, y = null; for (let e = 0; e < l.length; e += 2) { const q = l[e], i = l[e + 1]; if (!kopru && q.F[i] & 8) continue; const ax = q.X[i], az = q.Z[i], dx = q.X[i + 1] - ax, dz = q.Z[i + 1] - az, L = dx * dx + dz * dz || 1; if (Math.abs(dx * ux + dz * uz) < .8 * Math.sqrt(L)) continue; const t = sat(((x - ax) * dx + (z - az) * dz) / L), d = Math.hypot(ax + dx * t - x, az + dz * t - z) + (q.F[i] & 8 && kopru ? 0 : kopru ? .4 : 0); if (d < en) { en = d; y = lerp(q.Yy[i], q.Yy[i + 1], t); } } return y;
 }
 // Çok uzakta çizilmez: haritada binalarla birlikte kalkar. Uzaktaki tabliyenin gölgesi de çizilmez
 function ustLod(x, z) {

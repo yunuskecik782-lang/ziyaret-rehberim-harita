@@ -5,6 +5,7 @@
 const STAT_YER = [
   { ad: 'besiktas', x: -503, z: -1262, r: -.87, w: 128, d: 100, c: [[.022, .022, .026], [.72, .72, .70], [.30, .31, .33]], kol: [.05, .05, .055], on: [[.80, .80, .78], [.45, .05, .05]] },
   { ad: 'kadikoystat', x: 1707, z: 2303, r: -1.13, w: 124, d: 100, c: [[.018, .040, .16], [.78, .60, .045], [.55, .56, .58]], kol: [.03, .06, .22], on: [[.78, .60, .045], [.10, .32, .14]] },
+  { ad: 'seyrantepe', x: -682, z: -5661, r: .92, w: 150, d: 133, c: [[.34, .028, .035], [.70, .40, .035], [.46, .47, .49]], kol: [.20, .03, .035], on: [[.62, .07, .05], [.75, .75, .73]] },
 ];
 // Statların oturduğu yer düzdür: yamaç sahanın içine girmesin
 function statDuz() { for (const S of STAT_YER) { const y = yuk(S.x, S.z), R = 104, n = Math.ceil(R / G.c), ci = Math.round((S.x - G.x0) / G.c), cj = Math.round((S.z - G.z0) / G.c); for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { const k = j * G.nx + i, u = Math.hypot(G.x0 + i * G.c - S.x, G.z0 + j * G.c - S.z); if (u < R) HM[k] = OBS[k] = lerp(y - .3, HM[k], smooth(70, R, u)); } } }

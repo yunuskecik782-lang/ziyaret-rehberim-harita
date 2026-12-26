@@ -26,6 +26,12 @@ function araziKur() {
 #endif
     
      float dY=(yo.r-.5)*32.,dA=(yo.g-.5)*32.,dP=(yo.b-.5)*16.,dD=(1.-yo.a)*6.,ay=max(fwidth(x.x),fwidth(x.y)),yak=smoothstep(900.,120.,dist),s1=max(ay,.12);
+#ifndef KABA
+     // yan yana iki yolun arasında kalan daracık ada: iki yanında da yol varsa asfalt sayılır, yoksa asfaltın ortasında taş lekesi görünür
+     if(ice&&dY<.15&&dY>-1.8&&dist<900.){vec2 o=1.7*uYolR.zw,o2=o*vec2(.71,-.71),o1=o*.71;
+#define YR(u) max(textureLod(tYol,yu+(u),0.).r,textureLod(tYol,yu+(u)*1.95,0.).r)
+       float q=max(max(min(YR(vec2(o.x,0.)),YR(vec2(-o.x,0.))),min(YR(vec2(0.,o.y)),YR(vec2(0.,-o.y)))),max(min(YR(o1),YR(-o1)),min(YR(o2),YR(-o2))));dY=mix(dY,max(dY,1.),smoothstep(.505,.52,q));}
+#endif
      float d_=texture(tNoise,x/7.3).g,e_=texture(tNoise,x/2.9).b;
      vec3 cim=mix(vec3(.030,.052,.016),vec3(.085,.088,.032),smoothstep(.35,.7,a*.6+c*.4))*(.7+.6*b);cim*=mix(1.,.72+.56*e_,yak);cim=mix(cim,vec3(.022,.042,.014),park*.65);cim*=1.+uMev.x*vec3(-.12,.14,-.05)+uMev.y*vec3(.34,.02,-.10);cim=mix(cim,dot(cim,vec3(.3,.6,.1))*vec3(1.06,1.,.66),uMev.z*.62);
      // tarlalar: bölgeden bölgeye yönü değişen uzun parseller; ekin, sürülmüş toprak, çayır. Çok uzakta renkleri birleşir
@@ -39,7 +45,7 @@ function araziKur() {
      // park, meydan, otopark, şantiye, havuz
      { float cz2=smoothstep(.25,.6,an.r+(b-.5)*.12);al=mix(al,mix(cim,mix(vec3(.052,.095,.026),vec3(.068,.078,.044),uMev.z)*(.65+.6*b)*(.8+.35*e_),.62),cz2);
        vec2 tg=fract(x/1.9),tb=fract(x/vec2(3.8,7.6));vec3 tas=mix(vec3(.27,.255,.235),vec3(.36,.345,.315),h12(floor(x/1.9)))*(.72+.45*a);tas*=1.-.22*smoothstep(.07,.0,min(tg.x,tg.y))*smoothstep(160.,40.,dist);float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));vec2 bs=abs(fract(x/6.2)-.5);vec3 blk=mix(vec3(.205,.200,.188),vec3(.275,.268,.250),h12(floor(x/6.2)))*(.72+.45*a);blk*=1.-.34*smoothstep(.485,.5,max(bs.x,bs.y))*smoothstep(200.,50.,dist);blk*=1.-.30*smoothstep(.62,.80,d_);al=mix(al,mix(tas,blk,tp),smoothstep(.55,.85,an.g));
-       float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55*(1.-tp));as*=mix(1.,.86+.5*smoothstep(.45,.75,d_)*yak,tp);al=mix(al,as,ot*.9);
+       float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55*(1.-tp));as*=mix(1.,.86+.5*smoothstep(.45,.75,d_)*yak,tp);float sn=smoothstep(.05,.11,an.r)*(1.-smoothstep(.19,.25,an.r))*ot*tp;as=mix(as,mix(vec3(.225,.216,.200),vec3(.165,.150,.128),e_)*(.70+.5*b),sn*smoothstep(.36,.62,a*.6+d_*.4)*.85);al=mix(al,as,ot*.9);al=mix(al,cim*1.1,sn*.85*smoothstep(.58,.68,c*.45+b*.55));
        tp*=1.-smoothstep(.10,.30,an.g);al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
      karPay=1.-.72*smoothstep(-s1,s1,dY)*yk;
      // uzak mahalleler: gerçek ev çizilmeyen yerde çatı mozaiği

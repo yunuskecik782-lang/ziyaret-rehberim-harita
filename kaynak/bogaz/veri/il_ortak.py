@@ -57,8 +57,34 @@ def cizgi(L):
     return bytes(b1),bytes(b2)
 def paketle(bas,P):
     H=struct.pack('<2I',0x34545349,len(bas))+struct.pack(f'<{len(bas)}I',*bas)+struct.pack('<I',len(P))+b''.join(struct.pack('<I',len(s)) for s in P)+b''.join(P);return zlib.compress(H,9)
+def cizgiCoz(b1,b2):
+    # cizgi()'nin tersi
+    L=[];o=0;px=pz=0
+    def oku1():
+        nonlocal o
+        r=s=0
+        while True:
+            c=b2[o];o+=1;r|=(c&127)<<s;s+=7
+            if c<128:return -(r+1>>1) if r&1 else r>>1
+    for i in range(0,len(b1),2):
+        P=[]
+        for _ in range(b1[i+1]):px+=oku1();pz+=oku1();P.append((px,pz))
+        L.append((b1[i],P))
+    return L
+KAMPUS={'schoolyard','school','university','college','kindergarten','hospital','religious'}
+def kampusBol(r,BG,BT):
+    """geniş kampüs ve hastane bahçesi: binaların çevresi taş, kalanı yeşil -> (taş parçaları, yeşil parçaları)"""
+    t=shapely.intersection(shapely.union_all(shapely.buffer(BG[BT.query(r,'intersects')],13,quad_segs=2)).buffer(9,quad_segs=2).buffer(-12,quad_segs=2),r);p=lambda q,s,a:[e for e in shapely.get_parts(shapely.make_valid(q.simplify(s))) if e.geom_type=='Polygon' and e.area>a]
+    return p(t,1.6,90),p(shapely.difference(r,t),2.2,200)
 SN={'motorway':0,'trunk':0,'primary':1,'secondary':2,'tertiary':2,'residential':3,'living_street':3,'unclassified':3,'unknown':4,'service':4,'track':4,'pedestrian':5,'footway':6,'steps':6,'path':6,'cycleway':6}
 YERALTI={'is_tunnel','is_indoor','is_covered','is_under_construction','is_abandoned'}
 def havaalani():
     # Havaalanlarının sınırı: 2020 örtü haritası İstanbul Havalimanı'nın yerinde hâlâ orman gösterir, bu alanda ağaç dikilmez
     t,g=oku('i_altyapi');c=t['class'].to_pylist();return g[[i for i in range(len(g)) if c[i] in('airport','international_airport','military_airport') and shapely.get_type_id(g[i]) in(3,6)]]
+def kirsal(c,a,kt,bil):
+    """Seyrek yerde (en yakın 12. bina uzakta) katı yazmayan küçük bina alçak tutulur; sınırlar aynı seyreklikte bilinen binaların dörtte üçünün katıdır"""
+    from scipy.spatial import cKDTree
+    d=cKDTree(c).query(c,k=13)[0][:,12];kt=np.array(kt);b=(np.asarray(bil)&3)==0
+    for en,L in((45,((60,2),(120,2))),(65,((60,1),(120,2),(250,3))),(100,((60,1),(120,2),(250,2),(500,3)))):
+        for u,k in reversed(L):kt=np.where(b&(d>=en)&(a<u),np.minimum(kt,k),kt)
+    return kt

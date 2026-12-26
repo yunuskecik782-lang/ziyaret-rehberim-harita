@@ -15,6 +15,8 @@ if EK and '--tek' not in sys.argv: sys.exit('--ek yalnızca --tek ile çalışı
 acik = IMZA + ''.join(sade(open(f, encoding='utf-8').read()) + '\n' for f in sorted(glob.glob(os.path.join(B, 'k', '*.js')) + ek('*.js'), key=os.path.basename))
 GOVDE = oku('arayuz', 'govde.html').replace('@@UFUK@@', oku('arayuz', 'ufuk.svg').strip())  # silüeti arayuz/ufuk.py çizer
 # Ziyaretçi metinlerinde haber kuruluşu ve unvanlı kişi adı olmaz (kural 25 Aralık 2026): bulunursa derleme durur
+ad = re.findall(r'^(?:async )?function (\w+)', acik, re.M); cift = sorted({x for x in ad if ad.count(x) > 1})
+if cift: sys.exit('aynı adlı iki işlev var, biri ötekini ezer: ' + ', '.join(cift))
 YASAK = re.search(r'TRT|CNN|NTV|Habert[üu]rk|H[üu]rriyet|Milliyet|Memurlar\.net|gazetevatan|Oksijen|Daily Sabah|dailysabah|Anadolu Ajansı|S[öo]zc[üu]\b|Cumhuriyet Gazetesi|haber(?:in|lerin)e göre|(?:Doç|Prof|Yrd|Öğr)\. ?(?:Dr|Gör|Üy)?\.? ?[A-ZÇĞİÖŞÜ][a-zçğıöşü]+', GOVDE + ''.join(re.findall(r"'[^'\n]{4,}'|`[^`]{4,}`|\"[^\"\n]{4,}\"", acik)))
 if YASAK: sys.exit('Ziyaretçi metninde günümüz kişisi ya da haber kuruluşu adı var: ' + YASAK.group())
 ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + GOVDE).encode())

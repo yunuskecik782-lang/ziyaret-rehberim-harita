@@ -33,8 +33,8 @@ def main():
         q=koy(x,z)
         if q!='m' and q not in VAR:say['karosuz tekne']+=1;continue
         o=bas(q);R[q][1].extend(struct.pack('<HH4B',round((x-o[0])*4),round((z-o[1])*4),round(a%(2*math.pi)/2/math.pi*255),min(255,round(l*12)),int(t),int(rg.integers(256))))
-    # limandaki büyük parçalar aynı bölüme girer, tür 10 ve üstü (il_liman.py): 10 rıhtım vinci, 11 konteyner dilimi, 12 gemi, 13 yüzer havuz, 14 tersane vinci, 15 saha vinci, 16 tersanedeki gemi
-    for t,x,z,a,b,r in pickle.load(open('liman.pkl','rb'))['E']:
+    # limandaki büyük parçalar aynı bölüme girer, tür 10 ve üstü (il_liman.py): 10 rıhtım vinci, 11 konteyner dilimi, 12 gemi, 13 yüzer havuz, 14 tersane vinci, 15 saha vinci, 16 tersanedeki gemi; 20-22 il_yapi.py: tank, silo, radar kulesi
+    for t,x,z,a,b,r in pickle.load(open('liman.pkl','rb'))['E']+pickle.load(open('yapi.pkl','rb'))['E']:
         q=koy(x,z)
         if q!='m' and q not in VAR:say['karosuz liman']+=1;continue
         o=bas(q);R[q][1].extend(struct.pack('<HH4B',round((x-o[0])*4),round((z-o[1])*4),round(a%(2*math.pi)/2/math.pi*255),int(b),16 if t==12 and r<0 else t,int(abs(r)*255)))

@@ -25,4 +25,5 @@ for k in range(1,len(TUR)):
     m=bil&(s==k)
     if m.sum()>30:kt=np.where(~bil&(s==k),np.minimum(kt,max(1,int(np.percentile(y[m],90)))),kt)
 kt=np.where(~bil&(a<32),np.minimum(kt,2),kt);kt=np.where(~bil&(s==14),1,kt);kt=np.where(~bil&(s==13)&(a>400),np.minimum(kt,3),kt)
+kt=kirsal(c,a,kt,kay)
 np.savez('kat_il.npz',kt=kt.astype(np.uint8),h=h.astype(np.float32),bil=(kay|kendi*4|s<<3).astype(np.uint8),tur=np.array(GOR)[s].astype(np.uint8),c=c,a=a);dy('kat dağılımı',np.bincount(np.minimum(kt,16)),'yazan',(kay==2).sum(),'yükseklikten',(kay==1).sum())

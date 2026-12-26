@@ -10,7 +10,7 @@ function kiyiCoz(b1, b2, b3, x0, z0) {
   const dv = new DataView(b3.buffer, b3.byteOffset, b3.length), T = []; for (let o = 0; o + 8 <= b3.length; o += 8) T.push([x0 + dv.getUint16(o, true) / 4, z0 + dv.getUint16(o + 2, true) / 4, b3[o + 4] / 255 * TAU, b3[o + 5] / 12, b3[o + 6], b3[o + 7] / 255]); return { G: O_, T: T.filter(t => t[4] < 10), B: T.filter(t => t[4] > 9) };
 }
 // Dışa bakan yönü verilen dörtgen: köşe sırası gerekirse çevrilir
-const yonDort = (A, a, b, c, d, nx, ny, nz, r, m, u, w = 0) => { const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = d[0] - a[0], i = d[1] - a[1], j = d[2] - a[2]; (f * j - g * i) * nx + (g * h - e * j) * ny + (e * i - f * h) * nz < 0 ? A.dort(d, c, b, a, r, m, u[3], u[2], u[1], u[0], w) : A.dort(a, b, c, d, r, m, ...u, w); };
+const yonDort = (A, a, b, c, d, nx, ny, nz, r, m, u = BIR, w = 0) => { const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = d[0] - a[0], i = d[1] - a[1], j = d[2] - a[2]; (f * j - g * i) * nx + (g * h - e * j) * ny + (e * i - f * h) * nz < 0 ? A.dort(d, c, b, a, r, m, u[3], u[2], u[1], u[0], w) : A.dort(a, b, c, d, r, m, ...u, w); };
 const BIR = [[0, 0], [1, 0], [1, 1], [0, 1]], KAYA_R = [.245, .232, .215];
 const halkaYon = h => { let a = 0; for (let i = 0, j = h.n - 1; i < h.n; j = i++) a += h.X[j] * h.Z[i] - h.X[i] * h.Z[j]; return a; };
 // Kulak kesme, sıra numarasıyla: L'deki ilk halka dış, ötekiler delik; köşeler art arda numaralanır. Yalnız içbükey köşeler sınanır, uzun halkada da çabuk
