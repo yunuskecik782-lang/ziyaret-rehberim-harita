@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 const TUS = {}; const FARE = { x: 0, y: 0, kilit: false, sol: false, sag: false, konum: false, et: 0, yol: 0 }; const DOK = { x: 0, y: 0, kanat: false, dal: false, bak: false, var: false };
 const kayit = { al(k) { try { return localStorage.getItem('zr.bogaz.' + k); } catch (e) { return null; } }, yaz(k, v) { try { localStorage.setItem('zr.bogaz.' + k, v); return true; } catch (e) { return false; } } };
-let KILIT = kayit.al('kilit') === '1', TERS = kayit.al('ters') === '1', HASSAS = clamp(+kayit.al('hassas') || 1, .4, 1.8), oyunKolu = !!navigator.getGamepads, kolSes = false, kolD = 0, kolU = false;
+let KILIT = kayit.al('kilit') === '1', TERS = kayit.al('ters') === '1', HASSAS = clamp(+kayit.al('hassas') || 1, .4, 1.8), oyunKolu = !!navigator.getGamepads, kolSes = false, kolT = false, kolD = 0, kolU = false;
 // Gömülü sayfalarda oyun kolu yasak olabilir: ilk hatada bir daha sorulmaz
 function kollar() { if (!oyunKolu) return []; try { return navigator.getGamepads() || []; } catch (e) { oyunKolu = false; return []; } }
 // Makine kolu: -1 tornistan, 0 dur, 1 ağır yol, 2 yarım yol, 3 yol, 4 tam yol
@@ -31,7 +31,7 @@ function girdi(dt) {
     if (gemi) { const a = -o(p.axes[1]); if (a) y = a; const d = (b(12) || b(7) ? 1 : 0) - (b(13) || b(6) ? 1 : 0); if (d && d !== kolD) kademe((O.kademe ?? 0) + d); kolD = d; }
     else { if (D.kon === 2) { yuru = Math.max(yuru, sat(-o(p.axes[1]))); if (b(6) || b(10)) kosu = 1; } y -= o(p.axes[1]) * ts; kanat ||= b(0) || b(7); dal ||= b(6); fren ||= b(4) || b(1); if (b(1)) yere = 1; }
     const rx = o(p.axes[2]), ry = o(p.axes[3]); if (rx || ry) { O.kam.bx += rx * dt * 2.6; O.kam.by += ry * dt * 1.6; O.bakT = O.t; }
-    if (b(3) && !kolSes) kukret(); kolSes = b(3); if (b(2) && !kolU) kameraGec(); kolU = b(2); break;
+    if (b(3) && !kolSes) kukret(); kolSes = b(3); if (b(5) && !kolT && !gemi) takla(); kolT = b(5); if (b(2) && !kolU) kameraGec(); kolU = b(2); break;
   }
   x = clamp(x, -1, 1); y = clamp(y, -1, 1); if (Math.abs(x) > .06 || !gemi && (Math.abs(y) > .06 || kanat || dal || fren)) O.elle = O.t;
   return { x: Math.sign(x) * Math.pow(Math.abs(x), 1.3), y: gemi ? y : Math.sign(y) * Math.pow(Math.abs(y), 1.25), kanat, dal, fren, in: yere, yuru, kosu };

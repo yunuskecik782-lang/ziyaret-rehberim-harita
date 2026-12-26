@@ -23,7 +23,7 @@ function gostergeSec(n) { if (document.documentElement.hasAttribute('data-gsyok'
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
 function sakinAdim() {
-  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('hfK').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
+  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('marP').hidden || !$('hfK').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──
@@ -71,7 +71,7 @@ function ruzgarAdim(dt, uc) {
   // akıp geçen hava çizgileri: hızla sıklaşır, uzar
   if (n > .02 && O.kam.mod !== 1 || n > .25) for (let i = n * n * dt * 230 * K + n * dt * 26 * K; i > 0; i--) if (rn() < i) { const a = rn() * TAU, r = 1.6 + rn() * rn() * 26, q = _hv.copy(u.p).addScaledVector(u.il, 26 + rn() * 46), v = 13 + 26 * n; q.x += Math.cos(u.yaw) * Math.cos(a) * r; q.z -= Math.sin(u.yaw) * Math.cos(a) * r; q.y += Math.sin(a) * r * .8; if (q.y > .6) PRC.ekle(PR.RUZGAR, q.x, q.y, q.z, -u.il.x * v, -u.il.y * v, -u.il.z * v, .34 + rn() * .3, .016 + r * .0016, 0, 0, 0, (.7 + 1.5 * n) * (.5 + .5 * K)); }
   // kanat ucu buğusu
-  HIS.iz ||= new KanatIzi(); HIS.iz.adim(dt, [u.e.ucR, u.e.ucL], K * sat((u.hiz - 30) / 34) * Math.max(smooth(.42, 1, yat), smooth(.3, .85, dal), smooth(82, 118, u.hiz) * .7));
+  HIS.iz ||= new KanatIzi(); HIS.iz.adim(dt, [u.e.ucR, u.e.ucL], u.tk ? .85 * K : K * sat((u.hiz - 30) / 34) * Math.max(smooth(.42, 1, yat), smooth(.3, .85, dal), smooth(82, 118, u.hiz) * .7));
   // suya yakın hızlı uçuş: kanat altından iki yana savrulan su
   if (u.deniz && u.p.y < 8 && u.hiz > 34) { const k = (1 - u.p.y / 8) * sat((u.hiz - 34) / 40) * K, sx = Math.cos(u.yaw), sz = -Math.sin(u.yaw); DAL.ekle(u.p.x, u.p.z, 1.8, 7 * k); for (const s of [-1, 1]) for (let i = k * dt * 95; i > 0; i--) if (rn() < i) { const g = s * (.5 + rn() * .9), b = rn() * 3; PRC.ekle(PR.SERPINTI, u.p.x + sx * g - u.il.x * b, .25, u.p.z + sz * g - u.il.z * b, u.hv.x * .45 + sx * s * (3 + rn() * 4), 1.6 + rn() * 3.4 * k, u.hv.z * .45 + sz * s * (3 + rn() * 4), .5 + rn() * .5, .22, 2.4, 1.3, 5, .8 * k); } if (k > .5) O.islak = Math.min(.7, (O.islak || 0) + dt * .25 * k); }
 }

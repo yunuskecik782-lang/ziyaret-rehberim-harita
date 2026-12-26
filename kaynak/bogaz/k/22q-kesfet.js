@@ -3,7 +3,7 @@
 //  Kuş ve tekne, karanlık odada ışığın altında döner; seçilince gezi kaldığı yerden onunla sürer
 // ─────────────────────────────────────────────────────────────
 function kesfetPanel(a = $('bul').hidden) {
-  ucPanel(false); gorunumPanel(false);
+  ucPanel(false); gorunumPanel(false); if (a) marPanel(false);
   if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir || O.olc || O.oda)) return;
   if (a) { kilitBirak(); havaPanel(false); kartKapat(); ozendirBit(); kesfetYaz(); }
   $('bul').hidden = !a; document.body.classList.toggle('bulA', a); $('a_kesfet')?.setAttribute('aria-expanded', a); uyan();

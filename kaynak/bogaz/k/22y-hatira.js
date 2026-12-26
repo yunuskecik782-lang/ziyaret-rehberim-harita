@@ -61,7 +61,7 @@ function hatPoz(x, y, z, yaw, don) { const M = MARTI; M.koy(x, y, z, yaw); for (
 function hatYerSec(m) {
   if (m) { gorevSakla(); O.son.forEach(clearTimeout); O.son = []; O.tarihIste = 0; O.konIst = O.asili = O.aski = 0; O.basM = m; hatKon(m); const k = O.kam; k.yaw = MARTI.yaw; k.pitch = k.roll = k.bx = k.by = 0; k.bq = null; k.zk = 0; O.yb = O.t + 12; O.gor['y' + m.ad] = 1; }
   else { HTR.yer = null; HTR.kx = -.46; O.fk.a = O.kam.yaw + (D.kon ? .8 : .34); O.fk.b = D.kon ? .16 : .13; O.fk.d = 6.4 * D.T.kam; if (!D.kon) hatPoz(D.p.x, D.p.y, D.p.z, O.fk.a - .95, -.34); }
-  O.kesme = true; O.kara = 1; for (let i = 0; i < 3; i++) CN.guncelle(1 / 30, D, SU.material.uniforms); CER.an = ''; CER.t = 0; hatYaz();
+  O.kesme = true; O.kara = 1; if (!D.kon) suruDiz(); for (let i = 0; i < 3; i++) CN.guncelle(1 / 30, D, SU.material.uniforms); CER.an = ''; CER.t = 0; hatYaz();
 }
 const gorevSakla = () => { O.gorevE ??= { hava: HAVA.sec, mev: HAVA.mev, akan: O.akan, saat: O.saat, stil: O.stil }; };
 function hatIsik(v) { // ışık yalnızca hatıra süresince değişir, kapanınca eski saat geri gelir
@@ -73,7 +73,7 @@ function hatYaz() {
 
 // ── Aç, kapat ──
 function hatAc() {
-  if (O.durum !== 'uc' || !kusta() || O.tarih || O.olc || O.oda || O.seyir) return; if (HTR.ac) return fotoKapat(); if (O.foto) fotoKapat(); geziKapat(); cocukBirak(); ucPanel(false); gorunumPanel(false); havaPanel(false); kesfetPanel(false); bilgiKapat(); kilitBirak();
+  if (O.durum !== 'uc' || !kusta() || O.tarih || O.olc || O.oda || O.seyir) return; if (HTR.ac) return fotoKapat(); if (O.foto) fotoKapat(); geziKapat(); cocukBirak(); ucPanel(false); gorunumPanel(false); havaPanel(false); kesfetPanel(false); marPanel(false); MAR.tut = null; for (const k in MAR.m) MAR.m[k].visible = false; $('marE').hidden = true; bilgiKapat(); kilitBirak();
   HTR.cerE = O.cer || 0; HTR.onc = document.activeElement?.id === 'a_hatira' ? 'a_hatira' : null; fotoGec(); HTR.ac = true; HTR.isik = null; document.body.classList.add('hat'); HTR.not = $('hatN').value; hatYerSec(null); cerSec(4); hatPencere(); $('hatA').setAttribute('aria-pressed', true);
 }
 // fotoKapat çağırır: tuval tam ekrana döner

@@ -7,7 +7,7 @@ class Ucus {
   // tür ilk seçildiğinde kurulur, sonra saklanır; uçuş durumu değişmez
   turSec(ad) { if (this.tur === ad) return; const v = !this.e || this.e.govde.visible; if (this.e) this.goster(false); this.tur = ad; this.T = KUS[ad]; this.e = this.kus[ad] ??= new Marti(this.T); this.e.poz = this.poz; this.e.atIlk = true; this.goster(v); }
   goster(g) { this.e.govde.visible = this.e.zar.visible = g; }
-  koy(x, y, z, yaw) { this.p.set(x, y, z); this.poz.copy(this.p); this.yaw = yaw; this.pitch = this.roll = this.rv = this.pv = 0; this.hiz = 44; this.kon = this.kb = 0; this.ky = null; this.e.atIlk = true; }
+  koy(x, y, z, yaw) { this.p.set(x, y, z); this.poz.copy(this.p); this.yaw = yaw; this.pitch = this.roll = this.rv = this.pv = 0; this.hiz = 44; this.kon = this.kb = this.tk = 0; this.gem = null; this.ky = null; this.e.atIlk = true; }
   adim(dt, g) { // g: x (sağ+), y (yukarı+), kanat, dal, fren, in (yere doğru)
     if (this.kon) return konmaAdim(this, dt, g); const IN = g.in ? smooth(12, 60, this.irt) : 0; // S yüksekte burnu eğip alçaltır, yere yakınken havada durdurur
     const K = this.T.ucus, v = this.hiz, dal = g.dal ? 1 : 0; this.t += dt; this.fren = damp(this.fren, g.fren ? lerp(1, .42, IN) : 0, 3, dt); this.vurus = 0; this.carpma = 0;
@@ -22,7 +22,7 @@ class Ucus {
     // kanat vuruşu kararı
     let ha; if (dal) ha = 0; else if (g.kanat) ha = 1; else if (this.fren > .3) ha = .95; else if (v < K.esik || this.pitch > (K.sicak && this.termal > 1.5 ? .6 : .14)) ha = .76; else { this.suz -= dt; if (this.suz < -K.suz[0]) this.suz = K.suz[1] + Math.random() * K.suz[2]; ha = this.suz < 0 ? .52 : 0; } if (ha > .3 && this.amp < .14) this.faz = TAU * .93; this.amp = damp(this.amp, ha, ha > this.amp ? 4.2 : 2.4, dt); const f0 = this.faz;
     if (this.amp > .02) { this.faz += TAU * (K.cirp[0] + K.cirp[1] * this.amp + .15 * this.fren) * (Math.sin(this.faz) > 0 ? .94 : 1.10) * dt; } if (this.faz >= TAU) this.faz -= TAU; if (this.amp > .28 && (f0 < .42 || f0 > 5.5) && this.faz >= .42 && this.faz < 2) this.vurus = this.amp;
-    const itki = Math.pow(this.amp, 1.5) * K.itki * 1.57 * Math.max(0, Math.sin(this.faz)) * (1 - this.fren * .8) * lerp(1.75, 1, smooth(20, 52, v)); this.fold = damp(this.fold, dal ? .94 : smooth(62, 105, v) * .22, dal ? 5 : 3.2, dt);
+    const itki = Math.pow(this.amp, 1.5) * K.itki * (this.guc > 0 ? 1.5 : 1) * 1.57 * Math.max(0, Math.sin(this.faz)) * (1 - this.fren * .8) * lerp(1.75, 1, smooth(20, 52, v)); this.fold = damp(this.fold, dal ? .94 : smooth(62, 105, v) * .22, dal ? 5 : 3.2, dt);
     this.hiz += (itki - 9.8 * Math.sin(this.pitch) * (this.pitch < 0 ? 1.15 : .92) - lerp(K.sur[0], K.sur[1], this.fold) * (1 - .30 * su) * v * v - Math.abs(yr) * v * .025 - this.fren * Math.max(0, v - (g.bekle ? 0 : 1.5)) * 1.25) * dt; this.hiz = clamp(this.hiz, this.fren > .4 ? g.bekle ? .12 : 1.5 : 9, 135);
     // hareket
     this.hv.copy(this.il).multiplyScalar(this.hiz); this.hv.y -= Math.max(0, K.durgun[2] - this.hiz) * .32 * (1 - this.amp * .8) * (1 - this.fren); this.hv.y += (g.y * 9 - (g.in ? clamp(this.irt * .34, 1.6, 9) : 0)) * this.fren; this.hv.x *= 1 - this.fren * .25; this.hv.z *= 1 - this.fren * .25; if (K.sicak) { const k = kiyi(p.x, p.z) > 0 && this.irt > 9 ? 1 : 0, c = Math.sin(p.x * .0105 + 1.3) * Math.sin(p.z * .0125 + .7); this.termal = damp(this.termal, k * (1 - .85 * U.uGece.value) * (1.3 + 4.4 * smooth(-.15, .65, c)) * (1 - smooth(520, 980, p.y)) * (1 - this.fren) * (dal ? 0 : 1 - sat(-g.y * 2)), .9, dt); } else this.termal = 0; this.hv.y += this.termal; p.addScaledVector(this.hv, dt);
@@ -35,9 +35,9 @@ class Ucus {
     // görünen gövde: vuruşta yükselir, toplanırken çöker
     const A = this.amp, hv = -A * .07 * Math.cos(this.faz - .8); this.irt = p.y - zm; this.poz.set(p.x, p.y + hv * (this.irt < 6 ? .5 : 1), p.z); if (this.poz.y < K.taban * .85) this.poz.y = K.taban * .85;
     this.yalpa = damp(this.yalpa, su * (1 - sat(A * 2.5)) * (1 - sat(Math.abs(g.x) * 2)) * .62 * Math.sin(this.t * 1.35), 3, dt);
-    this.e.yon.setFromEuler(new THREE.Euler(this.pitch + .035 * A * Math.cos(this.faz + .5) + this.fren * .42, this.yaw, this.roll + this.yalpa, 'YXZ')); this.kukre = Math.max(0, this.kukre - dt); const cn = Math.max(0, this.kukre > 0 ? sat(this.kukre * 2) * (.55 + .45 * Math.sin(this.kukre * 24)) : 0);
+    taklaAdim(this, dt); this.e.yon.setFromEuler(new THREE.Euler(this.pitch + .035 * A * Math.cos(this.faz + .5) + this.fren * .42 + this.tkP, this.yaw, this.roll + this.yalpa + this.tkA, 'YXZ')); this.kukre = Math.max(0, this.kukre - dt); const cn = Math.max(0, this.kukre > 0 ? sat(this.kukre * 2) * (.55 + .45 * Math.sin(this.kukre * 24)) : 0);
     this.bakY = damp(this.bakY, clamp(-g.x * .9 + (g.bakY || 0), -1, 1), 2.6, dt); this.bakX = damp(this.bakX, clamp(g.y * .7, -.8, .8), 2.6, dt);
-    this.e.guncelle(dt, { faz: this.faz, amp: Math.max(A, .03), fold: this.fold, yuk: this.yuk, donus: yr, dikme: this.pv, cene: cn, bakY: this.bakY, bakX: this.bakX, ayak: Math.max(this.fren, sat((9 - this.irt) / 8) * .3), fren: this.fren, hiz: sat(v / 45) + .3, hizMs: v, kR: sat(g.x), kL: sat(-g.x) }); if (g.in) konmaBak(this, dt, g);
+    this.e.guncelle(dt, { faz: this.faz, amp: Math.max(A, .03), fold: Math.max(this.fold, this.tkF), yuk: this.yuk, donus: yr, dikme: this.pv, cene: cn, bakY: this.bakY, bakX: this.bakX, ayak: Math.max(this.fren, sat((9 - this.irt) / 8) * .3), fren: this.fren, hiz: sat(v / 45) + .3, hizMs: v, kR: sat(g.x), kL: sat(-g.x) }); if (g.in) konmaBak(this, dt, g);
   }
 }
 function otopilot(u, h, o = {}) { const dx = h.x - u.p.x, dy = h.y - u.p.y, dz = h.z - u.p.z, d = Math.hypot(dx, dz), hy = Math.atan2(-dx, -dz), e = angDiff(u.yaw, hy); return { x: clamp(-e * 1.5, -1, 1) * (o.yum || 1), y: clamp(Math.atan2(dy, Math.max(d, 60)) * 1.2, -.8, .8), kanat: o.hiz ? u.hiz < o.hiz : u.hiz < 40, dal: false, fren: o.hiz ? u.hiz > o.hiz + 9 : false }; }

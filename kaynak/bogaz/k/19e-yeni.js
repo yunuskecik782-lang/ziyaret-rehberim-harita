@@ -64,6 +64,6 @@ function simitAt() {
 }
 function simitAdim(dt) {
   if (!SIM.L.length) return; for (const q of SIM.L) { q.t += dt; q.v.y -= 7.4 * dt; q.p.addScaledVector(q.v, dt); if (q.p.y < .15) { q.bit = 1; DAL.ekle(q.p.x, q.p.z, .6, 2.6); SES?.sicrat(q.p, .16); } }
-  for (const m of CN.mr) if (m.sim) { if (m.sim.bit) { m.sim = null; continue; } if (m.sim.t > .45 && m.p.distanceTo(m.sim.p) < 2.4) { m.sim.bit = 2; m.sim = null; m.v.y += 5; SIM.say++; SES?.marti(); if (SIM.say === 1) altyazi('Martı simidi kaptı', 'Bir tane daha atın, gelen çoğalır', 3); else if (SIM.say === 10) altyazi('On simit, on dost', 'Martılar bu gemiyi unutmaz', 3.5); } }
+  for (const m of CN.mr) if (m.sim) { if (m.sim.bit) { m.sim = null; continue; } if (m.sim.t > .45 && m.p.distanceTo(m.sim.p) < 2.4) { const yol = m.sim.yol; m.sim.bit = 2; m.sim = null; m.v.y += 5; SES?.marti(); if (yol) continue; SIM.say++; if (SIM.say === 1) altyazi('Martı simidi kaptı', 'Bir tane daha atın, gelen çoğalır', 3); else if (SIM.say === 10) altyazi('On simit, on dost', 'Martılar bu gemiyi unutmaz', 3.5); } }
   for (const m of CN.mr) if (m.sim?.bit) m.sim = null; SIM.L = SIM.L.filter(q => !q.bit); SIM.m.forEach((m, i) => { const q = SIM.L[i]; m.visible = !!q; if (q) { m.position.copy(q.p); m.rotation.set(q.t * 7, q.t * 3, 0); } });
 }
