@@ -16,7 +16,7 @@ def hazirla():
     for k in R:PR[k[1]].append(k)
     # sanayi ve stat sahasındaki küçük yapı ev değildir: düz çatılı işlik sayılır
     t,g=oku('i_kullanim',['geometry','class']);q=np.array([str(v) for v in t['class'].to_pylist()]);q=g[np.isin(q,('industrial','works','stadium','quarry','landfill','construction','brownfield','railway','military','port'))&(shapely.area(g)>900)];tur=tur.copy();j=shapely.STRtree(q).query(shapely.points(c),'within')[0];j=j[(tur[j]==0)&(a[j]<420)&(kt[j]<4)];tur[j]=1;print('sahadaki işlik',len(np.unique(j)))
-    for x_,z_,r_ in((-12388,-3673,190),(-682,-5662,130)):tur[(np.hypot(c[:,0]-x_,c[:,1]-z_)<r_)&(tur==0)&(a<420)]=1
+    tur[(np.hypot(c[:,0]+12388,c[:,1]+3673)<190)&(tur==0)&(a<420)]=1   # Olimpiyat stadının gişe ve büfeleri
     for i,L in PR.items():
         if i in cs or i in SIL or sd[i]<-60:continue   # SIL: yerine il_yapi.py'nin yapısı geçer
         x,z=c[i];hm=h[i];hm=np.nan if bil[i]&3==2 and kt[i]<45 and hm>int(kt[i])*6+15 else min(hm,150.) if a[i]<900 else hm;kd=int(kt[i]) if not hm>=52 else 128+min(127,round(hm/2.5));kd=min(kd,40) if kd<128 else kd;KR[kn(x,z)]['b'].append((x,z,L,kd,int(tur[i]),int(bil[i])))

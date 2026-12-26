@@ -53,6 +53,7 @@ function yolKur() {
   const W0 = G.x1 - G.x0, H0 = G.z1 - G.z0; YOL.R.set(G.x0, G.z0, 1 / W0, 1 / H0); const L = YOL.L = Array.from({ length: 8 }, () => []); YOL.Lu = Array.from({ length: 8 }, () => []); if (VERI.al('ust1')) UST.L = ustCoz(VERI.al('ust1'), VERI.al('ust2'), VERI.al('ust3'), VERI.al('ust4'), G.x0, G.z0); if (VERI.al('kiyi1')) KIYI.G = kiyiCoz(VERI.al('kiyi1'), VERI.al('kiyi2'), VERI.al('kiyi3'), G.x0, G.z0); if (VERI.al('yapi1')) { YPT.G = yapiCoz(VERI.al('yapi1'), VERI.al('yapi2'), G.x0, G.z0); yapiSil(VERI.al('yapi3')); } YAKIN.nk = noktaCoz(VERI.al('nokta'), 2.5); hisarYeri(); /* t: 0-7 sınıf, 8 elle kurulan köprünün üstü, 16 üst yapıda çizilen köprü, 32 tek yön */ for (const [t, P0] of cizgiler('yol1', 'yol2')) for (const P of hisarYolu(P0)) { P.tek = t & 32; if (t & 16) { YOL.Lu[t & 7].push(P); continue; } P.kopru = t & 8; if ((t & 7) < 4) P.dar = cibDar(P); L[t & 7].push(P); }
   const AL = cizgiler('alan1', 'alan2'), tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, yolu = (g, P, k) => { g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); g.closePath(); };
   // alanlar: park, meydan, otopark, şantiye, mezarlık; 3 beton saha, 7 düz asfalt (pist, sanayi, liman)
+  YOL.su = AL.filter(q => q[0] === 10).map(q => q[1]);
   { YOL.alan = alanDoku([...AL, [0, HISAR.K.flatMap(q => [q[0] - G.x0, q[1] - G.z0])]], W0, H0); // hisarın avlusu çimendir
     // mezarlık: servi dikilecek yerler (24 birimlik ızgara)
     const m = tuval(426, 526), q = m.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#f00'; for (const [t2, P] of AL) if (t2 === 2) { q.beginPath(); yolu(q, P, 1 / 24); q.fill(); } const d = q.getImageData(0, 0, 426, 526).data; YOL.mez = new Uint8Array(426 * 526); for (let i = 0; i < YOL.mez.length; i++) YOL.mez[i] = d[i * 4] > 90; }
@@ -62,8 +63,8 @@ function yolKur() {
 }
 // Park, meydan, otopark, şantiye, mezarlık ve kumsalların dokusu
 function alanDoku(AL, W0, H0) {
-  const k = 1 / (kaliteNo ? 4.2 : 7), c = tuval(Math.round(W0 * k), Math.round(H0 * k)), g = c.getContext('2d', { alpha: false }); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); const RN = { 1: '#f00', 2: '#c10', 3: '#0f7', 4: '#0f0', 5: '#070', 7: '#077', 14: '#277', 6: '#007', 8: '#0f0', 9: '#006', 10: '#00f', 11: '#e00', 12: '#a02' };
-  for (const [t, P] of AL) { g.fillStyle = RN[t & 15] || '#000'; g.beginPath(); g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); g.closePath(); g.fill(); }
+  const k = 1 / (kaliteNo ? 4.2 : 7), c = tuval(Math.round(W0 * k), Math.round(H0 * k)), g = c.getContext('2d', { alpha: false }); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); const RN = { 1: '#f00', 2: '#c10', 3: '#0f7', 4: '#0f0', 5: '#170', 7: '#077', 14: '#277', 6: '#007', 8: '#0f0', 9: '#006', 10: '#00f', 11: '#e00', 12: '#a02' };
+  for (const [t, P] of AL) { g.fillStyle = t < 16 && RN[t] || '#000'; g.beginPath(); g.moveTo(P[0] * k, P[1] * k); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] * k, P[i + 1] * k); g.closePath(); g.fill(); }
   const t = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.onUpdate = () => { c.width = c.height = 1; }; return t;
 }
 // Mini harita ve büyük harita aynı çizimi kullanır
