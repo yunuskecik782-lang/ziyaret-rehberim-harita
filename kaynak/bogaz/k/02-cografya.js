@@ -103,7 +103,8 @@ function uzaklikHaritasi(duvarlar, K) {
 }
 // Kameranın baktığı yerin ince yol haritası: geniş haritada bir pikselden dar kalan patikanın kenarı boncuk boncuk görünür, burada düzgündür
 const YY = { u: { tYolY: { value: null }, uYolY: { value: new V4(0, 0, 1, 0) } }, rt: null, F: null, x: 1e9, z: 1e9, kn: -1, v: new V3() };
-const yolKutu = P => { if (P.kutu) return P.kutu; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); c = Math.max(c, P[i]); b = Math.min(b, P[i + 1]); d = Math.max(d, P[i + 1]); } return P.kutu = [a, b, c, d]; };
+const yolKutu = P => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); c = Math.max(c, P[i]); b = Math.min(b, P[i + 1]); d = Math.max(d, P[i + 1]); } return [a, b, c, d]; };
+const yolKutular = l => { if (l.kutu?.length === l.length * 4) return l.kutu; const k = l.kutu = new Float32Array(l.length * 4); l.forEach((P, i) => k.set(yolKutu(P), i * 4)); return k; };
 function yakinYol(kamera) {
   const N = kaliteNo ? 1024 : 768, px = kaliteNo > 1 ? 1.1 : kaliteNo ? 1.25 : 1.6, B = N * px, d = kamera.getWorldDirection(YY.v), p = kamera.position, h = p.y - Math.max(0, yuk(p.x, p.z)); YY.u.uYolY.value.w = h < B * .55 ? 1 : 0; if (h >= B * .55) return;
   const l = Math.min(B * .36, h * Math.hypot(d.x, d.z) / Math.max(-d.y, .02)), m = Math.hypot(d.x, d.z) || 1, x = p.x + d.x / m * l, z = p.z + d.z / m * l; if (YY.kn === (IL.kn || 0) && Math.hypot(x - YY.x, z - YY.z) < B * .10) return;
@@ -111,7 +112,7 @@ function yakinYol(kamera) {
   if (!YY.rt) { YY.rt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); YY.F = yolFircasi(B, B); YY.u.tYolY.value = YY.rt.texture; }
   const { mat, mesh, sah, cam, ciz } = YY.F, ac = R.autoClear, eski = R.getRenderTarget(); R.setRenderTarget(YY.rt); R.setClearColor(0, 0); R.clear(); R.autoClear = false;
   const boya = (l, s, K, X, Z) => {
-    const a0 = x0 - X - 12, b0 = z0 - Z - 12, a1 = a0 + B + 24, b1 = b0 + B + 24, L = l.filter(P => { const k = yolKutu(P); return k[0] < a1 && k[2] > a0 && k[1] < b1 && k[3] > b0; }).flatMap(P => K ? [P] : YOL.yerde(P)); let n = 0; for (const P of L) n += P.length / 2 - 1; if (!n) return;
+    const a0 = x0 - X - 12, b0 = z0 - Z - 12, a1 = a0 + B + 24, b1 = b0 + B + 24, k = yolKutular(l), L = l.filter((P, i) => k[i *= 4] < a1 && k[i + 2] > a0 && k[i + 1] < b1 && k[i + 3] > b0).flatMap(P => K ? [P] : YOL.yerde(P)); let n = 0; for (const P of L) n += P.length / 2 - 1; if (!n) return;
     const a = new Float32Array(n * 4); let o = 0; for (const P of L) for (let i = 2; i < P.length; i += 2) { const u = P[i - 2], v = P[i - 1], r = P[i], t = P[i + 1]; if (Math.min(u, r) > a1 || Math.max(u, r) < a0 || Math.min(v, t) > b1 || Math.max(v, t) < b0) continue; a[o++] = u; a[o++] = v; a[o++] = r; a[o++] = t; } if (!o) return;
     mat.uniforms.uT.value = s < 3 ? 1 : .52; const KAL = YOL.KAL[s]; ciz(new THREE.InstancedBufferAttribute(a, 4), o / 4, X - x0, Z - z0, 1, s > 4 ? Math.max(KAL / 2, px * .95) : KAL / 2 + YOL.PAY[s], s > 4 ? 8 : 16, .5, s > 4 ? [0, 0, 1, 0] : s < 3 ? [1, 1, 0, 0] : [1, 0, 0, 0]);
   };
