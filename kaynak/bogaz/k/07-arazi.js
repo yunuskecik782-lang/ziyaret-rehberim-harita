@@ -58,6 +58,15 @@ function araziKur() {
      if(uz>0.){float r=.5+floor(c*4.)*.35;mat2 M=mat2(cos(r),-sin(r),sin(r),cos(r));vec2 g=M*x/15.;vec2 id=floor(g),f=abs(fract(g)-.5);float h=h12(id);vec3 ca=h<.55?vec3(.36,.13,.065):h<.8?vec3(.38,.34,.30):vec3(.22,.21,.21);ca*=.6+.7*h12(id+7.);float ic=smoothstep(.46,.38,max(f.x,f.y)),or=smoothstep(3.,11.,ay);al=mix(al,mix(mix(vec3(.05),ca,ic),vec3(.232,.128,.088)*(.8+.4*a),or),uz*.85);}
      // yaya yolu ve parkların patikaları
      { float g=smoothstep(-s1,s1,dP);vec2 tt=fract(x/vec2(1.1,.7)+vec2(floor(x.y/.7)*.5,0.));vec3 py=mix(vec3(.25,.232,.205),vec3(.335,.315,.285),b)*(.78+.4*a);py*=1.-.25*smoothstep(.10,.0,min(tt.x,tt.y))*smoothstep(70.,20.,dist);al=mix(al,py,g*.92); }
+     // uzak orman: ağaçların tek tek çizilmediği uzaklıkta tepe çıplak kalmaz, tepeden görünen taçlar zemine işlenir
+     { float oz=smoothstep(.30,.60,park)*(1.-yk);
+#ifndef KABA
+       oz*=smoothstep(1300.,3400.,dist);
+#endif
+       if(oz>.01){vec2 g=x/9.,id=floor(g);float h=h12(id+53.),k7=fract(h*7.7),w=smoothstep(.25,1.1,ay/9.);vec2 q=g-id-.5-(vec2(h,k7)-.5)*.5;float ic=smoothstep(.60,.22,length(q)),ys=dot(q,uKeyDir.xz);
+         vec3 ye_=mix(vec3(.032,.052,.018),vec3(.050,.074,.026),k7),ku=vec3(.062,.058,.040)*(.8+.6*h),ta=mix(ye_,h<.72?ku:ye_*.8,uMev.z);ta=mix(ta,h<.30?vec3(.24,.12,.020):h<.52?vec3(.20,.065,.016):h<.80?vec3(.21,.155,.030):ta,uMev.y);
+         float lk=max(0.,log2(ay*1.5/11.)),lf=floor(lk),lS=11.*exp2(lf);vec2 lx=mat2(.8,.6,-.6,.8)*x/lS;float le=mix(h12(floor(lx)+91.),h12(floor(lx*.5)+91.),lk-lf); /* çok uzakta leke büyüklüğü piksele göre seçilir, doku düz renge dönmez */
+         vec3 or_=mix(mix(vec3(.040,.058,.021),vec3(.052,.056,.034),uMev.z),mix(vec3(.060,.070,.024),vec3(.128,.082,.024),smoothstep(.15,.75,le)),uMev.y);ta=mix(ta*(.34+.86*ic)*(1.+1.1*ys),or_*(.46+.92*le),w)*(.72+.5*b)*(1.+uMev.x*vec3(.12,.62,.02));al=mix(al,ta,oz*(.80+.15*w));} }
      // kaldırım, bordür, asfalt; ana yolda şerit çizgisi
      { float kd=smoothstep(-2.5-s1,-2.5+s1,dY)*yk*(1.-smoothstep(.5,.8,an.r))*(1.-.7*uIlce.z);vec2 kf=abs(fract(x/1.25)-.5);vec3 kl=mix(vec3(.255,.245,.228),vec3(.315,.302,.280),h12(floor(x/1.25)))*(.76+.4*a);kl*=1.-.22*smoothstep(.45,.5,max(kf.x,kf.y))*smoothstep(110.,30.,dist);al=mix(al,kl,kd);
        float bo=smoothstep(-.42-s1,-.42+s1,dY);al=mix(al,vec3(.40,.385,.36)*(.8+.3*b),bo*yk*smoothstep(500.,150.,dist));
