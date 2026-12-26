@@ -77,6 +77,7 @@ function suKur(ok, dl) {
      vec2 q=(vQ-uDal.xy)*uDal.z+.5;if(all(lessThan(abs(q-.5),vec2(.49))))w.y+=textureLod(tDal,q,0.).r*.9;vP=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     fragmentShader: GL.hepsi + /* glsl */`layout(location=0) out vec4 oC;in vec3 vP;in vec2 vQ;uniform sampler2D tD0,tD1,tS0,tS1,tS2,tYans,tDal,tKop;uniform vec3 uL;uniform mat4 uYM;uniform vec4 uDal,uTekne[${TEKNE_N}];uniform float uTekneH[${TEKNE_N}];${GL.ilSu}
     vec4 yansi(vec3 P,vec3 r,float D){vec4 q=uYM*vec4(P+r*D,1.);vec2 u=q.xy/q.w;if(q.w<=0.)return vec4(0.);u=clamp(u,vec2(.002),vec2(.998));return textureLod(tYans,u,0.);}
+    float suSd(vec2 p){vec2 g=(p-uGeoR.xy)*uGeoR.zw;return all(lessThan(abs(g-.5),vec2(.5)))?textureLod(tGeo,g,0.).g:ilSd(p);}
     // dümen suyu köpüğü: yoğunluk azaldıkça gözleri açılan dantel. x örtü, y kabartma ışığı
     vec2 dantel(vec2 p,float fo,float uz){vec2 w=(texture(tNoise,p/31.+uTime*.0035).rg-.5)*2.2;vec2 a=(p+w)/7.3,b=mat2(.8,.6,-.6,.8)*(p-w*.7)/19.;float yk=1.-smoothstep(30.,140.,uz),
       A=texture(tKop,a).g,B=texture(tKop,b).r,T=mix(B,A*.56+B*.44,.35+.65*yk),T2=texture(tKop,a+normalize(uKeyDir.xz+1e-4)*.010).g;float en=mix(.26,.09,yk)+fwidth(T)*.7;
@@ -112,6 +113,7 @@ function suKur(ok, dl) {
       {float hv=sat(hav*.8+dk*.25)*(1.-F)*sk;c=mix(c,(am+uKeyCol*sh*max(uKeyDir.y,.08))*vec3(.040,.118,.116),hv*.62);}
       // köpük
       float n1=texture(tNoise,vQ/9.+uTime*.012).b,n2=texture(tNoise,vQ/31.-uTime*.006).g;float kiyiK=smoothstep(-9.+n2*6.,-1.,sd)*(.45+.55*sin(sd*.75+uTime*1.1+n2*7.))*.8;
+      if(sd>-10.){vec2 e=vec2(14.,0.),yo=vec2(suSd(vP.xz+e.xy)-suSd(vP.xz-e.xy),suSd(vP.xz+e.yx)-suSd(vP.xz-e.yx));kiyiK*=smoothstep(-20.,-36.,suSd(vP.xz-yo/max(length(yo),.001)*46.));} /* derede ve dar havuzda dalga kırılmaz */
       float fo=kf+max(kiyiK,0.);fo=sat(fo);float m=smoothstep(1.-fo,1.35-fo*.6,n1*.62+n2*.55)*smoothstep(0.,.08,fo);m=mix(m,fo*.6,smoothstep(150.,900.,dist));
       vec3 kc=vec3(.80,.86,.88)*(am*.9+uKeyCol*sh*max(uKeyDir.y,.12))/PI;c=mix(c,kc,m*.88);
       if(dk>.012){vec2 dn=dantel(vQ,sat(dk),dist);c=mix(c,kc*clamp(.90+dn.y*1.5+.16*sat(dk),.55,1.25),dn.x*.95);}

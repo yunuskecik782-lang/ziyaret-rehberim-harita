@@ -21,8 +21,8 @@ def main():
     t,ga=oku('i_altyapi',['geometry','subtype','class']);ca=np.array([str(v) for v in t['class'].to_pylist()]);al=lambda *k:ga[np.isin(ca,k)]
     t,gk=oku('i_kullanim',['geometry','subtype','class']);ck=np.array([str(v) for v in t['class'].to_pylist()]);t,gz=oku('i_arazi',['geometry','subtype','class']);cz=np.array([str(v) for v in t['class'].to_pylist()]);dy('katmanlar')
     kb=shapely.prepare;yak=S.buffer(60,quad_segs=1);kb(yak);kyk=lambda G,r:shapely.unary_union(shapely.buffer(shapely.make_valid(G[shapely.intersects(yak,G)]),r,quad_segs=2))
-    marina=kyk(gk[ck=='marina'],5);liman=kyk(np.concatenate([gk[np.isin(ck,('industrial','port','harbour'))],al('quay')]),14);asker=kyk(gk[ck=='military'],8);vapur=kyk(al('ferry_terminal'),34);plaj=kyk(gz[np.isin(cz,('beach','sand','shingle'))],8);kaya=kyk(gz[np.isin(cz,('bare_rock','rock','cliff','islet'))],10);iskl=al('pier');iskl=iskl[shapely.intersects(yak,iskl)];mend=al('breakwater','groyne');mend=mend[shapely.intersects(yak,mend)]
-    yap=shapely.unary_union([marina,liman,vapur,kyk(iskl,20),kyk(mend,20)]);[kb(v) for v in(marina,liman,asker,vapur,plaj,kaya,yap)];T=np.load('taban.npz');YG=nd.maximum_filter(T['yog'],5);yogc=lambda q:nd.map_coordinates(YG,((q[:,1]-KZ0)/C,(q[:,0]-KX0)/C),order=1,mode='nearest');yog=lambda q:nd.map_coordinates(T['yog'],((q[:,1]-KZ0)/C,(q[:,0]-KX0)/C),order=1,mode='nearest');dy('bölgeler')
+    marina=kyk(gk[ck=='marina'],5);liman=kyk(np.concatenate([gk[np.isin(ck,('industrial','port','harbour'))],al('quay')]),14);asker=kyk(gk[ck=='military'],8);vapur=kyk(al('ferry_terminal'),34);vapurA=kyk(al('ferry_terminal'),260);plaj=kyk(gz[np.isin(cz,('beach','sand','shingle'))],8);kaya=kyk(gz[np.isin(cz,('bare_rock','rock','cliff','islet'))],10);iskl=al('pier');iskl=iskl[shapely.intersects(yak,iskl)];mend=al('breakwater','groyne');mend=mend[shapely.intersects(yak,mend)]
+    yap=shapely.unary_union([marina,liman,vapur,kyk(iskl,20),kyk(mend,20)]);[kb(v) for v in(marina,liman,asker,vapur,vapurA,plaj,kaya,yap)];T=np.load('taban.npz');YG=nd.maximum_filter(T['yog'],5);yogc=lambda q:nd.map_coordinates(YG,((q[:,1]-KZ0)/C,(q[:,0]-KX0)/C),order=1,mode='nearest');yog=lambda q:nd.map_coordinates(T['yog'],((q[:,1]-KZ0)/C,(q[:,0]-KX0)/C),order=1,mode='nearest');dy('bölgeler')
     # dar kara: mendirek, mol, burun
     # üstü büyük ölçüde yapıyla kaplı parça (Haydarpaşa Garı, vapur iskelesi binası) arazide kalır; elle kurulan iskelelerin çevresine dokunulmaz
     B_=np.load('kat_il.npz');BT=shapely.STRtree(shapely.points(B_['c']));dolu=lambda p:B_['a'][BT.query(p.buffer(2),'contains')].sum()*O*O>.2*p.area;EL=shapely.unary_union([shapely.Point(x,z).buffer(r) for x,z,r in((-1408,275,110),(509,-434,110),(462,-379,110),(-509,-853,150),(0,0,60))])
@@ -58,13 +58,13 @@ def main():
             ada=no_>0 and shapely.Polygon(r).area<4.5e6
             c=shapely.get_coordinates(shapely.segmentize(shapely.simplify(r,.5),12));m=(c[1:]+c[:-1])/2;d=c[1:]-c[:-1];l=np.hypot(*d.T);k=shapely.points(m);kn=(np.abs(m[:,0]-KX0)<2)|(np.abs(m[:,0]-KX0-KNX*KB)<2)|(np.abs(m[:,1]-KZ0)<2)|(np.abs(m[:,1]-KZ0-KNZ*KB)<2)
             y=yog(m);pl=shapely.intersects(plaj,k);ky=shapely.intersects(kaya,k);bt=shapely.intersects(marina,k)|shapely.intersects(liman,k)|shapely.intersects(vapur,k)|shapely.intersects(yap,k)&(y>.12)
-            # düz ve uzun kenar insan yapısıdır
+            # ada köyünün iskele çevresi rıhtım, evlerin önü taş dolgudur; düz ve uzun kenar insan yapısıdır
             e=np.arctan2(d[:,1],d[:,0]);dn=np.abs((np.diff(e,append=e[:1])+np.pi)%(2*np.pi)-np.pi);duzluk=np.convolve(np.r_[dn,dn[:3]],np.ones(4)/4,'same')[:len(dn)]<.10
             # dik köşeyle birleşen uzun düz kenarlar: liman ve mol
             q_=shapely.get_coordinates(shapely.simplify(r,1.6));dq=np.diff(q_,axis=0);lq=np.hypot(*dq.T);aq=np.arctan2(dq[:,1],dq[:,0]);fa=np.abs((aq-np.roll(aq,1)+np.pi)%(2*np.pi)-np.pi);dik=(np.abs(fa-np.pi/2)<.24)&(lq>15)&(np.roll(lq,1)>15)&(np.maximum(lq,np.roll(lq,1))>34);kq=np.flatnonzero(dik|np.roll(dik,-1));lim2=np.zeros(len(m),bool)
             if len(kq):lim2=shapely.STRtree(shapely.linestrings(np.stack([q_[kq],q_[kq+1]],1)));e_,_=lim2.query(k,'dwithin',distance=2.2);lim2=np.zeros(len(m),bool);lim2[e_]=True
-            y2=yogc(m);bgz=(m[:,1]<GZ0+200)&(m[:,1]>-15500)&(m[:,0]>-800)&(m[:,0]<6800);bt|=lim2|(y2>.10)&bgz&bool(acik and not ada)
-            s=np.full(len(m),2);s[(y2>.13)&bool(acik and not ada)|(y>.14)|(y>.06)&duzluk&(l>6)]=1;s[ky]=2;s[bt]=0;s[pl&~shapely.intersects(marina,k)]=2;s[kn]=3
+            y2=yogc(m);bgz=(m[:,1]<GZ0+200)&(m[:,1]>-12000)&(m[:,0]>-800)&(m[:,0]<6800);lim2&=~((m[:,1]<-12000)&(m[:,0]>-800)&(m[:,0]<9000));bt|=lim2|(y2>.10)&bgz&bool(acik and not ada)|(y2>.10)&shapely.intersects(vapurA,k)&bool(ada)
+            s=np.full(len(m),2);s[(y2>.13)&bool(acik)|(y>.14)|(y>.06)&duzluk&(l>6)]=1;s[ky]=2;s[bt]=0;s[pl&~shapely.intersects(marina,k)]=2;s[kn]=3
             # kısa parçaları komşusuna kat
             for _ in range(2):
                 g=np.flatnonzero(np.r_[True,s[1:]!=s[:-1],True])
