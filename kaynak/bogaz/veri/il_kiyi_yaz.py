@@ -64,6 +64,14 @@ def main():
                     if e.geom_type!='Polygon' or e.area<200:continue
                     c=np.round(shapely.get_coordinates(e.exterior)[:-1]-(GX0,GZ0)).astype(int)[:254];ek1+=bytes((7,len(c)))
                     for a_,b_ in c:vz(ek2,a_-px);vz(ek2,b_-pz);px,pz=a_,b_
+            # dereler, göletler, havuzlar: tür 10. Izgara dereyi oyamayacak kadar kaba olduğundan yüzey olarak boyanır
+            t,g=oku('i_su',['geometry','class']);sc=np.isin([str(v) for v in t['class'].to_pylist()],('river','canal','water','pond','basin','lake','reservoir','stream'))&np.isin(shapely.get_type_id(g),(3,6))&(shapely.area(g)>90);kut=shapely.box(GX0,GZ0,GX1,GZ1);dere=shapely.get_parts(shapely.intersection(shapely.make_valid(shapely.unary_union([p.buffer(.7) for p in g[sc&shapely.intersects(g,kut)]])),kut));say['dere']=0
+            for e in dere:
+                e=e.simplify(.7)
+                if e.geom_type!='Polygon' or e.area<90:continue
+                for hl,u_ in [(e.exterior,10)]+[(h,26) for h in e.interiors if shapely.Polygon(h).area>60]:
+                    c=np.round(shapely.get_coordinates(hl)[:-1]-(GX0,GZ0)).astype(int);c=c if len(c)<255 else c[::math.ceil(len(c)/254)];ek1+=bytes((u_,len(c)));say['dere']+=1
+                    for a_,b_ in c:vz(ek2,a_-px);vz(ek2,b_-pz);px,pz=a_,b_
             S[33],S[34]=a1+bytes(ek1),a2+bytes(ek2)
             S[24]=dlt2(np.round(SD*2));dy('merkez kıyı uzaklığı',deg,'hücre değişti')
         U=[b1,b2,bytes(T)]

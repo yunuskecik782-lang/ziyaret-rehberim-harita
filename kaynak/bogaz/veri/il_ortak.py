@@ -1,5 +1,5 @@
 # Bütün İstanbul için ortak işler: dünya birimi, karo düzeni, veri okuma, sıkıştırma
-# Çalışma klasöründe i_ilce, i_su, i_kullanim, i_ortu, i_arazi, i_yol, i_bina .parquet (KUTU=27.94,40.76,29.98,41.62 ile ovara.py) ve e/ (Terrain Tiles, 12. yakınlık) durur
+# Çalışma klasöründe i_ilce, i_su, i_kullanim, i_ortu, i_arazi, i_yol, i_bina .parquet (KUTU=27.94,40.76,29.98,41.62 ile ovara.py) ve e/ (Terrain Tiles, 12. yakınlık) durur; ayrıca etiketli ikisi: i_altyapi2 (ovara.py base infrastructure CIKTI id,geometry,bbox,class,subtype,names,height,surface,source_tags) ve i_kullanim2 (base land_use; aynı sütunlar, height dışında)
 import pyarrow.parquet as pq,shapely,numpy as np,math,struct,zlib
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd

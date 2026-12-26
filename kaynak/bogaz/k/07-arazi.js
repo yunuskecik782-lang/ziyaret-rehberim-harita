@@ -43,10 +43,10 @@ function araziKur() {
      vec3 kent=mix(bet,mix(top_,cim*1.25,smoothstep(.35,.62,b*.6+d_*.4)),bah*step(.46,ph)*(.55+.45*step(.72,ph)));kent*=mix(1.,.86,(1.-cz_)*yak);
      float yk=smoothstep(.04,.26,yogun)*(1.-.9*smoothstep(.25,.7,park));vec3 al=mix(cim,kent,yk);al=mix(al,vec3(.17,.14,.105)*(.7+.5*b),smoothstep(.80,.62,N.y)*.7);
      // park, meydan, otopark, şantiye, havuz
-     { float cz2=smoothstep(.25,.6,an.r+(b-.5)*.12);al=mix(al,mix(cim,mix(vec3(.052,.095,.026),vec3(.068,.078,.044),uMev.z)*(.65+.6*b)*(.8+.35*e_),.62),cz2);
+     float hv=0.;{ float cz2=smoothstep(.25,.6,an.r+(b-.5)*.12);al=mix(al,mix(cim,mix(vec3(.052,.095,.026),vec3(.068,.078,.044),uMev.z)*(.65+.6*b)*(.8+.35*e_),.62),cz2);
        vec2 tg=fract(x/1.9),tb=fract(x/vec2(3.8,7.6));vec3 tas=mix(vec3(.27,.255,.235),vec3(.36,.345,.315),h12(floor(x/1.9)))*(.72+.45*a);tas*=1.-.22*smoothstep(.07,.0,min(tg.x,tg.y))*smoothstep(160.,40.,dist);float tp=smoothstep(.18,.38,an.b)*(1.-smoothstep(.55,.7,an.b));vec2 bs=abs(fract(x/6.2)-.5);vec3 blk=mix(vec3(.205,.200,.188),vec3(.275,.268,.250),h12(floor(x/6.2)))*(.72+.45*a);blk*=1.-.34*smoothstep(.485,.5,max(bs.x,bs.y))*smoothstep(200.,50.,dist);blk*=1.-.30*smoothstep(.62,.80,d_);al=mix(al,mix(tas,blk,tp),smoothstep(.55,.85,an.g));
-       float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55*(1.-tp));as*=mix(1.,.86+.5*smoothstep(.45,.75,d_)*yak,tp);float sn=smoothstep(.05,.11,an.r)*(1.-smoothstep(.19,.25,an.r))*ot*tp;as=mix(as,mix(vec3(.225,.216,.200),vec3(.165,.150,.128),e_)*(.70+.5*b),sn*smoothstep(.36,.62,a*.6+d_*.4)*.85);al=mix(al,as,ot*.9);al=mix(al,cim*1.1,sn*.85*smoothstep(.58,.68,c*.45+b*.55));
-       tp*=1.-smoothstep(.10,.30,an.g);al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);float hv=smoothstep(.66,.82,an.b);al=mix(al,vec3(.02,.075,.095),hv); }
+       float ot=smoothstep(.2,.35,an.g)*smoothstep(.62,.5,an.g);vec3 as=vec3(.078,.079,.082)*(.75+.5*b);float cg=smoothstep(.42,.47,abs(fract(x.x/3.)-.5))*step(.35,fract(x.y/11.));as=mix(as,vec3(.42),cg*smoothstep(240.,70.,dist)*.55*(1.-tp));as*=mix(1.,.86+.5*smoothstep(.45,.75,d_)*yak,tp);float sn=smoothstep(.05,.11,an.r)*(1.-smoothstep(.19,.25,an.r))*ot*tp;as=mix(as,mix(vec3(.150,.148,.143),vec3(.182,.177,.167),smoothstep(.40,.60,d_))*(.86+.16*b+.10*e_)*(1.-.16*smoothstep(.485,.5,max(bs.x,bs.y))*smoothstep(200.,50.,dist)),sn);al=mix(al,as,ot*.9);al=mix(al,cim*1.1,sn*.55*smoothstep(.70,.80,c*.7+b*.3));
+       tp*=1.-smoothstep(.10,.30,an.g);al=mix(al,mix(top_*1.25,bet,.3+.4*a),tp*.85);hv=smoothstep(.62,.80,an.b);al=mix(al,mix(vec3(.018,.050,.056),vec3(.030,.066,.062),b*.6+a*.4),hv); }
      karPay=1.-.72*smoothstep(-s1,s1,dY)*yk;
      // uzak mahalleler: gerçek ev çizilmeyen yerde çatı mozaiği
      
@@ -72,7 +72,7 @@ function araziKur() {
 #ifdef KABA
      al=mix(vec3(.035,.085,.105),al,kenar);
 #endif
-     float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,mix(.93,.16,gol),vec3(.03),mix(1.,.66,yk)*dip,sh)+stE;
+     float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);vec3 r=isikla(vP,N,V,al,mix(.93,.16,max(gol,hv*(1.-yol.r))),vec3(.03),mix(1.,.66,yk)*dip,sh)+stE;
      // sokak lambaları
      vec2 gu=sehirGucu(x);vec2 sg=x/34.;vec2 sid=floor(sg);vec2 sf=fract(sg)-.5-(h22(sid)-.5)*.6;float sl=exp(-dot(sf,sf)*70.)*2.6+.07;vec3 lr=mix(vec3(1.,.50,.17),vec3(1.,.74,.42),step(.6,h12(sid)));
      r+=al*lr*sl*yk*(gu.x*uGece*.85)+lr*gu.y*yk*.35*uGece*(.2+sl*.3);{float n=texture(tNoise,x/61.).r;n*=n;vec3 uz=vec3(1.,.60,.24)*(yol.g*(.10+.34*n)+yol.r*.030),yk3=al*vec3(1.,.70,.40)*(yol.g*(.36+1.25*n)+yol.r*.32+smoothstep(-6.,0.,dY)*.24);r+=mix(uz,yk3,smoothstep(1300.,280.,dist))*uGece*gu.x;} // uzaktan ışıklı yol ağı, yakından lambanın aydınlattığı asfalt

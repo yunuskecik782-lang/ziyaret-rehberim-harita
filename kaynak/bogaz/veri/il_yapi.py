@@ -1,5 +1,5 @@
 # Sıradan bina gibi duran ya da hiç bulunmayan yapılar -> yapi.pkl
-#   DIR direkler: x z taban boy tür yön;  TEL iki direk arası: a b tür  (enerji hatları, verici direkleri, rüzgâr türbinleri; il.bin'e girer)
+#   DIR direkler: x z boy tür (tabanı gezi arazisinden, yönü tellerden bulur);  TEL iki direk arası: a b tür  (enerji hatları, verici direkleri, rüzgâr türbinleri; il.bin'e girer)
 #   E tek yapılar: tür x z yön ölçü rasgele (20 tank, 21 silo, 22 radar kulesi);  P çokgenler: tür, köşeler (0 sera, 1 sundurma, 2 peron, 3 tribün, 4 hangar)
 #   SIL bunların yerine geçtiği binaların sırası (i_bina), OY aynı binaların ortası
 from il_ortak import *
@@ -7,12 +7,6 @@ import pickle,time,collections
 T0=time.time();dy=lambda *a:print(*a,round(time.time()-T0),'sn',flush=True)
 sayi=lambda v:float(re.findall(r'\d+(?:\.\d+)?',str(v).replace(',','.'))[0]) if v and re.findall(r'\d',str(v)) else None
 import re
-def taban(X,Z):
-    """karodaki arazinin aynısı: 24 birimlik ızgara, yumuşatılmış; dünya yüksekliği"""
-    X,Z=np.asarray(X,float),np.asarray(Z,float);o=np.arange(-2,3)*24.;w=np.exp(-.5*(np.arange(-2,3)/.65)**2);w/=w.sum();s=0
-    for i,a in enumerate(o):
-        for j,b in enumerate(o):s=s+w[i]*w[j]*yukseklik(X+a,Z+b)
-    return s
 def dortgen(p):
     """uzun kenarı önde dikdörtgen: (köşeler, uzun, kısa)"""
     c=shapely.get_coordinates(shapely.oriented_envelope(p))[:4];a,b=np.hypot(*(c[1]-c[0])),np.hypot(*(c[2]-c[1]))
@@ -23,10 +17,10 @@ def main():
     B,gb=oku('i_bina',['geometry','class','height']);cb=np.array([str(v) for v in B['class'].to_pylist()]);hb=B['height'].to_pylist();ib=shapely.intersects(ip,gb);tb=shapely.STRtree(gb);ob=shapely.get_coordinates(shapely.centroid(gb));SIL=set();E=[];P=[]
     # enerji hatları: hattın köşesi direktir. Uzun açıklıkta (vadi, Boğaz) direk yükselir
     D=[];iz={};TEL=[];kule=shapely.STRtree(g[al('power_tower')])
-    def direk(x,z,h,tur,var):
+    def direk(x,z,h,tur):
         k=(round(x/2.5),round(z/2.5));j=iz.get(k)
-        if j is None:j=iz[k]=len(D);D.append([x,z,0,h,tur,0.])
-        else:D[j][3]=max(D[j][3],h);D[j][4]=min(D[j][4],tur) if D[j][4]!=9 else tur
+        if j is None:j=iz[k]=len(D);D.append([x,z,h,tur])
+        else:D[j][2]=max(D[j][2],h);D[j][3]=min(D[j][3],tur) if D[j][3]!=9 else tur
         return j
     for k in('power_line','minor_line'):
         for i in al(k):
@@ -38,19 +32,15 @@ def main():
                 if n<2:continue
                 s=np.hypot(*np.diff(p,axis=0).T);u=np.maximum(np.r_[0,s],np.r_[s,0]);var=kule.query_nearest(shapely.points(p),return_distance=True,all_matches=False)[1]<4 if tur!=2 else np.ones(n,bool);J=[]
                 o=(p[1:]+p[:-1])/2;su=(s>300)&(yukseklik(o[:,0],o[:,1])<1.5);su=np.r_[False,su]|np.r_[su,False]   # su üstünden atlayan açıklık
-                for a in range(n):h=h0*(1 if var[a] else .45)+max(0,u[a]-(230 if tur!=2 else 90))*.055;J.append(direk(p[a][0],p[a][1],min(h,78 if su[a] else h0*1.4),tur if var[a] else 9,var[a]))
+                for a in range(n):h=h0*(1 if var[a] else .45)+max(0,u[a]-(230 if tur!=2 else 90))*.055;J.append(direk(p[a][0],p[a][1],min(h,78 if su[a] else h0*1.4),tur if var[a] else 9))
                 for a in range(n-1):
                     if J[a]!=J[a+1] and s[a]<1900:TEL.append((J[a],J[a+1],tur))
-    yon=collections.defaultdict(lambda:[0.,0.])
-    for a,b,_ in TEL:
-        w=2*math.atan2(D[b][1]-D[a][1],D[b][0]-D[a][0])
-        for j in(a,b):yon[j][0]+=math.cos(w);yon[j][1]+=math.sin(w)
-    for j,(p,q) in yon.items():D[j][5]=math.atan2(q,p)/2
-    dy('enerji hattı: direk',len(D),'açıklık',len(TEL),'tür',collections.Counter(d[4] for d in D),'en yüksek',max(d[3] for d in D))
-    # rüzgâr türbini: poyraza döner. Güç yazıyorsa boyu ondan
-    for i in al('generator'):
-        if 'wind' not in str(tg[i].values()):continue
-        x,z=shapely.get_coordinates(shapely.centroid(g[i]))[0];w=sayi(tg[i].get('generator:output:electricity')) or 2.5;D.append([x,z,0,min(78,50+6*w) if w>.4 else 12,10,-math.pi/4+rg.normal(0,.10)])
+    # il ızgarasının dışına taşan direk ve teli
+    ic_=np.array([KX0<d[0]<KX0+KNX*KB and KZ0<d[1]<KZ0+KNZ*KB for d in D]);yeni=np.cumsum(ic_)-1;TEL=[(int(yeni[a]),int(yeni[b]),t_) for a,b,t_ in TEL if ic_[a] and ic_[b]];D=[d for d,q in zip(D,ic_) if q]
+    dy('enerji hattı: direk',len(D),'açıklık',len(TEL),'tür',collections.Counter(d[3] for d in D),'en yüksek',max(d[2] for d in D))
+    # rüzgâr türbini. Güç yazıyorsa boyu ondan; gücü yazmayan ve komşusu 100 birimden yakın olan küçük türbindir (büyüğünün kanadı 47 birimdir)
+    R_=[i for i in al('generator') if 'wind' in str(tg[i].values())];M_=shapely.get_coordinates(shapely.centroid(g[R_]));ya=np.sort(np.hypot(*(M_[:,None]-M_[None]).transpose(2,0,1)),1)[:,1]
+    for i,(x,z),u in zip(R_,M_,ya):w=sayi(tg[i].get('generator:output:electricity')) or (2.5 if u>100 else .1);D.append([x,z,min(78,50+6*w) if w>.4 else 9,10])
     # verici ve baz istasyonu direkleri: çatıdakiler ve binanın içindekiler alınmaz
     n=len(D)
     for k in('communication_tower','mobile_phone_tower'):
@@ -58,9 +48,9 @@ def main():
             q=tg[i];p=shapely.centroid(g[i]);x,z=p.x,p.y
             if q.get('location')=='roof' or q.get('man_made')=='antenna' or 'VTS' in q or q.get('seamark:landmark:function')=='radar':continue
             if len(tb.query(p,'within')) :continue
-            h=boy[i] or sayi(q.get('height')) or (rg.uniform(38,62) if k=='communication_tower' else rg.uniform(24,36));kafes=q.get('tower:construction')=='lattice' or k=='communication_tower' and q.get('tower:construction')!='freestanding';D.append([x,z,0,min(h,130)*O,11 if kafes else 12,rg.uniform(0,3.1)])
+            h=boy[i] or sayi(q.get('height')) or (rg.uniform(38,62) if k=='communication_tower' else rg.uniform(24,36));kafes=q.get('tower:construction')=='lattice' or k=='communication_tower' and q.get('tower:construction')!='freestanding';D.append([x,z,min(h,130)*O,11 if kafes else 12])
     dy('türbin ve verici',len(D),len(D)-n)
-    D=np.array(D,float);D[:,2]=taban(D[:,0],D[:,1])
+    D=np.array(D,float)
     # Boğaz trafik kuleleri
     for i in al('communication_tower'):
         if 'VTS' in tg[i] or tg[i].get('seamark:landmark:function')=='radar':
@@ -76,7 +66,7 @@ def main():
             if any((m.x-a)**2+(m.y-b)**2<4 for a,b in gor):continue
             ust=[int(j) for j in tb.query(p,'intersects') if gb[j].intersection(p).area>.5*min(gb[j].area,p.area)]
             if yv<.86:
-                if k=='silo' and p.area>60:gor.append((m.x,m.y));cc,u,e=dortgen(p);SIL.update(ust);d=e/max(1,round(e/7.));nx,ny=max(1,round(u/d)),max(1,round(e/d));P_=[(cc[0]+(cc[1]-cc[0])*(a+.5)/nx+(cc[2]-cc[1])*(b+.5)/ny) for a in range(nx) for b in range(ny)];E+=[(21,x,z,1.,min(255,int(d*8)),rg.random()) for x,z in P_]
+                if k=='silo' and p.area>60:gor.append((m.x,m.y));cc,u,e=dortgen(p);SIL.update(ust);d=e/max(1,round(e/7.));nx,ny=max(1,round(u/d)),max(1,round(e/d));P_=[(cc[0]+(cc[1]-cc[0])*(a+.5)/nx+(cc[2]-cc[1])*(b+.5)/ny) for a in range(nx) for b in range(ny) if a in(0,nx-1) or b in(0,ny-1)];K_=[cc[0]+(cc[1]-cc[0])*a+(cc[2]-cc[1])*b for a,b in((.5/nx,.5/ny),(1-.5/nx,.5/ny),(1-.5/nx,1-.5/ny),(.5/nx,1-.5/ny))];P+=[(6,np.array(K_),0)] if min(nx,ny)>1 else [];E+=[(21,x,z,1.,min(255,int(d*8)),rg.random()) for x,z in P_]
                 continue
             if r>45:continue
             gor.append((m.x,m.y));SIL.update(ust);E.append((no,m.x,m.y,(min(h*O,40) if h else min(12.4,3.+r*.62) if no==20 else 9.+r*1.6)/40*2*math.pi*.999,min(255,int(r*2*(4 if no==20 else 8))),rg.random()))
@@ -138,6 +128,12 @@ def main():
         if p.geom_type in('LineString','MultiLineString'):p=p.buffer(1.2,cap_style='flat')
         for r in shapely.get_parts(p):
             if r.geom_type!='Polygon' or r.area<14:continue
+            a0=r.area;us=[int(j) for j in tb.query(r,'intersects') if int(j) not in SIL];kes=[j for j in us if gb[j].area>3 and shapely.intersection(gb[j],r).area>1.5]
+            for j in kes:   # peronun üstündeki küçük yapı kalkar, büyüğünün yeri perondan kesilir
+                if gb[j].area<90 and shapely.intersection(gb[j],r).area>.6*gb[j].area:SIL.add(j)
+                else:r=r.difference(gb[j].buffer(.8,join_style='mitre'))
+            r=max(shapely.get_parts(r),key=lambda e:e.area,default=None) if not r.is_empty else None
+            if r is None or r.geom_type!='Polygon' or r.area<max(14,.12*a0):continue
             r=r.simplify(.35);cc=shapely.get_coordinates(r.exterior)[:-1]
             if len(cc)>60 or len(cc)<3:continue
             ort=1 if q.get('shelter')=='yes' or q.get('covered')=='yes' or q.get('railway')=='platform' and r.length>120 else 0;P.append((2,cc,(8 if ort else 0)+min(7,max(0,int(sayi(q.get('layer')) or 0)))));n+=1
