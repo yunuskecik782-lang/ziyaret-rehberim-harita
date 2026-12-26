@@ -59,7 +59,7 @@ const SALON = (() => { try { return parent !== window && parent.zrSalon || null;
 const odakYer = () => O.tarih ? tarihOdakYer() : O.seyir ? O.seyir.odak : D.odak || D.poz;
 const BAKAN = new V3(); // ayrıntı seçiminin baktığı göz; izometrik bakışta kameradan yakındır
 /* Kadraj dışındaki sabit parçalar sırayla ekran kartına yollanır (kare başına bir parça, tek üçgen); işlemcideki kopyaları bırakılır */
-const YUKLE = { L: [], t: 0, m: new V3() };
+const YUKLE = { L: [], t: 0, m: new V3(), ortak: new Set(), cizildi: false, once: null };
 function kadrajda(o) {
   const g = o.geometry.boundingSphere, c = YUKLE.m.copy(g.center).applyMatrix4(o.matrixWorld).applyMatrix4(KAM.matrixWorldInverse), r = g.radius * o.matrixWorld.getMaxScaleOnAxis() * 1.05 + 2;
   const b = KAM.fov * PI / 360, y = Math.atan(Math.tan(b) * KAM.aspect);
@@ -68,18 +68,21 @@ function kadrajda(o) {
 function yukleSec() {
   if (!YUKLE.L.length) {
     if (--YUKLE.t > 0) return null; YUKLE.t = 45;
+    const gorulen = new Set(); YUKLE.ortak.clear();
     const gez = o => {
-      if (!o.visible) return; const g = o.geometry, a = g?.attributes.position;
+      if (!o.visible) return; const g = o.geometry, a = g?.attributes.position; if (g) (gorulen.has(g) ? YUKLE.ortak : gorulen).add(g);
       if (o.isMesh && o.frustumCulled && !g.isInstancedBufferGeometry && a.array?.length > 3000 && a.onUploadCallback === diziBirak && o.layers.test(KAM.layers) && !g.drawRange.start && g.drawRange.count === 1 / 0 && g.boundingSphere) YUKLE.L.push(o);
       o.children.forEach(gez);
     };
     gez(SAHNE); YUKLE.L.sort((a, b) => a.geometry.attributes.position.array.length - b.geometry.attributes.position.array.length);
   }
   const o = YUKLE.L.pop(); if (!o || !o.visible || !o.parent || !o.geometry.attributes.position?.array) return null;
-  o.frustumCulled = false; if (!kadrajda(o)) o.geometry.setDrawRange(0, 3); return o;
+  o.frustumCulled = false; if (!YUKLE.ortak.has(o.geometry) && !kadrajda(o)) o.geometry.setDrawRange(0, 3); /* aynı ağı kullanan eşi kadrajda olabilir */
+  YUKLE.cizildi = false; const once = YUKLE.once = Object.hasOwn(o, 'onBeforeRender') ? o.onBeforeRender : null; o.onBeforeRender = function (...q) { YUKLE.cizildi = true; once?.apply(this, q); }; return o;
 }
 function yukleBitir(o) {
-  const g = o.geometry; o.frustumCulled = true; g.setDrawRange(0, 1 / 0);
+  const g = o.geometry; o.frustumCulled = true; g.setDrawRange(0, 1 / 0); if (YUKLE.once) o.onBeforeRender = YUKLE.once; else delete o.onBeforeRender;
+  if (!YUKLE.cizildi) return; /* üst grubu gizlenmiş parça hiç yollanmadı, dizisi durur */
   for (const a of [...Object.values(g.attributes), g.index]) if (a?.onUploadCallback === diziBirak) a.array = null; /* açılışta kanca takılmadan yollananlar */
 }
 function ciz(dt, odak) {
