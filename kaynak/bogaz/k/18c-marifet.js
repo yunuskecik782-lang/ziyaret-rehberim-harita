@@ -31,12 +31,15 @@ function taklaAdim(u, dt) { // açı görünen gövdeye eklenir: kamera ve yol s
 // ── Gagadaki av ──
 function marAg(k) { // balık ve simit; ilk kez gerekince kurulur
   if (MAR.m[k]) return MAR.m[k]; const B = new Yapici(), P = []; if (k === 'simit') { if (!SIM.m) simitKur(); const m = katman(new THREE.Mesh(SIM.m[0].geometry, SIM.m[0].material), 0); m.visible = false; SAHNE.add(m); return MAR.m[k] = m; }
-  for (let i = 0; i <= 12; i++) { const t = i / 12, z = (t - .42) * .62, h = .088 * Math.pow(Math.sin(PI * Math.pow(sat(t * 1.12), .72)), .8) + .008, w = h * .52, r = []; for (let j = 0; j <= 8; j++) { const a = j / 8 * TAU; r.push([Math.cos(a) * w, Math.sin(a) * h, z]); } P.push(r); } yuzeyOr(B, P, (j, i) => { const u = Math.sin(j / 8 * TAU); return u > .45 ? [.10, .19, .27] : u < -.4 ? [.82, .85, .86] : [.52, .62, .68]; });
+  for (let i = 0; i <= 12; i++) { const t = i / 12, z = (t - .42) * .62, h = .088 * Math.pow(Math.sin(PI * Math.pow(sat(t * 1.12), .72)), .8) + .008, w = h * .52, r = []; for (let j = 0; j <= 8; j++) { const a = j / 8 * TAU; r.push([Math.cos(a) * w, Math.sin(a) * h, z]); } P.push(r); } yuzeyOr(B, P, (j, i) => { const u = Math.sin(j / 8 * TAU); return u > .45 ? [.36, .48, .57] : u < -.4 ? [.88, .90, .91] : [.68, .76, .81]; });
   for (const s of [-1, 1]) yuzeyOr(B, [0, 1].map(q => [0, 1].map(p => [(s < 0 ? 1 : -1) * .004 * (p ? 1 : -1), s * (q ? .115 : .008), (q ? .47 + p * .06 : .34 + p * .05)])), () => [.22, .32, .40]);
   const m = katman(new THREE.Mesh(B.geo(), yapiMalzemesi()), 0); m.material.side = THREE.DoubleSide; m.visible = false; SAHNE.add(m); return MAR.m[k] = m;
 }
 function gagaYer(o) { const e = D.e, i = KID.kafa, p = e.KEM[i].p; return o.set(-p[0], .22 - p[1], (D.T.basZ?.[1] ?? -3.6) * 1.62 - p[2]).applyMatrix4(e.b[i].matrixWorld).applyMatrix4(e.M); }
 function avTut(k) { MAR.tut = k; MAR.tutT = 5.2; marAg(k); }
+// Kuş gizlenince ya da gezi dışında ekranda kalan av da görünmez
+function avGor() { if (!MAR.m[MAR.tut]) return; MAR.m[MAR.tut].visible = !O.fGiz && O.durum === 'uc' && !O.seyir && !O.tarih && !O.oda && D === MARTI; }
+const marDene = () => O.t < (MAR.dn || 0); // "Dene"den sonra bir süre başka ileti araya girmez
 function avCiz(dt) {
   for (const k in MAR.m) if (MAR.m[k]) MAR.m[k].visible = false; if (!MAR.tut) return; if ((MAR.tutT -= dt) <= 0) { MAR.tut = null; D.guc = 9; SES?.kusSes?.(D.tur); birKez('guc', 'Karnı doydu', 'Kanatlar bir süre daha güçlü çırpar', 3); return; }
   const m = MAR.m[MAR.tut], kk = Math.min(1, MAR.tutT / .5) * (D.T.olcek / .105); m.visible = !O.fGiz; gagaYer(m.position); m.quaternion.copy(D.e.yon); if (MAR.tut === 'balik') { m.quaternion.multiply(_mq.setFromEuler(_mE.set(.12 * Math.sin(O.t * 21) * sat(MAR.tutT - 2.6), PI / 2 + .3 * Math.sin(O.t * 17) * sat(MAR.tutT - 2.6), 0))); m.scale.setScalar(1.25 * kk); } else { m.position.y -= .16 * kk; m.quaternion.multiply(_mq.setFromEuler(_mE.set(PI / 2, 0, 0))); m.scale.setScalar(1.05 * kk); }
@@ -51,7 +54,7 @@ function balikAdim(dt) {
   if (d < 34 && u.fold > .3) u.yaw += clamp(angDiff(u.yaw, Math.atan2(-dx, -dz)), -1, 1) * 1.5 * dt; // dalan kuş sürüye doğru hafifçe döner
   if (d < 11 && u.poz.y < 4.6 && (u.fold > .16 || u.pitch < -.1) && !MAR.tut) { // kapış
     MAR.bal = null; MAR.balB = 16; avTut('balik'); const n = marSay('balik'), rn = Math.random; for (let i = 0; i < 4; i++) DAL.ekle(u.p.x + u.il.x * i * 1.4, u.p.z + u.il.z * i * 1.4, 1.6, 7); for (let i = 0; i < 34; i++) { const a = rn() * TAU, r = rn(); PRC.ekle(i % 3 ? PR.DAMLA : PR.SERPINTI, u.p.x, .3, u.p.z, Math.cos(a) * r * 5 + u.hv.x * .4, 3 + rn() * 6, Math.sin(a) * r * 5 + u.hv.z * .4, .7 + rn() * .4, i % 3 ? .06 : .7, i % 3 ? 0 : 1.6, .4, 9); }
-    SES?.sicrat(u.p, .5); u.hiz *= .86; u.pv += 2.2; u.pitch = Math.max(u.pitch, .12); O.sars = Math.max(O.sars, .16); altyazi(n === 1 ? 'Balık yakaladınız' : `${n}. balık`, n === 1 ? 'Su pırıldayınca dalın, yine yakalayın' : '', 3);
+    SES?.sicrat(u.p, .5); u.hiz *= .86; u.pv += 1.1; u.pitch = Math.max(u.pitch, .12); O.sars = Math.max(O.sars, .16); altyazi(n === 1 ? 'Balık yakaladınız' : `${n}. balık`, n === 1 ? 'Su pırıldayınca dalın, yine yakalayın' : '', 3);
   }
 }
 
@@ -71,8 +74,12 @@ const vapurM = (t, dt, o) => { const u = (t.u + t.hiz * (t.yv ?? 1) * dt / t.L) 
 // Üstüne konulabilecek vapur: kuş yanında ya da üstünde, damından yukarıda
 function vapurBul(p) { const t = vapurYakin(34); if (!t || p.y > 44 || p.y < 5) return null; const dx = p.x - t.x, dz = p.z - t.z, c = Math.cos(t.yon), s = Math.sin(t.yon), a = dx * c + dz * s, y = dz * c - dx * s; return Math.abs(a) < t.boy * .5 + 6 && Math.abs(y) < 16 ? t : null; }
 function vapurTaze(t) { t.m.updateMatrixWorld(); if (CN.vpT === t) CN.vp?.updateMatrixWorld(); } // dam yoklanırken vapur kuşla aynı anda durmalı
-function vapuraKon(u, t) { // damın düz ve açık yeri: eksen boyunca birkaç nokta yoklanır
-  vapurTaze(t); const c = Math.cos(t.yon), s = Math.sin(t.yon), a0 = clamp((u.p.x - t.x) * c + (u.p.z - t.z) * s, -t.boy * .26, t.boy * .26), Y = []; let b = null; for (const a of [a0, a0 + 3, a0 - 3, a0 + 6, a0 - 6, 0, -5]) { if (Math.abs(a) > t.boy * .30) continue; const o = [-.8, 0, .8].map(k => konYuzey(t.x + c * (a + k) - s * 1.6, t.z + s * (a + k) + c * 1.6, 26)), y = o[1]; if (y < 3.5 || Math.max(...o) - Math.min(...o) > .25) continue; Y.push([a, y]); } if (!Y.length) return false; b = Y.reduce((m, q) => Math.abs(q[0] - a0) + (q[1] < Y[0][1] - .6 ? 3 : 0) < Math.abs(m[0] - a0) ? q : m, Y[0]);
+// Damın yüksekliği eksen boyunca, karede bir nokta ölçülür ve saklanır: konma anında kare takılmaz. Aynı biçimdeki vapurların damı birdir
+const VDAM = {}; function vapurYokla(t) { const q = VDAM[CN.vpT === t ? 'yakin' : t.tip + (t.boy | 0)] ??= []; if (q.length < 27) { const a = q.length - 13, c = Math.cos(t.yon), s = Math.sin(t.yon); vapurTaze(t); q.push(konYuzey(t.x + c * a - s * 1.6, t.z + s * a + c * 1.6, 26)); } return q; }
+function vapuraKon(u, t) { // damın düz ve açık, kuşa en yakın yeri
+  vapurYokla(t); const h = vapurYokla(t); if (h.length < 27) { u.vb = 0; return false; }
+  const c = Math.cos(t.yon), s = Math.sin(t.yon), a0 = clamp((u.p.x - t.x) * c + (u.p.z - t.z) * s, -t.boy * .26, t.boy * .26), Y = []; for (let i = 1; i < 26; i++) if (Math.abs(i - 13) <= t.boy * .30 && h[i] > 3.5 && Math.abs(h[i] - h[i - 1]) < .25 && Math.abs(h[i] - h[i + 1]) < .25) Y.push([i - 13, h[i]]); if (!Y.length) return false;
+  const uz = q => Math.abs(q[0] - a0), b = Y.reduce((m, q) => uz(q) < uz(m) ? q : m);
   u.kx = t.x + c * b[0] - s * 1.6; u.kz = t.z + s * b[0] + c * 1.6; u.ky = b[1]; u.kbz = 1; konBasla(u); u.kdr = 1; u.gem = t; vapurM(t, 0, _mM); _mI.copy(_mM).invert(); u.gl = _mr.copy(u.p).applyMatrix4(_mI).clone(); u.gh = _mr.set(u.kx, u.ky, u.kz).applyMatrix4(_mI).clone(); u.gy = t.yon; return true;
 }
 // Her karede önce kuş vapurla taşınır, sonra konma adımı işler, sonra yeni yeri vapura göre saklanır
@@ -85,14 +92,14 @@ function vapurSakla(u) {
 // ── Her kare ──
 function marifetAdim(dt) {
   if (D !== MARTI) { marBirak(); return; } if (D.guc > 0) D.guc -= dt; if (MAR.t > 0 && (MAR.t -= dt) <= 0) { for (const m of CN.mr) m.sr = -1; MAR.n = 0; }
-  if (denizKusu() && !O.eski) { if (marSerbest()) { balikAdim(dt); simitKap(dt); } } else MAR.bal = null; avCiz(dt); marIz();
+  if (denizKusu() && !O.eski) { if (marSerbest()) { balikAdim(dt); simitKap(dt); } } else MAR.bal = null; avCiz(dt); marIz(); if (CN.vpT && !D.kon && !O.eski && (HUD.sayac & 1) && CN.vpT.d2 < 14400) vapurYokla(CN.vpT);
 }
 // Sürü hemen yerine geçer: hatıra karesinde kuşun yanında görünür
-function suruDiz() { if (MAR.t > 0) for (const m of CN.mr) if (m.sr >= 0) { suruYer(m, m.p, U.uTime.value); m.v.copy(D.il).multiplyScalar(18); } }
-function marBirak() { MAR.bal = MAR.tut = null; if (MAR.t > 0) { MAR.t = 0; for (const m of CN.mr) m.sr = -1; } for (const k in MAR.m) MAR.m[k].visible = false; const e = $('marE'); if (!e.hidden) e.hidden = true; }
+function suruDiz() { if (MAR.t > 0) for (const m of CN.mr) if (m.sr >= 0) { suruYer(m, m.p, U.uTime.value); if (HTR.ac) m.p.addScaledVector(D.il, 7); m.v.copy(D.il).multiplyScalar(18); } }
+function marBirak() { MAR.bal = MAR.tut = null; if (MAR.t > 0) { MAR.t = 0; for (const m of CN.mr) m.sr = -1; } for (const k in MAR.m) MAR.m[k].visible = false; const e = $('marE'); if (!e.hidden) e.hidden = true; if (MAR.y) { MAR.y = false; document.body.classList.remove('marY'); } }
 // Hedefin üstünde küçük işaret: balık sürüsü ya da havadaki simit
 function marIz() {
-  const e = $('marE'), s = SIM.L.find(q => q.yol && !q.bit), b = MAR.bal, v = s ? _mV.copy(s.p) : b && b.d < 260 && b.d > 9 && !MAR.tut ? _mV.set(b.x, 3.5, b.z) : null; let g = !!v && marSerbest() && gosterge() !== 2; if (g) { v.project(KAM); g = v.z < 1 && Math.abs(v.x) < .94 && Math.abs(v.y) < .86; } if (e.hidden === g) e.hidden = !g; if (!g) return;
+  const e = $('marE'), s = SIM.L.find(q => q.yol && !q.bit), b = MAR.bal, v = s ? _mV.copy(s.p) : b && b.d < 260 && b.d > 9 && !MAR.tut ? _mV.set(b.x, 3.5, b.z) : null; let g = !!v && marSerbest() && gosterge() !== 2; if (g) { v.project(KAM); g = v.z < 1 && Math.abs(v.x) < .94 && Math.abs(v.y) < .86; } if (e.hidden === g) e.hidden = !g; { const y = g && (s || b.d < 150); if (MAR.y !== y) { MAR.y = y; document.body.classList.toggle('marY', y); HUD.pn = null; } } if (!g) return;
   const y = s ? 'Simit' : MAR.say.balik < 3 ? (b.d < 120 ? 'Balık, dalın' : 'Balık') : ''; if (e._y !== y) { e._y = y; e.lastElementChild.textContent = y; e.classList.toggle('kis', !y); } e.style.transform = `translate(${((v.x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - v.y * .5) * innerHeight).toFixed(1)}px)`;
 }
 
@@ -101,11 +108,11 @@ const MARIFET = [
   { k: 'suru', ad: 'Sürüyü çağır', tus: 'E', dok: 'Seslen düğmesi', soz: 'Martılar gelir, kanat kanada uçar', deniz: 1, yap() { D.kukre = 0; MAR.t > 0 && MAR.n > 30 ? 0 : kukret(); } },
   { k: 'takla', ad: 'Takla at', tus: 'R', dok: 'Takla düğmesi', soz: 'Düz uçarken geriye, dönerken yana', yap() { if (D.kon || D.irt < 8) { marGotur(null); } sonra(() => takla(), 350); } },
   { k: 'balik', ad: 'Balık yakala', tus: 'Shift', dok: 'Dal düğmesi', soz: 'Su pırıldayınca üstüne dalın', deniz: 1, yap() { marGotur(null); MAR.tut = null; MAR.bal = null; balikYeri(120); altyazi('Balık sürüsü önünüzde', DOK.var ? 'Yaklaşınca Dal düğmesine basılı tutun' : 'Yaklaşınca Shift’e basılı tutun', 4); } },
-  { k: 'simit', ad: 'Simit kap', tus: '', dok: '', soz: 'Vapurun yanından uçun, yolcular atar', deniz: 1, yap() { marGotur('yan'); MAR.tut = null; MAR.simB = 1.1; } },
-  { k: 'vapur', ad: 'Vapura kon', tus: 'S', dok: 'Dal düğmesi', soz: 'Vapurun üstünde basılı tutun', yap() { marGotur('ust'); O.konIst = 1; } },
+  { k: 'simit', ad: 'Simit kap', tus: '', dok: '', soz: 'Vapurun yanından uçun, yolcular atar', deniz: 1, yap() { marGotur('yan'); MAR.tut = null; MAR.simB = 2.4; altyazi('Vapurun yanındasınız', 'Yolcular simit atınca üstüne uçun, havada kapın', 4); } },
+  { k: 'vapur', ad: 'Vapura kon', tus: 'S', dok: 'Dal düğmesi', soz: 'Vapurun üstünde basılı tutun', yap() { marGotur('ust'); O.konIst = 1; altyazi('Vapura konuyorsunuz', DOK.var ? 'Kendiniz denerken vapurun üstünde Dal düğmesine basılı tutun' : 'Kendiniz denerken vapurun üstünde S’ye basılı tutun', 4); } },
 ];
 function marGotur(nasil) { // Boğaz'ın açığına ya da en yakın vapurun yanına
-  O.asili = O.aski = O.konIst = 0; O.hdf = null; const M = MARTI, k = O.kam; M.kon = 0; M.gem = null; let x, y, z, yaw; if (nasil) { const t = CN.t.filter(t => t.tip === 'vapur' && kiyi(t.x, t.z) < -60).sort((a, b) => (a.x - D.p.x) ** 2 + (a.z - D.p.z) ** 2 - (b.x - D.p.x) ** 2 - (b.z - D.p.z) ** 2)[0] || CN.t.find(t => t.tip === 'vapur'), c = Math.cos(t.yon), s = Math.sin(t.yon), a = nasil === 'yan' ? -26 : -12, b = nasil === 'yan' ? 17 : 1.6; x = t.x + c * a - s * b; z = t.z + s * a + c * b; y = nasil === 'yan' ? 11 : 17; yaw = Math.atan2(-c, -s); }
+  O.asili = O.aski = O.konIst = 0; O.hdf = null; const M = MARTI, k = O.kam; M.kon = 0; M.gem = null; MAR.dn = O.t + 14; let x, y, z, yaw; if (nasil) { const t = CN.t.filter(t => t.tip === 'vapur' && kiyi(t.x, t.z) < -60).sort((a, b) => (a.x - D.p.x) ** 2 + (a.z - D.p.z) ** 2 - (b.x - D.p.x) ** 2 - (b.z - D.p.z) ** 2)[0] || CN.t.find(t => t.tip === 'vapur'), c = Math.cos(t.yon), s = Math.sin(t.yon), a = nasil === 'yan' ? -26 : -12, b = nasil === 'yan' ? 17 : 1.6; x = t.x + c * a - s * b; z = t.z + s * a + c * b; y = nasil === 'yan' ? 11 : 17; yaw = Math.atan2(-c, -s); }
   else if (kiyi(D.p.x, D.p.z) < -90 && !KOPRULER.some(q => q.y.bul(D.p.x, D.p.z, 60))) { ({ x, z } = D.p); y = 34; yaw = D.yaw; const u = 120; for (let i = 0; i < 12 && kiyi(x - Math.sin(yaw) * u, z - Math.cos(yaw) * u) > -20; i++) yaw += TAU / 12; } else { [x, z] = LL(41.0165, 28.9985); y = 34; yaw = -.35; }
   M.koy(x, y, z, yaw); M.hiz = nasil ? 13 : 24; k.yaw = yaw; k.pitch = k.roll = k.bx = k.by = 0; k.bq = null; k.gec = 1; k.zk = 0; O.kesme = true; O.kara = 1; O.elle = O.t; O.yb = O.t + 10;
 }

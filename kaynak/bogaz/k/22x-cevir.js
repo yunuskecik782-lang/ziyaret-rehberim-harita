@@ -17,6 +17,6 @@ function cevirKur() {
 }
 function turBirak() { if (O.tur) { O.tur = null; $('a_tur')?.setAttribute('aria-pressed', false); } }
 function cevirAdim(dt) {
-  if (!D.harita) { CEV.s = null; return; } const s = CEV.s, y = +s?.b?.dataset.y; if (y && s.yol <= 7 && (s.sure += dt) > .38) { s.surekli = 1; D.don(y * 1.25 * dt, 0); O.elle = O.t; }
+  if (!D.harita) { if (CEV.s) { CEV.s = null; CEV.e.classList.remove('tut'); } return; } const s = CEV.s, y = +s?.b?.dataset.y; if (y && s.yol <= 7 && (s.sure += dt) > .38) { s.surekli = 1; D.don(y * 1.25 * dt, 0); O.elle = O.t; }
   if (Math.abs(D.y.a - CEV.a) > .003) { CEV.a = D.y.a; CEV.g.style.setProperty('--a', (CEV.a % TAU).toFixed(3) + 'rad'); }
 }

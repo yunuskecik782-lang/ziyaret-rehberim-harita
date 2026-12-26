@@ -41,7 +41,7 @@ function hatKagit(g, ad, resim) {
   if (resim) g.drawImage(resim.k, resim.x, resim.y, resim.w, resim.h, x, y, W, H); else g.clearRect(x, y, W, H); g.strokeStyle = 'rgba(19,38,74,.55)'; g.lineWidth = 2; g.strokeRect(x, y, W, H);
   const px = w - 292, py = 26, pw = 212, ph = 268, mx = px - 30, my = py + 190, r = 96; hatPul(g, px, py, pw, ph);
   // damga pulun üstünde lacivert, fotoğrafın üstünde ise geceyse açık renktir
-  const pul = () => { g.translate(px, py); g.rotate(.045); g.rect(0, 0, pw, ph); g.rotate(-.045); g.translate(-px, -py); }; g.save(); g.beginPath(); pul(); g.clip(); hatDamga(g, mx, my, r, 'rgba(24,44,92,.78)'); g.restore(); g.save(); g.beginPath(); g.rect(0, 0, w, h); pul(); g.clip('evenodd'); hatDamga(g, mx, my, r, U.uGece.value > .45 ? 'rgba(248,242,228,.80)' : 'rgba(24,44,92,.74)'); g.restore();
+  const pul = () => { g.translate(px, py); g.rotate(.045); g.rect(0, 0, pw, ph); g.rotate(-.045); g.translate(-px, -py); }; g.save(); g.beginPath(); pul(); g.clip(); hatDamga(g, mx, my, r, 'rgba(24,44,92,.78)'); g.restore(); g.save(); g.beginPath(); g.rect(0, 0, w, h); pul(); g.clip('evenodd'); if (U.uGece.value <= .45) { g.shadowColor = 'rgba(255,250,238,.85)'; g.shadowBlur = 9; } /* koyu çatıların üstünde de okunsun */ hatDamga(g, mx, my, r, U.uGece.value > .45 ? 'rgba(248,242,228,.80)' : 'rgba(24,44,92,.74)'); g.restore();
 }
 
 // ── Yer ve kadraj ──
@@ -57,10 +57,13 @@ function hatKon(m, q = HATIRA_YER.find(k => k.ad === m.ad)) {
   hatPoz(sec.x, sec.y, sec.z, sec.A - .95 * sg, -.34 * sg); O.fk.a = sec.A; O.fk.b = sec.B; O.fk.d = d; HTR.yer = m;
 }
 // Kuş kanatlarını açıp süzülürken durdurulur
-function hatPoz(x, y, z, yaw, don) { const M = MARTI; M.koy(x, y, z, yaw); for (let i = 0; i < 48; i++) { M.hiz = 52; M.adim(1 / 30, { x: don, y: .06, bakY: -don }); M.p.set(x, y, z); M.yaw = yaw; } M.hiz = 9; M.adim(1e-5, { x: don, y: .06, bakY: -don }); /* gövde tam istenen noktada çizilsin */ M.hiz = 30; if (KNM.gl) KNM.gl.visible = false; }
+function hatPoz(x, y, z, yaw, don) { const M = MARTI; M.koy(x, y, z, yaw); for (let i = 0; i < 48; i++) { M.hiz = 52; M.adim(1 / 30, { x: don, y: .06, bakY: -don }); M.p.set(x, y, z); M.yaw = yaw; } M.hiz = 9; M.faz = 1.7; M.amp = .5; /* kanat yukarıda: başı ve gagası açıkta kalır */ M.adim(1e-5, { x: don, y: .06, bakY: -don }); /* gövde tam istenen noktada çizilsin */ M.hiz = 30; if (KNM.gl) KNM.gl.visible = false; }
+// Kuşun hatıradan önceki hâli bütünüyle saklanır: "Buradayım" ve "Geziye dön" oraya getirir
+function hatSakla() { const M = MARTI, S = HTR.ilk = {}; for (const a of Object.keys(M)) S[a] = M[a]?.isVector3 ? M[a].clone() : M[a]; }
+function hatDon() { const M = MARTI, S = HTR.ilk; if (!S) return; for (const a in S) if (S[a]?.isVector3) M[a].copy(S[a]); else M[a] = S[a]; const k = O.kam; k.yaw = M.yaw; k.pitch = M.kon ? 0 : M.pitch; k.roll = k.bx = k.by = 0; k.bq = null; M.e.yon.setFromEuler(new THREE.Euler(M.kon ? M.pitch : 0, M.yaw, 0, 'YXZ')); }
 function hatYerSec(m) {
   if (m) { gorevSakla(); O.son.forEach(clearTimeout); O.son = []; O.tarihIste = 0; O.konIst = O.asili = O.aski = 0; O.basM = m; hatKon(m); const k = O.kam; k.yaw = MARTI.yaw; k.pitch = k.roll = k.bx = k.by = 0; k.bq = null; k.zk = 0; O.yb = O.t + 12; O.gor['y' + m.ad] = 1; }
-  else { HTR.yer = null; HTR.kx = -.46; O.fk.a = O.kam.yaw + (D.kon ? .8 : .34); O.fk.b = D.kon ? .16 : .13; O.fk.d = 6.4 * D.T.kam; if (!D.kon) hatPoz(D.p.x, D.p.y, D.p.z, O.fk.a - .95, -.34); }
+  else { if (HTR.yer) hatDon(); HTR.yer = null; HTR.kx = -.46; O.fk.a = O.kam.yaw + (D.kon ? .8 : .34); O.fk.b = D.kon ? .16 : .13; O.fk.d = 6.4 * D.T.kam; if (!D.kon) hatPoz(D.p.x, D.p.y, D.p.z, O.fk.a - .95, -.34); }
   O.kesme = true; O.kara = 1; if (!D.kon) suruDiz(); for (let i = 0; i < 3; i++) CN.guncelle(1 / 30, D, SU.material.uniforms); CER.an = ''; CER.t = 0; hatYaz();
 }
 const gorevSakla = () => { O.gorevE ??= { hava: HAVA.sec, mev: HAVA.mev, akan: O.akan, saat: O.saat, stil: O.stil }; };
@@ -74,10 +77,12 @@ function hatYaz() {
 // ── Aç, kapat ──
 function hatAc() {
   if (O.durum !== 'uc' || !kusta() || O.tarih || O.olc || O.oda || O.seyir) return; if (HTR.ac) return fotoKapat(); if (O.foto) fotoKapat(); geziKapat(); cocukBirak(); ucPanel(false); gorunumPanel(false); havaPanel(false); kesfetPanel(false); marPanel(false); MAR.tut = null; for (const k in MAR.m) MAR.m[k].visible = false; $('marE').hidden = true; bilgiKapat(); kilitBirak();
-  HTR.cerE = O.cer || 0; HTR.onc = document.activeElement?.id === 'a_hatira' ? 'a_hatira' : null; fotoGec(); HTR.ac = true; HTR.isik = null; document.body.classList.add('hat'); HTR.not = $('hatN').value; hatYerSec(null); cerSec(4); hatPencere(); $('hatA').setAttribute('aria-pressed', true);
+  HTR.cerE = O.cer || 0; HTR.onc = document.activeElement?.id === 'a_hatira' ? 'a_hatira' : null; hatSakla(); fotoGec(); HTR.ac = true; HTR.isik = null; document.body.classList.add('hat'); HTR.not = $('hatN').value; hatYerSec(null); cerSec(4); hatPencere(); hatKus(true); if (HTR.onc || KLV.son) odakla($('hatY').firstChild);
 }
+const KLV = { son: 0 }; // son komut klavyeden mi geldi
+function hatKus(v) { const b = $('hatA'); b.setAttribute('aria-pressed', v); b.textContent = v ? 'Kuş görünüyor' : 'Kuş gizli'; }
 // fotoKapat çağırır: tuval tam ekrana döner
-function hatSok() { if (!HTR.ac) return; HTR.ac = false; hatSonuc(null); document.body.classList.remove('hat'); O.hatB = null; const s = $('tuval').style; s.left = s.top = s.width = s.height = ''; cerSec(HTR.cerE); boyutla(); O.kesme = true; D.hiz = Math.max(D.hiz, D.kon ? 0 : 26); if (HTR.onc) odakla($(HTR.onc)); if (HTR.cekti) { HTR.cekti = false; olay('hatira'); } }
+function hatSok() { if (!HTR.ac) return; HTR.ac = false; hatSonuc(null); document.body.classList.remove('hat'); O.hatB = null; const s = $('tuval').style; s.left = s.top = s.width = s.height = ''; cerSec(HTR.cerE); boyutla(); hatDon(); HTR.ilk = null; O.kesme = true; if (HTR.onc) odakla($(HTR.onc)); if (HTR.cekti) { HTR.cekti = false; olay('hatira'); } }
 // Tuval kartın penceresine oturur
 function hatPencere() {
   const q = CER.q; if (!HTR.ac || !q) return; const [x, y, w, h] = q.o.p, s = $('tuval').style, k = QS.get('w') ? 1 : Math.min(devicePixelRatio || 1, TEL ? 2.5 : 2), c = v => Math.round(v) & ~1; s.left = q.x + x * q.s + 'px'; s.top = q.y + y * q.s + 'px'; s.width = w * q.s + 'px'; s.height = h * q.s + 'px'; O.hatB = [c(w * q.s * k), c(h * q.s * k)]; boyutla();
@@ -99,12 +104,12 @@ function hatSonuc(b) { // kart hazır: büyük görünür, indirilir ya da payla
 function hatIndir() { if (!HTR.foto) return; const a = document.createElement('a'); a.href = HTR.url; a.download = hatDosya(); document.body.append(a); a.click(); a.remove(); $('hatM').textContent = TEL ? 'İndirildi. Fotoğraflara eklemek için karta basılı tutabilirsiniz' : 'İndirildi. 10 × 15 santim baskıya uygundur'; }
 function hatPaylas() { if (HTR.foto) navigator.share({ files: [new File([HTR.foto], hatDosya(), { type: 'image/jpeg' })] }).catch(e => { if (e.name !== 'AbortError') hatIndir(); }); }
 function hatTus(e, im) { // hatıra açıkken klavye
-  if (e.code === 'Escape') { if (HTR.foto) hatSonuc(null); else if (im?.id === 'hatN') im.blur(); else fotoKapat(); return; } if (/^(INPUT|SELECT|BUTTON)$/.test(im?.tagName) && im.id !== 'hatN') return; if (e.code === 'Enter' && !HTR.foto) { im?.blur?.(); O.hatCek = true; } else if (e.code === 'KeyU' && im?.id !== 'hatN') fotoKapat();
+  if (e.code === 'Escape') { if (HTR.foto) { hatSonuc(null); odakla($('hatK')); } else if (im?.id === 'hatN') im.blur(); else fotoKapat(); return; } if (/^(INPUT|SELECT|BUTTON)$/.test(im?.tagName) && im.id !== 'hatN') return; if (im?.id === 'hatN') { if (e.code === 'Enter') im.blur(); return; } if (e.code === 'Enter' && !HTR.foto) O.hatCek = true; else if (e.code === 'KeyU') fotoKapat();
 }
 function hatiraKur() {
   const Y = $('hatY'), dug = (ad, m) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad; b._m = m; b.onclick = e => { hatYerSec(m); if (e.detail) b.blur(); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: AZ === 1 ? 'smooth' : 'auto' }); }; Y.append(b); }; dug('Buradayım', null); for (const q of HATIRA_YER) { const m = mekanAl(q.ad); if (m) dug(m.ad, m); }
   const s = $('hatB'); for (const m of MEKAN.filter(m => icG(m.x, m.z) && !HATIRA_YER.some(q => q.ad === m.ad)).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))) { const o = document.createElement('option'); o.value = o.textContent = m.ad; s.append(o); } s.onchange = () => { if (s.value) hatYerSec(mekanAl(s.value)); };
   for (const [ad, v] of HATIRA_ISIK) { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad; b._v = v; b.onclick = () => hatIsik(v); $('hatI').append(b); }
-  $('hatN').oninput = e => { HTR.not = e.target.value; CER.an = ''; CER.t = 0; }; $('hatX').onclick = () => fotoKapat(); $('hatK').onclick = () => { O.hatCek = true; }; $('hatA').onclick = () => { const v = $('hatA').getAttribute('aria-pressed') === 'true'; aracGizle(v); $('hatA').setAttribute('aria-pressed', !v); };
-  $('hatD').onclick = hatIndir; $('hatS').hidden = !PAYLAS; $('hatS').onclick = hatPaylas; $('hatT').onclick = () => hatSonuc(null); $('hatG').onclick = () => fotoKapat(); $('hatO').onclick = e => { if (e.target.id === 'hatO') hatSonuc(null); };
+  $('hatN').oninput = e => { HTR.not = e.target.value; CER.an = ''; CER.t = 0; }; $('hatX').onclick = () => fotoKapat(); $('hatK').onclick = () => { O.hatCek = true; }; $('hatA').onclick = () => { const v = $('hatA').getAttribute('aria-pressed') === 'true'; aracGizle(v); hatKus(!v); };
+  $('hatD').onclick = hatIndir; $('hatS').hidden = !PAYLAS; $('hatS').onclick = hatPaylas; $('hatT').onclick = () => { hatSonuc(null); odakla($('hatK')); }; $('hatG').onclick = () => fotoKapat(); $('hatO').onclick = e => { if (e.target.id === 'hatO') hatSonuc(null); };
 }

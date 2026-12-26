@@ -31,7 +31,7 @@ function konmaBak(u, dt, g) {
 }
 // Mezarlıkta kuş mezarların üstüne ya da kabrin avlusuna değil, en yakın yola konar
 function konYolda(u) { if (!krcKonmaz(u.kx, u.kz)) return; const q = krcYakinYol(u.kx, u.kz); if (!q) return; u.kx = q[0]; u.kz = q[1]; u.yl = q[2]; u.ky = konYuzey(q[0], q[1], yuk(q[0], q[1]) + 2.4); }
-function konBasla(u) { u.yl = null; if (!u.kbz) konYolda(u); u.kbz = u.kb = 0; u.ko = u.kb3 = u.kdr = u.syv = 0; u.vardi = u.yl === null; u.kon = 1; u.kt = 0; u.kv = Math.min(3, u.hiz); u.kb2 = 0; u.yw = u.yh = u.yS = u.yH = u.ye = 0; u.kay = null; }
+function konBasla(u) { u.yl = null; if (!u.kbz) konYolda(u); u.kbz = u.kb = 0; u.ko = u.kb3 = u.kdr = u.syv = 0; u.vardi = u.yl === null; u.kon = 1; u.kt = 0; u.kv = Math.min(3, u.hiz); u.kb2 = 0; u.tk = u.tkP = u.tkA = u.tkF = 0; u.yw = u.yh = u.yS = u.yH = u.ye = 0; u.kay = null; }
 // Belli bir yere kondurur: kuş hedefin ardında, yukarıda belirir, süzülüp iner
 function konHedef(u, x, z, bx, bz) { const l = Math.hypot(bx - x, bz - z), ix = (bx - x) / l, iz = (bz - z) / l, y = yuk(x, z); u.koy(x - ix * 13, y + 7, z - iz * 13, Math.atan2(-ix, -iz)); u.hiz = 6; u.kx = x; u.kz = z; u.ky = konYuzey(x, z, y + 3); u.kbz = 1; konBasla(u); }
 // ── Yürüyüş ── yh hız, yf adım evresi, yw ayağın yere basma payı, ye yerin eğimi, yk önü kapalı
