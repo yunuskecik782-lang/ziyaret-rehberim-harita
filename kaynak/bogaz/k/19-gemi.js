@@ -47,7 +47,7 @@ const BAYRAK_FRAG = GL.fragBas + `in vec3 vN;in vec2 vQ;void main(){GOLGE_CIK ve
 // Kıyıdan görünen dev direğin bayrağı: kumaş büyük olduğu için ağır dalgalanır. y bayrağın üst kenarı
 function bayrakDik(x, y, z, boy) {
   const g = new THREE.PlaneGeometry(1.5, 1, 30, 8); g.translate(.75, -.5, 0); g.boundingSphere = new THREE.Sphere(new V3(.75, -.6, 0), 1.2); const f = malzeme({ side: THREE.DoubleSide, vertexShader: `uniform float uTime;out vec3 vP,vN;out vec2 vQ;void main(){vQ=uv*vec2(1.5,1.);float x=position.x,f=x*5.4-uTime*1.7+position.y*.9,a=.085*x;vec3 l=vec3(position.x*(1.-.05*x),position.y-x*x*.10-sin(f*.5+1.)*.02*x,sin(f)*a);vec4 w=modelMatrix*vec4(l,1.);vP=w.xyz;vN=mat3(modelMatrix)*normalize(vec3(-cos(f)*a*5.4,0.,1.));gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: BAYRAK_FRAG });
-  const b = katman(new THREE.Mesh(g, f), 0, 1, 2); b.rotation.y = .5; b.scale.setScalar(boy); b.position.set(x + .4, y, z); b.updateMatrixWorld(); SAHNE.add(b); return b;
+  const b = katman(new THREE.Mesh(g, f), 0); b.rotation.y = .5; b.scale.setScalar(boy); b.position.set(x + .4, y, z); b.updateMatrixWorld(); SAHNE.add(b); return b;
 }
 // Türk bayrağı: kıç direğinde, ölçüleri 2983 sayılı kanundaki oranlarla
 function bayrakKur(K, uR, boy, y, z, dip) {
