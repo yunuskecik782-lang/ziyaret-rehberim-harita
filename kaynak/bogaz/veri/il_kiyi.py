@@ -2,7 +2,7 @@
 # python3 il_kiyi.py -> kiyi.pkl (deniz2: arazinin ıslak sayılacağı alan, hat: kıyı boyu şeritler, kap: çokgenler, tek: tekneler)
 # Arazi 12 birimlik ızgarada durduğu için dar mendirekler orada kaybolur ya da kum yığınına döner; burada ayrı ağ olarak çıkarılırlar
 from il_ortak import *
-import pickle,time,collections,os,sys
+import pickle,time,collections,os,sys,shapely.ops
 T0=time.time();dy=lambda *a:print(*a,round(time.time()-T0),'sn',flush=True)
 DAR=9.   # bunun iki katından dar kara parçası arazide değil, ayrı ağda durur
 KUTU=shapely.box(KX0,KZ0,KX0+KNX*KB,KZ0+KNZ*KB)
@@ -51,6 +51,7 @@ def main():
     DP=shapely.unary_union([p.buffer(.06) for p,t in A]);S2=shapely.make_valid(S.union(DP));SU=shapely.STRtree(duz(S))
     # ana kıyı: parça parça sınıf
     H=[];say=collections.Counter()
+    KD=shapely.unary_union([p for p,t in A if t=='dal']);KM=shapely.unary_union([p for p,t in A if t!='dal']);kb(KD);kb(KM)
     for p in duz(S2):
         p=shapely.geometry.polygon.orient(p,1.);acik=p.area>4e6   # açık deniz; gerisi göl ve kapalı koy
         for no_,r in enumerate([p.exterior]+list(p.interiors)):
@@ -63,13 +64,15 @@ def main():
             # dik köşeyle birleşen uzun düz kenarlar: liman ve mol
             q_=shapely.get_coordinates(shapely.simplify(r,1.6));dq=np.diff(q_,axis=0);lq=np.hypot(*dq.T);aq=np.arctan2(dq[:,1],dq[:,0]);fa=np.abs((aq-np.roll(aq,1)+np.pi)%(2*np.pi)-np.pi);dik=(np.abs(fa-np.pi/2)<.24)&(lq>15)&(np.roll(lq,1)>15)&(np.maximum(lq,np.roll(lq,1))>34);kq=np.flatnonzero(dik|np.roll(dik,-1));lim2=np.zeros(len(m),bool)
             if len(kq):lim2=shapely.STRtree(shapely.linestrings(np.stack([q_[kq],q_[kq+1]],1)));e_,_=lim2.query(k,'dwithin',distance=2.2);lim2=np.zeros(len(m),bool);lim2[e_]=True
-            y2=yogc(m);bgz=(m[:,1]<GZ0+200)&(m[:,1]>-12000)&(m[:,0]>-800)&(m[:,0]<6800);lim2&=~((m[:,1]<-12000)&(m[:,0]>-800)&(m[:,0]<9000));bt|=lim2|(y2>.10)&bgz&bool(acik and not ada)|(y2>.10)&shapely.intersects(vapurA,k)&bool(ada)
+            y2=yogc(m);bgz=(m[:,1]<GZ0+200)&(m[:,1]>-12000)&(m[:,0]>-800)&(m[:,0]<6800);ak=lim2&(m[:,1]<-12000)&(m[:,0]>-800)&(m[:,0]<9000);n_=np.stack([-d[:,1],d[:,0]],1)/np.maximum(l,1e-6)[:,None];lim2[ak]=~shapely.contains(S,shapely.linestrings(np.stack([m[ak]+n_[ak]*3,m[ak]+n_[ak]*150],1)));bt|=lim2|(y2>.10)&bgz&bool(acik and not ada)|(y2>.10)&shapely.intersects(vapurA,k)&bool(ada)
             s=np.full(len(m),2);s[(y2>.13)&bool(acik)|(y>.14)|(y>.06)&duzluk&(l>6)]=1;s[ky]=2;s[bt]=0;s[pl&~shapely.intersects(marina,k)]=2;s[kn]=3
             # kısa parçaları komşusuna kat
             for _ in range(2):
                 g=np.flatnonzero(np.r_[True,s[1:]!=s[:-1],True])
                 for a,b in zip(g,g[1:]):
                     if l[a:b].sum()<(26 if s[a]==0 else 44) and s[a]!=3 and (a or b<len(s)):s[a:b]=s[a-1] if a else s[min(b,len(s)-1)]
+            # mendirek ve molün kökü: doğal kıyı suya eğimle indiği için arada boşluk kalmasın, kök taş dolguya ya da rıhtıma bağlanır
+            dog=s==2;s[dog&shapely.dwithin(k,KD,5)]=1;s[dog&shapely.dwithin(k,KM,5)]=0
             g=np.flatnonzero(np.r_[True,s[1:]!=s[:-1],True])
             for a,b in zip(g,g[1:]):
                 say[int(s[a])]+=l[a:b].sum()
@@ -127,6 +130,8 @@ def main():
             for yon in(1,-1):dizi(l,yon,5.4,.46,[.10,.04,.50,.36])
     dy('tekne: yüzer iskele',n1,'marina rıhtımı',n2-n1,'barınak',len(TK)-n2)
     # araziye ıslak sayılacak alan: rıhtım ve dolgu boyunca kıyı içeri çekilir, taş kaplama boşluğu örter
-    ISL=shapely.make_valid(S2.union(shapely.unary_union([shapely.LineString(c).buffer(4.2,cap_style='flat',quad_segs=2) for t,c in H]).difference(MER)))
+    # rıhtımın doğal kıyıya bağlandığı uçta arazi çekilmez; yoksa kaplamanın bittiği köşede su çukuru kalır
+    uc=collections.Counter(tuple(np.round(e,2)) for _,c in H for e in(c[0],c[-1]));kis=lambda c:shapely.ops.substring(shapely.LineString(c),0 if uc[tuple(np.round(c[0],2))]>1 else 4.5,-1e-3 if uc[tuple(np.round(c[-1],2))]>1 else -4.5)
+    ISL=shapely.make_valid(S2.union(shapely.unary_union([kis(c).buffer(4.2,cap_style='flat',quad_segs=2) for t,c in H if shapely.LineString(c).length>14]).difference(MER)))
     pickle.dump(dict(S=S,S2=S2,ISL=ISL,A=A,H=H,KP=KP,TK=TK,iskl=iskl,marina=marina,liman=liman),open('kiyi.pkl','wb'));dy('yazıldı')
 if __name__=='__main__':main()
