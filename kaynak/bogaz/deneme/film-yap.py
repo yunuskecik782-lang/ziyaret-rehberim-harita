@@ -31,7 +31,7 @@ D = [
     ('16-son.js', 'c*=1.-smoothstep(.2,1.3,r2)*mix(.45,.08,uIz.x);', 'c*=1.-smoothstep(.2,1.3,r2)*mix(.20,.08,uIz.x);'), ('16-son.js', 'if(uTane>.5){', 'if(uTane>9.){'),
 ]
 with tempfile.TemporaryDirectory() as T:
-    K = os.path.join(T, 'kaynak', 'bogaz'); os.makedirs(K); os.symlink(os.path.join(B, '..', '..', 'bogaz'), os.path.join(T, 'bogaz'))
+    K = os.path.join(T, 'kaynak', 'bogaz'); os.makedirs(K); [os.symlink(os.path.join(B, '..', '..', a), os.path.join(T, a)) for a in ('bogaz', 'site')]
     for d in ('k', 'arayuz'): shutil.copytree(os.path.join(B, d), os.path.join(K, d))
     os.symlink(os.path.join(B, 'node_modules'), os.path.join(K, 'node_modules')); shutil.copy(os.path.join(B, 'yap.py'), K); os.makedirs(os.path.join(K, 'ek'))
     for f, a, b in D:
