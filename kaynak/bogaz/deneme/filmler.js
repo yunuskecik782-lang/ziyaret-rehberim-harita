@@ -25,7 +25,7 @@
   // tekneye bağlı kamera: tekne ekseninde [ileri, yukarı, sağ]
   const bagli = (A, B, C, D, f) => (t, g) => { const e = hafif(t), [ix, iz] = ileri(g.yon), p = q => [g.x + ix * q[0] - iz * q[2], q[1], g.z + iz * q[0] + ix * q[2]]; return [p(el(A, B, e)), p(el(C, D, e)), er(f[0], f[1], e)]; };
   // ── on film
-  const F = window.FILMLER = {}, film = (h, o, L) => L.forEach((c, i) => { F[h + (i + 1)] = { s: 4.2, ...o, ...c }; });
+  const F = window.FILMLER = {}, film = (h, o, L) => L.forEach((c, i) => { F[h + (i + 1)] = { s: 3.5, ...o, ...c }; });
   const gm = (tur, la, lo, yon, hiz) => { const [x, z] = LL(la, lo); return { tur, x, z, yon, hiz }; };
   // yapının a derece yönünde, r uzağındaki tekne
   const gy = (tur, m, a, r, yon, hiz) => { const [ix, iz] = ileri(a); return { tur, x: m.x + ix * r, z: m.z + iz * r, yon, hiz }; };
@@ -69,7 +69,7 @@
     { saat: 7.6, kam: don(Y.eyup, [62, 84], [190, 160], [26, 38], [0, 28, 0], [40, 40]) },
     { saat: 8.0, kam: git(ll(41.0321, 28.9530, 7), ll(41.0325, 28.9521, 15), ll(41.0290, 28.9488, 40), ll(41.0290, 28.9484, 42), [42, 42]), gemi: gm('kayik', 41.0313, 28.9513, 320, 4) },
     { saat: 8.3, kam: don(Y.cibali, [28, 8], [130, 112], [6, 14], [0, 14, 0], [44, 44]) },
-    { saat: 7.4, kam: git([-1862, 9, -206], [-1892, 19, -184], [-2040, 44, 80], [-2060, 50, 160], [44, 44]), gemi: gm('balikci', 41.0245, 28.9672, 300, 3), suru: suru(5, 4, { x: -1870, z: -170, y: 26, yon: 280, bas: -16 }) },
+    { saat: 7.4, kam: git([-1822, 27, -262], [-1848, 36, -246], [-2040, 44, 80], [-2060, 50, 160], [44, 44]), gemi: gm('balikci', 41.0245, 28.9672, 300, 3), suru: suru(5, 4, { x: -1870, z: -170, y: 26, yon: 280, bas: -16 }) },
     { saat: 8.8, kam: git([-1465, 5, 190], [-1500, 11, 150], [-1700, 30, 150], [-1700, 34, 180], [46, 46]), gemi: gm('balikci', 41.0192, 28.9752, 250, 2) },
   ]);
   // f: Işıklı İstanbul — gece
@@ -89,27 +89,27 @@
     { saat: 18.3, kam: don(Y.topkapi, [52, 34], [330, 290], [64, 84], [0, 46, 0], [38, 38]), suru: suru(5, 6, { x: Y.topkapi.x + 170, z: Y.topkapi.z - 160, y: 66, yon: 200, bas: -18 }) },
   ]);
   // h: Kar Altında Suriçi — kış
-  film('h', { mev: 'kis', hava: 'kar' }, [
-    { saat: 9.2, kam: git([-4190, 62, 330], [-4170, 58, 250], [-4110, 52, 0], [-4110, 50, -60], [44, 44]) },
+  film('h', { mev: 'kis', hava: 'kar', hv: { ortu: .66, kapali: .10, kar: .42, ortme: 1 } }, [ // kar dinerken güneş açmış: örtü tam, yağış seyrek
+    { saat: 9.2, kam: git([-4182, 62, 258], [-4160, 57, 186], [-4112, 52, -40], [-4112, 50, -100], [44, 44]) },
     { saat: 10.4, kam: don(Y.yavuz, [30, 48], [230, 200], [96, 108], [0, 66, 0], [38, 38]) },
-    { saat: 11.2, kam: git([-2360, 58, 470], [-2400, 66, 455], [-2490, 46, 370], [-2530, 46, 350], [46, 46]) },
+    { saat: 11.2, kam: git([-2384, 70, 500], [-2422, 76, 474], [-2478, 46, 386], [-2508, 46, 360], [46, 46]) },
     { saat: 15.6, kam: don(Y.beyazit, [70, 95], [225, 200], [100, 112], [0, 64, 0], [40, 40]) },
     { saat: 16.6, kam: don(Y.ayasofya, [215, 235], [205, 175], [70, 78], [0, 50, 0], [40, 40]) },
   ]);
   // i: Yelken ve Rüzgâr — Marmara
   film('i', { mev: 'yaz' }, [
-    { saat: 9.4, gemi: gm('yelkenli', 40.8790, 29.1010, 50, 6), kam: bagli([22, 3, 24], [8, 7, 28], [0, 8, -8], [2, 9, -8], [44, 44]) },
+    { saat: 9.6, poz: 1.12, gemi: gm('yelkenli', 40.9985, 29.0085, 200, 6), kam: bagli([20, 3, -26], [4, 8, -30], [-2, 9, 10], [0, 10, 12], [44, 44]) },
     { saat: 11.0, gemi: gm('surat', 40.9905, 29.0050, 20, 19), kam: bagli([15, 3.2, 12], [10, 6, 20], [-2, 3, -4], [0, 6, -10], [48, 48]) },
     { saat: 14.0, gemi: gm('yelkenli', 41.0110, 28.9905, 340, 6), kam: bagli([-26, 5, -18], [-20, 10, -28], [14, 10, 12], [16, 12, 12], [46, 46]) },
-    { saat: 16.8, gemi: gm('yelkenli', 40.9985, 29.0085, 200, 6), kam: bagli([20, 3, -26], [4, 8, -30], [-2, 9, 10], [0, 10, 12], [44, 44]) },
+    { saat: 16.9, gemi: gm('yelkenli', 41.0202, 29.0021, 340, 6), kam: bagli([-6, 3, -33], [-15, 7, -31], [3, 9, 0], [6, 10, 6], [44, 44]) },
     { saat: 18.8, gemi: gm('yelkenli', 40.9905, 28.9920, 290, 6), kam: bagli([-34, 4, 10], [-28, 9, 16], [30, 9, -2], [30, 10, -2], [42, 42]), suru: suru(6, 9, { x: -560, z: 2080, y: 20, yon: 290, bas: -8 }) },
   ]);
-  // j: Karadeniz'den Marmara'ya — kuzeyden güneye, bulutların arasından
+  // j: Bulutların Üstünden — gökten şehre iniş
   film('j', { mev: 'yaz' }, [
-    { saat: 7.4, kam: don(Y.rumelifeneri, [58, 38], [260, 215], [26, 48], [0, 34, 0], [44, 44]) },
-    { saat: 9.0, kam: git([5480, 60, -13350], [5530, 96, -13260], [5640, 70, -12500], [5600, 60, -12200], [46, 46]) },
+    { saat: 7.7, poz: 1.12, hv: { ortu: .60 }, kam: git([-700, 1560, -3900], [-420, 1500, -3500], [1500, 1010, -900], [1700, 1000, -700], [50, 50]) },
+    { saat: 9.4, kam: git([-1500, 640, 3250], [-1420, 560, 2850], [-900, 100, 200], [-800, 90, 0], [46, 46]) },
     { saat: 11.0, kam: git([3900, 520, -7600], [3780, 470, -7300], [3050, 180, -5200], [2950, 160, -4800], [48, 48]) },
-    { saat: 16.6, kam: git([2150, 250, -3300], [2050, 236, -3080], [1300, 60, -1500], [1150, 50, -1100], [46, 46]) },
+    { saat: 16.6, kam: git([1930, 236, -2640], [1820, 214, -2420], [1250, 60, -1350], [1100, 50, -1000], [46, 46]) },
     { saat: 18.6, kam: git([60, 210, -560], [-90, 178, -330], [-1350, 40, 760], [-1500, 40, 820], [40, 40]), suru: suru(7, 19, { x: -20, z: -470, y: 190, yon: 226, bas: 6, hiz: 26 }) },
   ]);
   // ── çekim düzeni
@@ -118,6 +118,10 @@
   const kur = (f, t) => { const g = gYer(f, t); let k = f.suru?.kus(t); if (k && f.gemiKus) { const [a, y, b] = f.gemiKus, [ix, iz] = ileri(g.yon); k[0].p = [g.x + ix * a - iz * b, y, g.z + iz * a + ix * b]; k[0].yon = g.yon; } return { g, kus: k, kam: f.kam(t / f.s, g, k) }; };
   // başyapıtların ayrıntılı hâli gezide birkaç milisaniyelik parçalarla kurulur; çekim bunu bekler
   const yapilar = p => { const A = S.ANIT; for (let i = 0; i < 6000; i++) { A.acele = true; S.anitGuncelle(p); if (!A.is) break; } A.acele = false; };
+  // Isınma karelerinde yalnızca bulutlar birikir, şehir yeniden çizilmez. Deniz yansıması da suyun yakınlığına göre seyrekleşir; kadrajda su yoksa hiç çizilmez
+  let bos = false, suAra = 1, suSay = 0; const cizR = S.R.cizR ||= S.R.render; S.SON.yans.setSize(S.SON.ana.width >> 1, S.SON.ana.height >> 1); S.R.render = function (s, c) { if (!(bos && s.children.length > 1000)) cizR.call(this, s, c); };
+  S.ISIK.yansit = function (...a) { if (!bos && suAra && suSay++ % suAra === 0) Object.getPrototypeOf(this).yansit.apply(this, a); };
+  const suSec = (K, f) => { let en = 1e9; const v = new V(); for (let i = 0; i <= 24; i++) for (let j = 0; j <= 14; j++) { v.set(i / 12 - 1, j / 7 - 1, .5).unproject(K).sub(K.position).normalize(); if (v.y > -.004) continue; const u = -K.position.y / v.y; if (u < Math.min(en, 9000) && S.yuk(K.position.x + v.x * u, K.position.z + v.z * u) < 0) en = u; } window.SU_UZAK = Math.round(en); return en > 9000 ? 0 : en < 400 && f.gemi ? 1 : en < 1500 ? 2 : 4; };
   function kurul(ad) {
     const f = F[ad]; document.body.classList.remove('dur', 'foto'); S.O.dur = false; S.basla('marti', S.MEKAN.find(m => m.ad === 'Galata Kulesi')); S.stilSec(0, true); S.O.kam.gec = 1; S.O.akan = false; S.mevsimSec(f.mev || 'yaz', true, true); S.havaSec(f.hava || 'acik', true, true);
     S.O.dur = true; S.havaSec(f.hava || 'acik', true, true); S.O.dur = false; KUS.forEach(m => { gizle(m); m.f = undefined; }); hazir = ad; sira = 0; S.O.saat = S.O.saatH = f.saat; S.ISIK.ilk = true; S.O.kesme = true;
@@ -127,12 +131,12 @@
     for (let i = 0; i < FPS * 4; i++) adim(f, -4 + i / FPS); for (const t of [f.s, 0]) { const p = new V(...kur(f, t).kam[0]); yapilar(p); for (let j = 0; j < 90; j++) S.yakinGuncelle(p); }
   }
   function adim(f, t) {
-    const dt = 1 / FPS; S.MARTI.koy(0, 1500, 3000, 0); S.MARTI.goster(false); S.O.saat = S.O.saatH = f.saat; S.adim(dt); S.MARTI.goster(false); U.uTime.value = 200 + t - dt; if (f.ortu != null) S.HAVA.ortu = f.ortu;
+    const dt = 1 / FPS; S.MARTI.koy(0, 1500, 3000, 0); S.MARTI.goster(false); S.O.saat = S.O.saatH = f.saat; S.adim(dt); S.MARTI.goster(false); U.uTime.value = 200 + t - dt; if (f.hv) Object.assign(S.HAVA, f.hv); U.uBulut.value.x = S.HAVA.ortu;
     const k = kur(f, t); if (f.gemi) { GM.goster(true); GM.v = f.gemi.hiz; GM.yaw = -f.gemi.yon * R; const [ix, iz] = ileri(f.gemi.yon); GM.p.x = k.g.x - ix * f.gemi.hiz * dt; GM.p.z = k.g.z - iz * f.gemi.hiz * dt; GM.adim(dt, { x: 0, y: f.gemi.hiz / GM.T.cap }); }
     KUS.forEach((m, i) => { const q = k.kus?.[i]; q ? kus(m, t, dt, q) : gizle(m); }); return k;
   }
   function ciz(f, k) {
-    const K = S.KAM, [e, h, fov] = k.kam; e[1] = Math.max(e[1], zem(e[0], e[2]) + 1.4); K.up.set(0, 1, 0); K.fov = fov; K.position.set(...e); K.lookAt(...h); K.updateProjectionMatrix(); if (window.KAYDIR) { K.projectionMatrix.elements[8] -= KAYDIR; K.projectionMatrixInverse.copy(K.projectionMatrix).invert(); } K.updateMatrixWorld(true); S.ARAZI.lod(e[0], e[2]); yapilar(K.position); S.yakinGuncelle(K.position);
+    const K = S.KAM, [e, h, fov] = k.kam; e[1] = Math.max(e[1], zem(e[0], e[2]) + 1.4); K.up.set(0, 1, 0); K.fov = fov; K.position.set(...e); K.lookAt(...h); K.updateProjectionMatrix(); if (window.KAYDIR) { K.projectionMatrix.elements[8] -= KAYDIR; K.projectionMatrixInverse.copy(K.projectionMatrix).invert(); } K.updateMatrixWorld(true); const a = suSec(K, f); if (a && !suAra) suSay = 0; suAra = a; S.ARAZI.lod(e[0], e[2]); yapilar(K.position); S.yakinGuncelle(K.position);
     const u = f.odakKus && k.kus ? Math.hypot(k.kus[0].p[0] - e[0], k.kus[0].p[1] - e[1], k.kus[0].p[2] - e[2]) : 0; U.uOdak.value.set(u || 1, u ? er(.022, .006, sat((u - 2.4) / 9)) : 0, .009, 60000); U.uYak.value = K.near; S.O.kara = 0; S.SON.F.uKara.value = 0; S.ciz(1 / FPS, k.g ? new V(k.g.x, 0, k.g.z) : new V(...(k.kus?.[0]?.p || h)));
   }
   // pozlama: çekimin başında bir kez ölçülür, sonra sabit kalır (kareden kareye oynamaz)
@@ -141,7 +145,7 @@
   const cek = q => 'JPG' + cv.toDataURL('image/jpeg', q || .95);
   window.FILM = {
     bak(ad, sn, n = 5) { if (hazir !== ad || sira > sn * FPS) kurul(ad); const f = F[ad]; let k; for (; sira <= sn * FPS; sira++) k = adim(f, sira / FPS); for (let j = 0; j < 70; j++) S.yakinGuncelle(new V(...k.kam[0])); S.O.kesme = true; S.ISIK.ilk = true; ciz(f, k); ciz(f, k); poz(f, k); for (let j = 0; j < n; j++) ciz(f, k); hazir = null; return cek(.9); },
-    kare(ad, i) { const f = F[ad]; if (hazir !== ad || sira !== i) { kurul(ad); if (i) for (; sira < i; sira++) adim(f, sira / FPS); const k = kur(f, 0); for (let j = 0; j < 3; j++) ciz(f, k); poz(f, k); for (let j = 0; j < 7; j++) ciz(f, i ? kur(f, (i - 1) / FPS) : k); } const k = adim(f, i / FPS); ciz(f, k); sira = i + 1; return cek(); },
+    kare(ad, i) { const f = F[ad]; if (hazir !== ad || sira !== i) { kurul(ad); if (i) for (; sira < i; sira++) adim(f, sira / FPS); const k = kur(f, 0); for (let j = 0; j < 2; j++) ciz(f, k); poz(f, k); bos = true; for (let j = 0; j < 9; j++) ciz(f, i ? kur(f, (i - 1) / FPS) : k); bos = false; suSay = 0; S.ISIK.ilk = true; } const k = adim(f, i / FPS); ciz(f, k); sira = i + 1; return cek(); },
     sayi: ad => Math.round(F[ad].s * FPS), adlar: Object.keys(F),
   };
   return JSON.stringify([FILM.adlar.length, FILM.adlar.reduce((a, b) => a + FILM.sayi(b), 0)]);

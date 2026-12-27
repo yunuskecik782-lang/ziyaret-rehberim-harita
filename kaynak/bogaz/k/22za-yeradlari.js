@@ -28,7 +28,6 @@ Topkapı Sarayı|saray|1|4101152|2898338|Saray ve kasır, Fatih
 İstanbul Arkeoloji Müzeleri|muze|1|4101169|2898121|Müze, Fatih
 Ayasofya|cami|1|4100851|2898000|Cami, Fatih
 Yerebatan Sarnıcı|anit|1|4100848|2897838|Su yapısı, Fatih
-Sultanahmet Meydanı|anit|1|4100615|2897560|Meydan ve anıt, Fatih
 Türk ve İslam Eserleri Müzesi|muze|1|4100628|2897491|Müze, Fatih
 Çemberlitaş|anit|1|4100855|2897128|Meydan ve anıt, Fatih
 Kapalıçarşı|bina|1|4101097|2896825|Tarihî yapı, Fatih
@@ -127,14 +126,12 @@ Kız Kulesi|kule|1|4102109|2900414|Hisar ve sur, Üsküdar, Bugünkü yapı 18. 
 Beyazıt Kulesi|kule|1|4101280|2896493|Hisar ve sur, Fatih
 Anemas Zindanları ve Blakhernai Surları|kale|1|4103841|2894080|Hisar ve sur, Fatih
 Şile Feneri ve Kalesi|kale|1|4118159|2960917|Hisar ve sur, Şile
-Bozdoğan (Valens) Su Kemeri|kemer|1|4101616|2895517|Su yapısı, Fatih, 4. yüzyıl
 Binbirdirek Sarnıcı|anit|1|4100761|2897442|Su yapısı, Fatih, 4–6. yüzyıl
 Şerefiye (Theodosius) Sarnıcı|anit|1|4100741|2897240|Su yapısı, Fatih, 5. yüzyıl
 Sultan III. Ahmed Çeşmesi|anit|1|4100825|2898126|Su yapısı, Fatih, 1728
 Tophane Çeşmesi|anit|1|4102675|2898127|Su yapısı, Beyoğlu, 1732
 Alman Çeşmesi|anit|1|4100711|2897668|Su yapısı, Fatih, 1900–1901
 Üsküdar III. Ahmed Çeşmesi|anit|1|4102682|2901535|Su yapısı, Üsküdar, 1728
-Mağlova Su Kemeri|kemer|1|4113618|2889337|Su yapısı, Eyüpsultan
 Ayasofya Hürrem Sultan Hamamı|bina|1|4100719|2897915|Hamam, Fatih, 1556
 Çemberlitaş Hamamı|bina|1|4100854|2897162|Hamam, Fatih, 1584
 Cağaloğlu Hamamı|bina|1|4101070|2897568|Hamam, Fatih, 1741
@@ -240,7 +237,7 @@ Paşadere Kemeri|kemer|0|4116900|2893727|Tarihî su kemeri, Eyüpsultan
 Ferhad Paşa Türbesi|turbe|0|4104735|2893531|Türbe, Eyüpsultan
 Siyavuş Paşa Türbesi|turbe|0|4104751|2893436|Türbe, Eyüpsultan
 Sokollu Mehmed Paşa Türbesi|turbe|0|4104722|2893429|Türbe, Eyüpsultan
-Sultan Reşad Türbesi|turbe|0|4104790|2893581|Türbe, Eyüpsultan
+Sultan V. Mehmed Reşad Türbesi|turbe|0|4104790|2893581|Türbe, Eyüpsultan
 Silahtarağa Elektrik Santrali|muze|0|4106659|2894666|Müze, Eyüpsultan
 Pertevniyal Valide Sultan Çeşmesi|anit|0|4104130|2893954|Tarihî çeşme, Eyüpsultan
 Caferağa Camii|cami|0|4098935|2902470|Cami, Kadıköy
