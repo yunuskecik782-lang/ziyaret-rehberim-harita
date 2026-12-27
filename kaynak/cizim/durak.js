@@ -1,7 +1,7 @@
 "use strict";
 /* Durak sayfaları için çizilen yerler. Düzen yapilar.js ile aynı; sayıların (kemer, pencere, minare, basamak) kaynağı her yapının üstünde yazar. */
 const P = require("./parca.js"), C = require("./cami.js"), { PI, TAU, kubbe, goz, gozler, silme, ara, taslar, kirma, mazgalli, agYuz, basamak, cinar, servi, zemin, minare, alem, yuzler, sutun, mezar } = P;
-module.exports = (Y, { rihtim, kara }) => {
+module.exports = (Y, { rihtim, kara, hucreler, sadirvan }) => {
 const daire = (n, f) => Array.from({ length: n + 1 }, (_, i) => f((i / n) * TAU));
 /* köşeleri yuvarlak dikdörtgenin çevresi: a × b yarım ölçü, us büyüdükçe köşe sertleşir */
 const us4 = (t, us) => Math.pow(Math.abs(Math.cos(t)) ** us + Math.abs(Math.sin(t)) ** us, -1 / us), cevre = (a, b, us, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, k = us4(t, us); return [Math.cos(t) * k * a, Math.sin(t) * k * b]; });
@@ -212,4 +212,5 @@ Y.kanuniturbesi = { goz: [-21, 9.6, 43], bak: [0, 0, 1.6], boy: 124, taban: 5, c
 /* uzaktan Kânûnî türbesi: revakla çevrili sekizgen gövde, kasnak ve kubbe */
 const uzakKanuni = (S, X, Z) => S.hafif(() => { const pr = (y, L, t) => S.torna(X, y, Z, L, 8, { duz: 1, a0: PI / 8, a1: PI / 8 + TAU, ton: t }); S.disi = 1; pr(-1, [[8.8, 0], [8.8, 1.4]]); pr(0, [[7, 0], [7, 4.6]]); for (let i = 0; i < 8; i++) { const q = (j) => [X + Math.cos(PI / 8 + (j * TAU) / 8) * 8.25, Z + Math.sin(PI / 8 + (j * TAU) / 8) * 8.25]; P.kemerler(S, q(i + 1), q(i), { y: .4, n: 4, hs: 2.7, h: 4.4, kal: .4, kol: .3, tip: "siv", ayak: "sutun", sr: .16, basit: 1, K: 8 }); } pr(4.7, [[9, 0], [9, .2], [6, 1.8]], "kursun"); pr(4.6, [[5.9, 0], [5.9, 6.9], [6.5, 7.4], [6.5, 7.8], [5.4, 8]]); yuzler(S, X, 6.7, Z, 5.9, 4, 8, PI / 8, (c, i, m, en) => { for (const [x, h] of [[-1.1, 2], [0, 2.8], [1.1, 2]]) goz(S, c, en / 2 + x, .3, .72, h, "siv", { soz: 0 }); }); S.torna(X, 12.6, Z, [[5.3, 0], [5.3, 1.2]], 48); kubbe(S, X, 13.7, Z, 5.2, { yk: .86, dil: 20, etek: 0, al: 2 }); S.disi = 0; });
 require("./turbeler.js")(Y, { set, uzakSultanahmet, uzakKanuni });
+require("./camiler.js")(Y, { hucreler, sadirvan, rihtim, kara, sandal, bosluk, orgu, uzakEv });
 };

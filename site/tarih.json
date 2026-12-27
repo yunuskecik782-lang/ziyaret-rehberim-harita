@@ -25,7 +25,10 @@
     "hatice-turhan-sultan-turbesi": "turhanturbesi", "sultan-birinci-ahmed-turbesi": "ahmedturbesi",
     "sultan-resad-turbesi": "resadturbesi", "sultan-ikinci-mahmud-turbesi": "mahmudturbesi",
     "naksidil-valide-sultan-turbesi": "naksidilturbesi", "mihrisah-valide-sultan-turbesi": "mihrisahturbesi",
-    "ayasofya-padisah-turbeleri": "ayasofyaturbeleri"
+    "ayasofya-padisah-turbeleri": "ayasofyaturbeleri", "arap-camii": "arapcamii", "buyuk-camlica-camii": "camlica",
+    "cihangir-camii": "cihangir", "cinili-camii": "cinilicami", "kariye-camii": "kariye", "kucuk-ayasofya-camii": "kucukayasofya",
+    "mihrimah-sultan-camii-uskudar": "mihrimahuskudar", "rum-mehmed-pasa-camii": "rummehmedpasa", "sinan-pasa-camii": "sinanpasa",
+    "sokollu-mehmed-pasa-camii-azapkapi": "azapkapi", "yeni-valide-camii": "yenivalide"
   },
   "gunler": [
     ["03.01.1852", "vapur", "=ulasim", "Boğaz’da vapur işletecek Şirket-i Hayriyye altı yıllığına iki işletmeciye verildi. İngiltere’den gelen yandan çarklı dört vapur o bahar sefere başladı.", "tdv:sirket-i-hayriyye"],

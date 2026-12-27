@@ -177,7 +177,7 @@ Y.hamidiye = { goz: [-64, 26, 118], bak: [0, 0, 3], kur(S) {
   minare(S, 10.4, 12.6, { h: 38, r: .95, ser: [25.5], kaide: 1.4, kursu: 13.4, yuz: 14, kul: 7.4, alemh: 2.6 });
   zemin(S, [[-46, -36], [46, -36], [46, 50], [-46, 50]], -.6); cinar(S, 30, -.6, 4, 10, 4); servi(S, 29, -.6, -8, 13, 6); servi(S, -27, -.6, -9, 12, 9); cinar(S, -30, -.6, 6, 8, 8);
 } };
-require("./saray.js")(Y, require("./sinan.js")(Y));
+const sinan = require("./sinan.js")(Y); require("./saray.js")(Y, sinan);
 require("./esya.js")(Y);
-require("./durak.js")(Y, { rihtim, kara });
+require("./durak.js")(Y, { rihtim, kara, ...sinan });
 module.exports = Y;

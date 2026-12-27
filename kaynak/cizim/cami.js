@@ -100,7 +100,7 @@ function cokgen(S, o) {
   for (const a of eks) S.yer(0, 0, 0, -a, () => S.yer(R * (o.eo ?? .84), 0, 0, 0, () => { const r = R * (o.er ?? .56), ye = o.ye ?? y1 + 1; S.torna(0, y1 - .3, 0, [[r, 0], [r, ye - y1 + .3]], 40, { a0: -PI / 2, a1: PI / 2 }); yarimKubbe(S, ye, r, { eks: 0, n: o.en ?? 5, tepe: Math.min(yk - .3, ye + r * 1.05), dil: 24 }); }));
   if (o.kule) for (let i = 0; i < n; i++) { const t = a0 + (i * TAU) / n, q = o.kule, X = Math.cos(t) * (rp + q * .1), Z = Math.sin(t) * (rp + q * .1), u = yk + (o.kuleh ?? .9); S.torna(X, y1 - .3, Z, [[q, 0], [q, u - y1 + .3]], 8, { duz: 1 }); S.torna(X, u - .2, Z, [[q * 1.15, 0], [q * 1.15, .35]], 8, { duz: 1 }); kubbe(S, X, u + .1, Z, q * 1.05, { yk: .95, dil: 10, al: 1.2 }); }
   for (const [x, z, r, yy = y1] of o.kub ?? []) { S.torna(x, yy - .2, z, [[r * 1.1, 0], [r * 1.1, .8]], 8, { duz: 1 }); kubbe(S, x, yy + .6, z, r, { yk: .74, dil: 16, al: 1.2 }); }
-  const u = kasnak(S, 0, yk + .4, 0, R * 1.04, kh, { n: o.nk ?? 24, pay: o.pay ?? R * .07, ph: kh * .62, pv: kh * .18, sil: .3 }); kubbe(S, 0, u - .1, 0, R, { yk: tp / R, al: Math.max(3, R * .36), dil: 44 }); return { yk, R, b };
+  const u = kasnak(S, 0, yk + .4, 0, R * 1.04, kh, { n: o.nk ?? 24, pay: o.pay ?? R * .07, ph: kh * .62, pv: kh * .18, sil: .3 }); kubbe(S, 0, u - .1, 0, R, { yk: tp / R, al: Math.max(3, R * .36), dil: o.dil ?? 44 }); return { yk, R, b };
 }
 /* basamaklı kaide: dört yanı ya da önü merdivenli set */
 const set = (S, x, z, w, d, h, m = {}) => { const c = S.blok(x, -2, z, w, h + 2, d); if (m.on) P.basamak(S, x + (m.x ?? 0), 0, z + d / 2, m.on, m.n ?? Math.round(h / .3), h / (m.n ?? Math.round(h / .3)), m.bd ?? .45); return c; };
