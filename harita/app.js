@@ -1,4 +1,52 @@
 globalThis.ZR_SITE = location.origin + "/";
+const ZR_DUY = {"sayac":"","form":{"adres":"https://ziyaretrehberim.wordpress.com/iletisim-formu/","gizli":{"contact-form-id":"83","action":"grunion-contact-form","contact-form-hash":"d50ce4ce7f7a2a49b4032d19081dff5d6c6c2211"},"alan":{"konu":"konu","mesaj":"mesaj","yer":"yer","ad":"ad","eposta":"eposta"},"konular":["İstek","Öneri","Şikâyet","Sorun veya hata","Geliştirme fikri"]}};
+/* Ziyaretçiyi duymak: adsız sayaç ve sayfadan ayrılmadan giden kısa yanıt. Site (site.js) ve harita uygulaması (kaynak/app.js) birlikte kullanır.
+   ZR_DUY ayarlarını derleme yazar: sayac (site/sayac-ayar.json) ve form (site/icerik.js, iletisim). */
+
+/* Sayaç: ayar boşken hiçbir istek çıkmaz. Açıkken yalnızca üç şey sayılır: açılan sayfa, sonuç çıkmayan arama ve bitirilen rota (yanıtıyla).
+   Çerez, kimlik, konum, gelinen site, ekran boyu gönderilmez; "ns" sayaca ziyaretçileri birbirine bağlamamasını söyler.
+   Tarayıcısı izlenmek istemediğini bildiren ya da Haklarım sayfasından kapatan ziyaretçi sayılmaz. */
+const ZR_SAY = (() => {
+  const KOD = /^[a-z0-9-]{2,60}$/.test(ZR_DUY.sayac || "") ? ZR_DUY.sayac : "", ANAHTAR = "zr.sayac";
+  const kapatti = () => { try { return localStorage.getItem(ANAHTAR) === "0"; } catch (e) { return false; } };
+  const acik = () => !!KOD && /(^|\.)ziyaretrehberim\.com$/.test(location.hostname) && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && !kapatti();
+  function yolla(p, olay) {
+    if (!acik()) return false;
+    const q = new URLSearchParams({ p: String(p).slice(0, 120), ns: "true", rnd: Math.random().toString(36).slice(2, 8) }); if (olay) q.set("e", "true");
+    try { fetch(`https://${KOD}.goatcounter.com/count?${q}`, { mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true }).catch(() => {}); } catch (e) {}
+    return true;
+  }
+  const sayildi = new Set();
+  return {
+    kod: KOD, acik, kapatti,
+    ayarla: (say) => { try { if (say) localStorage.removeItem(ANAHTAR); else localStorage.setItem(ANAHTAR, "0"); return true; } catch (e) { return false; } },
+    sayfa: () => yolla(location.pathname),
+    // Aynı olay bir sayfada bir kez sayılır.
+    olay: (ad) => (sayildi.has(ad) ? false : (sayildi.add(ad), yolla(ad, true))),
+    // Sonuç çıkmayan arama: yalnızca harflerden oluşan, en çok 40 harflik sözcükler; ötekiler sözcüğü yazılmadan sayılır.
+    bosArama(q) { const t = String(q).trim().toLocaleLowerCase("tr").replace(/\s+/g, " "); return this.olay("arama-bos/" + (/^[\p{L}’' ]{2,40}$/u.test(t) ? t : "diger")); },
+  };
+})();
+
+/* Kısa yanıt: iletişim formunun gittiği yere (WordPress) görünmez çerçeveyle gider. WordPress'in cevabı başka adresten geldiği için okunamaz;
+   kayıt kabul edilirse çerçeve /iletisim/alindi/ sayfasına yönlenir ve o sayfa haber verir. Haber gelmeden "alındı" denmez. */
+const ZR_FORM = (() => {
+  const F = ZR_DUY.form;
+  function gonder({ konu, mesaj, yer = "" }, bekle = 15000) {
+    return new Promise((res) => {
+      const c = document.createElement("iframe"), f = document.createElement("form");
+      c.name = "zr-yanit"; c.hidden = true; c.title = "Yanıt gönderimi"; f.method = "post"; f.action = F.adres; f.acceptCharset = "utf-8"; f.target = c.name; f.hidden = true;
+      for (const [k, v] of Object.entries({ ...F.gizli, [F.alan.konu]: konu, [F.alan.mesaj]: mesaj, [F.alan.yer]: yer })) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.append(i); }
+      const bitir = (ok) => { clearTimeout(t); removeEventListener("message", dinle); c.remove(); f.remove(); res(ok); };
+      const dinle = (e) => { if (e.origin === location.origin && e.data === "zr-iletisim-alindi" && e.source === c.contentWindow) bitir(true); };
+      const t = setTimeout(() => bitir(false), bekle);
+      addEventListener("message", dinle); document.body.append(c, f); f.submit();
+    });
+  }
+  return { gonder };
+})();
+
+;
 /* Akıcı harita altyapısı: MapLibre GL JS (BSD-3-Clause) + OpenFreeMap vektör karoları (OpenMapTiles düzeni, OpenStreetMap verisi).
    Haritayı ekran kartı çizer: yakınlaştırma kesintisizdir, yazılar her yakınlıkta nettir ve harita dönünce dik kalır. Harita her zaman düzdür (eğim yok).
    app.js Leaflet'in küçük bir bölümünü kullanır; bu dosya aynı adları MapLibre üzerinde karşılar, böylece app.js iki altyapıyla da çalışır.
@@ -2211,7 +2259,8 @@ globalThis.ZR_HESAP = (() => {
         <button class="pill" type="button" ${i > 0 ? `data-stop="${sib[i - 1].id}"` : "disabled"}>${ic("back")}Önceki durak</button>
         <button class="pill" type="button" ${i < sib.length - 1 ? `data-stop="${sib[i + 1].id}"` : "disabled"}>Sonraki durak${ic("fwd")}</button>
       </div>
-      <a class="pill back" href="${s.r.url}#durak-${s.n}" target="_blank" rel="noopener">${ic("ext")}Sitedeki rota sayfasında gör</a>`;
+      <a class="pill back" href="${s.r.url}#durak-${s.n}" target="_blank" rel="noopener">${ic("ext")}Sitedeki rota sayfasında gör</a>
+      <p class="d-yanlis"><a href="${SITE}iletisim/#konu=hata&yer=${encodeURIComponent(`Rota ${s.r.no}, ${s.n}. durak: ${s.name}`)}" target="_blank" rel="noopener">Bu bilgi yanlış mı?</a></p>`;
   }
   function selectStop(id, from) {
     if (from === "map" && !DESK.matches && miniEl) { if (S.tab === "rota") S.from = "rota"; else S.from = "kesfet"; return miniAc(id); }
@@ -2588,6 +2637,7 @@ globalThis.ZR_HESAP = (() => {
     return false;
   }
   window.addEventListener("hashchange", fromHash);
+  if (typeof ZR_SAY !== "undefined" && !EMBED && !HOSTED) ZR_SAY.sayfa();
 
   /* ——— Panel tıklamaları ——— */
   const tikla = (e) => {
@@ -2972,7 +3022,9 @@ globalThis.ZR_HESAP = (() => {
     if (CK.aktif) { if (CK.pos) { CK.halo && CK.halo.setLatLng([CK.pos.lat, CK.pos.lng]); haloCiz(CK.pos); } canliIzle(); yonCiz(); }
     syncGo();
     if (REAL) { map.invalidateSize({ animate: false }); if (S.route.length) fit([S.me, ...S.route.map((id) => STOPS[id])], 600, 0.26); }
-    if (bitti === true) { devamSil(); const gercek = N.gercek; rotaBitti({ durak: S.route.length, yuru: plan().yuru, gercek, dk: gercek ? Math.round((Date.now() - N.t0) / 60000) : 0, bas: N.bas }); }
+    if (bitti === true) { devamSil(); const gercek = N.gercek; rotaBitti({ durak: S.route.length, yuru: plan().yuru, gercek, gezdi: gercek || Date.now() - N.t0 > 20 * 60000, dk: gercek ? Math.round((Date.now() - N.t0) / 60000) : 0, bas: N.bas }); }
+    // Son durağa varmadan "Bitir" diyen de sorulur; yarım saate yakın yürüyüp en az iki durak gezdiyse (kısa denemelerde kutu açılmaz)
+    else if (bitti === "birak" && Date.now() - N.t0 > 20 * 60000 && N.i + (N.vardi ? 1 : 0) > 1) rotaBitti({ yarim: true, durak: N.i + (N.vardi ? 1 : 0), gercek: N.gercek, gezdi: true, dk: Math.round((Date.now() - N.t0) / 60000), bas: N.bas });
     renderKesfet();
   }
   async function navStart(nereden) {
@@ -3001,7 +3053,7 @@ globalThis.ZR_HESAP = (() => {
     map.stop(); navCap(); navKatman(); navHedef(); navLoadLeg(); navBoyut(); navYon(); navCam("uc");
     navWatch(); navWake(); navTasit(); geriEsle();
   }
-  $("#nav-x").addEventListener("click", () => navStop());
+  $("#nav-x").addEventListener("click", () => navStop("birak"));
   $("#nav-s").addEventListener("click", navNext);
   $("#nav-zy").addEventListener("click", () => { const t = STOPS[S.route[N.i]]; HESAP.ziyaretIsle(t.key, !HESAP.ziyaretler()[t.key]); navPaint(); });
   $("#nav-c").addEventListener("click", () => navFollow(true));
@@ -3051,7 +3103,7 @@ globalThis.ZR_HESAP = (() => {
   /* ——— Ortadaki kutu: karekod ve rota sonu özeti ——— */
   let kutuOnce = null;
   function kutuAc(html) { kutuOnce = document.activeElement; $("#kutucuk-ic").innerHTML = html; kutuEl.hidden = false; const b = $("#kutucuk-ic").querySelector("button"); if (b) b.focus({ preventScroll: true }); geriEsle(); }
-  function kutuKapat() { if (kutuEl.hidden) return; kutuEl.hidden = true; $("#kutucuk-ic").innerHTML = ""; if (kutuOnce && kutuOnce.isConnected) kutuOnce.focus({ preventScroll: true }); }
+  function kutuKapat() { if (kutuEl.hidden) return; nasilKapat(); kutuEl.hidden = true; $("#kutucuk-ic").innerHTML = ""; if (kutuOnce && kutuOnce.isConnected) kutuOnce.focus({ preventScroll: true }); }
   kutuEl.addEventListener("click", (e) => {
     if (e.target === kutuEl) return kutuKapat();
     const b = e.target.closest("[data-kutu]"); if (!b) return;
@@ -3060,7 +3112,7 @@ globalThis.ZR_HESAP = (() => {
     kutuKapat();
   });
   kutuEl.addEventListener("keydown", (e) => { // Sekme tuşu kutunun içinde kalır
-    if (e.key !== "Tab") return; const l = [...kutuEl.querySelectorAll("button,a[href]")]; if (!l.length) return;
+    if (e.key !== "Tab") return; const l = [...kutuEl.querySelectorAll("button,a[href],textarea")].filter((x) => x.getClientRects().length); if (!l.length) return;
     if (e.shiftKey && document.activeElement === l[0]) { e.preventDefault(); l[l.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === l[l.length - 1]) { e.preventDefault(); l[0].focus(); }
   });
   const rotaUrl = () => SITE + "rota-olustur/#durak=" + S.route.map((id) => STOPS[id].key).join(".");
@@ -3068,11 +3120,38 @@ globalThis.ZR_HESAP = (() => {
     const svg = globalThis.ZR_QR && ZR_QR(rotaUrl()); if (!svg) return toast("Bu rota karekoda sığmadı. “Paylaş” ile bağlantı gönderebilirsin.");
     kutuAc(`<b id="kutucuk-b">Telefonunun kamerasını tut</b><div class="qr">${svg}</div><p>Rota telefonda aynı duraklarla açılır. Karekodda konumun ve adın yok.</p><div class="row"><button class="btn sm dark" type="button" data-kutu="kapat">Kapat</button><button class="btn sm" type="button" data-kutu="kopya">Bağlantıyı kopyala</button></div>`);
   }
+  /* Rota sonundaki tek soru: "Bu rota nasıldı?" Zorunlu değildir. Seçince kısa bir yazı alanı açılır; "Gönder"e dokunulmadan yazı gitmez.
+     Yanıt iletişim formunun gittiği yere, yalnızca rotanın adıyla gider (site/duy.js). */
+  const DUY = typeof ZR_FORM !== "undefined" && !HOSTED ? { sec: "", rota: "" } : null;
+  const NASIL = { iyi: ["İyiydi", "En çok neyi beğendin?", "Öneri"], yorucu: ["Yorucuydu", "Nerede yoruldun?", "Öneri"], yanlis: ["Bilgi yanlıştı", "Hangi durakta ne yanlıştı?", "Sorun veya hata"] };
+  const hazirRota = () => D.ROUTES.find((r) => { const l = STOPS.filter((t) => t.r === r); return l.length && l.length === S.route.length && l.every((t) => S.route.includes(t.id)); });
+  const nasilHtml = () => `<form class="nasil" id="nasil"><b id="nasil-b">Bu rota nasıldı?</b><div class="nasil-s" role="group" aria-labelledby="nasil-b">${Object.entries(NASIL).map(([k, v]) => `<button class="pill" type="button" data-nasil="${k}" aria-pressed="false">${v[0]}</button>`).join("")}</div>
+    <div class="nasil-y" hidden><label for="nasil-m"></label><textarea id="nasil-m" rows="2" maxlength="600"></textarea><p class="nasil-h" role="alert" hidden></p><button class="btn sm dark" type="submit">Gönder</button><small>Yanıtın adsız gider; konumun gönderilmez.</small></div></form>`;
+  const nasilKapat = () => { if (DUY && DUY.sec) ZR_SAY.olay(`rota-yanit/${DUY.id}/${DUY.sec}`); if (DUY) DUY.sec = ""; };
+  function nasilSec(k) {
+    DUY.sec = k; for (const b of kutuEl.querySelectorAll("[data-nasil]")) b.setAttribute("aria-pressed", b.dataset.nasil === k);
+    const y = kutuEl.querySelector(".nasil-y"); y.hidden = false; y.querySelector("label").textContent = NASIL[k][1] + (k === "yanlis" ? "" : " (istersen yaz)"); y.querySelector(".nasil-h").hidden = true; $("#nasil-m").focus();
+  }
+  async function nasilGonder() {
+    const m = $("#nasil-m"), h = kutuEl.querySelector(".nasil-h"), b = kutuEl.querySelector(".nasil-y .btn"), k = DUY.sec, t = m.value.trim();
+    if (k === "yanlis" && !t) { h.textContent = "Hangi durakta ne yanlıştı, birkaç sözcükle yaz."; h.hidden = false; return m.focus(); }
+    h.hidden = true; b.disabled = true; b.textContent = "Gönderiliyor…";
+    const ok = navigator.onLine !== false && (await ZR_FORM.gonder({ konu: NASIL[k][2], mesaj: `Rota sonu yanıtı: ${NASIL[k][0]}.${t ? " " + t : ""}`, yer: DUY.rota })), f = $("#nasil"); if (!f) return;
+    if (ok) { f.innerHTML = `<p class="nasil-t" role="status" tabindex="-1">${ic("check")}Yanıtın ulaştı, teşekkürler.</p>`; f.firstChild.focus(); return; }
+    b.disabled = false; b.textContent = "Yeniden gönder"; h.innerHTML = `Yanıtının ulaştığına dair onay gelmedi. İstersen <a href="${SITE}iletisim/#konu=hata&yer=${encodeURIComponent(DUY.rota)}" target="_blank" rel="noopener">formdan yaz</a>.`; h.hidden = false;
+  }
+  kutuEl.addEventListener("click", (e) => { const b = e.target.closest("[data-nasil]"); if (b) nasilSec(b.dataset.nasil); });
+  kutuEl.addEventListener("submit", (e) => { e.preventDefault(); nasilGonder(); });
+  kutuEl.addEventListener("input", () => { const h = kutuEl.querySelector(".nasil-h"); if (h) h.hidden = true; });
   function rotaBitti(ozet) {
-    kutuAc(`<span class="bitti-t">${ic("check")}</span><b id="kutucuk-b">${ozet.gercek ? "Rotayı tamamladın" : "Rotanın sonuna geldin"}</b><div class="bitti-s"><span><b>${ozet.durak}</b>durak</span><span><b>${fmtD(ozet.yuru)}</b>rotanın yürüyüşü</span>${ozet.dk ? `<span><b>${fmtDk(ozet.dk)}</b>geçen süre</span>` : ""}</div>
-      ${S.don ? `<a class="btn" href="${gmaps([STOPS[S.route[S.route.length - 1]], ozet.bas])}" target="_blank" rel="noopener">${ic("ext")}Başlangıca dönüş yolu</a>` : ""}
-      ${ozet.gercek ? "" : "<p>Bu bir önizlemeydi. Rotanın yanındayken başlatırsan konumunla adım adım ilerler.</p>"}
-      <div class="row">${HESAP && ozet.gercek ? `<button class="btn sm dark" type="button" data-kutu="defter">${ic("mark")}Ziyaret defterime ekle</button>` : ""}<button class="btn sm" type="button" data-kutu="kapat">Kapat</button></div>`);
+    const r = hazirRota(); if (DUY) { DUY.id = r ? r.id : "kendi"; DUY.rota = r ? `Rota ${r.no}: ${r.name}` : `Kendi rotası, ${S.route.length} durak`; DUY.sec = ""; }
+    if (DUY && ozet.gezdi && !ozet.yarim) ZR_SAY.olay("rota-bitti/" + DUY.id);
+    kutuAc(`<span class="bitti-t">${ic("check")}</span><b id="kutucuk-b">${ozet.yarim ? "Rotayı burada bitirdin" : ozet.gercek ? "Rotayı tamamladın" : "Rotanın sonuna geldin"}</b><div class="bitti-s"><span><b>${ozet.durak}</b>${ozet.yarim ? "gezilen durak" : "durak"}</span>${ozet.yarim ? "" : `<span><b>${fmtD(ozet.yuru)}</b>rotanın yürüyüşü</span>`}${ozet.dk ? `<span><b>${fmtDk(ozet.dk)}</b>geçen süre</span>` : ""}</div>
+      ${ozet.yarim ? "<p>Kaldığın durak bu tarayıcıda durur. Haritayı yeniden açınca devam edebilirsin.</p>" : ""}
+      ${S.don && !ozet.yarim ? `<a class="btn" href="${gmaps([STOPS[S.route[S.route.length - 1]], ozet.bas])}" target="_blank" rel="noopener">${ic("ext")}Başlangıca dönüş yolu</a>` : ""}
+      ${ozet.gezdi ? "" : "<p>Bu bir önizlemeydi. Rotanın yanındayken başlatırsan konumunla adım adım ilerler.</p>"}
+      ${DUY && ozet.gezdi ? nasilHtml() : ""}
+      <div class="row">${HESAP && ozet.gercek && !ozet.yarim ? `<button class="btn sm dark" type="button" data-kutu="defter">${ic("mark")}Ziyaret defterime ekle</button>` : ""}<button class="btn sm" type="button" data-kutu="kapat">Kapat</button></div>`);
   }
 
   /* ——— Haritada bir işarete dokununca (telefonda) altta küçük kart: ad, uzaklık, süre, ekle ——— */

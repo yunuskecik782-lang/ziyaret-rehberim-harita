@@ -574,6 +574,9 @@ table.tablo { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .kayit b { display: block; font: 800 1.06rem/1.25 var(--fd); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kayit small { display: block; margin-top: 3px; font-size: .84rem; color: var(--soluk); }
 .kayit .kayit-eksik { color: var(--metin); }
+.durak-k { margin: 10px 0 0; font-size: .84rem; color: var(--soluk); }
+.durak-k a { color: inherit; text-decoration-color: rgba(16,36,66,.3); text-underline-offset: 3px; }
+.durak-k a:hover { color: var(--ink); }
 .kayit .dugmeler { flex-wrap: nowrap; }
 @media (max-width: 560px) { .kayit { grid-template-columns: 44px minmax(0, 1fr); } .kayit .menu-sim { width: 44px; height: 44px; border-radius: 8px; } .kayit .dugmeler { grid-column: 1 / -1; } .kayit .dugmeler .btn { flex: 1; } }
 .bos { display: grid; justify-items: center; gap: 12px; text-align: center; padding: clamp(26px, 5vw, 54px) 20px; border-radius: 16px; background: rgba(255,255,255,.8); border: 1.5px dashed var(--cizgi2); }

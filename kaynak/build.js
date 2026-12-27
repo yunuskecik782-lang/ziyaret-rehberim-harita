@@ -52,7 +52,8 @@ function y(u,ok,no){var s=d.createElement("script");s.src=u;s.onload=ok;s.onerro
 function son(){var b=function(){y("APPJS")};d.readyState==="loading"?d.addEventListener("DOMContentLoaded",b):b()}
 function eski(){var l=d.createElement("link");l.rel="stylesheet";l.href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}";d.head.appendChild(l);y("${SITE_YOL}a/leaflet.js?v=${LEAFLET}",son,son)}
 g?y("${ML}.js?v=${MAPLIBRE}",son,eski):eski()})()`;
-const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("gl.js"), rd("data.js"), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+const DUY = () => "const ZR_DUY = " + JSON.stringify({ sayac: JSON.parse(io.oku("site/sayac-ayar.json")).sayac || "", form: io.modul("site/icerik.js").iletisim }) + ";\n" + io.oku("site/duy.js"); // sayaç ve rota sonu yanıtı
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [DUY(), rd("gl.js"), rd("data.js"), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
 const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>

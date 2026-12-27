@@ -40,6 +40,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/rota-metin.json`: rota sayfalarındaki açıklamalar ("Güzergâh hakkında", "Nasıl gidilir?", ipucu).
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
 - `site/ara.js`: arama motoru. Sitenin arama penceresi ve haritadaki durak araması aynı dosyayı kullanır.
+- `site/duy.js`, `site/sayac-ayar.json`: adsız sayaç (kod boşken kapalı) ve rota sonu yanıtının gönderimi; site ve harita birlikte kullanır.
   Masaüstünde (900 pikselden geniş) sayfa pencereyi doldurur: logo en solda, "Giriş yap" en sağda; üst şeritte menü düğmesi yoktur.
   Sol kenarda hep görünen 60 piksellik ince bir şerit vardır: en üstte menü düğmesi, altında bölüm kısayolları. Menü düğmesi sol sütunu
   açar: filtreler ve pratik bilgi (`yanCubuk` işlevi, `site/build.js`). Sütunun başındaki koyu "Menü"
@@ -368,3 +369,11 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **İletişim formuna hazır bağlantı:** `/iletisim/#konu=oneri&yer=…` ya da `#konu=hata&yer=…` konuyu ve yeri doldurur (`hazirla`, `site/site.js`). Bilgi `#` sonrasında durduğu için sunucuya gitmez.
 - **Kaldırılan duraklar** (`KALKAN`, `kaynak/data.js`): kalıcı anahtar ve ad. Panel bir durağı silince `site/veri-yaz.js` bu listeye yazar; satır silinmez. Eski bağlantı, kayıtlı rota ya da taslak açılınca eksik duraklar adıyla söylenir (`durakBul`, `kaynak/app.js`).
 - **Seyr-i telefon düzeni:** 820 pikselden kısa dik ekranda yakınlaştırma düğmeleri araç çubuğunun soluna geçer; yoksa "Takla" ile üst üste biner. Keşfet'teki rota sayısı `bogaz/yerler.json`'dan gelir.
+
+## Ziyaretçiyi duymak (27 Aralık 2026)
+
+- **"Bu bilgi yanlış mı?"**: rota sayfasındaki her durak kartında ve haritadaki durak ayrıntısında. İletişim formunu durağın adıyla açar (`BILDIR`, `site/build.js`).
+- **"Bu rota nasıldı?"** (`rotaBitti`, `kaynak/app.js`): yalnızca gerçekten yürünmüş rotada (konumla ilerlenmiş ya da başlayalı 20 dakika olmuş) çıkar. "Bitir" ile yarıda bırakana da, en az iki durak gezdiyse sorulur. "Gönder"e dokunulmadan yazı gitmez. Yanıt iletişim formunun kayıt yerine, rotanın adıyla gider; ziyaretçinin rotasına verdiği ad gönderilmez.
+- **Yanıtın ulaştığı** ancak `/iletisim/alindi/` sayfası haber verince söylenir (`ZR_FORM`, `site/duy.js`). 15 saniyede haber gelmezse form bağlantısı gösterilir.
+- **Adsız sayaç** (GoatCounter): `site/sayac-ayar.json` içindeki `sayac` kodu boşken istek çıkmaz ve Gizlilik sayfası "sayaç yoktur" der. Kod girilip yeniden üretilince ikisi birlikte değişir, Haklarım'a kapatma düğmesi gelir. Sayılanlar: sayfa adresi, sonuç çıkmayan arama (yalnız harf, en çok 40), bitirilen rota ve yanıtı. Hesap açılınca GoatCounter ayarlarında Referrer, User-Agent, Size, Country, Region ve Sessions kutuları kapatılmalıdır; metin buna göre yazıldı.
+- **Panel:** başlangıç sayfasındaki "Gelen bildirimleri aç" WordPress'teki form gönderilerine gider. Gönderiler panelin içine alınmaz, çünkü panel sayfası GitHub anahtarını taşır; yabancı metin orada işlenmez.

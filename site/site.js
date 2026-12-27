@@ -288,7 +288,7 @@
   const asD = $(".as-ac"), asistanVar = () => !!asD && !asD.hidden; let asistanSor = () => {}; // asistan bu betiğin sonunda bağlanır
   const araK = $("#ara"), araQ = $("#ara-q"), araS = $("#ara-sonuc"), araN = $("#ara-say");
   if (araK && araQ && typeof araK.showModal === "function") {
-    let dizin = null, motor = null, yukleniyor = null, sonQ = null;
+    let dizin = null, motor = null, yukleniyor = null, sonQ = null, bosT = 0;
     const uye = () => !!(HESAP && HESAP.aktif());
     const yukle = () => yukleniyor || (yukleniyor = fetch(ZR_YER.kok + "a/ara.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((v) => {
       const og = [];
@@ -319,7 +319,7 @@
         yukle().then(() => { sonQ = null; ara(); }, () => { araS.innerHTML = '<p class="ara-bos">Arama şu an açılamadı. Sayfayı yenileyip yeniden dene.</p>'; araN.textContent = ""; });
         return;
       }
-      const s = motor(q);
+      const s = motor(q); clearTimeout(bosT);
       if (!s.soz.length) {
         araS.innerHTML = `<p class="ara-bas">Hazır rotalar</p><ul class="ara-liste">${dizin.filter((o) => o.t === "rota").map((o) => satir(o)).join("")}</ul><p class="ara-ipucu"><span>Örnek:</span><button type="button">Eyüp</button><button type="button">Süleymaniye</button><button type="button">ücretsiz</button><button type="button">İstanbulkart</button></p>`;
         araN.textContent = "";
@@ -329,6 +329,7 @@
       const tam = sec(s.tam), yakin = tam.length ? [] : sec(s.yakin).slice(0, 6), ilk = (tam.length ? tam : yakin).slice(0, 24);
       const duz = s.duzeltme.length && ilk.length ? `<p class="ara-not2">${s.duzeltme.map(([a, b]) => `“${esc(a)}” yerine “${esc(b)}”`).join(", ")} arandı.</p>` : "";
       if (!tam.length) {
+        clearTimeout(bosT); bosT = setTimeout(() => ZR_SAY.bosArama(q), 1800); // yazmayı bitirince sayılır (sayaç kapalıysa hiçbir şey olmaz)
         araS.innerHTML = `<div class="ara-bos"><b>“${esc(q.trim())}” rehberde bulunamadı.</b><p>${yakin.length ? "Aşağıda yakın sonuçlar var. " : ""}İstersen sorabilir ya da eksik bir yeri bize önerebilirsin.</p>${care(q)}</div>${yakin.length ? `<p class="ara-bas">Yakın sonuçlar</p>${duz}<ul class="ara-liste">${yakin.map((o) => satir(o, s.bic)).join("")}</ul>` : ""}`;
         araN.textContent = yakin.length ? `Tam sonuç yok, ${yakin.length} yakın sonuç var.` : "Sonuç yok.";
         return;
@@ -1104,7 +1105,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
       const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
@@ -1124,6 +1125,11 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       G = gruplar();
       yer.innerHTML = G.map((g) => `<div class="ayar-satir"><div class="ayar-y"><b>${esc(g.ad)} <span class="rozet notr">${g.n ? g.n + " " + g.birim : "kayıt yok"}</span></b><small>${esc(g.acik)}</small></div><div class="ayar-is">${!g.n ? "" : g.bag ? `<a class="btn kucuk" href="${g.bag[0]}">${g.bag[1]}</a>` : g.sil ? `<button class="btn kucuk" type="button" data-veri-sil="${g.id}" aria-label="${esc(g.ad)}: sil">${ic("trash")}Sil</button>` : ""}</div></div>`).join("");
       const a = HESAP.aktif(); $("#durum-yazi").textContent = a ? `Şu an “${a.ad}” olarak giriş yapmış durumdasın.` : "Şu an giriş yapmadın. Çoğu özellik için hesap gerekmez.";
+    }
+    const sd = $("#sayac-dugme");
+    if (sd) {
+      const yazS = () => { const k = ZR_SAY.kapatti(); $("#sayac-durum").textContent = k ? "Kapalı" : "Açık"; $("#sayac-durum").classList.toggle("kapali", k); sd.textContent = k ? "Aç" : "Kapat"; };
+      sd.addEventListener("click", () => { ZR_SAY.ayarla(ZR_SAY.kapatti()); yazS(); bildir(ZR_SAY.kapatti() ? "Bu tarayıcıda sayaç kapatıldı." : "Bu tarayıcıda sayaç açıldı."); }); yazS();
     }
     document.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-veri-sil]");
@@ -1226,6 +1232,8 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       k.firstElementChild.focus();
     });
   }
+
+  if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
   const SAYFA = { iletisim, ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }

@@ -1,7 +1,8 @@
-/* Ziyaret Rehberim · sayfa betiği. site/ara.js ve site/site.js dosyalarından üretilir. */
+/* Ziyaret Rehberim · sayfa betiği. site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */
 const ZR_YER = {"kok":"/","harita":"/harita/","asUcretsiz":true,"ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/","haklar":"/haklarim/","yardim":"/yardim/","iletisim":"/iletisim/","seyir":"/seyr-i-istanbul/","bogaz":"/bogaz/","yonetim":"/yonetim/"};
 const ZR_KALKAN = {"r6-1":"Yedikule Hisarı","r6-2":"Silivri Kapı","r6-3":"Mevlanakapı","r6-4":"Topkapı ve Panorama 1453","r6-5":"Edirnekapı","r6-7":"Tekfur Sarayı"};
 const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17\" cy=\"6\" r=\"2.4\"/><circle cx=\"17\" cy=\"18\" r=\"2.4\"/><path d=\"M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7\"/>","indir":"<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>","geri2":"<path d=\"M8.5 5.5L4.5 9.5l4 4\"/><path d=\"M4.5 9.5H14a5 5 0 0 1 0 10H9\"/>","fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6 6-6\"/>","x":"<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/>","ext":"<path d=\"M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13\"/>","trash":"<path d=\"M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7\"/>","rota":"<circle cx=\"6\" cy=\"18\" r=\"2.2\"/><circle cx=\"18\" cy=\"5\" r=\"2.2\"/><path d=\"M8.2 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.8\"/>","mark":"<path d=\"M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z\"/>","user":"<circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4\"/>","loc":"<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>","pin":"<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","walk":"<circle cx=\"13\" cy=\"4.6\" r=\"1.7\"/><path d=\"M10 21l1.8-5.5-2.3-3 1-4.5 3 1 1.8 3 3 1M10.5 8L7.3 9.6 6.5 13M12.3 15.5L15 21\"/>","tram":"<rect x=\"5.5\" y=\"4.5\" width=\"13\" height=\"12.5\" rx=\"2.2\"/><path d=\"M5.5 11h13M9 17l-1.5 3M15 17l1.5 3M9.5 14h.01M14.5 14h.01M10 2.5h4\"/>","bilgi":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 7.8v.01\"/>","sag":"<path d=\"M7 20v-8a3 3 0 0 1 3-3h8M14.5 5l4 4-4 4\"/>","sol":"<path d=\"M17 20v-8a3 3 0 0 0-3-3H6M9.5 5l-4 4 4 4\"/>","duz":"<path d=\"M12 20V5M6.5 10.5L12 5l5.5 5.5\"/>","geri":"<path d=\"M8 20V9a4 4 0 0 1 8 0v3M12.5 9.5L16 13l3.5-3.5\"/>","basla":"<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/>","buyut":"<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","kucult":"<path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/>","check":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","spark":"<path d=\"M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z\"/><path d=\"M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>"};
+const ZR_DUY = {"sayac":"","form":{"adres":"https://ziyaretrehberim.wordpress.com/iletisim-formu/","gizli":{"contact-form-id":"83","action":"grunion-contact-form","contact-form-hash":"d50ce4ce7f7a2a49b4032d19081dff5d6c6c2211"},"alan":{"konu":"konu","mesaj":"mesaj","yer":"yer","ad":"ad","eposta":"eposta"},"konular":["İstek","Öneri","Şikâyet","Sorun veya hata","Geliştirme fikri"]}};
 /* Arama motoru: hem sitenin arama penceresi (site.js) hem haritadaki durak araması (kaynak/app.js) kullanır. Tamamen tarayıcıda çalışır.
    Her sözcük için sırayla denenir: yazıldığı gibi, eş anlamlısı (wc → tuvalet), ek atılmış hâli (türbelerde → türbe), yazım düzeltmesi (sultn → sultan).
    Kayıt: { ad, ek, metin } ; ad başlık, ek yer ve tür gibi kısa bilgi, metin sayfanın yazısıdır. Sonuç kaydın kendisidir. */
@@ -96,6 +97,52 @@ const ZR_ARA = (() => {
   return { katla, kur, parca, uzaklik };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = ZR_ARA;
+
+/* Ziyaretçiyi duymak: adsız sayaç ve sayfadan ayrılmadan giden kısa yanıt. Site (site.js) ve harita uygulaması (kaynak/app.js) birlikte kullanır.
+   ZR_DUY ayarlarını derleme yazar: sayac (site/sayac-ayar.json) ve form (site/icerik.js, iletisim). */
+
+/* Sayaç: ayar boşken hiçbir istek çıkmaz. Açıkken yalnızca üç şey sayılır: açılan sayfa, sonuç çıkmayan arama ve bitirilen rota (yanıtıyla).
+   Çerez, kimlik, konum, gelinen site, ekran boyu gönderilmez; "ns" sayaca ziyaretçileri birbirine bağlamamasını söyler.
+   Tarayıcısı izlenmek istemediğini bildiren ya da Haklarım sayfasından kapatan ziyaretçi sayılmaz. */
+const ZR_SAY = (() => {
+  const KOD = /^[a-z0-9-]{2,60}$/.test(ZR_DUY.sayac || "") ? ZR_DUY.sayac : "", ANAHTAR = "zr.sayac";
+  const kapatti = () => { try { return localStorage.getItem(ANAHTAR) === "0"; } catch (e) { return false; } };
+  const acik = () => !!KOD && /(^|\.)ziyaretrehberim\.com$/.test(location.hostname) && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && !kapatti();
+  function yolla(p, olay) {
+    if (!acik()) return false;
+    const q = new URLSearchParams({ p: String(p).slice(0, 120), ns: "true", rnd: Math.random().toString(36).slice(2, 8) }); if (olay) q.set("e", "true");
+    try { fetch(`https://${KOD}.goatcounter.com/count?${q}`, { mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true }).catch(() => {}); } catch (e) {}
+    return true;
+  }
+  const sayildi = new Set();
+  return {
+    kod: KOD, acik, kapatti,
+    ayarla: (say) => { try { if (say) localStorage.removeItem(ANAHTAR); else localStorage.setItem(ANAHTAR, "0"); return true; } catch (e) { return false; } },
+    sayfa: () => yolla(location.pathname),
+    // Aynı olay bir sayfada bir kez sayılır.
+    olay: (ad) => (sayildi.has(ad) ? false : (sayildi.add(ad), yolla(ad, true))),
+    // Sonuç çıkmayan arama: yalnızca harflerden oluşan, en çok 40 harflik sözcükler; ötekiler sözcüğü yazılmadan sayılır.
+    bosArama(q) { const t = String(q).trim().toLocaleLowerCase("tr").replace(/\s+/g, " "); return this.olay("arama-bos/" + (/^[\p{L}’' ]{2,40}$/u.test(t) ? t : "diger")); },
+  };
+})();
+
+/* Kısa yanıt: iletişim formunun gittiği yere (WordPress) görünmez çerçeveyle gider. WordPress'in cevabı başka adresten geldiği için okunamaz;
+   kayıt kabul edilirse çerçeve /iletisim/alindi/ sayfasına yönlenir ve o sayfa haber verir. Haber gelmeden "alındı" denmez. */
+const ZR_FORM = (() => {
+  const F = ZR_DUY.form;
+  function gonder({ konu, mesaj, yer = "" }, bekle = 15000) {
+    return new Promise((res) => {
+      const c = document.createElement("iframe"), f = document.createElement("form");
+      c.name = "zr-yanit"; c.hidden = true; c.title = "Yanıt gönderimi"; f.method = "post"; f.action = F.adres; f.acceptCharset = "utf-8"; f.target = c.name; f.hidden = true;
+      for (const [k, v] of Object.entries({ ...F.gizli, [F.alan.konu]: konu, [F.alan.mesaj]: mesaj, [F.alan.yer]: yer })) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.append(i); }
+      const bitir = (ok) => { clearTimeout(t); removeEventListener("message", dinle); c.remove(); f.remove(); res(ok); };
+      const dinle = (e) => { if (e.origin === location.origin && e.data === "zr-iletisim-alindi" && e.source === c.contentWindow) bitir(true); };
+      const t = setTimeout(() => bitir(false), bekle);
+      addEventListener("message", dinle); document.body.append(c, f); f.submit();
+    });
+  }
+  return { gonder };
+})();
 
 /* Sayfa davranışları: üst şerit, telefon menüsü, giriş animasyonları, rota haritası ve sokak tarifi,
    konuma göre ulaşım önerisi, hesap ve kayıtlı rotalar. ZR_YER ve ZR_IC değerlerini site/build.js bu dosyanın başına ekler. */
@@ -387,7 +434,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ZR_ARA;
   const asD = $(".as-ac"), asistanVar = () => !!asD && !asD.hidden; let asistanSor = () => {}; // asistan bu betiğin sonunda bağlanır
   const araK = $("#ara"), araQ = $("#ara-q"), araS = $("#ara-sonuc"), araN = $("#ara-say");
   if (araK && araQ && typeof araK.showModal === "function") {
-    let dizin = null, motor = null, yukleniyor = null, sonQ = null;
+    let dizin = null, motor = null, yukleniyor = null, sonQ = null, bosT = 0;
     const uye = () => !!(HESAP && HESAP.aktif());
     const yukle = () => yukleniyor || (yukleniyor = fetch(ZR_YER.kok + "a/ara.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((v) => {
       const og = [];
@@ -418,7 +465,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ZR_ARA;
         yukle().then(() => { sonQ = null; ara(); }, () => { araS.innerHTML = '<p class="ara-bos">Arama şu an açılamadı. Sayfayı yenileyip yeniden dene.</p>'; araN.textContent = ""; });
         return;
       }
-      const s = motor(q);
+      const s = motor(q); clearTimeout(bosT);
       if (!s.soz.length) {
         araS.innerHTML = `<p class="ara-bas">Hazır rotalar</p><ul class="ara-liste">${dizin.filter((o) => o.t === "rota").map((o) => satir(o)).join("")}</ul><p class="ara-ipucu"><span>Örnek:</span><button type="button">Eyüp</button><button type="button">Süleymaniye</button><button type="button">ücretsiz</button><button type="button">İstanbulkart</button></p>`;
         araN.textContent = "";
@@ -428,6 +475,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ZR_ARA;
       const tam = sec(s.tam), yakin = tam.length ? [] : sec(s.yakin).slice(0, 6), ilk = (tam.length ? tam : yakin).slice(0, 24);
       const duz = s.duzeltme.length && ilk.length ? `<p class="ara-not2">${s.duzeltme.map(([a, b]) => `“${esc(a)}” yerine “${esc(b)}”`).join(", ")} arandı.</p>` : "";
       if (!tam.length) {
+        clearTimeout(bosT); bosT = setTimeout(() => ZR_SAY.bosArama(q), 1800); // yazmayı bitirince sayılır (sayaç kapalıysa hiçbir şey olmaz)
         araS.innerHTML = `<div class="ara-bos"><b>“${esc(q.trim())}” rehberde bulunamadı.</b><p>${yakin.length ? "Aşağıda yakın sonuçlar var. " : ""}İstersen sorabilir ya da eksik bir yeri bize önerebilirsin.</p>${care(q)}</div>${yakin.length ? `<p class="ara-bas">Yakın sonuçlar</p>${duz}<ul class="ara-liste">${yakin.map((o) => satir(o, s.bic)).join("")}</ul>` : ""}`;
         araN.textContent = yakin.length ? `Tam sonuç yok, ${yakin.length} yakın sonuç var.` : "Sonuç yok.";
         return;
@@ -1203,7 +1251,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
       const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
@@ -1223,6 +1271,11 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       G = gruplar();
       yer.innerHTML = G.map((g) => `<div class="ayar-satir"><div class="ayar-y"><b>${esc(g.ad)} <span class="rozet notr">${g.n ? g.n + " " + g.birim : "kayıt yok"}</span></b><small>${esc(g.acik)}</small></div><div class="ayar-is">${!g.n ? "" : g.bag ? `<a class="btn kucuk" href="${g.bag[0]}">${g.bag[1]}</a>` : g.sil ? `<button class="btn kucuk" type="button" data-veri-sil="${g.id}" aria-label="${esc(g.ad)}: sil">${ic("trash")}Sil</button>` : ""}</div></div>`).join("");
       const a = HESAP.aktif(); $("#durum-yazi").textContent = a ? `Şu an “${a.ad}” olarak giriş yapmış durumdasın.` : "Şu an giriş yapmadın. Çoğu özellik için hesap gerekmez.";
+    }
+    const sd = $("#sayac-dugme");
+    if (sd) {
+      const yazS = () => { const k = ZR_SAY.kapatti(); $("#sayac-durum").textContent = k ? "Kapalı" : "Açık"; $("#sayac-durum").classList.toggle("kapali", k); sd.textContent = k ? "Aç" : "Kapat"; };
+      sd.addEventListener("click", () => { ZR_SAY.ayarla(ZR_SAY.kapatti()); yazS(); bildir(ZR_SAY.kapatti() ? "Bu tarayıcıda sayaç kapatıldı." : "Bu tarayıcıda sayaç açıldı."); }); yazS();
     }
     document.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-veri-sil]");
@@ -1325,6 +1378,8 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       k.firstElementChild.focus();
     });
   }
+
+  if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
   const SAYFA = { iletisim, ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }

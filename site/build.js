@@ -287,6 +287,9 @@ const ARA_KUTU = `<dialog class="ara" id="ara" aria-labelledby="ara-b"><div clas
 const ARA_S = [];
 /* Yapay zekâ asistanı (site/asistan.js). Ayarları site/asistan-ayar.json dosyasındadır; üç değerden biri boşken sitede hiç görünmez. */
 const AS = JSON.parse(oku("site/asistan-ayar.json")), AS_ACIK = !!(AS.projectId && AS.appId && AS.recaptcha);
+/* Adsız sayaç (site/duy.js). GoatCounter kodu boşken sitede sayaç yoktur ve Gizlilik metni de öyle der; kod girilince ikisi birlikte değişir. */
+const SAYAC = JSON.parse(oku("site/sayac-ayar.json")).sayac || "", SAYAC_ACIK = /^[a-z0-9-]{2,60}$/.test(SAYAC);
+const BILDIR = (yer) => `${yol.iletisim}#konu=hata&amp;yer=${encodeURIComponent(yer)}`; // "Bu bilgi yanlış mı?": form, yeri hazır yazılı açılır
 const asistanAc = () => (AS_ACIK ? `<button class="as-ac" type="button" aria-haspopup="dialog" aria-expanded="false" hidden>${ic("spark")}<span>Rehbere sor</span></button>\n` : "");
 
 // Leaflet değişmez; kendi sürüm damgasıyla sunulur ki site güncellenince ziyaretçi 147 KB'ı yeniden indirmesin. kaynak/build.js aynı adresi kullanır.
@@ -514,7 +517,8 @@ function rotaSayfa(r) {
   const durak = (d, k) => `<article class="durak" id="durak-${d.n}" data-g style="--i:${k % 2}"><span class="no">${d.n}</span><div class="durak-y"><h3>${esc(d.ad)}${d.hon ? `<em>${esc(d.hon)}</em>` : ""}</h3>
 <div class="durak-m">${d.tur ? `<span class="etiket">${esc(d.tur)}</span>` : ""}<span>${esc(d.yer)}</span>${d.yak ? '<span class="etiket yak">Konum yaklaşık</span>' : ""}</div>
 <p class="durak-a">${esc(d.acik)}</p>${d.saat ? `<div class="durak-s">${ic("clock")}<span>${esc(d.saat)}</span></div>` : ""}
-<div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="${d.n}">${ic("pin")}Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=${d.lat},${d.lng}&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi${ic("ext")}</a></div></div></article>`;
+<div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="${d.n}">${ic("pin")}Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=${d.lat},${d.lng}&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi${ic("ext")}</a></div>
+<p class="durak-k"><a href="${BILDIR(`Rota ${r.no}, ${d.n}. durak: ${d.ad}`)}">Bu bilgi yanlış mı?</a></p></div></article>`;
   const govde = `<div class="kap">
 <header class="rota-bas"><span class="goz">Rota ${r.no} · ${esc(r.kicker)}</span><h1>${esc(m.h1)}</h1><p class="ozet">${esc(r.lede)}</p>${haplar(r)}
 <nav class="atla" aria-label="Bu sayfada"><a href="#nasil">${ic("tram")}Nasıl gidilir?</a><a class="genis" href="#duraklar">${ic("pin")}Duraklar</a><a href="#yuruyus">${ic("walk")}Yürüyüş tarifi</a><a href="${yol.adab}">${ic("kalp")}Ziyaret âdâbı</a><a href="${GEZI}&amp;gezi=${r.id}">${ic("oynat")}Üç boyutlu gez</a><button type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button></nav></header>
@@ -689,10 +693,10 @@ const metinSayfa = ({ dosya, s, baslik, goz, ozet, bolumler }) => sayfa({ bolumL
 <p class="ince">Son güncelleme: <time datetime="${GUNCEL_ISO}">${GUNCEL}</time></p></div></div>` });
 
 const gizlilikSayfa = () => metinSayfa({ dosya: "gizlilik/index.html", s: "gizlilik", baslik: "Gizlilik ve kişisel veriler", goz: "Kişisel veriler",
-  ozet: "Bu rehber seni tanımak için yapılmadı. Çerez, reklam ya da ziyaretçi izleme kullanmıyoruz; kaydettiğin rotalar senin cihazında durur.",
+  ozet: SAYAC_ACIK ? "Bu rehber seni tanımak için yapılmadı. Çerez ve reklam yok; yalnızca adsız bir sayaç var. Kaydettiğin rotalar senin cihazında durur." : "Bu rehber seni tanımak için yapılmadı. Çerez, reklam ya da ziyaretçi izleme kullanmıyoruz; kaydettiğin rotalar senin cihazında durur.",
   bolumler: [
     ["kisaca", "Kısaca", `<ul class="yalin-liste">
-<li>Sitede çerez, reklam ya da ziyaretçi sayacı (izleme) yoktur.</li>
+${SAYAC_ACIK ? `<li>Sitede çerez ve reklam yoktur. Adsız bir sayaç yalnızca açılan sayfayı, sonuç çıkmayan aramayı ve bitirilen rotayı sayar; <a href="#sayac">ayrıntısı aşağıda</a>, istersen kapatırsın.</li>` : "<li>Sitede çerez, reklam ya da ziyaretçi sayacı (izleme) yoktur.</li>"}
 <li>Kaydettiğin rotalar ve ayarların bu tarayıcıda, cihazının hafızasında durur; bize gelmez.</li>
 <li>Konumun yalnızca sen izin verirsen ve yalnızca o sayfada kullanılır; saklanmaz.</li>
 ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın Firebase hizmetinde tutulur (aşağıda).</li>" : ""}
@@ -733,9 +737,16 @@ ${AS.arama === "vikipedi" ? "<li>Tarih ve mimari sorularında yapay zekâ, sorun
 </ul>`]] : []),
     ["iletisim-formu", "İletişim formu", `<ul class="yalin-liste">
 <li><a href="${yol.iletisim}">İletişim</a> formunda yazdığın konu, mesaj ve istersen eklediğin ad, e-posta ve sayfa bilgisi “Gönder”e bastığında bize gelir. Göndermeden hiçbir şey iletilmez.</li>
+<li>Haritada bir rotayı bitirince çıkan “Bu rota nasıldı?” yanıtın da, “Gönder”e dokunursan, aynı yere gider. Yanıta rotanın adı eklenir; adın ve konumun eklenmez.</li>
 <li>Gönderiler sitenin WordPress.com hesabında (Automattic) saklanır. WordPress.com, istenmeyen iletileri ayıklamak için IP adresini ve tarayıcı bilgini de kaydeder.</li>
 <li>Bu bilgiler yalnızca mesajını değerlendirmek ve istediysen sana dönmek için kullanılır. Silinmesini yine aynı formdan isteyebilirsin.</li>
 </ul>`],
+    ...(SAYAC_ACIK ? [["sayac", "Adsız sayaç", `<ul class="yalin-liste">
+<li>Üç şey sayılır: açtığın sayfanın adresi, sonuç çıkmayan arama sözcüğü (yalnızca harf, en çok 40) ve haritada bitirdiğin rota ile “Bu rota nasıldı?” seçimin.</li>
+<li>Çerez konmaz. Adın, hesabın, konumun, kaydettiğin rotalar ve geldiğin site gönderilmez; iki ziyaretin aynı kişiye ait olduğu bilinmez.</li>
+<li>Sayım GoatCounter hizmetinde (${SAYAC}.goatcounter.com) tutulur. Tarayıcın bu hizmete bağlanırken IP adresin ona görünür, kayda yazılmaz.</li>
+<li>İstemezsen <a href="${yol.haklar}#izinler">buradan kapatabilirsin</a>. Tarayıcın izlenmek istemediğini bildiriyorsa zaten sayılmazsın.</li>
+</ul>`]] : []),
     ["giris", "Hesap ve giriş", `<ul class="yalin-liste">
 ${FB_ACIK ? "<li><b>E-postayla üyelik:</b> e-posta adresin ve şifren Google’ın Firebase Authentication hizmetinde tutulur. Doğrulama ve şifre yenileme e-postalarını bu hizmet gönderir. Şifren bize görünmez; Firebase onu özet olarak saklar.</li>" : ""}
 <li><b>WordPress.com ile giriş:</b> giriş WordPress.com’un kendi sayfasında yapılır. Bize yalnızca görünen adın ve kullanıcı adın gelir; e-posta adresin ve giriş anahtarı saklanmaz.</li>
@@ -783,7 +794,8 @@ const haklarSayfa = () => sayfa({ dosya: "haklarim/index.html", s: "haklar", id:
 <section class="bolum orta" id="veri"><div class="bolum-bas"><span class="kicker">Bu cihaz</span><h2>Bu cihazdaki verilerim</h2><p>Liste şu an bu tarayıcıda kayıtlı olanı gösterir. Bu kayıtlar bize gelmez.</p></div>
 <div class="kart ayar-liste" id="veri-liste"><noscript><p>Bu liste için tarayıcında JavaScript açık olmalı.</p></noscript></div>
 <div class="dugmeler" style="margin-top:16px"><button class="btn koyu" type="button" data-hak="indir">${ic("indir")}Hepsini indir</button><button class="btn tehlike" type="button" data-hak="sil">${ic("trash")}Hepsini sil</button></div></section>
-<section class="bolum orta" id="izinler"><div class="bolum-bas"><span class="kicker">İzinler</span><h2>İzinlerim</h2></div><div class="kart ayar-liste">
+<section class="bolum orta" id="izinler"><div class="bolum-bas"><span class="kicker">İzinler</span><h2>İzinlerim</h2></div><div class="kart ayar-liste">${SAYAC_ACIK ? `
+<div class="ayar-satir"><div class="ayar-y"><b>Adsız sayaç <span class="rozet" id="sayac-durum">Açık</span></b><small>Açılan sayfayı, sonuç çıkmayan aramayı ve bitirilen rotayı kimlik olmadan sayar. <a href="${yol.gizlilik}#sayac">Ayrıntı</a></small></div><div class="ayar-is"><button class="btn kucuk" type="button" id="sayac-dugme">Kapat</button></div></div>` : ""}
 <div class="ayar-satir"><div class="ayar-y"><b>Konum izni <span class="rozet" id="izin-konum">Denetleniyor</span></b><small id="izin-konum-y">Konumun haritada yerini göstermek ve durakları sana göre sıralamak için kullanılır; saklanmaz.</small></div></div>
 ${ayarSatir(AYAR.harita.find((a) => a[0] === "zr.yol.izin"))}</div></section>
 <section class="bolum orta" id="hesapsiz"><div class="bolum-bas"><span class="kicker">Kullanıcı durumu</span><h2>Hesapsız ve hesapla neler yapılır?</h2><p id="durum-yazi">Çoğu özellik için hesap gerekmez.</p></div>
@@ -870,7 +882,7 @@ const BELGE_V = { jspdf: "4.2.1", maplibre: "5.24.2", ag: IC.ulasim.ag, ucret: I
   durak: Object.fromEntries(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.k, { ad: d.ad, hon: d.hon, tur: d.tur, yer: d.yer, acik: d.acik, saat: d.saat, yak: d.yak, p: [d.lat, d.lng] }]))) };
 const dosyalar = {
   "site.css": oku("site/site.css") + "\n" + ZEMIN_CSS,
-  "site.js": `/* Ziyaret Rehberim · sayfa betiği. site/ara.js ve site/site.js dosyalarından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_KALKAN = ${JSON.stringify(D.KALKAN)};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + oku("site/ara.js") + "\n" + oku("site/site.js"),
+  "site.js": `/* Ziyaret Rehberim · sayfa betiği. site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_KALKAN = ${JSON.stringify(D.KALKAN)};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + `const ZR_DUY = ${JSON.stringify({ sayac: SAYAC, form: IC.iletisim })};\n` + oku("site/ara.js") + "\n" + oku("site/duy.js") + "\n" + oku("site/site.js"),
   "yol.js": oku("kaynak/yol.js"),
   "hesap.js": oku("kaynak/hesap.js"),
   // Rotayı PDF belge yapan araç; yalnızca düğmeye basılınca yüklenir. Harita biçimini gl.js'ten, karekodu qr.js'ten alır.
@@ -920,7 +932,7 @@ io.kopya("kaynak/vendor/jspdf/jspdf.umd.min.js", "a/jspdf.js");
 /* Yönetim paneli (/yonetim/). Tek başına bir araç sayfasıdır, arama motorlarına kapalıdır; kendi dosyaları site sürüm damgasına katılmaz.
    İçerik güvenlik kuralı sayfanın yalnızca bu siteye ve api.github.com adresine bağlanmasına izin verir (GitHub anahtarı başka yere gidemez).
    'unsafe-eval' gerekir: panel, yayınlarken site/build.js ve kaynak/build.js betiklerini tarayıcıda çalıştırır. */
-const YON = { "yonetim.js": `globalThis.ZR_YONETIM = ${JSON.stringify({ depo: DEPO_AD, dallar: DALLAR })};\n` + oku("site/yonetim.js"), "yonetim.css": oku("site/yonetim.css"), "veri-yaz.js": oku("site/veri-yaz.js") };
+const YON = { "yonetim.js": `globalThis.ZR_YONETIM = ${JSON.stringify({ depo: DEPO_AD, dallar: DALLAR, bildirim: new URL("/wp-admin/edit.php?post_type=feedback", IC.iletisim.adres).href, sayac: SAYAC_ACIK ? `https://${SAYAC}.goatcounter.com` : "" })};\n` + oku("site/yonetim.js"), "yonetim.css": oku("site/yonetim.css"), "veri-yaz.js": oku("site/veri-yaz.js") };
 const YSUR = ozet8(Object.values(YON).join("\n"));
 for (const [ad, ic2] of Object.entries(YON)) io.yaz("a/" + ad, ic2);
 io.yaz("yonetim/index.html", `<!doctype html>
