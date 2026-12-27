@@ -10,26 +10,31 @@ vec3 sirrus(vec3 c,vec3 d){if(d.y<.015)return c;vec2 p=(uCam.xz*.2+d.xz/(d.y+.04
 `;
 const GL_BUL = GL.hepsi + /* glsl */`
 uniform sampler3D tVol; const float Y0=${BY0}.,Y1=${BY1}.;
-float yog(vec3 p,bool ince,float uz){float h=(p.y-Y0)/(Y1-Y0);if(h<=0.||h>=1.)return 0.;float o=bulutOrtu(p.xz);if(o<=.02)return 0.;
- float ust=.30+.68*o;float prof=smoothstep(0.,.07,h)*(1.-smoothstep(ust*.45,ust,h));if(prof<=0.)return 0.;vec3 q=vec3(p.x+uBulut.y,p.y*1.1,p.z+uBulut.z);float n=textureLod(tVol,q/2300.,0.).r,m=textureLod(tVol,q/1130.+.31,0.).b;n=sat((n*.72+m*.42-.30)/.52);
- float d=sat(remap(n*(.35+.65*prof),1.-o,1.,0.,1.))*prof;if(d<=0.)return 0.;
- if(ince){float w=textureLod(tVol,q/520.+vec3(0.,-uTime*.0012,0.),0.).g,w2=textureLod(tVol,q/170.+.5,0.).g;float e=w*.60+w2*.40;if(uz<4200.){float w3=textureLod(tVol,q/61.+vec3(uTime*.004,.2,0.),0.).g;e=mix(e,w3,.34*smoothstep(4200.,900.,uz));}e=mix(1.-e,e,sat(h*5.))*.52;d=sat(remap(d,e*(1.-d*.55),1.,0.,1.));}
+const mat3 BDN=mat3(0.8650,0.4974,-0.0661,-0.4301,0.8027,0.4131,0.2585,-0.3289,0.9083);
+float bulYog(vec3 p,int kip,float uz){float h=(p.y-Y0)/(Y1-Y0);if(h<=0.||h>=1.)return 0.;float o=bulutOrtu(p.xz);if(o<=.08)return 0.;
+ float k=smoothstep(.08,.80,o),ust=mix(.16,1.,k*k*.6+k*.4),y=h/ust;if(y>=1.)return 0.;
+ vec3 q=BDN*vec3(p.x+uBulut.y,p.y*1.12,p.z+uBulut.z);float n=textureLod(tVol,q/3200.,.8).r,m=textureLod(tVol,q/vec3(1500.,1150.,1500.)+.31,.9).b;
+ float r=(n*.86+m*.34+.12*smoothstep(.42,.10,h)-.20*smoothstep(.35,1.,y)-mix(.96,.40,k))/.26,z=smoothstep(0.,.11,h)*smoothstep(1.,.86,y);
+ if(kip==0)return sat(r+.40)*z;if(r<-.22)return 0.;if(kip==2){float g=sat((r-.27)*1.15)*z;return g*(2.-g);}
+ float w=textureLod(tVol,q/410.+vec3(0.,-uTime*.0012,0.),0.).g,w2=textureLod(tVol,q/137.+.5,0.).g,e=(w*0.5+w2*0.32)/0.82;if(uz<9000.){float w3=textureLod(tVol,q/53.+vec3(uTime*.004,.2,0.),.5).g;e=mix(e,w3,0.26*smoothstep(9000.,1500.,uz));}
+ e=mix(e,1.-e,sat(h*7.-.15));float d=sat((r+0.64-e*2.05)*1.15)*z;d=d*(2.-d);
  return d;}
+float yog(vec3 p,bool ince,float uz){return bulYog(p,ince?1:0,uz);}
 float hg(float c,float g){float g2=g*g;return (1.-g2)/(4.*PI*pow(1.+g2-2.*g*c,1.5));}
 vec4 yuruyus(vec3 ro,vec3 rd,float tm,float j,int adim,float mz){
  float a=(Y0-ro.y)/rd.y,b=(Y1-ro.y)/rd.y;float t0=max(min(a,b),0.),t1=min(max(a,b),min(tm,mz));if(abs(rd.y)<1e-4){if(ro.y<Y0||ro.y>Y1)return vec4(0.,0.,0.,1.);t0=0.;t1=min(tm,mz);}if(t1<=t0)return vec4(0.,0.,0.,1.);
  float T=1.;vec3 S=vec3(0.);float c=dot(rd,uKeyDir);vec3 au=ambient(vec3(0.,1.,0.))/PI,ad=ambient(vec3(0.,-1.,0.))/PI;vec3 puf=pusRenk(rd);
- float ds0=24.;float t=t0+j*ds0*(1.+t0/1400.)*2.2;
- bool ince=false;int bos=0;
- for(int i=0;i<adim;i++){if(t>t1||T<.012)break;vec3 p=ro+rd*t;float ds=ds0*(1.+t/1400.);float d=yog(p,ince,t);
-  if(!ince){if(d>0.){ince=true;bos=0;t=max(t-ds*2.05,t0);}else t+=ds*2.2;continue;}
-  if(d<=.001){if(++bos>3)ince=false;t+=ds;continue;}bos=0;
-  float od=0.,st=26.;vec3 q=p;for(int k=0;k<5;k++){q+=uKeyDir*st;od+=yog(q,k<2,1e4)*st;st*=1.75;}od*=.052;
-  float h=(p.y-Y0)/(Y1-Y0);vec3 L=vec3(1.,.76,.62)*uGuc*uGece*.0050*(1.-h)*(1.-h);float A=1.,B=1.,C=1.;for(int k=0;k<3;k++){L+=uCloudCol*A*(hg(c,.78*C)*.65+hg(c,-.22*C)*.35)*exp(-od*B);A*=.55;B*=.32;C*=.5;}
-  L*=mix(1.,1.-exp(-d*26.),.55)*2.5;vec3 gk=mix(ad*.9,au*1.35,sat(h*1.35+.12));gk=mix(vec3(dot(gk,vec3(.3,.5,.2))),gk,.75);L+=gk*mix(vec3(1.),vec3(.40,.47,.60),uGece*uGece*uGece)*(.45+.55*exp(-d*3.))*.86;
+ const float ds0=20.,SG=.105;const float KA=.013333;bool ince=ro.y>Y0&&ro.y<Y1,gb=false;float nn=ince?j:j+floor(4.*fract(j*37.13+.2)),t=(t0+1500.)*exp(KA*nn)-1500.;
+ int bos=0;
+ for(int i=0;i<adim;i++){t=(t0+1500.)*exp(KA*nn)-1500.;if(t>t1||T<.03)break;vec3 p=ro+rd*t;float ds=ds0*(1.+t/1500.);float d=bulYog(p,ince?(T>.3?1:2):0,t);
+  if(!ince){if(d>0.){ince=true;bos=0;if(gb)nn=max(nn-3.,j);}else{nn+=4.;gb=true;}continue;}
+  if(d<=.004){if(++bos>3){ince=false;gb=false;}nn+=1.;continue;}bos=0;
+  float od=0.,st=15.;vec3 q=p;for(int k=0;k<4;k++){q+=uKeyDir*st;od+=bulYog(q,k<1&&T>.5?1:2,1e4)*st;st*=2.2;}od*=SG;
+  float h=(p.y-Y0)/(Y1-Y0);vec3 L=vec3(1.,.76,.62)*uGuc*uGece*.0050*(1.-h)*(1.-h);float A=1.,B=1.,C=1.;for(int k=0;k<4;k++){L+=uCloudCol*A*(hg(c,.80*C)*.62+hg(c,-.25*C)*.38)*exp(-od*B);A*=.60;B*=.30;C*=.5;}
+  L*=mix(1.,1.-exp(-d*9.),.45)*2.7;vec3 gk=mix(ad*.75,au*1.45,sat(h*1.6+.05));gk=mix(vec3(dot(gk,vec3(.3,.5,.2))),gk,.8);L+=gk*mix(vec3(1.),vec3(.40,.47,.60),uGece*uGece*uGece)*(.35+.65*exp(-d*2.2))*.86;
   float af=exp(-pusOD(ro,rd,t)*.9-t*2.4e-5);L=mix(puf,L,af);
-  float sg=d*.052*ds,tr=exp(-sg);S+=T*(1.-tr)*L;T*=tr;t+=ds;}
- T=T<.02?0.:T;return vec4(S,T);}
+  float sg=d*SG*ds,tr=exp(-sg);S+=T*(1.-tr)*L;T*=tr;nn+=1.;}
+ T=sat((T-.03)/.97);return vec4(S,T);}
 `;
 class Bulutlar {
   constructor(tVol) {

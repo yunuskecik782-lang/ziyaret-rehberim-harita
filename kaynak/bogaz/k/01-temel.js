@@ -23,7 +23,7 @@ function fbm(x, y, o = 4) { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i++
 // Kalite: 0 düşük · 1 orta · 2 yüksek · 3 ultra
 const QS = new URLSearchParams(location.search);
 const KALITE = [
-  { ad: 'Düşük',  pr: .62, msaa: 0, sh: 1024, fft: 128, bulut: .30, bAdim: 44, yans: .30, evMenzil: .34, agac: .35, sis: 8,  suHalka: 140, suDilim: 180 },
+  { ad: 'Düşük',  pr: .62, msaa: 0, sh: 1024, fft: 128, bulut: .30, bAdim: 58, yans: .30, evMenzil: .34, agac: .35, sis: 8,  suHalka: 140, suDilim: 180 },
   { ad: 'Orta',   pr: .82, msaa: 2, sh: 1536, fft: 128, bulut: .38, bAdim: 60, yans: .40, evMenzil: .56, agac: .6,  sis: 12, suHalka: 220, suDilim: 300 },
   { ad: 'Yüksek', pr: 1,   msaa: 4, sh: 2048, fft: 256, bulut: .58, bAdim: 96, yans: .50, evMenzil: 1,   agac: 1,   sis: 18, kose: 9, suHalka: 280, suDilim: 400 },
   { ad: 'Ultra',  pr: 1,   msaa: 4, sh: 3072, fft: 256, bulut: .75, bAdim: 128, yans: .75, evMenzil: 1.5, agac: 1,  sis: 26, kose: 14, suHalka: 320, suDilim: 480 },
