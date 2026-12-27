@@ -9,8 +9,9 @@ let AILE = 0; const yeniAile = () => "a" + ++AILE;
 /* ——— Alem ——— ucu açık hilal; ölçü h metre */
 function alem(S, x, y, z, h, hilal = 1) {
   const d = (cx, cy, r, a0 = 0, a1 = TAU, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = a0 + ((a1 - a0) * i) / n; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; });
-  if (h < 1.9) return S.isaret([x, y, z], [[[0, 0], [0, h]], d(0, h * .3, h * .12, 0, TAU, 8)], 4);
-  S.isaret([x, y, z], hilal ? [[[0, 0], [0, h * .6]], d(0, h * .16, h * .085, 0, TAU, 10), d(0, h * .36, h * .06, 0, TAU, 8), d(0, h * .8, h * .2, PI * .5 + .62, PI * 2.5 - .62)] : [[[0, 0], [0, h]], [[-h * .2, h * .66], [h * .2, h * .66]]], 3);
+  const k = h * .25, koy = (L, kal) => S.isaret([x, y + k, z], L.map((Q) => Q.map(([a, b]) => [a, b - k])), kal); // görünürlük alemin çeyreğinden sorulur: alttan bakınca kubbenin tepesi kendi sırtının arkasında kalır
+  if (h < 1.9) return koy([[[0, 0], [0, h]], d(0, h * .3, h * .12, 0, TAU, 8)], 4);
+  koy(hilal ? [[[0, 0], [0, h * .6]], d(0, h * .16, h * .085, 0, TAU, 10), d(0, h * .36, h * .06, 0, TAU, 8), d(0, h * .8, h * .2, PI * .5 + .62, PI * 2.5 - .62)] : [[[0, 0], [0, h]], [[-h * .2, h * .66], [h * .2, h * .66]]], 3);
 }
 /* ——— Kubbe ——— r yarıçap, yk basıklık, dil kurşun dilimi sayısı */
 function kubbe(S, x, y, z, r, o = {}) {
