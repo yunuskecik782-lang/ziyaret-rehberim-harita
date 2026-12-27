@@ -104,7 +104,7 @@ ${soru.length ? `<p class="og-c"><b>Cevaplar</b> ${soru.map((x, i) => `${i + 1})
 <div><dt>Harita, yol ve kolaylıklar</dt><dd><a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> katkıda bulunanlar (ODbL); tuvalet, çeşme ve bank kayıtları da oradandır. Uydu görüntüsü Esri’nindir. “Konum yaklaşık” yazan durakların kesin yeri kaynaklarda verilmez.</dd></div>
 <div><dt>Seyr-i İstanbul</dt><dd>Üç boyutlu şehir açık harita verisinden çizilir; fotoğraf ya da uydu görüntüsü değildir. Kaynakları <a href="${yol.seyir}">gezinin sayfasında</a> yazar.</dd></div>
 <div><dt>Fotoğraflar</dt><dd>Kapaktaki üç fotoğraf serbest kullanım lisanslıdır (Unsplash).</dd></div></dl></div>
-<h3>Saat ve ücret kaynakları</h3><ul class="kay-u">${kaynak.map((x) => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener nofollow">${esc(x[0])}</a></li>`).join("")}</ul></section>
+<h3>Saat ve ücret kaynakları</h3><ul class="kay-u">${[...kaynak, IC.ucret.kaynak].map((x) => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener nofollow">${esc(x[0])}</a></li>`).join("")}</ul></section>
 <section class="bolum orta" id="rivayet"><h2>Farklı rivayetler</h2><div class="metin"><p>Bazı kabirlerin kime ait olduğu ve adının nasıl okunduğu kaynaktan kaynağa değişir. Bildiğimiz farkları durağın sayfasında “Farklı rivayet” satırında yazarız; hangisinin doğru olduğuna biz karar vermeyiz.</p>${rivayet.length ? `<ul>${rivayet.map((d) => `<li><a href="${d.b.u}">${esc(d.ad)}</a>: ${esc(d.b.rivayet[0])}</li>`).join("")}</ul>` : ""}</div></section></div>` });
   }
 
