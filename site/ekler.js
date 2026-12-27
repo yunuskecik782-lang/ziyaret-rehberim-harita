@@ -5,7 +5,7 @@
 module.exports = function (S) {
   const { ROTALAR, yol, KOK, esc, ic, olc, sayfa, BILDIR, EK, PLAN, IC, DURAK, TOPLAM, grupBul, sinifta } = S;
   const buyuk = (t) => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1), hepsi = ROTALAR.flatMap((r) => r.duraklar), bul = new Map(hepsi.map((d) => [d.k, d]));
-  const mt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const mt = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const ara = (a, b) => olc([a.lat, a.lng], [b.lat, b.lng]) * 1.3; // sokak payıyla yürüyüş
 
   /* ——— Ücretler ve Saatler tabloları ——— */

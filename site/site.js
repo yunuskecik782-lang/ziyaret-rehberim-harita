@@ -10,7 +10,7 @@
   const genis = matchMedia("(min-width: 900px)"), dokunmatik = matchMedia("(pointer: coarse)").matches;
   const veri = (() => { try { return JSON.parse($("#veri").textContent); } catch (e) { return null; } })();
   const RAD = Math.PI / 180, olc = (a, b) => { const x = (b[1] - a[1]) * RAD * Math.cos(((a[0] + b[0]) / 2) * RAD), y = (b[0] - a[0]) * RAD; return Math.hypot(x, y) * 6371000; };
-  const fmtD = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const fmtD = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const dkYuru = (m) => Math.max(1, Math.round(m / 75)); // dakikada 75 m: sitedeki sürelerle aynı ölçü
   // İstanbul'da şu an: { gun: "2026-12-27", dk: gece yarısından dakika }. Ziyaretçi başka ülkede olsa da saatler İstanbul'a göredir.
   const istanbul = (t = new Date()) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(t).map((x) => [x.type, x.value])); return { gun: `${p.year}-${p.month}-${p.day}`, dk: +p.hour * 60 + +p.minute }; };
@@ -617,10 +617,11 @@
     };
     function ciz(sifirla = true) {
       if (!R) return;
-      const t = istanbul(), yarin = { gun: ertesi(t.gun), dk: 600 }, hesap = (z) => ZR_SIMDI.oner(R, { ...z, saat: sec.saat, az: sec.az, ben: sec.ben });
+      const t = istanbul(), yarin = { gun: ertesi(t.gun), dk: 600 }, sabah = { gun: t.gun, dk: 600 }, hesap = (z) => ZR_SIMDI.oner(R, { ...z, saat: sec.saat, az: sec.az, ben: sec.ben });
       if (sifirla) {
         ilk = 0; let z = sec.yarin ? yarin : { gun: t.gun, dk: Math.min(1435, Math.ceil((t.dk + 1) / 5) * 5) }; L = hesap(z); let on = "";
-        if (!L.length && !sec.yarin) { const y = hesap(yarin); if (y.length) { L = y; z = yarin; on = "Bu saatte yeterince açık durak yok; yarın için öneriyoruz. "; } }
+        // Gece yarısından sonra ve sabah erkenden önce aynı günün 10.00'u denenir; akşam ise ertesi gün.
+        if (!L.length && !sec.yarin) for (const s of t.dk < 600 ? [sabah, yarin] : [yarin]) { const y = hesap(s); if (y.length) { L = y; z = s; on = `Bu saatte yeterince açık durak yok; ${s === yarin ? "yarın" : "bugün"} için öneriyoruz. `; break; } }
         durum.textContent = L.length ? `${on}${z === yarin ? "Yarın" : "Bugün"}, ${gunAd(z.gun)} ${S(z.dk)} ile ${S(z.dk + sec.saat * 60)} arası:` : "Bu seçimle öneri çıkmadı. Süreyi uzat ya da “Az yürüyüş” seçimini kaldır.";
       }
       const g = L.slice(ilk, ilk + 3); kutu.innerHTML = g.map(kart).join(""); kutu.scrollLeft = 0; baska.hidden = L.length <= 3;
@@ -869,7 +870,7 @@
       bKonum.disabled = true;
       konumAl((p, hassas) => {
         bKonum.disabled = false;
-        if (ben) { ben.setLatLng(p); benC.setLatLng(p).setRadius(Math.min(hassas || 30, 400)); } else { benC = L.circle(p, { radius: Math.min(hassas || 30, 400), color: "#2F6FED", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map); ben = L.marker(p, { icon: imk("ben", ""), interactive: false, zIndexOffset: 900 }).addTo(map); }
+        if (ben) { ben.setLatLng(p); benC.setLatLng(p).setRadius(Math.min(hassas || 30, 400)); } else { benC = L.circle(p, { radius: Math.min(hassas || 30, 400), color: "#2F6FED", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map); ben = L.marker(p, { icon: imk("ben", ""), interactive: false, keyboard: false, zIndexOffset: 900 }).addTo(map); }
         map.flyToBounds(L.latLngBounds(pts.concat([p])).pad(0.12), { duration: 0.8 });
         bildir("Konumun haritada mavi noktayla gösteriliyor. Konum bu sayfadan dışarı çıkmaz.");
       }, (m) => { bKonum.disabled = false; bildir(m); });
@@ -968,7 +969,7 @@
       const y = yollar[secili], parca = y.yuru ? [{ tur: "son", cizgi: y.cizgi, dk: y.dk }] : y.adim, hedef = [rota.lat, rota.lng];
       sinir = L.latLngBounds([bas.p, hedef]); for (const a of parca) a.cizgi.forEach((p) => sinir.extend(p));
       const sigdir = (h) => { const d = map.getSize().x < 560, o = { paddingTopLeft: [d ? 34 : 70, 74], paddingBottomRight: [d ? 34 : 70, 46], maxZoom: 16 }; h ? map.flyToBounds(sinir, { ...o, duration: 0.8 }) : map.fitBounds(sinir, { ...o, animate: false }); };
-      L.marker(bas.p, { icon: imk("ben", ""), interactive: false, zIndexOffset: 500 }).addTo(kat);
+      L.marker(bas.p, { icon: imk("ben", ""), interactive: false, keyboard: false, zIndexOffset: 500 }).addTo(kat);
       L.marker(hedef, { icon: imk("sec", rota.no), title: rota.ilk, zIndexOffset: 700 }).addTo(kat);
       // Her bölümün çizgisi, uzunluğu ve ekranda alacağı süre
       const B = parca.map((a) => {
@@ -999,7 +1000,7 @@
     }
 
     function goster(kaydir) {
-      if (!rota) { kat.clearLayers(); L.marker(bas.p, { icon: imk("ben", ""), interactive: false }).addTo(kat); map.setView(bas.p, 13, { animate: false }); return; }
+      if (!rota) { kat.clearLayers(); L.marker(bas.p, { icon: imk("ben", ""), interactive: false, keyboard: false }).addTo(kat); map.setView(bas.p, 13, { animate: false }); return; }
       yollar = U.yollar(bas.p, [rota.lat, rota.lng]); secili = 0; perde.hidden = true; yaz(); ciz(true);
       if (kaydir && (innerWidth < 901 || $("#o-cevap").getBoundingClientRect().top > innerHeight - 520)) $("#o-cevap").scrollIntoView({ behavior: az() ? "auto" : "smooth", block: "start" });
     }
@@ -1074,7 +1075,7 @@
       el.innerHTML = `<div class="kayitlar">${l.map((r, i) => {
         const t = r.t ? new Date(r.t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) : "";
         const eksik = r.keys.filter((k) => ZR_KALKAN[k]).map((k) => ZR_KALKAN[k]); // rehberden kaldırılmış duraklar adıyla söylenir
-        const parca = [r.keys.length - eksik.length + " durak", r.km ? String(r.km).replace(".", ",") + " km" + (r.sokak ? "" : " (tahmini)") : "", r.start && r.start.label ? "başlangıç: " + r.start.label : "", t].filter(Boolean);
+        const parca = [r.keys.length - eksik.length + " durak", r.km ? String(+(+r.km).toFixed(1)).replace(".", ",") + " km" + (r.sokak ? "" : " (tahmini)") : "", r.start && r.start.label ? "başlangıç: " + r.start.label : "", t].filter(Boolean);
         return `<article class="kayit" style="--i:${i}"><span class="menu-sim">${ic("rota")}</span><div><b>${esc(r.name)}</b><small>${esc(parca.join(" · "))}</small>${eksik.length ? `<small class="kayit-eksik">Artık rehberde yok: ${esc(eksik.join(", "))}</small>` : ""}</div><div class="dugmeler"><a class="btn kucuk koyu" href="${ZR_YER.olustur}#kayit=${i}">Haritada aç</a><button class="btn kucuk" type="button" data-paylas="${i}">${ic("paylas")}Paylaş</button><button class="btn kucuk" type="button" data-sil="${i}">${ic("trash")}Sil</button></div></article>`;
       }).join("")}</div>`;
     }

@@ -81,14 +81,14 @@
   "pills": [
    "13 durak",
    "≈ 4,5 saat",
-   "7,2 km yürüyüş",
+   "7,0 km yürüyüş",
    "1 taşıt geçişi"
   ],
   "about": [
    "Eyüp’teki son dönem türbelerinden Fatih, Süleymaniye, Beyazıt, Sultanahmet ve Eminönü’ne uzanan 13 duraklık rota. Türbelere giriş ücretsizdir; açılış saatleri mevsime göre değişir."
   ],
   "how": {
-   "start": "T5 Feshane (Mihrişah Sultan ve Reşad türbeleri 3–5 dk).",
+   "start": "T5 Feshane (Sultan Reşad ve Mihrişah Sultan türbeleri 5–8 dk).",
    "along": "T5 Feshane → Fener, Yavuz Selim’e 6 dk yokuş; Fatih, Şehzade ve Süleymaniye yürüyerek; Beyazıt – Çemberlitaş – Sultanahmet T1 boyunca sıralanır.",
    "back": "Ayasofya’dan T1 Sultanahmet → Eminönü (Hatice Turhan Türbesi 4 dk); vapur, T5 ve Marmaray."
   },

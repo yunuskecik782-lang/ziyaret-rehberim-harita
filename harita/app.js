@@ -310,7 +310,7 @@ globalThis.ZR_DATA = (() => {
   const ROUTES = [
     {"id":"r1","no":"01","name":"Eyüp ve Ayvansaray","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-1","km":"4,8 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
     {"id":"r2","no":"02","name":"Balat, Karaköy ve Fatih","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-2","km":"2,9 km","sure":"≈ 4 saat","lede":"Surlardan Balat’a, Karaköy’den Sultanahmet ile Koca Mustafa Paşa’ya."},
-    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"7,2 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
+    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"7,0 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
     {"id":"r4","no":"06","name":"Fatih ve Eyüp Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"fatih-eyup-camileri","km":"11,0 km","sure":"≈ 8 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
     {"id":"r5","no":"04","name":"Topkapı’dan Vefa’ya","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"tarihi-mekanlar-gezi","km":"7,6 km","sure":"≈ 9 saat","lede":"Saray, sarnıçlar, çarşılar ve Vefa Bozacısı ile eski İstanbul."},
     {"id":"r6","no":"09","name":"Suriçi Ziyaretleri","kicker":"Hazırlanıyor","concept":"sur","slug":"surici-ziyaretleri","km":"6,5 km","sure":"≈ 3,5 saat","lede":"Bu bölüm hazırlanıyor.","bekle":true},
@@ -358,15 +358,15 @@ globalThis.ZR_DATA = (() => {
     [1, 12, "Ali Tablî", "r.a.", "Kabir", "Şehzade Camii çevresi · Kalenderhane Mah.", "Kuşatmada tabl (davul) çalarken şehit olduğu anlatılan zat. Kabri Şehzade külliyesi içinde anılır; nokta yaklaşık gösterilmiştir.", "", 1, 41.01425, 28.95712, "r2-12"],
     [1, 13, "Dâye Hâtun", "r.anhâ", "Kabir", "Sümbül Efendi Camii avlusu · Koca Mustafa Paşa", "Zincirli servinin yanındaki ahşap türbe; fetih ordusuna hizmet eden hanımlardan olduğu nakledilir.", "", 0, 41.00352, 28.92879, "r2-13"],
     [1, 14, "Çifte Sultanlar", "r.anhümâ", "Kabir", "Sümbül Efendi Camii avlusu · Koca Mustafa Paşa", "Hz. Hüseyin’in kızları Fâtıma ve Sakîne olarak anılan (Kerîmeteyn-i Muhteremeyn) açık türbe.", "", 0, 41.00364, 28.92893, "r2-14"],
-    [2, 1, "Mihrişah Vâlide Sultan Türbesi", "", "", "Eyüp Sultan Camii güneyi · Eyüp", "III. Selim’in annesi; 1790’larda tamamlanan Türk barok külliyesi, sebil ve imaretiyle.", "Pazartesi kapalı · yaz 08:30–19:00, kış 08:30–17:00", 1, 41.0466, 28.9344, "r3-1"],
-    [2, 2, "Sultan V. Mehmed Reşad Türbesi", "", "", "Haliç kıyısı · Eyüp", "1918’de vefat eden padişahın türbesi; Mimar Kemâleddin’in eseri.", "", 1, 41.0472, 28.937, "r3-2"],
+    [2, 1, "Mihrişah Vâlide Sultan Türbesi", "", "", "Eyüp Sultan Camii yakını, imaretin yanı · Eyüp", "III. Selim’in annesi; 1790’larda tamamlanan Türk barok külliyesi, sebil ve imaretiyle.", "Pazartesi kapalı · yaz 08:30–19:00, kış 08:30–17:00", 0, 41.04839, 28.93423, "r3-1"],
+    [2, 2, "Sultan V. Mehmed Reşad Türbesi", "", "", "Haliç kıyısı · Eyüp", "1918’de vefat eden padişahın türbesi; Mimar Kemâleddin’in eseri.", "", 0, 41.0479, 28.93581, "r3-2"],
     [2, 3, "Yavuz Sultan Selim Türbesi", "", "", "Yavuz Selim Camii avlusu · Çarşamba", "Hilâfeti Osmanlı’ya getiren I. Selim; beşinci tepede, Haliç’e bakan caminin avlusundadır.", "Her gün açık · yaz 08:30–19:00, kış 08:30–18:00", 0, 41.02625, 28.95163, "r3-3"],
     [2, 4, "Fatih Sultan Mehmed Türbesi", "", "", "Fatih Camii haziresi", "İstanbul’un fatihi; adını taşıyan külliyenin kıble tarafındaki türbede yatar.", "Her gün açık · yaz 07:00–21:00, kış 07:30–19:00", 0, 41.01929, 28.95028, "r3-4"],
-    [2, 5, "Nakşidil Vâlide Sultan Türbesi", "", "", "Fatih Camii külliyesi", "II. Mahmud’un annesi; külliyenin doğusunda, ampir üslûbunda zarif bir türbe.", "", 1, 41.0189, 28.9517, "r3-5"],
-    [2, 6, "Şehzade Mehmed Türbesi", "", "", "Şehzade Camii haziresi · Şehzadebaşı", "Kanunî’nin oğlu için Mimar Sinan’ın yaptığı, çinileriyle ünlü türbe.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–17:00", 1, 41.01362, 28.9577, "r3-6"],
+    [2, 5, "Nakşidil Vâlide Sultan Türbesi", "", "", "Fatih Camii külliyesi", "II. Mahmud’un annesi; külliyenin doğusunda, ampir üslûbunda zarif bir türbe.", "", 0, 41.01858, 28.9512, "r3-5"],
+    [2, 6, "Şehzade Mehmed Türbesi", "", "", "Şehzade Camii haziresi · Şehzadebaşı", "Kanunî’nin oğlu için Mimar Sinan’ın yaptığı, çinileriyle ünlü türbe.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–17:00", 0, 41.01338, 28.95765, "r3-6"],
     [2, 7, "Kânûnî Sultan Süleyman Türbesi", "", "", "Süleymaniye Camii haziresi", "46 yıl hüküm süren Kânûnî; Sinan’ın Süleymaniye külliyesinde yatar.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00", 0, 41.0157, 28.96447, "r3-7"],
     [2, 8, "Hürrem Sultan Türbesi", "", "", "Süleymaniye Camii haziresi", "Kanunî’nin eşi; çinilerle bezeli türbe, Kanunî’nin hemen yanı başındadır.", "Pazartesi kapalı · 08:30–17:00", 0, 41.01567, 28.96481, "r3-8"],
-    [2, 9, "Sultan II. Bayezid Türbesi", "", "", "Beyazıt Camii haziresi", "Erken klasik dönemin padişahı; Beyazıt Camii’nin kıble tarafındaki hazirede yatar.", "Pazartesi kapalı · 08:30–17:00", 1, 41.00995, 28.96585, "r3-9"],
+    [2, 9, "Sultan II. Bayezid Türbesi", "", "", "Beyazıt Camii haziresi", "Erken klasik dönemin padişahı; Beyazıt Camii’nin kıble tarafındaki hazirede yatar.", "Pazartesi kapalı · 08:30–17:00", 0, 41.00982, 28.96559, "r3-9"],
     [2, 10, "Sultan II. Mahmud Türbesi", "", "", "Divanyolu · Çemberlitaş", "II. Mahmud, Abdülaziz ve II. Abdülhamid’in medfun olduğu türbe ve geniş haziresi.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00", 0, 41.00848, 28.97259, "r3-10"],
     [2, 11, "Sultan I. Ahmed Türbesi", "", "", "Sultanahmet Camii külliyesi", "I. Ahmed ile II. Osman ve IV. Murad’ın da yattığı türbe; meydanın kuzey köşesindedir.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00", 0, 41.00679, 28.97698, "r3-11"],
     [2, 12, "Ayasofya Padişah Türbeleri", "", "", "Ayasofya bahçesi · Kabasakal Cd. girişi", "II. Selim, III. Murad ve III. Mehmed’in çinili türbeleri ile şehzadeler türbesi.", "", 0, 41.00787, 28.97965, "r3-12"],
@@ -714,7 +714,7 @@ const ZR_ARA = (() => {
       for (const [t, p] of sozluk) {
         // Yarım yazılmış sözcük de düzeltilir: "suleymn" yazan "süleymaniye"yi bulur.
         const d = Math.min(uzaklik(w, t, h), t.length > w.length ? Math.min(uzaklik(w, t.slice(0, w.length), h), uzaklik(w, t.slice(0, w.length + 1), h)) : 9);
-        if (d > h || (d > 1 && t[0] !== w[0])) continue;
+        if (d > h || (t[0] !== w[0] && (d > 1 || (w.length < 6 && (t.slice(1) === w.slice(1) || t === w.slice(1)))))) continue; // kısa sözcükte yalnız ilk harfi farklı olan başka bir sözcüktür (telli, belli, elli)
         if (d < en) { en = d; l = []; }
         if (d === en) l.push([t, p]);
       }
@@ -768,7 +768,7 @@ const ZR_ARA = (() => {
 if (typeof module !== "undefined" && module.exports) module.exports = ZR_ARA;
 
 ;
-globalThis.ZR_YOL_SAKLI = "/a/yuruyus.json?v=2026-12-16.0-65bc4ea1";
+globalThis.ZR_YOL_SAKLI = "/a/yuruyus.json?v=2026-12-16.0-f0f0fa2b";
 /* Yürüyüş yolu: sokakları izleyen yol çizgisi ve dönüş adımları.
    Hazır rotaların bacakları sitede saklıdır (site/yuruyus.json, kaynak/yuru-yol.py üretir); onlar için hiçbir sunucuya sorulmaz.
    Kalan bacakların hesabı, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda (FOSSGIS · routing.openstreetmap.de, OSRM "foot" profili) yapılır.
@@ -1292,7 +1292,7 @@ globalThis.ZR_HESAP = (() => {
   const unproj = (x, y) => ({ lat: LAT0 - y / MY, lng: LNG0 + x / MX });
   const dist = (a, b) => leg(a, b).d;
   const WALK = 1.3, SPEED = 75;
-  const fmtD = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const fmtD = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const mins = (m) => Math.max(1, Math.round(m / SPEED));
   const fmtT = (m) => { const t = mins(m); return t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""); };
 
@@ -2070,7 +2070,7 @@ globalThis.ZR_HESAP = (() => {
     computeRT(); renderKesfet(); draw();
     if (S.sel != null) renderDetail();
     if (rotaAcik()) renderRota(true); if (S.tab === "hazir") renderHazir();
-    if (flyTo) { if (S.route.length) fit([S.me, ...S.route.map((id) => STOPS[id])], 1000, 0.26); else fitNear(); }
+    if (flyTo) { if (S.onz) fit([S.me, ...onzIds().map((id) => STOPS[id])], 1000, 0.26); else if (S.route.length) fit([S.me, ...S.route.map((id) => STOPS[id])], 1000, 0.26); else fitNear(); }
   }
   function startPick(msg) {
     S.picking = true; mapEl.classList.add("picking"); $("#pick-tx").textContent = msg || "Haritada başlangıç noktana dokun"; pickEl.hidden = false;
@@ -2111,7 +2111,7 @@ globalThis.ZR_HESAP = (() => {
         return konumUyar("disarida", auto, ["Harita alanının dışındasın", `Konumun bulundu ama İstanbul’daki duraklara yaklaşık ${km} km uzakta. Başlangıç için haritadan ya da hazır noktalardan bir yer seç.`]);
       }
       if (S.picking) stopPick();
-      S.warn = null; setMe(la, lo, "gps", "Konumun"); if (!auto) toast("Konumun bulundu.");
+      S.warn = null; setMe(la, lo, "gps", "Konumun", !(auto && (S.onz || S.sel != null))); if (!auto) toast("Konumun bulundu.");
       canliBasla(pos);
     };
     const bad = (err) => {
@@ -2340,7 +2340,7 @@ globalThis.ZR_HESAP = (() => {
       <div class="hz c-${r.id}" style="--i:${i}">
         <button class="hz-main" type="button" data-load="${r.id}" aria-label="${esc(r.name)} rotasını haritada gör" title="En yakın durağı ${fmtD(d * WALK)} uzakta">
           <span class="bdg">${r.no}</span>
-          <span class="hz-tx"><b>${esc(r.name)}${i ? "" : '<span class="near">En yakın</span>'}</b><small>${STOPS.filter((t) => t.r === r).length} durak · ${r.km} · ${r.sure}</small></span>
+          <span class="hz-tx"><b>${esc(r.name)}</b><small>${i ? "" : '<span class="near">En yakın</span>'}${[STOPS.filter((t) => t.r === r).length + " durak", r.km, r.sure].map((t) => t.replace(/ /g, "\u00a0")).join(" · ")}</small></span>
           <span class="hz-ac">Gör${ic("fwd")}</span>
         </button>
         <a class="hz-link" href="${r.url}" target="${EMBED ? "_top" : "_blank"}" rel="noopener" aria-label="${esc(r.name)} sayfasını oku" title="Sayfasını oku">${ic("ext")}</a>
@@ -2885,7 +2885,7 @@ globalThis.ZR_HESAP = (() => {
     const name = (new FormData(e.target).get("ad") || "").toString().trim() || `Rotam · ${S.route.length} durak`;
     S.name = name;
     S.saved = S.saved.filter((r) => r.name !== name);
-    S.saved.unshift({ name, keys: S.route.map((id) => STOPS[id].key), start: { lat: S.me.lat, lng: S.me.lng, label: S.me.label, acik: S.me.src === "ornek" || !!S.me.acik }, km: +(routeLen() / 1000).toFixed(2), sokak: !RT.duz, t: Date.now(), ...ekAl() });
+    S.saved.unshift({ name, keys: S.route.map((id) => STOPS[id].key), start: { lat: S.me.lat, lng: S.me.lng, label: S.me.label, acik: S.me.src === "ornek" || !!S.me.acik }, km: +(routeLen() / 1000).toFixed(1), sokak: !RT.duz, t: Date.now(), ...ekAl() });
     const ok = storeSaved(); renderRota(true);
     toast(ok ? (HESAP && HESAP.aktif() ? "Rota hesabına kaydedildi." : "Rota bu cihaza kaydedildi.") : "Tarayıcı kayda izin vermedi; rota yalnızca bu oturumda duruyor.");
   });
@@ -2946,7 +2946,7 @@ globalThis.ZR_HESAP = (() => {
      Konum noktası gidiş yönünü gösterir; hedef durağa giden yol altın renkli çizgiyle çizilir, harita konumu izler.
      Konum alınamıyorsa ya da rota çok uzaktaysa aynı ekran önizleme olarak çalışır: "Sonraki durak" ile duraktan durağa ilerlenir. */
   const N = { on: false, watch: null, pos: null, real: false, i: 0, leg: null, legOk: false, along: 0, offN: 0, tRe: 0, busy: false, follow: true, wake: null, vardi: false, brg: 0, zoom: 0, seq: 0, oto: false, lyr: null, yolK: null, gecen: null, t0: 0, bas: null, yol: null, akis: null, hedef: null, pk: null, msgT: 0, halo: null, rot: null, dendi: new Set() };
-  const fmtN = (m) => (m < 1000 ? Math.max(5, Math.round(m / 5) * 5) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const fmtN = (m) => (m < 997.5 ? Math.max(5, Math.round(m / 5) * 5) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const brgOf = (a, b) => (Math.atan2(b[0] - a[0], a[1] - b[1]) / RAD + 360) % 360;
   // Bir bacağı hesap için hazırlar: metre cinsinden noktalar, birikimli uzunluk ve her dönüşün çizgi üzerindeki yeri.
   function navLeg(lg) {

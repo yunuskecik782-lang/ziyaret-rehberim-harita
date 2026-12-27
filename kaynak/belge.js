@@ -331,7 +331,7 @@ globalThis.ZR_BELGE = (() => {
   /* ——— Seçim kutusu ——— */
   const CSS = `.zrb{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:0;margin:auto;background:#fff;color:#0F2A4F;font:400 15px/1.45 Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 30px 80px -20px rgba(10,28,60,.45)}
 .zrb::backdrop{background:rgba(12,28,56,.45)}.zrb *{box-sizing:border-box}.zrb form{padding:22px 22px 0;margin:0}.zrb .taban{position:sticky;bottom:0;margin:18px -22px 0;padding:12px 22px 16px;background:#fff;border-top:1px solid #E3EAF3}
-.zrb h2{margin:0 40px 4px 0;font:800 1.25rem/1.2 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;color:#0F2A4F}.zrb p{margin:0;color:#4A5870;font-size:.9rem}
+.zrb h2{margin:0 40px 4px 0;font:800 1.25rem/1.2 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;color:#0F2A4F}.zrb p{margin:0;color:#4A5870;font-size:.9rem}.zrb .zrb-x+p{margin-right:44px}
 .zrb .zrb-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#0F2A4F;display:grid;place-items:center;cursor:pointer}.zrb .zrb-x:hover{background:#EEF3FB}.zrb .zrb-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .zrb label.ad{display:block;margin-top:16px;font-weight:650;font-size:.88rem}.zrb input[type=text]{display:block;width:100%;margin-top:6px;padding:11px 13px;border:1px solid #C5D0E0;border-radius:10px;font:inherit;font-size:16px;color:inherit;background:#fff}
 .zrb fieldset{border:0;padding:0;margin:16px 0 0}.zrb legend{padding:0;margin-bottom:8px;font-weight:650;font-size:.88rem}

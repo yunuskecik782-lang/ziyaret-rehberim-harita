@@ -1,4 +1,4 @@
-globalThis.ZR_YOL_SAKLI = "/a/yuruyus.json?v=2026-12-16.0-65bc4ea1";
+globalThis.ZR_YOL_SAKLI = "/a/yuruyus.json?v=2026-12-16.0-f0f0fa2b";
 /* Yürüyüş yolu: sokakları izleyen yol çizgisi ve dönüş adımları.
    Hazır rotaların bacakları sitede saklıdır (site/yuruyus.json, kaynak/yuru-yol.py üretir); onlar için hiçbir sunucuya sorulmaz.
    Kalan bacakların hesabı, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda (FOSSGIS · routing.openstreetmap.de, OSRM "foot" profili) yapılır.

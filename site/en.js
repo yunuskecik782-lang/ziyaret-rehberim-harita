@@ -50,7 +50,7 @@ const sureEn = (t) => t.replace("≈ ", "about ").replace(/,(\d)/, ".$1").replac
 module.exports = function (S) {
   const { V, ROTALAR, yol, KOK, TAM, esc, ic, zLogo, kod, YURU, IC, KONTROL, UCRET_TARIH, kabuk, gorsel, googleYol } = S;
   const EN = KOK + "en/", ESKI = [], rotalar = Object.keys(V.rota).map((id) => ({ r: ROTALAR.find((x) => x.id === id), v: V.rota[id] })).filter((x) => x.r).map((x) => ({ ...x, u: EN + x.v.s + "/" }));
-  const k5 = (d) => d.lat.toFixed(5) + "," + d.lng.toFixed(5), mt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1) + " km");
+  const k5 = (d) => d.lat.toFixed(5) + "," + d.lng.toFixed(5), mt = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1) + " km");
   const tr = (t) => `<span lang="tr">${esc(t)}</span>`, eski = (k, yeni, eskisi) => { if (yeni === eskisi) return false; ESKI.push(`${k}: ${yeni}`); return true; };
   const rotaKod = (r) => kod([r.name, r.lede, ...r.m.about, r.m.how.start, r.m.how.along, r.m.how.back, ...r.m.tip].join("|")), durakKod = (d) => kod([d.ad, d.acik, d.b.ek].join("|"));
   const adabKod = (id) => kod(IC.adab.gruplar.flatMap((g) => g.maddeler).filter((m) => m[0] === id).map((m) => m[1] + "|" + m[2]).join());

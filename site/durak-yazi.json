@@ -92,13 +92,14 @@
  "cinilienv": ["Türkiye Kültür Envanteri, “Çinili Cami”","https://kulturenvanteri.com/en/yer/cinili-camii/"],
  "cinili": ["Vikipedi (İngilizce), “Çinili Mosque”","https://en.wikipedia.org/wiki/%C3%87inili_Mosque"],
  "beylercami": ["TDV İslâm Ansiklopedisi, “Beylerbeyi Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/beylerbeyi-camii-ve-kulliyesi--istanbul"],
- "camlica": ["Büyük Çamlıca Camii tanıtım haberi","https://www.trthaber.com/haber/855018.html"],
+ "camlica": ["Büyük Çamlıca Camii tanıtım haberi","https://www.trthaber.com/haber/turkiye/buyuk-camlica-camii-turkiyenin-en-modern-kulliyesi-niteliginde-855018.html"],
  "galata": ["TDV İslâm Ansiklopedisi, “Galata Kulesi”","https://islamansiklopedisi.org.tr/galata-kulesi"],
  "tunel": ["İETT, “Tünel”","https://iett.istanbul/icerik/Tunnel"],
  "dolmabahce": ["TDV İslâm Ansiklopedisi, “Dolmabahçe Sarayı”","https://islamansiklopedisi.org.tr/dolmabahce-sarayi"],
  "deniz": ["TDV İslâm Ansiklopedisi, “İstanbul Deniz Müzesi”","https://islamansiklopedisi.org.tr/istanbul-deniz-muzesi"],
  "yildiz": ["TDV İslâm Ansiklopedisi, “Yıldız Sarayı”","https://islamansiklopedisi.org.tr/yildiz-sarayi"],
- "rumeli": ["İstanbul İl Kültür ve Turizm Müdürlüğü, “Rumeli Hisarı”","https://istanbul.ktb.gov.tr/TR-309618"],
+ "rumeli": ["İstanbul İl Kültür ve Turizm Müdürlüğü, “Rumeli Hisarı”","https://istanbul.ktb.gov.tr/TR-309618/rumeli-fortress-museum.html"],
+ "rumelikure": ["Küre Ansiklopedi, “Rumelihisarı”","https://kureansiklopedi.com/tr/detay/rumelihisari"],
  "beylersaray": ["TDV İslâm Ansiklopedisi, “Beylerbeyi Sarayı”","https://islamansiklopedisi.org.tr/beylerbeyi-sarayi"],
  "kizkulesi": ["Üsküdar Belediyesi, “Maiden’s Tower”","https://www.uskudar.bel.tr/en/main/pages/maidens-tower/307"]
 },
@@ -1732,12 +1733,12 @@
   ],
   "bak": [
    "Boğaz’a bakan surun önünde durup karşıya bak. Suyun en dar yeri burasıdır, yaklaşık yedi yüz metre.",
-   "Avludaki tek minare kalıntısı, hisarın içindeki eski caminin yeridir.",
+   "Hisarın ilk camisi yıkılmış, geriye minaresinin bir bölümü kalmıştı. Avluda onun yerine yeniden yapılan camiyi gör.",
    "Zağanos Paşa Kulesi’ndeki kitabe 1452 yazını, yani yapım günlerini gösterir.",
    "Bahçede eski toplar sergilenir.",
    "Basamaklar dik ve korkuluksuzdur; düz tabanlı ayakkabı giy, çocuğunun elini bırakma."
   ],
-  "kaynak": ["rumeli"]
+  "kaynak": ["rumeli","rumelikure"]
  },
  "r9-4": {
   "tarih": [

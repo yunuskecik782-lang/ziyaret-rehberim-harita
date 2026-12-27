@@ -9,7 +9,7 @@ module.exports = function (S) {
   const gunAy = (iso) => DURAK.tarihYaz(iso).split(" ").slice(0, 2).join(" "), dk = (s) => { const [a, b] = s.split(":"); return +a * 60 + +b; }, saat = (m) => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   const gunler = V.vakit.map((x, i) => { const [imsak, gunes, ogle, ikindi, iftar, yatsi] = x.split(" "), t = ekle(V.bas, i); return { t, n: i + 1, imsak, gunes, ogle, ikindi, iftar, yatsi }; }), ilk = gunler[0];
   const kay = (...k) => k.map((x) => `<a href="${esc(V.kaynak[x][1])}" target="_blank" rel="noopener nofollow">${esc(V.kaynak[x][0])}</a>`).join("; ");
-  const mt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const mt = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
 
   /* ——— Rotanın yürüyüşü: site/yuruyus.json (kaynak/yuru-yol.py) ——— */
   const k5 = (p) => p[0].toFixed(5) + "," + p[1].toFixed(5), D = V.rota.durak;

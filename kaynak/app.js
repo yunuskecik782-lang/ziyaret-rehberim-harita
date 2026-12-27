@@ -71,7 +71,7 @@
   const unproj = (x, y) => ({ lat: LAT0 - y / MY, lng: LNG0 + x / MX });
   const dist = (a, b) => leg(a, b).d;
   const WALK = 1.3, SPEED = 75;
-  const fmtD = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const fmtD = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const mins = (m) => Math.max(1, Math.round(m / SPEED));
   const fmtT = (m) => { const t = mins(m); return t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""); };
 
@@ -849,7 +849,7 @@
     computeRT(); renderKesfet(); draw();
     if (S.sel != null) renderDetail();
     if (rotaAcik()) renderRota(true); if (S.tab === "hazir") renderHazir();
-    if (flyTo) { if (S.route.length) fit([S.me, ...S.route.map((id) => STOPS[id])], 1000, 0.26); else fitNear(); }
+    if (flyTo) { if (S.onz) fit([S.me, ...onzIds().map((id) => STOPS[id])], 1000, 0.26); else if (S.route.length) fit([S.me, ...S.route.map((id) => STOPS[id])], 1000, 0.26); else fitNear(); }
   }
   function startPick(msg) {
     S.picking = true; mapEl.classList.add("picking"); $("#pick-tx").textContent = msg || "Haritada başlangıç noktana dokun"; pickEl.hidden = false;
@@ -890,7 +890,7 @@
         return konumUyar("disarida", auto, ["Harita alanının dışındasın", `Konumun bulundu ama İstanbul’daki duraklara yaklaşık ${km} km uzakta. Başlangıç için haritadan ya da hazır noktalardan bir yer seç.`]);
       }
       if (S.picking) stopPick();
-      S.warn = null; setMe(la, lo, "gps", "Konumun"); if (!auto) toast("Konumun bulundu.");
+      S.warn = null; setMe(la, lo, "gps", "Konumun", !(auto && (S.onz || S.sel != null))); if (!auto) toast("Konumun bulundu.");
       canliBasla(pos);
     };
     const bad = (err) => {
@@ -1119,7 +1119,7 @@
       <div class="hz c-${r.id}" style="--i:${i}">
         <button class="hz-main" type="button" data-load="${r.id}" aria-label="${esc(r.name)} rotasını haritada gör" title="En yakın durağı ${fmtD(d * WALK)} uzakta">
           <span class="bdg">${r.no}</span>
-          <span class="hz-tx"><b>${esc(r.name)}${i ? "" : '<span class="near">En yakın</span>'}</b><small>${STOPS.filter((t) => t.r === r).length} durak · ${r.km} · ${r.sure}</small></span>
+          <span class="hz-tx"><b>${esc(r.name)}</b><small>${i ? "" : '<span class="near">En yakın</span>'}${[STOPS.filter((t) => t.r === r).length + " durak", r.km, r.sure].map((t) => t.replace(/ /g, "\u00a0")).join(" · ")}</small></span>
           <span class="hz-ac">Gör${ic("fwd")}</span>
         </button>
         <a class="hz-link" href="${r.url}" target="${EMBED ? "_top" : "_blank"}" rel="noopener" aria-label="${esc(r.name)} sayfasını oku" title="Sayfasını oku">${ic("ext")}</a>
@@ -1664,7 +1664,7 @@
     const name = (new FormData(e.target).get("ad") || "").toString().trim() || `Rotam · ${S.route.length} durak`;
     S.name = name;
     S.saved = S.saved.filter((r) => r.name !== name);
-    S.saved.unshift({ name, keys: S.route.map((id) => STOPS[id].key), start: { lat: S.me.lat, lng: S.me.lng, label: S.me.label, acik: S.me.src === "ornek" || !!S.me.acik }, km: +(routeLen() / 1000).toFixed(2), sokak: !RT.duz, t: Date.now(), ...ekAl() });
+    S.saved.unshift({ name, keys: S.route.map((id) => STOPS[id].key), start: { lat: S.me.lat, lng: S.me.lng, label: S.me.label, acik: S.me.src === "ornek" || !!S.me.acik }, km: +(routeLen() / 1000).toFixed(1), sokak: !RT.duz, t: Date.now(), ...ekAl() });
     const ok = storeSaved(); renderRota(true);
     toast(ok ? (HESAP && HESAP.aktif() ? "Rota hesabına kaydedildi." : "Rota bu cihaza kaydedildi.") : "Tarayıcı kayda izin vermedi; rota yalnızca bu oturumda duruyor.");
   });
@@ -1725,7 +1725,7 @@
      Konum noktası gidiş yönünü gösterir; hedef durağa giden yol altın renkli çizgiyle çizilir, harita konumu izler.
      Konum alınamıyorsa ya da rota çok uzaktaysa aynı ekran önizleme olarak çalışır: "Sonraki durak" ile duraktan durağa ilerlenir. */
   const N = { on: false, watch: null, pos: null, real: false, i: 0, leg: null, legOk: false, along: 0, offN: 0, tRe: 0, busy: false, follow: true, wake: null, vardi: false, brg: 0, zoom: 0, seq: 0, oto: false, lyr: null, yolK: null, gecen: null, t0: 0, bas: null, yol: null, akis: null, hedef: null, pk: null, msgT: 0, halo: null, rot: null, dendi: new Set() };
-  const fmtN = (m) => (m < 1000 ? Math.max(5, Math.round(m / 5) * 5) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
+  const fmtN = (m) => (m < 997.5 ? Math.max(5, Math.round(m / 5) * 5) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const brgOf = (a, b) => (Math.atan2(b[0] - a[0], a[1] - b[1]) / RAD + 360) % 360;
   // Bir bacağı hesap için hazırlar: metre cinsinden noktalar, birikimli uzunluk ve her dönüşün çizgi üzerindeki yeri.
   function navLeg(lg) {

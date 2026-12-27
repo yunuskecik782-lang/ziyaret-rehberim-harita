@@ -64,7 +64,7 @@ function yakinlar(p, OL, olc) {
 /* ——— Durak sayfaları ——— S: site/build.js'in ortak parçaları */
 function sayfalar(S) {
   const { ROTALAR, yol, GEZI, SEYIR, esc, ic, olc, sayfa, BILDIR, AG, EK, OL, KITAP, BUGUN, YAZILAR } = S;
-  const hepsi = ROTALAR.flatMap((r) => r.duraklar.map((d) => ({ r, d }))), mt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km"), dk = (m) => Math.max(1, Math.round(m / 75));
+  const hepsi = ROTALAR.flatMap((r) => r.duraklar.map((d) => ({ r, d }))), mt = (m) => (m < 995 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km"), dk = (m) => Math.max(1, Math.round(m / 75));
   const git = (p) => `https://www.google.com/maps/dir/?api=1&amp;destination=${p[0]},${p[1]}&amp;travelmode=walking`;
   const hatlar = {}; for (const [kod, h] of Object.entries(AG.hat)) for (const ad of h.sira) if (typeof ad === "string") (hatlar[ad] = hatlar[ad] || []).push(kod);
   const seyir = Object.fromEntries(Object.entries(SEYIR).map(([ad, k]) => [k, ad]));

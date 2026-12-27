@@ -499,6 +499,8 @@ Site ve harita bu dosyayı ilk gerektiğinde bir kez indirir (`YOL.yukle`); haz�
 - **Denetim:** 49 bacak, Kasım'da sunucudan okunan ölçülerle karşılaştırıldı; 43'ü 25 metreden az farklı. En büyük fark Eyüp'te (1.029 metre, sunucuda 1.526): sunucu tek yönlü
   sokaklardaki lastik dişlerinde yürüyeni de durduruyor.
 - **Dosya inmezse** her şey eskisi gibi sunucudan gelir; sunucu da yanıt vermezse çizgi kuş uçuşuna döner.
+- **Durak yeri düzeltilince (28 Aralık 2026 denetimi):** Padişah Türbeleri'nin 1, 2, 5, 6 ve 9. durakları gerçek yapının üstüne taşındı (OpenStreetMap kayıtları ve uydu görüntüsüyle). Aynı yerler
+  `veri/rehber.json` içinde de düzeltilir; Seyr-i'deki adlar için `python3 kaynak/bogaz/yer-adlari.py` ve `python3 kaynak/bogaz/yap.py`, paylaşım görseli için `node kaynak/rota-gorsel.js r3` çalıştırılır.
 
 ### Rotaların hesaba eşitlenmesi (kapalı bekliyor)
 

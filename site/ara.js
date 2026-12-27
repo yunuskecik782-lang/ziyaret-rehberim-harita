@@ -40,7 +40,7 @@ const ZR_ARA = (() => {
       for (const [t, p] of sozluk) {
         // Yarım yazılmış sözcük de düzeltilir: "suleymn" yazan "süleymaniye"yi bulur.
         const d = Math.min(uzaklik(w, t, h), t.length > w.length ? Math.min(uzaklik(w, t.slice(0, w.length), h), uzaklik(w, t.slice(0, w.length + 1), h)) : 9);
-        if (d > h || (d > 1 && t[0] !== w[0])) continue;
+        if (d > h || (t[0] !== w[0] && (d > 1 || (w.length < 6 && (t.slice(1) === w.slice(1) || t === w.slice(1)))))) continue; // kısa sözcükte yalnız ilk harfi farklı olan başka bir sözcüktür (telli, belli, elli)
         if (d < en) { en = d; l = []; }
         if (d === en) l.push([t, p]);
       }

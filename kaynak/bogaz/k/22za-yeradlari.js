@@ -3,10 +3,15 @@
 //  Bu dosya yer-adlari.py ile üretilir, elle değiştirilmez. Yerler rehberden (veri/rehber.json) ve OpenStreetMap'ten (veri/havuz.json).
 //  Satır: ad | simge | öncelik | enlem × 1e5 | boylam × 1e5 | açıklama
 // ─────────────────────────────────────────────────────────────
-const YAD = { L: [], H: [], yk: [], x: 1e9, z: 1e9, t: -9 }, YAD_V = `Yavuz Sultan Selim Türbesi|turbe|1|4102625|2895163|Türbe, Fatih
+const YAD = { L: [], H: [], yk: [], x: 1e9, z: 1e9, t: -9 }, YAD_V = `Mihrişah Vâlide Sultan Türbesi|turbe|1|4104839|2893423|Türbe, Eyüpsultan
+Sultan V. Mehmed Reşad Türbesi|turbe|1|4104790|2893581|Türbe, Eyüpsultan
+Yavuz Sultan Selim Türbesi|turbe|1|4102625|2895163|Türbe, Fatih
 Fatih Sultan Mehmed Türbesi|turbe|1|4101929|2895028|Türbe, Fatih
+Nakşidil Vâlide Sultan Türbesi|turbe|1|4101858|2895120|Türbe, Fatih
+Şehzade Mehmed Türbesi|turbe|1|4101338|2895765|Türbe, Fatih
 Kânûnî Sultan Süleyman Türbesi|turbe|1|4101570|2896447|Türbe, Fatih
 Hürrem Sultan Türbesi|turbe|1|4101567|2896481|Türbe, Fatih
+Sultan II. Bayezid Türbesi|turbe|1|4100982|2896559|Türbe, Fatih
 Sultan II. Mahmud Türbesi|turbe|1|4100848|2897259|Türbe, Fatih
 Sultan I. Ahmed Türbesi|turbe|1|4100679|2897698|Türbe, Fatih
 Ayasofya Padişah Türbeleri|turbe|1|4100787|2897965|Türbe, Fatih
@@ -237,7 +242,6 @@ Paşadere Kemeri|kemer|0|4116900|2893727|Tarihî su kemeri, Eyüpsultan
 Ferhad Paşa Türbesi|turbe|0|4104735|2893531|Türbe, Eyüpsultan
 Siyavuş Paşa Türbesi|turbe|0|4104751|2893436|Türbe, Eyüpsultan
 Sokollu Mehmed Paşa Türbesi|turbe|0|4104722|2893429|Türbe, Eyüpsultan
-Sultan V. Mehmed Reşad Türbesi|turbe|0|4104790|2893581|Türbe, Eyüpsultan
 Silahtarağa Elektrik Santrali|muze|0|4106659|2894666|Müze, Eyüpsultan
 Pertevniyal Valide Sultan Çeşmesi|anit|0|4104130|2893954|Tarihî çeşme, Eyüpsultan
 Caferağa Camii|cami|0|4098935|2902470|Cami, Kadıköy
