@@ -456,7 +456,7 @@ Hazır rotaların ve Ramazan akşamı rotasının durakları arasındaki sokak y
 Site ve harita bu dosyayı ilk gerektiğinde bir kez indirir (`YOL.yukle`); hazır rotada yol tarifi sunucusuna hiç sorulmaz.
 
 - **Anahtar:** bacak, iki durağın konumuyla bulunur (`enlem,boylam;enlem,boylam`). Panelden bir durağın yeri ya da sırası değişirse eski bacak kendiliğinden
-  kullanılmaz olur ve o ara eskisi gibi sunucudan gelir. Sonra betik yeniden çalıştırılır ve rotanın yürüyüş kilometresi (`km`, `site/rota-metin.json`) sayfadaki
+  kullanılmaz olur ve o ara eskisi gibi sunucudan gelir. Sonra betik yeniden çalıştırılır ve rotanın yürüyüş kilometresi (`km`, `kaynak/data.js`) sayfadaki
   ölçüyle eşitlenir.
 - **Özel rota:** `YOL.yol` yalnızca bilinmeyen bacakları sorar, art arda gelenleri tek istekte yollar. Ziyaretçinin konumundan başlayan rotada sunucuya bütün rota değil,
   yalnızca ilk ara gider.
