@@ -308,15 +308,15 @@ globalThis.ZR_DATA = (() => {
   const BASE = "https://ziyaretrehberim.com/guzergahlar/";
   /* PANEL:BAS · Buradan PANEL:SON satırına kadar olan bölümü yönetici paneli de yazar (/yonetim/). Elle düzenlerken biçimi koru. */
   const ROUTES = [
-    {"id":"r1","no":"01","name":"Eyüp ve Ayvansaray","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-1","km":"5,3 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
+    {"id":"r1","no":"01","name":"Eyüp ve Ayvansaray","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-1","km":"4,8 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
     {"id":"r2","no":"02","name":"Balat, Karaköy ve Fatih","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-2","km":"2,9 km","sure":"≈ 4 saat","lede":"Surlardan Balat’a, Karaköy’den Sultanahmet ile Koca Mustafa Paşa’ya."},
-    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"6,9 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
-    {"id":"r4","no":"06","name":"Fatih ve Eyüp Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"fatih-eyup-camileri","km":"10,7 km","sure":"≈ 8 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
-    {"id":"r5","no":"04","name":"Topkapı’dan Vefa’ya","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"tarihi-mekanlar-gezi","km":"7,3 km","sure":"≈ 9 saat","lede":"Saray, sarnıçlar, çarşılar ve Vefa Bozacısı ile eski İstanbul."},
+    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"7,2 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
+    {"id":"r4","no":"06","name":"Fatih ve Eyüp Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"fatih-eyup-camileri","km":"11,0 km","sure":"≈ 8 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
+    {"id":"r5","no":"04","name":"Topkapı’dan Vefa’ya","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"tarihi-mekanlar-gezi","km":"7,6 km","sure":"≈ 9 saat","lede":"Saray, sarnıçlar, çarşılar ve Vefa Bozacısı ile eski İstanbul."},
     {"id":"r6","no":"09","name":"Suriçi Ziyaretleri","kicker":"Hazırlanıyor","concept":"sur","slug":"surici-ziyaretleri","km":"6,5 km","sure":"≈ 3,5 saat","lede":"Bu bölüm hazırlanıyor.","bekle":true},
     {"id":"r7","no":"07","name":"Beyoğlu ve Beşiktaş Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"beyoglu-besiktas-camileri","km":"8,2 km","sure":"≈ 5 saat","lede":"Azapkapı’dan Ortaköy’e, Haliç ve Boğaz kıyısındaki camiler."},
-    {"id":"r8","no":"08","name":"Üsküdar Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"uskudar-camileri","km":"4,2 km","sure":"≈ 5,5 saat","lede":"İskeleden Çamlıca Tepesi’ne, valide sultanların ve Mimar Sinan’ın Üsküdar’ı."},
-    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"2,7 km","sure":"≈ 9 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
+    {"id":"r8","no":"08","name":"Üsküdar Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"uskudar-camileri","km":"4,3 km","sure":"≈ 5,5 saat","lede":"İskeleden Çamlıca Tepesi’ne, valide sultanların ve Mimar Sinan’ın Üsküdar’ı."},
+    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"3,0 km","sure":"≈ 9 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
   ];
   ROUTES.forEach((r) => (r.url = BASE + r.slug + "/"));
 
@@ -766,9 +766,11 @@ const ZR_ARA = (() => {
 if (typeof module !== "undefined" && module.exports) module.exports = ZR_ARA;
 
 ;
+globalThis.ZR_YOL_SAKLI = "/a/yuruyus.json?v=2026-12-16.0-65bc4ea1";
 /* Yürüyüş yolu: sokakları izleyen yol çizgisi ve dönüş adımları.
-   Hesap, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda (FOSSGIS · routing.openstreetmap.de, OSRM "foot" profili) yapılır.
-   Sunucuya yalnızca noktaların enlem ve boylamı gider; hiçbir şey kaydedilmez. Sunucu yanıt vermezse çağıran taraf düz çizgiye döner. */
+   Hazır rotaların bacakları sitede saklıdır (site/yuruyus.json, kaynak/yuru-yol.py üretir); onlar için hiçbir sunucuya sorulmaz.
+   Kalan bacakların hesabı, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda (FOSSGIS · routing.openstreetmap.de, OSRM "foot" profili) yapılır.
+   Sunucuya yalnızca o bacakların uçlarındaki enlem ve boylam gider; hiçbir şey kaydedilmez. Sunucu yanıt vermezse çağıran taraf düz çizgiye döner. */
 globalThis.ZR_YOL = (() => {
   "use strict";
   const TABAN = (globalThis.ZR_YOL_TABAN || "https://routing.openstreetmap.de/routed-foot/route/v1/driving/");
@@ -812,6 +814,36 @@ globalThis.ZR_YOL = (() => {
     return out;
   }
 
+  // Bir bacağın çizgisi (hat) ve adımları (ham), iki durağın kendisine bağlanır. Sunucudan ve sitedeki dosyadan gelen bacaklar aynı kuraldan geçer.
+  function bagla(a, b, hat, ham, d) {
+    const A = [+a[0], +a[1]], B = [+b[0], +b[1]]; if (!hat.length) hat.push(A, B);
+    const bas = olc(a, hat[0]), son = olc(hat[hat.length - 1], b), duz = olc(a, b);
+    // İki durak birbirine, bağlandıkları sokaklardan daha yakınsa (aynı avlu, aynı hazire, aynı yapı) sokağa çıkıp geri dönülmez; doğrudan bağlanır.
+    if (duz < bas + son) return { d: duz, pts: [A, B], adim: [] };
+    // Durak yoldan içerideyse (avlu, hazire) çizgi durağın kendisine kadar uzatılır.
+    if (bas > 4) { hat.unshift(A); for (const ad of ham) ad.i++; }
+    if (son > 4) hat.push(B);
+    return { d: d + (bas > 4 ? bas : 0) + (son > 4 ? son : 0), pts: hat, adim: sadelestir(ham) };
+  }
+
+  /* Sitede saklı bacaklar. Dosya ilk gerektiğinde bir kez iner; inmezse bacaklar eskisi gibi sunucudan istenir. Bacağın anahtarı iki durağın konumudur:
+     bir durağın yeri ya da sırası değişirse eski bacak kendiliğinden kullanılmaz olur. */
+  const SAKLI = globalThis.ZR_YOL_SAKLI || "", sakli = { v: null, is: null, leg: new Map() };
+  function yukle() {
+    if (sakli.v || !SAKLI) return Promise.resolve();
+    return sakli.is || (sakli.is = fetch(SAKLI, { credentials: "omit" }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((j) => { if (j && j.bacak && j.ad) sakli.v = j; }).catch(() => { sakli.is = null; }));
+  }
+  function coz(t) {
+    const L = [], son = [0, 0]; let i = 0;
+    while (i < t.length) { for (let k = 0; k < 2; k++) { let s = 0, v = 0, c; do { c = t.charCodeAt(i++) - 63; v |= (c & 31) << s; s += 5; } while (c >= 32); son[k] += v & 1 ? ~(v >> 1) : v >> 1; } L.push([son[0] / 1e5, son[1] / 1e5]); }
+    return L;
+  }
+  function sitede(a, b) {
+    const k = k5(a) + ";" + k5(b), x = sakli.v && sakli.v.bacak[k]; if (!x) return null;
+    if (!sakli.leg.has(k)) sakli.leg.set(k, bagla(a, b, coz(x[1]), x[2].map(([type, modifier, ad, m, i]) => ({ ...adim({ maneuver: { type, modifier }, name: sakli.v.ad[ad] || "", distance: m }), i })), x[0]));
+    return sakli.leg.get(k);
+  }
+
   async function iste(pts, signal) {
     const url = TABAN + pts.map((p) => (+p[1]).toFixed(6) + "," + (+p[0]).toFixed(6)).join(";") + "?overview=false&steps=true&geometries=geojson&continue_straight=false";
     const ctl = new AbortController(), zaman = setTimeout(() => ctl.abort(), SURE);
@@ -829,15 +861,7 @@ globalThis.ZR_YOL = (() => {
           for (const c of (st.geometry && st.geometry.coordinates) || []) { const q = [c[1], c[0]], s = hat[hat.length - 1]; if (!s || s[0] !== q[0] || s[1] !== q[1]) hat.push(q); if (ilk < 0) ilk = hat.length - 1; }
           const ad = adim(st); ad.i = ilk < 0 ? Math.max(0, hat.length - 1) : ilk; ham.push(ad);
         }
-        // Durak yoldan içerideyse (avlu, hazire) çizgi durağın kendisine kadar uzatılır.
-        const a = pts[i], b = pts[i + 1];
-        if (!hat.length) hat.push([+a[0], +a[1]], [+b[0], +b[1]]);
-        const bas = olc(a, hat[0]), son = olc(hat[hat.length - 1], b), duz = olc(a, b);
-        // İki durak birbirine, bağlandıkları sokaklardan daha yakınsa (aynı avlu, aynı hazire, aynı yapı) sokağa çıkıp geri dönülmez; doğrudan bağlanır.
-        if (duz < bas + son) return { d: duz, pts: [[+a[0], +a[1]], [+b[0], +b[1]]], adim: [] };
-        if (bas > 4) { hat.unshift([+a[0], +a[1]]); for (const ad of ham) ad.i++; }
-        if (son > 4) hat.push([+b[0], +b[1]]);
-        return { d: (lg.distance || 0) + (bas > 4 ? bas : 0) + (son > 4 ? son : 0), pts: hat, adim: sadelestir(ham) };
+        return bagla(pts[i], pts[i + 1], hat, ham, lg.distance || 0);
       });
     } finally { clearTimeout(zaman); }
   }
@@ -849,10 +873,16 @@ globalThis.ZR_YOL = (() => {
     if (mem.has(key)) return Promise.resolve(mem.get(key));
     if (bekleyen.has(key)) return bekleyen.get(key);
     const is = (async () => {
-      const legs = [];
-      for (let i = 0; i < pts.length - 1; i += PARCA) legs.push(...(await iste(pts.slice(i, i + PARCA + 1), signal)));
+      const bul = () => pts.slice(1).map((b, i) => parca(pts[i], b));
+      let legs = bul(); if (!legs.every(Boolean)) { await yukle(); legs = bul(); }
+      // Yalnızca bilinmeyen bacaklar sunucuya sorulur; art arda gelenler tek istekte gider.
+      for (let i = 0; i < legs.length; i++) {
+        if (legs[i]) continue;
+        let j = i + 1; while (j < legs.length && !legs[j] && j - i < PARCA) j++;
+        (await iste(pts.slice(i, j + 1), signal)).forEach((l, k) => { legs[i + k] = l; bacak.set(k5(pts[i + k]) + ";" + k5(pts[i + k + 1]), l); });
+      }
+      while (bacak.size > 400) bacak.delete(bacak.keys().next().value);
       const sonuc = { d: legs.reduce((s, l) => s + l.d, 0), legs };
-      legs.forEach((l, i) => bacak.set(k5(pts[i]) + ";" + k5(pts[i + 1]), l)); while (bacak.size > 400) bacak.delete(bacak.keys().next().value);
       mem.set(key, sonuc); if (mem.size > 40) mem.delete(mem.keys().next().value);
       return sonuc;
     })();
@@ -860,7 +890,7 @@ globalThis.ZR_YOL = (() => {
     is.then(() => bekleyen.delete(key), () => bekleyen.delete(key));
     return is;
   }
-  const parca = (a, b) => bacak.get(k5(a) + ";" + k5(b)) || null;
+  const parca = (a, b) => sitede(a, b) || bacak.get(k5(a) + ";" + k5(b)) || null;
   // Bütün bacakları bilinen rota sunucuya sorulmadan kurulur.
   function hazir(pts) {
     const m = mem.get(anahtar(pts)); if (m) return m;
@@ -879,7 +909,7 @@ globalThis.ZR_YOL = (() => {
   const saklanan = () => { try { return JSON.parse(localStorage.getItem(DEPO) || "null"); } catch (e) { return null; } };
   const dk = (m) => Math.max(1, Math.round(m / HIZ));
   const SERVIS = { ad: "OpenStreetMap yol tarifi (FOSSGIS)", adres: "routing.openstreetmap.de" };
-  return { yol, hazir, parca, kismi, sakla, saklanan, anahtar, olc, dk, SERVIS };
+  return { yol, yukle, hazir, parca, kismi, sakla, saklanan, anahtar, olc, dk, SERVIS };
 })();
 
 ;
@@ -973,7 +1003,8 @@ globalThis.ZR_HESAP = (() => {
     ls.yaz(K_O, id); gorunumOturum(); duyur();
     return { ok: true, misafir: misafirRotalari().length };
   }
-  function cikis() { ls.sil(K_O); gorunumOturum(); duyur(); }
+  const kanca = {}; // rotaların hesaba eşitlenmesi (kaynak/esitle.js) açıksa bu anları dinler; kapalıysa boştur
+  function cikis() { if (kanca.cikis) kanca.cikis(); ls.sil(K_O); gorunumOturum(); duyur(); }
   async function sifreDegis(eski, yeni) {
     const a = aktif(); if (!a) return { ok: false, hata: "Önce giriş yap." };
     if (String(yeni || "").length < 6) return { ok: false, hata: "Yeni şifre en az 6 karakter olmalı." };
@@ -993,7 +1024,7 @@ globalThis.ZR_HESAP = (() => {
     return { ok: true };
   }
   // Bir hesabın bu cihazdaki her şeyini siler (hesap kaydı, rotaları, görünüm ayarları) ve oturumu kapatır.
-  function yerelSil(id) { const h = hesaplar(); delete h[id]; ls.yaz(K_H, JSON.stringify(h)); ls.sil(K_U + id); ls.sil(K_GU + id); ls.sil(K_O); gorunumOturum(); duyur(); }
+  function yerelSil(id) { if (kanca.temizle) kanca.temizle(id); const h = hesaplar(); delete h[id]; ls.yaz(K_H, JSON.stringify(h)); ls.sil(K_U + id); ls.sil(K_GU + id); ls.sil(K_O); gorunumOturum(); duyur(); }
   // Giriş yapmadan kaydedilmiş rotaları hesaba taşır (aynı adlı rota varsa hesaptaki kalır).
   function misafiriTasi() {
     const a = aktif(); if (!a) return 0;
@@ -1080,7 +1111,7 @@ globalThis.ZR_HESAP = (() => {
      Sunucumuz olmadığı için hesaplar Firebase'de tutulur; tarayıcı Firebase'in herkese açık REST adresleriyle konuşur (kütüphane yüklenmez).
      Üye olunca e-postaya doğrulama bağlantısı gider; doğrulanmamış adresle giriş yapılmaz. Şifre unutulunca yenileme bağlantısı gider.
      Bu siteye şifre yalnızca Firebase'e iletilmek için girilir; hiçbir yerde saklanmaz. Firebase'in verdiği kısa ömürlü giriş jetonu da saklanmaz:
-     oturum, diğer hesaplar gibi yalnızca bu cihazdaki işarettir. Hesap silme gibi işlemlerde şifre yeniden sorulur.
+     oturum, diğer hesaplar gibi yalnızca bu cihazdaki işarettir (rotaların hesaba eşitlenmesi açılırsa yenileme jetonu bu cihazda tutulur, çıkışta silinir). Hesap silme gibi işlemlerde şifre yeniden sorulur.
      FB_API: Firebase projesinin web yapılandırmasındaki "apiKey". Herkese açık bir değerdir (sitede her ziyaretçiye görünür); koruma Firebase'deki
      yetkili alan adı listesinden gelir. Değer boşken bu yol sitede görünmez. Hizmet hesabı anahtarı gibi gizli değerler asla buraya yazılmaz. */
   const FB_API = "AIzaSyDUkHWFpOL_IsLRNJuebKthKVY-Enf8XY8"; // Firebase projesi: ziyaret-rehberim
@@ -1143,6 +1174,7 @@ globalThis.ZR_HESAP = (() => {
     h[id] = { t: Date.now(), ...(h[id] || {}), tur: "fb", ad: String(u.displayName || e.split("@")[0]).trim().slice(0, 60) || "Üye", eposta: e };
     if (!ls.yaz(K_H, JSON.stringify(h))) return { ok: false, hata: "Tarayıcı kayda izin vermedi. Gizli pencerede olabilirsin." };
     ls.yaz(K_O, id); gorunumOturum(); duyur();
+    if (kanca.giris) kanca.giris({ uid: u.localId, jeton: s.j.idToken, yenile: s.j.refreshToken, sure: +s.j.expiresIn || 3600 });
     return { ok: true, ilk, misafir: misafirRotalari().length };
   }
   async function fbDogrulamaTekrar() {
@@ -1164,6 +1196,7 @@ globalThis.ZR_HESAP = (() => {
     const s = await fbIstek("signInWithPassword", { email: kay.eposta, password: sifre, returnSecureToken: true });
     if (!s.ok) return s.kod === "INVALID_LOGIN_CREDENTIALS" || s.kod === "INVALID_PASSWORD" ? { ok: false, hata: "Şifre yanlış." } : s;
     if ("fb:" + s.j.localId !== a.id) return { ok: false, hata: "Bu şifre bu hesaba ait değil." };
+    if (kanca.sil) { const k = await kanca.sil({ uid: s.j.localId, jeton: s.j.idToken }); if (!k.ok) return k; }
     const d = await fbIstek("delete", { idToken: s.j.idToken });
     if (!d.ok) return d;
     yerelSil(a.id);
@@ -1178,8 +1211,10 @@ globalThis.ZR_HESAP = (() => {
   const ziyaretYaz = (o) => { const ok = Object.keys(o).length ? ls.yaz(K_Z, JSON.stringify(o)) : (ls.sil(K_Z), true); duyur(); return ok; };
   const ziyaretIsle = (k, var_, t) => { const o = ziyaretler(); if (var_) o[k] = t || Date.now(); else delete o[k]; return ziyaretYaz(o); };
 
-  return { ziyaretler, ziyaretYaz, ziyaretIsle, aktif, rotalar, rotalariYaz, misafirRotalari, misafiriTasi, kayit, giris, cikis, sifreDegis, hesabiSil, denetle, dinle, gorunum, gorunumYaz, G_SEC, cihazHesabiVar, eskidenTasi, wp, fb };
+  return { ziyaretler, ziyaretYaz, ziyaretIsle, aktif, rotalar, rotalariYaz, misafirRotalari, misafiriTasi, kayit, giris, cikis, sifreDegis, hesabiSil, denetle, dinle, gorunum, gorunumYaz, G_SEC, cihazHesabiVar, eskidenTasi, kanca, wp, fb };
 })();
+
+;
 
 ;
 /* Ziyaret Rehberim haritası: şematik harita motoru, konsept seçimi, en yakın rota, kaydetme ve haritalara aktarma. */
@@ -2689,7 +2724,7 @@ globalThis.ZR_HESAP = (() => {
   // Gün planı seçimleri rotayla birlikte saklanır: dönüş, ziyaret süreleri, taşıt seçimi (yalnızca rotadaki duraklar için). Tarih saklanmaz.
   const ekAl = () => { const sec = (o) => Object.fromEntries(S.route.map((id) => STOPS[id].key).filter((k) => o[k] != null).map((k) => [k, o[k]])); return { don: S.don, ziy: sec(S.ziy), gecis: sec(S.gecis) }; };
   const ekKoy = (v) => { S.don = !!v.don; for (const [k, m] of Object.entries(v.ziy || {})) if (BYKEY.has(k) && Number.isFinite(m)) S.ziy[k] = clamp(m, 0, 240); for (const [k, m] of Object.entries(v.gecis || {})) if (BYKEY.has(k) && (m === "tasit" || m === "yuru")) S.gecis[k] = m; };
-  const openSaved = (r) => { const b = durakBul(r.keys); if (!b.ids.length) return eksikSor(b.eksik); ekKoy(r); setMe(r.start.lat, r.start.lng, "secim", r.start.label, false, !!r.start.acik); setRoute(b.ids, { name: r.name, eksik: b.eksik }); };
+  const openSaved = (r) => { const b = durakBul(r.keys); if (!b.ids.length) return eksikSor(b.eksik); ekKoy(r); if (!r.start.yok) setMe(r.start.lat, r.start.lng, "secim", r.start.label, false, !!r.start.acik); setRoute(b.ids, { name: r.name, eksik: b.eksik }); };
   // Bağlantıdaki ya da kayıttaki durakların hiçbiri kalmadıysa boş harita açılmaz; nedeni söylenir ve hazır rotalar önerilir.
   const eksikSor = (e) => sor("Bu rotanın durakları artık rehberde yok", (e ? eksikTx(e) + " " : "") + "Hazır rotalardan birini açabilir ya da yakınındaki duraklarla yeni bir rota kurabilirsin.", "Hazır rotalara bak", "Kapat").then((ok) => { if (ok) setTab("hazir"); });
   const dlReady = HOSTED ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);

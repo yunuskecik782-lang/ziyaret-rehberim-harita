@@ -82,7 +82,7 @@ function ilGrup() { // ayrıntılı açılan karonun kabası gizlenir
 // ── Karolar ──
 const ilYol = (i, j) => { const v = window.SEYIR_VERI?.ilK; return v ? v.replace('@', i + '-' + j) : null; };
 async function karoAc(T) {
-  T.ag = new AbortController(); const sn = setTimeout(() => T.ag.abort(), 25000); let v; try { const r = await fetch(ilYol(T.i, T.j), { signal: T.ag.signal }); if (!r.ok) throw Error('karo ' + r.status); v = await r.arrayBuffer(); } finally { clearTimeout(sn); T.ag = null; }
+  T.ag = new AbortController(); const sn = setTimeout(() => T.ag.abort(), 25000); let v; try { const r = await agirAl(ilYol(T.i, T.j), { signal: T.ag.signal }); if (!r.ok) throw Error('karo ' + r.status); v = await r.arrayBuffer(); } finally { clearTimeout(sn); T.ag = null; }
   const { bas: [nb, np, nc], b } = paketAc(await ac(v)); await soluk(5); if (T.iptal) return;
   const n = T.nx = T.nz = 203, N = n * n, sd = duzlem(b[12], n, n, .5), E = duzlem(b[13], 103, 103, .25), HM = new Float32Array(N), PM = new Float32Array(N), DN = new Float32Array(N), ye = b[14], yo = b[15], kb = (a, c, d, e) => (9 * (c + d) - a - e) / 16, e2 = (i, j) => E[clamp(j, 0, 102) * 103 + clamp(i, 0, 102)], K = IL.T; T.c = 12; T.x0 = T.kx - 12; T.z0 = T.kz - 12;
   for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) {

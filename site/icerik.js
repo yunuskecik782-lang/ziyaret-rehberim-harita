@@ -8,7 +8,7 @@ module.exports = {
     ["tuvalet", "wc", "lavabo", "hela"], ["abdest", "abdesthane", "şadırvan"], ["ücretsiz", "bedava", "parasız"], ["ücret", "fiyat", "bilet"],
     ["otopark", "park yeri"], ["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"], ["havalimanı", "havaalanı"], ["çocuk", "bebek"],
     ["tekerlekli", "engelli", "rampa"], ["internetsiz", "çevrimdışı", "offline"], ["üyelik", "hesap", "kayıt ol"], ["vapur", "feribot"], ["yemek", "lokanta", "restoran"],
-    ["âdâb", "adap", "edep", "kural"], ["öğretmen", "okul", "sınıf", "öğrenci"], ["grup", "kafile", "tur"], ["belge", "pdf", "çıktı"], ["müze", "müzekart"],
+    ["âdâb", "adap", "edep", "kural"], ["öğretmen", "okul", "sınıf", "öğrenci"], ["grup", "kafile", "tur"], ["belge", "pdf", "çıktı"], ["müze", "müzekart"], ["ramazan", "iftar", "imsakiye", "teravih", "sahur"],
   ],
   asistan: [
     ["İstanbul'un en eski camisi", "Kısa cevap: fetihten sonra cami olarak yapılan en eski büyük cami Eyüp Sultan Camii'dir (1458); bugünkü yapısı III. Selim döneminde yenilenmiştir. İlk yapıldığı hâliyle ayakta kalan en eski padişah camisi Beyazıt Camii'dir (1501-1506); Fatih Camii 1766 depreminden sonra yeniden yapılmıştır. Camiye çevrilen en eski yapı Ayasofya'dır (537'de kilise olarak tamamlandı, 1453'te cami oldu). Galata'daki Arap Camii'nin 717'de yapıldığı rivayettir; yapı 1325 tarihli bir kiliseden 1475-1478 yıllarında camiye çevrilmiştir.", "/guzergahlar/tarihi-camiler/"],
@@ -96,6 +96,8 @@ module.exports = {
       ["İstanbulkart kart bedeli", "165 TL"],
     ],
     kartNot: "20.07.2026 tarifesi. Ücretler İBB kararlarıyla yıl içinde değişir; İstanbulkart uygulamasından ya da ALO 153’ten doğrulayın.",
+    // Kart bedeli dışında bütün ulaşım ücretleri, havalimanı otobüsleri dâhil, bu belgeyle karşılaştırıldı (27 Aralık 2026).
+    kaynak: ["İBB Toplu Ulaşım Hizmetleri Müdürlüğü, ulaşım ücret tarifesi (20 Temmuz 2026’dan beri)", "https://tuhim.ibb.gov.tr/media/27490/2027ucretler.pdf"],
     kartIpucu: [
       ["Aktarma", "İlk binişten sonraki 120 dakika içindeki aktarmalar kademeli indirimlidir. Temassız banka kartıyla geçişte aktarma indirimi yoktur."],
       ["Gece", "00:30–05:30 arası gece seferlerinde çift ücret alınır."],

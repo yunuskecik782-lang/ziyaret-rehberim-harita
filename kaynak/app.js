@@ -1505,7 +1505,7 @@
   // Gün planı seçimleri rotayla birlikte saklanır: dönüş, ziyaret süreleri, taşıt seçimi (yalnızca rotadaki duraklar için). Tarih saklanmaz.
   const ekAl = () => { const sec = (o) => Object.fromEntries(S.route.map((id) => STOPS[id].key).filter((k) => o[k] != null).map((k) => [k, o[k]])); return { don: S.don, ziy: sec(S.ziy), gecis: sec(S.gecis) }; };
   const ekKoy = (v) => { S.don = !!v.don; for (const [k, m] of Object.entries(v.ziy || {})) if (BYKEY.has(k) && Number.isFinite(m)) S.ziy[k] = clamp(m, 0, 240); for (const [k, m] of Object.entries(v.gecis || {})) if (BYKEY.has(k) && (m === "tasit" || m === "yuru")) S.gecis[k] = m; };
-  const openSaved = (r) => { const b = durakBul(r.keys); if (!b.ids.length) return eksikSor(b.eksik); ekKoy(r); setMe(r.start.lat, r.start.lng, "secim", r.start.label, false, !!r.start.acik); setRoute(b.ids, { name: r.name, eksik: b.eksik }); };
+  const openSaved = (r) => { const b = durakBul(r.keys); if (!b.ids.length) return eksikSor(b.eksik); ekKoy(r); if (!r.start.yok) setMe(r.start.lat, r.start.lng, "secim", r.start.label, false, !!r.start.acik); setRoute(b.ids, { name: r.name, eksik: b.eksik }); };
   // Bağlantıdaki ya da kayıttaki durakların hiçbiri kalmadıysa boş harita açılmaz; nedeni söylenir ve hazır rotalar önerilir.
   const eksikSor = (e) => sor("Bu rotanın durakları artık rehberde yok", (e ? eksikTx(e) + " " : "") + "Hazır rotalardan birini açabilir ya da yakınındaki duraklarla yeni bir rota kurabilirsin.", "Hazır rotalara bak", "Kapat").then((ok) => { if (ok) setTab("hazir"); });
   const dlReady = HOSTED ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);

@@ -45,7 +45,7 @@ function gocAdim(dt) {
     A[j] = p.x; A[j + 1] = p.y + .25 * Math.sin(k.f - .8) * cir; A[j + 2] = p.z; A[j + 3] = yy + PI; B[j] = k.f; B[j + 1] = .06 + cir * .75; B[j + 2] = b * .50 + .06 * Math.sin(O.t + k.a); B[j + 3] = k.s * gz;
   }); GOC.A.needsUpdate = GOC.B.needsUpdate = true; const n = GOC.n, y = GOC.yer[0]; y.x = ox / n; y.y = oy / n + 14; y.z = oz / n; GOC.yakin = en;
   if (D.gemi || O.foto || O.gezi || O.tarih || O.seyir) return; const m = Math.hypot(y.x - D.p.x, y.y - D.p.y, y.z - D.p.z);
-  if (!GOC.kat && en < 34) { if (ben) { GOC.kat = true; GOC.bos = 0; olay('goc'); altyazi('Göç sürüsüne katıldınız', DOK.var ? 'Parmağınızı çekin, sürüyle birlikte süzülürsünüz' : 'Fareyi ve tuşları bırakın, sürüyle birlikte süzülürsünüz', 6); if (!O.gor.gocK) { O.gor.gocK = 1; sonra(() => GOC.kat && canliKart('goc', 1), 6500); } } else birKez('gocY', 'Göç eden leylekler', 'Katılmak için araçlardan leyleği seçin', 5); }
+  if (!GOC.kat && en < 34) { if (ben) { GOC.kat = true; GOC.bos = 0; olay('goc'); altyazi('Göç sürüsüne katıldınız', DOK.var ? 'Parmağınızı çekin, sürüyle birlikte süzülürsünüz' : 'Fareyi ve tuşları bırakın, sürüyle birlikte süzülürsünüz', 6); if (!O.gor.gocK) { O.gor.gocK = 1; sonra(() => GOC.kat && canliKart('goc', 1), 6500); } } else birKez('gocY', 'Göç eden leylekler', '', 4); }
   if (GOC.kat && en > 150 && m > 260) { GOC.kat = false; altyazi('Sürüden ayrıldınız', 'Adını izleyip yeniden yaklaşabilirsiniz', 3.5); }
 }
 // Sürüdeyken komut verilmezse leylek kendi yerini korur
