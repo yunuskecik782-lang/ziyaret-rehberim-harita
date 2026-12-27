@@ -2,8 +2,8 @@
 //  REHBERİN GÜZERGÂHLARI: sitedeki rotalar ve durakları gezinin içinde. Haritada çizgisi görünür, havadan gezilir, yanından geçince kartı açılır
 //  Veri /bogaz/yerler.json içindedir (site/build.js, kaynak/data.js'ten üretir). Ziyaretçinin kendi rotaları yalnızca bu cihazdan okunur
 // ─────────────────────────────────────────────────────────────
-const REHBER = { R: [], d: new Map(), ad: [], renk: { r1: '#4f86ee', r2: '#c99a1c', r3: '#dc5f80', r4: '#2fae8c', r5: '#a184f2', r6: '#d4703f', r7: '#3f9ec4', r8: '#5aa65a', r9: '#8f7ae6' } };
-const HRT = { sek: 'mekan', r: null, v: null, ob: null, uz: null, k0: .05 }; // harita penceresinde açık olan bölüm ve seçili güzergâh
+const REHBER = { R: [], d: new Map(), ad: [], renk: { r1: '#4f86ee', r2: '#c99a1c', r3: '#dc5f80', r4: '#2fae8c', r5: '#a184f2', r6: '#d4703f', r7: '#3f9ec4', r8: '#5aa65a', r9: '#e07a4f' } };
+const HRT = { sek: 'mekan', r: null, v: null, ob: null, uz: null, su: [], dok: false, k0: .05 }; // harita penceresinde açık olan bölüm ve seçili güzergâh
 function rehberKur() {
   if (!YERBIL?.rota || REHBER.R.length) return; const mk = new Map(Object.entries(YERBIL.yer || {}).map(([ad, y]) => [y.dk, mekanAl(ad)])), sur = new Map(GEZILER.surici.D.map(d => [d.dk, d]));
   for (const q of YERBIL.rota) {
