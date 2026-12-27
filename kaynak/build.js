@@ -56,7 +56,8 @@ g?y("${ML}.js?v=${MAPLIBRE}",son,eski):eski()})()`;
 const DURAK = () => { const g = {}; new Function("globalThis", "module", rd("data.js"))(g, undefined); return "globalThis.ZR_DURAK = " + JSON.stringify(io.modul("site/durak.js").haritaOzeti(g.ZR_DATA.RAW.map((a) => ({ k: a[11], ad: a[2], saat: a[7] })), JSON.parse(io.oku("site/durak-ek.json")))) + ";\n"; };
 const DUY = () => "const ZR_DUY = " + JSON.stringify({ sayac: JSON.parse(io.oku("site/sayac-ayar.json")).sayac || "", form: io.modul("site/icerik.js").iletisim }) + ";\n" + io.oku("site/duy.js"); // sayaç ve rota sonu yanıtı
 const SAKLI_YOL = () => `globalThis.ZR_YOL_SAKLI = "${SITE_YOL}a/yuruyus.json?v=${JSON.parse(io.oku("site/yuruyus.json")).surum}";\n`; // hazır rotaların yürüyüş yolu; dosyayı site/build.js kopyalar
-const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [DUY(), rd("gl.js"), rd("data.js"), DURAK(), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), SAKLI_YOL() + rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+const ESITLE = () => (JSON.parse(io.oku("site/esitle-ayar.json")).acik ? `globalThis.ZR_ESITLE_AYAR = ${JSON.stringify({ proje: JSON.parse(io.oku("site/asistan-ayar.json")).projectId, api: rd("hesap.js").match(/const FB_API = "([^"]*)"/)[1] })};\n` + rd("esitle.js") : ""); // rotaların hesaba eşitlenmesi
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [DUY(), rd("gl.js"), rd("data.js"), DURAK(), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), SAKLI_YOL() + rd("yol.js"), rd("hesap.js"), ESITLE(), rd("app.js")].join("\n;\n");
 const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>

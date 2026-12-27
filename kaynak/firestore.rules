@@ -1,0 +1,15 @@
+rules_version = '2';
+// Rotaların hesaba eşitlenmesi (kaynak/esitle.js). Firebase konsolu > Firestore Database > Kurallar bölümüne olduğu gibi yapıştırılır.
+// Her üye yalnızca kendi belgesini okuyup yazabilir; e-postası doğrulanmamış hesap giremez; belgeye rota metninden başka alan yazılamaz.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /uyeler/{uye} {
+      function kendisi() { return request.auth != null && request.auth.uid == uye && request.auth.token.email_verified == true; }
+      allow read, delete: if kendisi();
+      allow create, update: if kendisi()
+        && request.resource.data.keys().hasOnly(['rotalar', 't'])
+        && request.resource.data.rotalar is string && request.resource.data.rotalar.size() < 200000
+        && request.resource.data.t is int;
+    }
+  }
+}

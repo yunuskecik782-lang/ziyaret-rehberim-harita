@@ -699,7 +699,7 @@ ${ayarBas("veriler", "Ayarlar", "Verilerin", "")}<div class="kart ayar-liste">
 <div class="ayar-satir"><div class="ayar-y"><b>Dosyadan geri yükle</b><small>Daha önce indirdiğin dosyadaki rotaları ve ziyaret işaretlerini ekler. Var olanlar silinmez, aynı rota iki kez eklenmez.</small></div><div class="ayar-is"><label class="btn kucuk dosya">${ic("yukle")}Dosya seç<input type="file" accept="application/json,.json" data-veri="yukle"></label></div></div>
 <div class="ayar-satir"><div class="ayar-y"><b>Yürüyüş yolu önbelleği</b><small data-veri-onbellek>Daha önce çizilen yürüyüş yolları 30 gün saklanır; rota sayfaları böylece daha hızlı açılır.</small></div><div class="ayar-is"><button class="btn kucuk" type="button" data-veri="onbellek">Temizle</button></div></div>
 <div class="ayar-satir"><div class="ayar-y"><b>Bu cihazdaki ayarları sıfırla</b><small>Harita, yol tarifi ve okuma ayarlarını ilk hâline döndürür. Hesabın ve rotaların silinmez.</small></div><div class="ayar-is"><button class="btn kucuk" type="button" data-veri="sifirla">Sıfırla</button></div></div>
-<p class="ayar-not">Bu sayfadaki ayarlar ve rotaların yalnızca bu cihazda saklanır. Hepsini tek tek görmek ya da silmek için <a href="${yol.haklar}">Haklarım ve verilerim</a> sayfasını aç.</p></div></section>
+<p class="ayar-not">${ESITLE_ACIK ? "Bu sayfadaki ayarların yalnızca bu cihazda saklanır; rotaların, e-postayla üye olduysan hesabında da durur." : "Bu sayfadaki ayarlar ve rotaların yalnızca bu cihazda saklanır."} Hepsini tek tek görmek ya da silmek için <a href="${yol.haklar}">Haklarım ve verilerim</a> sayfasını aç.</p></div></section>
 ${ayarBas("guvenlik", "Hesap", "Hesap ve güvenlik", "")}<div id="guvenlik-yer"></div></section>
 </div></div>` });
 const rotalarimSayfa = () => sayfa({ gizli: true, dosya: "rotalarim/index.html", s: "rotalarim", id: "rotalarim", baslik: "Rotalarım", ozet: "Haritada kurup kaydettiğin ziyaret rotaları ve ziyaret ettiğin duraklar.",
@@ -714,21 +714,23 @@ const rotalarimSayfa = () => sayfa({ gizli: true, dosya: "rotalarim/index.html",
    Metinler sitenin bugün gerçekte yaptığını anlatır. Yeni bir veri işlemi eklenirse (örneğin e-postayla üyelik) önce bu metin güncellenir. */
 // E-postayla üyelik (Firebase) açık mı: kaynak/hesap.js içindeki FB_API değeri doluysa açıktır.
 const FB_ACIK = /const FB_API = "[^"]+"/.test(oku("kaynak/hesap.js"));
+const ESITLE_ACIK = FB_ACIK && JSON.parse(oku("site/esitle-ayar.json")).acik === true; // rotaların hesaba eşitlenmesi (kaynak/esitle.js)
 const metinSayfa = ({ dosya, s, baslik, goz, ozet, bolumler }) => sayfa({ bolumListe: bolumler.map((b) => ["#" + b[0], b[1]]), dosya, s, id: s, baslik, ozet,
   govde: `<div class="kap"><header class="sayfa-bas orta"><span class="goz">${goz}</span><h1>${baslik}</h1><p class="ozet">${ozet}</p></header>
 <div class="metin orta">${bolumler.map((b, i) => `<section class="kart" id="${b[0]}" data-g style="--i:${i % 2}"><h2>${b[1]}</h2>${b[2]}</section>`).join("\n")}
 <p class="ince">Son güncelleme: <time datetime="${GUNCEL_ISO}">${GUNCEL}</time></p></div></div>` });
 
+const ROTA_YERI = ESITLE_ACIK ? "senin cihazında, e-postayla üye olduysan hesabında da" : "senin cihazında";
 const gizlilikSayfa = () => metinSayfa({ dosya: "gizlilik/index.html", s: "gizlilik", baslik: "Gizlilik ve kişisel veriler", goz: "Kişisel veriler",
-  ozet: SAYAC_ACIK ? "Bu rehber seni tanımak için yapılmadı. Çerez ve reklam yok; yalnızca adsız bir sayaç var. Kaydettiğin rotalar senin cihazında durur." : "Bu rehber seni tanımak için yapılmadı. Çerez, reklam ya da ziyaretçi izleme kullanmıyoruz; kaydettiğin rotalar senin cihazında durur.",
+  ozet: SAYAC_ACIK ? `Bu rehber seni tanımak için yapılmadı. Çerez ve reklam yok; yalnızca adsız bir sayaç var. Kaydettiğin rotalar ${ROTA_YERI} durur.` : `Bu rehber seni tanımak için yapılmadı. Çerez, reklam ya da ziyaretçi izleme kullanmıyoruz; kaydettiğin rotalar ${ROTA_YERI} durur.`,
   bolumler: [
     ["kisaca", "Kısaca", `<ul class="yalin-liste">
 ${SAYAC_ACIK ? `<li>Sitede çerez ve reklam yoktur. Adsız bir sayaç yalnızca açılan sayfayı, sonuç çıkmayan aramayı ve bitirilen rotayı sayar; <a href="#sayac">ayrıntısı aşağıda</a>, istersen kapatırsın.</li>` : "<li>Sitede çerez, reklam ya da ziyaretçi sayacı (izleme) yoktur.</li>"}
-<li>Kaydettiğin rotalar ve ayarların bu tarayıcıda, cihazının hafızasında durur; bize gelmez.</li>
+<li>Kaydettiğin rotalar ve ayarların bu tarayıcıda, cihazının hafızasında durur; bize gelmez.${ESITLE_ACIK ? " E-postayla üye olduysan yalnızca rotaların hesabında da saklanır (aşağıda)." : ""}</li>
 <li>Konumun yalnızca sen izin verirsen ve yalnızca o sayfada kullanılır; saklanmaz.</li>
 ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın Firebase hizmetinde tutulur (aşağıda).</li>" : ""}
 <li>İletişim formunu gönderirsen yazdıkların bize ulaşır ve WordPress.com’da saklanır (aşağıda).</li></ul>`],
-    ["cihazda", "Cihazında tutulanlar", `<p>Aşağıdakiler yalnızca bu tarayıcıda, tarayıcının yerel hafızasında (localStorage) durur. Başka bir telefonda ya da tarayıcıda görünmezler.</p>
+    ["cihazda", "Cihazında tutulanlar", `<p>Aşağıdakiler yalnızca bu tarayıcıda, tarayıcının yerel hafızasında (localStorage) durur. Başka bir telefonda ya da tarayıcıda görünmezler.${ESITLE_ACIK ? " Tek ayrık durum: e-postayla üye olduysan kaydettiğin rotalar, giriş yaptığın öteki cihazlarına da gelir." : ""}</p>
 <ul class="yalin-liste">
 <li>Kaydettiğin rotalar (varsa ziyaret süresi ve taşıt seçimlerinle) ve yarım kalan rota taslağın.</li>
 <li>“Rotayı başlat” dediğin rotanın durakları ve kaçıncı durakta kaldığın; 18 saat sonra kullanılmaz. Konumun yazılmaz.</li>
@@ -780,7 +782,8 @@ ${FB_ACIK ? "<li><b>E-postayla üyelik:</b> e-posta adresin ve şifren Google’
 <li><b>WordPress.com ile giriş:</b> giriş WordPress.com’un kendi sayfasında yapılır. Bize yalnızca görünen adın ve kullanıcı adın gelir; e-posta adresin ve giriş anahtarı saklanmaz.</li>
 <li><b>Bu cihazda hesap:</b> kullanıcı adın ve şifrenin özeti yalnızca bu tarayıcıda durur (yukarıda).</li>
 </ul>
-<p>Hangi yolla girersen gir, kaydettiğin rotalar bu cihazda kalır; kendiliğinden başka cihaza taşınmaz. İstersen Hesabım › Verilerin bölümünden dosya olarak taşıyabilirsin.</p>`],
+${ESITLE_ACIK ? `<p><b>Rotaların hesabında:</b> e-postayla üye olduysan kaydettiğin rotalar (adı, durakları, uzunluğu, kayıt günü, ziyaret süresi seçimlerin) Google’ın Firebase veritabanında hesabınla birlikte saklanır; yalnızca sen okuyabilirsin. Kendi konumundan başlattığın rotada başlangıç noktan gönderilmez. Eşitleme sürsün diye bu cihazda bir oturum anahtarı durur, çıkış yapınca silinir. Hesabını silince oradaki rotaların da silinir.</p>
+<p>WordPress.com ile ya da bu cihazdaki eski hesapla girdiysen rotaların yalnızca bu cihazda kalır; Hesabım › Verilerin bölümünden dosya olarak taşıyabilirsin.</p>` : "<p>Hangi yolla girersen gir, kaydettiğin rotalar bu cihazda kalır; kendiliğinden başka cihaza taşınmaz. İstersen Hesabım › Verilerin bölümünden dosya olarak taşıyabilirsin.</p>"}`],
   ] });
 
 const erisimSayfa = () => metinSayfa({ dosya: "erisilebilirlik/index.html", s: "erisim", baslik: "Erişilebilirlik", goz: "Erişilebilirlik beyanı",
@@ -828,7 +831,7 @@ const haklarSayfa = () => sayfa({ dosya: "haklarim/index.html", s: "haklar", id:
 ${ayarSatir(AYAR.harita.find((a) => a[0] === "zr.yol.izin"))}</div></section>
 <section class="bolum orta" id="hesapsiz"><div class="bolum-bas"><span class="kicker">Kullanıcı durumu</span><h2>Hesapsız ve hesapla neler yapılır?</h2><p id="durum-yazi">Çoğu özellik için hesap gerekmez.</p></div>
 <div class="kart"><table class="tablo durum-t"><thead><tr><th>Özellik</th><th>Hesapsız</th><th>Hesapla</th></tr></thead><tbody>${[["Güzergâhlar, saatler, ulaşım ve arama", 1], ["Haritada rota kurma ve yol tarifi", 1], ["Kurduğun rotayı bağlantıyla paylaşma", 1], ["“Ziyaret ettim” işaretleri", 1], ["Harita ve okuma ayarları", 0], ["Rotayı kaydetme", 1], ["Rozet rengi, desen ve çizgi seçimi", 0]].map((x) => `<tr><td>${x[0]}</td><td>${x[1] ? `<span class="var">${ic("check")}<span class="gizli">Var</span></span>` : '<span class="yok">Giriş gerekir</span>'}</td><td><span class="var">${ic("check")}<span class="gizli">Var</span></span></td></tr>`).join("")}</tbody></table></div></section>
-<section class="bolum orta" id="hesap-sil"><div class="kart"><h2>Hesabını kapatma</h2><p>${FB_ACIK ? "E-postayla açtığın hesabı silince hesabın Google Firebase’den, rotaların ve görünüm ayarların bu cihazdan silinir. " : ""}WordPress.com ile girdiysen buradaki kayıtların silinir; WordPress.com hesabın durur.</p><p class="ince">“Hepsini sil” düğmesi yalnızca bu cihazdaki kayıtları siler, çevrimiçi hesabı kapatmaz.</p><div class="dugmeler" style="margin-top:14px"><a class="btn" href="${yol.hesap}#guvenlik">${ic("kalkan")}Hesap ve güvenlik</a></div></div></section>
+<section class="bolum orta" id="hesap-sil"><div class="kart"><h2>Hesabını kapatma</h2><p>${FB_ACIK ? (ESITLE_ACIK ? "E-postayla açtığın hesabı silince hesabın ve hesabındaki rotalar Google Firebase’den, bu cihazdaki rotaların ve görünüm ayarların da bu cihazdan silinir. " : "E-postayla açtığın hesabı silince hesabın Google Firebase’den, rotaların ve görünüm ayarların bu cihazdan silinir. ") : ""}WordPress.com ile girdiysen buradaki kayıtların silinir; WordPress.com hesabın durur.</p><p class="ince">“Hepsini sil” düğmesi yalnızca bu cihazdaki kayıtları siler, çevrimiçi hesabı kapatmaz.</p><div class="dugmeler" style="margin-top:14px"><a class="btn" href="${yol.hesap}#guvenlik">${ic("kalkan")}Hesap ve güvenlik</a></div></div></section>
 <section class="bolum orta" id="basvuru"><div class="kart"><h2>Yasal haklar ve başvuru</h2><p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesi, verinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ve silinmesini isteme gibi haklar tanır.</p><p>Bu site için yazılı başvuru adresi henüz yayımlanmadı; yayımlanınca burada ve <a href="${yol.gizlilik}">Gizlilik</a> sayfasında yer alacak. O zamana kadar <a href="${yol.iletisim}">İletişim</a> formundan yazabilirsin. Yukarıdaki düğmeler başvuru gerektirmeden çalışır.</p></div></section>
 </div>` });
 
@@ -853,7 +856,7 @@ const YARDIM = [
     ["Konumumu vermek zorunda mıyım?", "Hayır. Başlangıç noktasını haritadan ya da hazır noktalardan seçebilirsin."],
   ]],
   ["kayit", "Kaydetme ve paylaşma", [
-    ["Rotamı nasıl kaydederim?", `“Rotam”da rotaya bir ad verip “Kaydet”e dokun; giriş gerekmez. Kaydettiklerin <a href="${yol.rotalarim}">Rotalarım</a> sayfasında ve bu cihazda durur.`],
+    ["Rotamı nasıl kaydederim?", `“Rotam”da rotaya bir ad verip “Kaydet”e dokun; giriş gerekmez. Kaydettiklerin <a href="${yol.rotalarim}">Rotalarım</a> sayfasında ve bu cihazda durur.${ESITLE_ACIK ? " E-postayla üye olduysan hesabına da kaydedilir; başka cihazda giriş yapınca orada da çıkar." : ""}`],
     ["Rotamı başkasına nasıl gönderirim?", "“Rotam” sekmesindeki “Paylaş” düğmesi bir bağlantı oluşturur, “Telefona gönder” karekod açar. Bağlantıda yalnızca duraklar vardır; konumun ve adın yer almaz."],
     ["Rotalarımı başka telefona nasıl taşırım?", `<a href="${yol.haklar}#veri">Haklarım ve verilerim</a> sayfasından dosyayı indir; öbür cihazda giriş yapıp <a href="${yol.hesap}#veriler">Hesabım › Verilerin</a> bölümünden geri yükle.`],
     ["“Ziyaret ettim” ne işe yarar?", `Gittiğin durakları işaretler. Haritada ve rota sayfasında işaretli görünür; toplamı <a href="${yol.rotalarim}#defter">Ziyaret defterinde</a> izlersin.`],
@@ -921,7 +924,7 @@ const dosyalar = {
   "yuruyus.json": oku("site/yuruyus.json"), // hazır rotaların yürüyüş yolu (kaynak/yuru-yol.py)
   "ulasim.js": oku("site/ulasim.js"),
   "ramazan-sayfa.js": oku("site/ramazan-sayfa.js"),
-  "hesap.js": oku("kaynak/hesap.js"),
+  "hesap.js": oku("kaynak/hesap.js") + (ESITLE_ACIK ? `\n;globalThis.ZR_ESITLE_AYAR = ${JSON.stringify({ proje: AS.projectId, api: oku("kaynak/hesap.js").match(/const FB_API = "([^"]*)"/)[1] })};\n` + oku("kaynak/esitle.js") : ""),
   // Rotayı PDF belge yapan araç; yalnızca düğmeye basılınca yüklenir. Harita biçimini gl.js'ten, karekodu qr.js'ten alır.
   "belge.js": `globalThis.ZR_BELGE_V = ${JSON.stringify(BELGE_V).replace(/</g, "\\u003c")};\n` + oku("kaynak/gl.js").replace(/^if \(globalThis\.maplibregl\).*$/m, "") + "\n" + oku("kaynak/qr.js") + "\n" + oku("kaynak/belge.js"),
   "leaflet.js": "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, ""),

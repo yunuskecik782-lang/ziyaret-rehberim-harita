@@ -462,3 +462,18 @@ Site ve harita bu dosyayı ilk gerektiğinde bir kez indirir (`YOL.yukle`); haz�
 - **Denetim:** 49 bacak, Kasım'da sunucudan okunan ölçülerle karşılaştırıldı; 43'ü 25 metreden az farklı. En büyük fark Eyüp'te (1.029 metre, sunucuda 1.526): sunucu tek yönlü
   sokaklardaki lastik dişlerinde yürüyeni de durduruyor.
 - **Dosya inmezse** her şey eskisi gibi sunucudan gelir; sunucu da yanıt vermezse çizgi kuş uçuşuna döner.
+
+### Rotaların hesaba eşitlenmesi (kapalı bekliyor)
+
+E-postayla üye olan ziyaretçinin kayıtlı rotaları Cloud Firestore'da tek belgede durur ve giriş yaptığı her cihaza gelir. Kod hazırdır (`kaynak/esitle.js`), ama
+`site/esitle-ayar.json` içinde `"acik": false` olduğu sürece siteye hiç konmaz; ekranlarda ve Gizlilik metninde de iz bırakmaz.
+
+- **Açmak için:** Firebase konsolunda (proje `ziyaret-rehberim`) Firestore Database oluşturulur (üretim kipi, bölge Avrupa), Kurallar bölümüne `kaynak/firestore.rules` yapıştırılır,
+  sonra `"acik": true` yazılıp iki üretim betiği çalıştırılır. Gizlilik, Haklarım, Ayarlar ve Yardım metinleri kendiliğinden açık hâline geçer.
+- **Neler gider:** rotanın adı, durakları, uzunluğu, kayıt günü ve ziyaret süresi seçimleri. Ziyaretçinin kendi konumundan başlayan rotada başlangıç noktası gönderilmez (`start.yok`); öteki
+  cihaz rotayı o anda seçili başlangıçla açar.
+- **Birleştirme:** rota adıyla tanınır, son değişiklik geçerlidir. Silinen rotanın adı altı ay saklanır, böylece uzun süre açılmamış bir cihaz onu geri getirmez. İki cihaz aynı anda yazarsa
+  belge zamanı tutmaz, sonradan yazan baştan okuyup birleştirir.
+- **Oturum:** yalnızca bu özellik açıkken Firebase'in yenileme jetonu bu cihazda tutulur (`zr.esit.<üye>`), çıkışta silinir. Hesap silinince önce uzaktaki belge silinir.
+- **Deneme:** sahte sunucuyla iki cihazda on altı durum denendi (aynı anda yazma, internetsiz kalma, oturumun düşmesi, hesap silme). Gerçek Firestore ile denenmedi.
+- Firestore'un ücretsiz sınırı günde 50.000 okuma ve 20.000 yazmadır; açık bir sayfa en çok beş dakikada bir okur.

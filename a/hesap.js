@@ -88,7 +88,8 @@ globalThis.ZR_HESAP = (() => {
     ls.yaz(K_O, id); gorunumOturum(); duyur();
     return { ok: true, misafir: misafirRotalari().length };
   }
-  function cikis() { ls.sil(K_O); gorunumOturum(); duyur(); }
+  const kanca = {}; // rotaların hesaba eşitlenmesi (kaynak/esitle.js) açıksa bu anları dinler; kapalıysa boştur
+  function cikis() { if (kanca.cikis) kanca.cikis(); ls.sil(K_O); gorunumOturum(); duyur(); }
   async function sifreDegis(eski, yeni) {
     const a = aktif(); if (!a) return { ok: false, hata: "Önce giriş yap." };
     if (String(yeni || "").length < 6) return { ok: false, hata: "Yeni şifre en az 6 karakter olmalı." };
@@ -108,7 +109,7 @@ globalThis.ZR_HESAP = (() => {
     return { ok: true };
   }
   // Bir hesabın bu cihazdaki her şeyini siler (hesap kaydı, rotaları, görünüm ayarları) ve oturumu kapatır.
-  function yerelSil(id) { const h = hesaplar(); delete h[id]; ls.yaz(K_H, JSON.stringify(h)); ls.sil(K_U + id); ls.sil(K_GU + id); ls.sil(K_O); gorunumOturum(); duyur(); }
+  function yerelSil(id) { if (kanca.temizle) kanca.temizle(id); const h = hesaplar(); delete h[id]; ls.yaz(K_H, JSON.stringify(h)); ls.sil(K_U + id); ls.sil(K_GU + id); ls.sil(K_O); gorunumOturum(); duyur(); }
   // Giriş yapmadan kaydedilmiş rotaları hesaba taşır (aynı adlı rota varsa hesaptaki kalır).
   function misafiriTasi() {
     const a = aktif(); if (!a) return 0;
@@ -195,7 +196,7 @@ globalThis.ZR_HESAP = (() => {
      Sunucumuz olmadığı için hesaplar Firebase'de tutulur; tarayıcı Firebase'in herkese açık REST adresleriyle konuşur (kütüphane yüklenmez).
      Üye olunca e-postaya doğrulama bağlantısı gider; doğrulanmamış adresle giriş yapılmaz. Şifre unutulunca yenileme bağlantısı gider.
      Bu siteye şifre yalnızca Firebase'e iletilmek için girilir; hiçbir yerde saklanmaz. Firebase'in verdiği kısa ömürlü giriş jetonu da saklanmaz:
-     oturum, diğer hesaplar gibi yalnızca bu cihazdaki işarettir. Hesap silme gibi işlemlerde şifre yeniden sorulur.
+     oturum, diğer hesaplar gibi yalnızca bu cihazdaki işarettir (rotaların hesaba eşitlenmesi açılırsa yenileme jetonu bu cihazda tutulur, çıkışta silinir). Hesap silme gibi işlemlerde şifre yeniden sorulur.
      FB_API: Firebase projesinin web yapılandırmasındaki "apiKey". Herkese açık bir değerdir (sitede her ziyaretçiye görünür); koruma Firebase'deki
      yetkili alan adı listesinden gelir. Değer boşken bu yol sitede görünmez. Hizmet hesabı anahtarı gibi gizli değerler asla buraya yazılmaz. */
   const FB_API = "AIzaSyDUkHWFpOL_IsLRNJuebKthKVY-Enf8XY8"; // Firebase projesi: ziyaret-rehberim
@@ -258,6 +259,7 @@ globalThis.ZR_HESAP = (() => {
     h[id] = { t: Date.now(), ...(h[id] || {}), tur: "fb", ad: String(u.displayName || e.split("@")[0]).trim().slice(0, 60) || "Üye", eposta: e };
     if (!ls.yaz(K_H, JSON.stringify(h))) return { ok: false, hata: "Tarayıcı kayda izin vermedi. Gizli pencerede olabilirsin." };
     ls.yaz(K_O, id); gorunumOturum(); duyur();
+    if (kanca.giris) kanca.giris({ uid: u.localId, jeton: s.j.idToken, yenile: s.j.refreshToken, sure: +s.j.expiresIn || 3600 });
     return { ok: true, ilk, misafir: misafirRotalari().length };
   }
   async function fbDogrulamaTekrar() {
@@ -279,6 +281,7 @@ globalThis.ZR_HESAP = (() => {
     const s = await fbIstek("signInWithPassword", { email: kay.eposta, password: sifre, returnSecureToken: true });
     if (!s.ok) return s.kod === "INVALID_LOGIN_CREDENTIALS" || s.kod === "INVALID_PASSWORD" ? { ok: false, hata: "Şifre yanlış." } : s;
     if ("fb:" + s.j.localId !== a.id) return { ok: false, hata: "Bu şifre bu hesaba ait değil." };
+    if (kanca.sil) { const k = await kanca.sil({ uid: s.j.localId, jeton: s.j.idToken }); if (!k.ok) return k; }
     const d = await fbIstek("delete", { idToken: s.j.idToken });
     if (!d.ok) return d;
     yerelSil(a.id);
@@ -293,5 +296,5 @@ globalThis.ZR_HESAP = (() => {
   const ziyaretYaz = (o) => { const ok = Object.keys(o).length ? ls.yaz(K_Z, JSON.stringify(o)) : (ls.sil(K_Z), true); duyur(); return ok; };
   const ziyaretIsle = (k, var_, t) => { const o = ziyaretler(); if (var_) o[k] = t || Date.now(); else delete o[k]; return ziyaretYaz(o); };
 
-  return { ziyaretler, ziyaretYaz, ziyaretIsle, aktif, rotalar, rotalariYaz, misafirRotalari, misafiriTasi, kayit, giris, cikis, sifreDegis, hesabiSil, denetle, dinle, gorunum, gorunumYaz, G_SEC, cihazHesabiVar, eskidenTasi, wp, fb };
+  return { ziyaretler, ziyaretYaz, ziyaretIsle, aktif, rotalar, rotalariYaz, misafirRotalari, misafiriTasi, kayit, giris, cikis, sifreDegis, hesabiSil, denetle, dinle, gorunum, gorunumYaz, G_SEC, cihazHesabiVar, eskidenTasi, kanca, wp, fb };
 })();
