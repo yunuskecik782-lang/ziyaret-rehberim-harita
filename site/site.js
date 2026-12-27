@@ -120,6 +120,8 @@
   const ag = navigator.connection || {}, tutumlu = ag.saveData || /2g|3g/.test(ag.effectiveType || ""), azH = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
   const masa = matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)").matches;
   const bosta = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 900)), acildi = (f) => (document.readyState === "complete" ? bosta(f) : addEventListener("load", () => bosta(f), { once: true }));
+  // Videolar ayrı depodan geliyorsa (site/depo-ayar.json) ve oraya ulaşılamıyorsa aynı dosya sitenin kendisinden alınır
+  const yerelden = (v) => { const u = new URL(v.src || location.href); if (u.origin === location.origin) return false; v.src = u.pathname + u.search; return true; };
   function fragman(kutu, { sekme = [], kare } = {}) {
     const L = JSON.parse(kutu.dataset.fragman), V = $$("video", kutu); let su = -1, on = 0, gorunur = false, bitti = false, sayac = 0;
     const kaynak = (v, i) => { const u = kutu.dataset.yol + L[i][0] + (innerWidth < 600 ? "-k" : "") + ".mp4?v=2"; if (v.dataset.u !== u) { v.dataset.u = u; v.src = u; v.style.objectPosition = (innerWidth < innerHeight ? L[i][3] : 50) + "% 50%"; } };
@@ -130,6 +132,7 @@
     V.forEach((v, n) => {
       v.addEventListener("playing", () => { if (n !== on) return; v.classList.add("oynuyor"); const o = V[n ^ 1]; setTimeout(() => { if (n === on) { o.classList.remove("oynuyor"); o.pause(); } }, 720); });
       v.addEventListener("ended", () => { if (n === on) oynat((su + 1) % L.length); });
+      v.addEventListener("error", () => { if (yerelden(v) && n === on) uygula(); });
       // sıradaki video, oynayanın sonuna yaklaşırken iner
       v.addEventListener("timeupdate", () => { if (n === on && v.duration && v.currentTime > v.duration * .55) kaynak(V[n ^ 1], (su + 1) % L.length); });
     });
@@ -141,7 +144,7 @@
   }
   // Gezinin dosyaları önceden iner: düğmenin üstüne gelince. Adresleri (?v=) gezinin kendi sayfasından okunur.
   let indi = false;
-  const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
+  const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/(?:https:\/\/[\w.-]+)?\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
   /* Sayfanın arkasında Seyr-i İstanbul: gezinin beş görüntüsü çok soluk durur, 14 saniyede bir yumuşakça değişir. Arada hiçbir şey çizilmez;
      sayfa yüklendikten sonra iner, veri tasarrufunda hiç inmez, hareketi azaltan cihazda tek görüntü kalır. */
   const zs = $(".z-seyir");
@@ -156,7 +159,7 @@
     const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn); let acik = false, sayac = 0, son = -1;
     const kaynak = () => { if (v.src) return; const hevc = innerWidth > 781 && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"') === "probably"; v.src = v.dataset.yol + (innerWidth < 600 ? "-k" : hevc ? "-2k" : "") + ".mp4?v=1"; };
     v.addEventListener("playing", () => v.classList.add("oynuyor"));
-    v.addEventListener("error", () => { if (v.src.includes("-2k")) { v.src = v.dataset.yol + ".mp4?v=1"; if (acik) v.play().catch(() => {}); } });
+    v.addEventListener("error", () => { if (yerelden(v) || v.src.includes("-2k")) { v.src = v.src.replace("-2k", ""); if (acik) v.play().catch(() => {}); } });
     const ciz = () => {
       clearTimeout(sayac); if (!acik || document.hidden) return;
       const t = v.currentTime, su = Math.max(0, S.filter((x) => t >= x).length - 1), bit = S[su + 1] || v.duration || S[su] + 5;
@@ -287,6 +290,8 @@
   /* ——— Site içi arama: duraklar, rotalar ve sayfa bölümleri ———
      Dizin (a/ara.json) site/build.js ile üretilir; pencere ilk açıldığında bir kez yüklenir. Arama tamamen tarayıcıda yapılır,
      yazılan hiçbir şey bir yere gönderilmez. Yazım hatası, eş anlamlı ve sayfa metni araması site/ara.js içindedir. */
+  // Tarayıcısı Türkçe olmayan ziyaretçiye görünen "English" bağlantısı (.en-ac): kapatılırsa bu cihazda bir daha çıkmaz.
+  const enK = $(".en-ac button"); if (enK) enK.addEventListener("click", () => { document.documentElement.classList.remove("yabanci"); try { localStorage.setItem("zr.en", "0"); } catch (e) {} });
   const asD = $(".as-ac"), asistanVar = () => !!asD && !asD.hidden; let asistanSor = () => {}; // asistan bu betiğin sonunda bağlanır
   const araK = $("#ara"), araQ = $("#ara-q"), araS = $("#ara-sonuc"), araN = $("#ara-say");
   if (araK && araQ && typeof araK.showModal === "function") {
@@ -1246,7 +1251,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp|esit)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|en$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp|esit)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
       const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },

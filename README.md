@@ -477,3 +477,44 @@ E-postayla üye olan ziyaretçinin kayıtlı rotaları Cloud Firestore'da tek be
 - **Oturum:** yalnızca bu özellik açıkken Firebase'in yenileme jetonu bu cihazda tutulur (`zr.esit.<üye>`), çıkışta silinir. Hesap silinince önce uzaktaki belge silinir.
 - **Deneme:** sahte sunucuyla iki cihazda on altı durum denendi (aynı anda yazma, internetsiz kalma, oturumun düşmesi, hesap silme). Gerçek Firestore ile denenmedi.
 - Firestore'un ücretsiz sınırı günde 50.000 okuma ve 20.000 yazmadır; açık bir sayfa en çok beş dakikada bir okur.
+
+### İngilizce sayfalar (`/en/`)
+
+Üç rotanın İngilizcesi vardır: Topkapı'dan Vefa'ya (r5), Fatih ve Eyüp Camileri (r4), Galata ve Boğaz (r9). Sayfaları `site/en.js` kurar, metinler `site/en.json` dosyasındadır,
+harita ve "Closed today" satırı `site/en-sayfa.js` ile çalışır. Aynı `site.css` kullanılır; menü, hesap, arama ve asistan yoktur, `site.js` yüklenmez.
+
+- **Elle yazılmayanlar:** durakların sırası, saat, ücret, uyarı, yürüyüş yolu ve kapalı günler Türkçe sayfayla aynı yerden okunur. Panelde bir saat değişirse İngilizce sayfa da değişir.
+- **Saat satırı** `site/en.js` içindeki sözlükle (`SOZ`) çevrilir. Sözlükte olmayan bir söz geçerse satır çevrilmez, ziyaretçi Türkçe sayfaya yollanır ve yapım çıktısı durağı yazar.
+- **Türkçe metin değişince** çevirinin kodu tutmaz: eski çeviri kalır, altında "The Turkish page is newer than this translation" yazar, yapım çıktısı da "İngilizcesi yenilenecek" diye
+  listeler. İngilizcesi `site/en.json`'da düzeltilir, sonra `node site/build.js | python3 kaynak/en-kod.py r5-1` o kaydın kodunu yazar.
+- **Yeni rota eklemek için** `site/en.json` içine `rota` ve `durak` kayıtları yazılır; adres (`s`) sonradan değiştirilmez. Metni olmayan durak Türkçe adıyla ve Türkçe sayfasının bağlantısıyla görünür.
+- **Dinî içerik:** camide davranış maddeleri Ziyaret Âdâbı sayfasında yayımlanmış maddelerin çevirisidir; İngilizcede yeni bir dinî bilgi yazılmaz.
+- **Ziyaretçi nasıl bulur:** tarayıcısının dili Türkçe olmayana Türkçe sayfaların altında "English pages" bağlantısı görünür (`.en-ac`); kapatırsa bu cihazda bir daha çıkmaz (`zr.en`).
+  Tarayıcısı Türkçe olan bunu görmez. Üç rotanın sayfasında ve alt bilgide "English" bağlantısı herkese açıktır. Arama motorları için sayfalar `hreflang` ile birbirine bağlıdır.
+
+### Büyük dosyalar ve aylık sınır
+
+GitHub Pages ayda 100 GB'a kadar gönderir (kesin olmayan bir sınırdır; aşılınca site bir süre açılmayabilir ya da GitHub yazar). 27 Aralık 2026'da canlı sitede ölçülen ilk ziyaretler:
+
+| İlk ziyaret | İnen | 100 GB kaç ziyarete yeter |
+|---|---|---|
+| Telefon, ana sayfa (film sonuna kadar) | 6,2 MB | 16.000 |
+| Telefon, ana sayfa ve Seyr-i İstanbul | 12,6 MB | 7.900 |
+| Bilgisayar, ana sayfa (film sonuna kadar) | 13,6 MB | 7.300 |
+| Bilgisayar, ana sayfa ve Seyr-i İstanbul | 20 MB | 5.000 |
+
+En ağırı ana sayfadaki tanıtım filmidir (bilgisayarda 13,2 MB, telefonda 5,9 MB); Seyr-i'nin ilk açılışı 6,4 MB'tır. Filmi yarıda bırakan ziyaretçi daha az indirir. İkinci ziyarette dosyaların
+çoğu tarayıcıdan gelir. **Uyarı eşiği: ayda 4.000 ilk ziyaret.** Sayı adsız sayaç açılınca GoatCounter'da görünür.
+
+Eşiğe yaklaşınca büyük dosyalar (`onizleme/*.mp4`, `bogaz/*.bin`, `bogaz/il/`, `bogaz/*.mp3`) başka bir adresten sunulur; GitHub'dan ziyaret başına yaklaşık 1,2 MB iner ve sınır 80.000 ziyarete çıkar.
+Ayar `site/depo-ayar.json` dosyasındadır, boşken her şey sitenin kendisindedir.
+
+1. **Yer:** Cloudflare Pages'in ücretsiz planı yeter: durağan dosyada istek sınırı yok, dosya başına 25 MB, site başına 20.000 dosya (27 Aralık 2026'da kendi belgelerinden okundu). Hesabı yunus açar.
+   Workers & Pages > Create > Pages > Connect to Git ile bu depo seçilir: dal `main`, yapım komutu boş, çıktı klasörü `/`. Settings > Build > Build watch paths alanına
+   `bogaz/*`, `onizleme/*` ve `_headers` yazılır; böylece ayda 500 yapımlık sınır dolmaz. Kökteki `_headers` dosyası oradaki kopyayı arama motorlarına kapatır ve dosyaların siteden okunmasına izin verir.
+2. **Kontrol:** `curl -I https://<ad>.pages.dev/bogaz/istanbul.bin` 200 dönmeli ve `access-control-allow-origin: *` satırı olmalı.
+3. **Açmak:** `{"adres": "https://<ad>.pages.dev"}` yazılır (sonda eğik çizgi yok), sonra `python3 kaynak/bogaz/yap.py` ve `node site/build.js`. Gizlilik sayfasına Cloudflare satırı kendiliğinden eklenir.
+4. **Kapatmak:** adres boşaltılır, aynı iki betik çalışır.
+
+O adrese ulaşılamazsa film, tanıtım videoları ve Seyr-i dosyayı sitenin kendisinden alır (`yerelden`, `site/site.js`; `agirAl`, `kaynak/bogaz/k/23-dongu.js`). Bu yüzden dosyalar depodan silinmez.
+İki durum da (depo ayakta, depo kapalı) sahte bir adresle denendi; gerçek Cloudflare hesabıyla denenmedi.

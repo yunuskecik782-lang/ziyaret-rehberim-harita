@@ -93,8 +93,10 @@ function ciz(dt, odak) {
   vp.multiplyMatrices(KAM.projectionMatrix, KAM.matrixWorldInverse); BUL.guncelle(SON.ana.depthTexture, KAM, kare ? pvp : vp, kare); SON.birlestir(); PRC?.ciz();
   const g = U.uSunDir.value, s = g.clone().multiplyScalar(1e4).add(KAM.position), on = g.dot(KAM.getWorldDirection(new V3())) > .1; s.project(KAM); SON.F.uGS.value.set(s.x * .5 + .5, s.y * .5 + .5, on && g.y > -.03 ? 1 - smooth(1.1, 1.9, Math.max(Math.abs(s.x), Math.abs(s.y))) : 0); SON.F.uPoz.value = ISIK.poz; SON.F.uHedef.value = lerp(.32, .20, smooth(-3.5, -11, ISIK.el)) * (D?.harita && !O.stil ? 1 + 1.5 * smooth(5000, 26000, D.y.d) : 1); SON.bitir(dt || .001); pvp.copy(vp); kare++;
 }
+// Büyük dosyalar ayrı depodaysa (site/depo-ayar.json) ve oraya ulaşılamıyorsa aynı dosya sitenin kendisinden alınır
+async function agirAl(u, o) { if (/^https:/.test(u)) try { const r = await fetch(u, o); if (r.ok) return r; } catch (e) { if (o?.signal?.aborted) throw e; } return fetch(u.replace(/^https:\/\/[^/]+/, ''), o); }
 // Müzik ve gemi modeli: tek dosyalı sürümde gömülü, sitede ayrı dosya
-async function veri(ad) { const v = window.SEYIR_VERI?.[ad] ; if (/^b64:/.test(v)) { const s = atob(v.slice(4)), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; } const r = await fetch(v); if (!r.ok) throw Error(ad + ' ' + r.status); return r.arrayBuffer(); }
+async function veri(ad) { const v = window.SEYIR_VERI?.[ad] ; if (/^b64:/.test(v)) { const s = atob(v.slice(4)), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; } const r = await agirAl(v); if (!r.ok) throw Error(ad + ' ' + r.status); return r.arrayBuffer(); }
 const ac = b => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
 async function kur() {
   const bek = () => new Promise(r => setTimeout(r, 16)), say = acilisYaz;
