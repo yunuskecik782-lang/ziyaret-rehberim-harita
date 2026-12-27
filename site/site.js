@@ -518,10 +518,88 @@
     });
   }
 
-  /* ——— Ana sayfa: "Şimdi ne gezebilirim?" ———
+  /* ——— Ana sayfa: "Bugün İstanbul'da" ———
+     Güneş ve hangi günde olduğumuz burada hesaplanır (ZR_PLAN.gunes, İstanbul saati). Olaylar ve haftalık tatiller a/bugun.json'dan, yapıların çizimi a/cizim/ klasöründen
+     bölüm yaklaşınca gelir (site/bugun.js). Bugüne düşen olay yoksa en yakın yıl dönümü gösterilir; oklarla bütün yıl gezilir. */
+  function bugunKur() {
+    const kok = $("#bugun"); if (!kok) return;
+    const P = ZR_PLAN, [k1, k2, k3, k4] = $$("article", kok), kutu = $(".bgn-c", k1), svg = $("svg", k2), sakin = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
+    const ertesi = (g, n = 1) => new Date(Date.parse(g + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10), gunAd = (g) => P.GUN[P.gunNo(g)], S = (m) => P.saat(m);
+    const uzun = (g, o) => new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric", ...o }), kalan = (m) => [m >= 60 && Math.floor(m / 60) + " saat", m % 60 && (m % 60) + " dakika", "var"].filter(Boolean).join(" ").replace(/ /g, "\u00a0");
+    let V = null, simdi = istanbul(), i = 0, yarin = simdi.dk >= 17 * 60 ? 1 : 0, gorunur = false; const C = new Map();
+
+    /* Güneş: yay gün doğumundan batımına; geçen kısmı dolu çizgi. Ufkun altındayken saatin yanında durur. */
+    function gunes() {
+      const { gun, dk } = simdi, g = P.gunes(gun), y = P.gunes(ertesi(gun)), t = (dk - g.dogus) / (g.batis - g.dogus), gunduz = dk >= Math.round(g.dogus) && dk < Math.round(g.batis), gece = !gunduz && t > .5;
+      const nk = (u) => [46 + 328 * u, 150 - 384 * u * (1 - u)], yay = (b) => Array.from({ length: 41 }, (_, n) => (n ? "L" : "M") + nk((b * n) / 40).map((v) => v.toFixed(1)).join(" ")).join(""), yer = gunduz ? nk(t) : [gece ? 330 : 90, 175];
+      const uzar = y.batis - y.dogus > g.batis - g.dogus ? "uzuyor" : "kısalıyor", [h3, , alt, not] = $$("h3, svg, .bgn-m, .ince", k2), R = kok.dataset.ram.split(",");
+      $(".yol", svg).setAttribute("d", yay(1)); $(".gd", svg).setAttribute("d", gunduz ? yay(t) : ""); const c = $("circle", svg); c.setAttribute("cx", yer[0].toFixed(1)); c.setAttribute("cy", yer[1].toFixed(1)); svg.classList.toggle("gece", !gunduz);
+      const [a, b] = $$("text", svg); a.textContent = S(g.dogus); b.textContent = S(g.batis);
+      h3.textContent = gunduz ? `Gün batımına ${kalan(Math.round(g.batis) - dk)}` : `Bugün gün ${gece ? "batımı: " + S(g.batis) : "doğumu: " + S(g.dogus)}`;
+      alt.textContent = gunduz ? (dk < g.batis - 5 ? `Fotoğraf için yumuşak ışık: ${S(Math.max(dk, g.isik))}–${S(g.batis)}. ` : "") + `Günler ${uzar}.` : gece ? `Yarın gün doğumu ${S(y.dogus)}, gün batımı ${S(y.batis)}. Günler ${uzar}.` : `Gün batımı ${S(g.batis)}. Günler ${uzar}.`;
+      if (gun >= R[0] && gun <= R[1]) not.innerHTML = `Güneşin hesabıdır, iftar vakti değildir. İftar saati <a href="${ZR_YER.ramazan}#imsakiye">imsakiyede</a>.`; else not.textContent = "Güneşin hesabıdır, namaz vakti değildir.";
+    }
+
+    /* Haftalık tatiller */
+    function tatil() {
+      const g = ertesi(simdi.gun, yarin), n = P.gunNo(g), L = V.k.filter((x) => x[3].includes(n)), say = P.GUN.map((_, m) => V.k.filter((x) => x[3].includes(m)).length), cok = say.indexOf(Math.max(...say)), ad = `${yarin ? "Yarın" : "Bugün"}, ${gunAd(g)}`, ozel = P.ozelGun(g);
+      $(".bgn-e", k3).textContent = ad; $$(".bgn-t button", k3).forEach((b, m) => b.setAttribute("aria-pressed", m === yarin));
+      const satir = (x) => `<li><a href="${x[1]}">${esc(x[0])}</a><span>${esc(x[2])}</span></li>`;
+      $(".bgn-l", k3).innerHTML = ozel ? `<h3>${ozel === "bayram" ? "Bayramda saatler değişir" : "Yılbaşında saatler değişebilir"}</h3><p>${ozel === "bayram" ? "" : "1 Ocak’ta bazı saraylar kapalıdır. "}Gitmeden önce durağın kendisinden sor.</p>` : `<h3>${L.length ? L.length + " durak kapalı" : "Haftalık tatili olan durak yok"}</h3>${L.length ? `<ul>${L.slice(0, 4).map(satir).join("")}</ul>` : ""}${n === 5 ? "<p>Camiler cuma günü öğle vakti ibadete ayrılır; gezmek için başka bir saat seç.</p>" : ""}${n !== cok ? `<p>En çok durak ${P.GUN[cok]} kapanır: ${say[cok]} durak.</p>` : ""}${L.length > 4 ? `<button class="btn kucuk" type="button" aria-expanded="${!k4.hidden}" aria-controls="bgn-hepsi">${k4.hidden ? `${L.length} durağın hepsini gör` : "Listeyi kapat"}</button>` : `<a class="btn kucuk" href="${ZR_YER.ucret}">Bütün saatler</a>`}`;
+      if (ozel || L.length <= 4) k4.hidden = true;
+      const R = [...new Set(L.map((x) => x[2]))].map((r) => [r, L.filter((x) => x[2] === r)]).sort((a, b) => b[1].length - a[1].length);
+      k4.innerHTML = `<h3>${ad}: kapalı duraklar</h3><div>${R.map(([r, l]) => `<section><h4>${esc(r)}</h4><ul>${l.map((x) => `<li><a href="${x[1]}">${esc(x[0])}</a></li>`).join("")}</ul></section>`).join("")}</div>`;
+    }
+
+    /* Olay: bugüne göre en yakın yıl dönümü kaç gün uzakta (geçmişse eksi) */
+    const uzak = (o) => { const y = +simdi.gun.slice(0, 4), b = Date.parse(simdi.gun); return [y - 1, y, y + 1].map((n) => Math.round((Date.UTC(n, o[1] - 1, o[0]) - b) / 864e5)).sort((p, q) => Math.abs(p) - Math.abs(q))[0]; };
+    const enYakin = () => V.o.map((o, n) => [Math.abs(uzak(o)) - (uzak(o) > 0 ? .5 : 0), n]).sort((p, q) => p[0] - q[0] || p[1] - q[1])[0][1];
+    const tarih = (o) => uzun(`2000-${String(o[1]).padStart(2, "0")}-${String(o[0]).padStart(2, "0")}`, { year: undefined }) + " " + o[2];
+    const cizim = (k) => { if (!C.has(k)) C.set(k, fetch(`${kok.dataset.cizim}${k}.svg?v=${V.c}`).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).catch((e) => { C.delete(k); throw e; })); return C.get(k); };
+    /* Çizim katlara ayrılır: gök ve deniz, dalgalar, martılar, yapının içi, yapının ana çizgileri. Böylece dalga kımıldarken yapı her karede yeniden boyanmaz. */
+    const kur = (s) => {
+      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return;
+      const kat = (ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); }, isik = $$(".hl, .al", a), ana = yp.cloneNode(false);
+      for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) kat(ad, q); }
+      ana.append(...$$(".c2, .c1", yp)); kat("k-ic", yp); kat("k-ana", ana, ...isik);
+    };
+    const ciz = () => { if (gorunur && kutu.firstElementChild && !kutu.classList.contains("var")) { void kutu.offsetWidth; kutu.classList.add("var"); } };
+    function olay(n, once) {
+      const L = V.o, o = L[(i = (n + L.length) % L.length)], f = uzak(o), yil = +simdi.gun.slice(0, 4) - o[2], yer = $(".bgn-yer", k1), kay = $(".bgn-s", k1);
+      $(".bgn-e", k1).textContent = !f ? "Tarihte bugün" : f === 1 ? "Tarihte yarın" : f === -1 ? "Tarihte dün" : f > 0 ? `Yıl dönümüne ${f} gün var` : `Yıl dönümü ${-f} gün önceydi`;
+      $("h3", k1).textContent = tarih(o); $(".bgn-m", k1).innerHTML = esc(o[4]) + (f ? "" : ` <b>Üzerinden tam ${yil.toLocaleString("tr-TR")} yıl geçti.</b>`);
+      yer.hidden = !o[6]; yer.href = o[6]; yer.innerHTML = ic(/^\/durak/.test(o[6]) ? "pin" : "tram") + esc((o[7] ? "Yakınındaki durak: " : "") + o[5]); kay.hidden = false; kay.href = o[9]; kay.textContent = "Kaynak: " + o[8];
+      $$(".bgn-n button", k1).forEach((b, m) => b.setAttribute("aria-label", `${m ? "Sonraki" : "Önceki"} olay: ${tarih(L[(i + (m ? 1 : -1) + L.length) % L.length])}`));
+      const metin = $(".bgn-y", k1); if (!once) { metin.classList.remove("yeni"); void metin.offsetWidth; metin.classList.add("yeni"); }
+      if (kutu.dataset.k !== o[3]) { kutu.dataset.k = o[3]; cizim(o[3]).then((s) => { if (kutu.dataset.k !== o[3]) return; kur(s); ciz(); }).catch(() => { delete kutu.dataset.k; kutu.innerHTML = ""; kutu.classList.add("bos"); }); }
+      cizim(L[(i + 1) % L.length][3]).catch(() => {}); // sonraki hazır beklesin
+    }
+
+    const gunYaz = () => { $(".bgn-gun", kok).textContent = `${uzun(simdi.gun)}, ${gunAd(simdi.gun)}`; $("a.yumusak", k1).hash = ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"][+simdi.gun.slice(5, 7) - 1]; };
+    gunYaz(); gunes();
+    setInterval(() => { const y = istanbul(); if (document.hidden || (y.dk === simdi.dk && y.gun === simdi.gun)) return; const gun = y.gun !== simdi.gun; simdi = y; gunes(); if (gun) { yarin = 0; gunYaz(); if (V) { tatil(); olay(enYakin()); } } }, 5000);
+    kok.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || !V) return;
+      if (b.dataset.bgn) { $(".bgn-y", k1).setAttribute("aria-live", "polite"); olay(i + +b.dataset.bgn); } // ekran okuyucu yalnızca ziyaretçinin geçtiği olayı okur
+      else if (b.dataset.gun) { yarin = +b.dataset.gun; tatil(); }
+      else if (b.getAttribute("aria-controls")) { k4.hidden = !k4.hidden; tatil(); $(".bgn-l button", k3).focus({ preventScroll: true }); if (!k4.hidden) k4.scrollIntoView({ behavior: sakin ? "auto" : "smooth", block: "nearest" }); }
+    });
+    const yukle = () => fetch(kok.dataset.veri).then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); }).then((v) => { V = v; $(".bgn-n", k1).hidden = false; tatil(); olay(enYakin(), true); }).catch(() => kok.classList.add("yok"));
+    if (!("IntersectionObserver" in window)) { gorunur = true; return yukle(); }
+    acildi(() => { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); yukle(); } }, { rootMargin: "700px" }); io.observe(kok); }); // önce kapağın kendi resimleri insin
+    new IntersectionObserver((es) => { gorunur = es[es.length - 1].isIntersecting; kutu.classList.toggle("gor", gorunur); ciz(); }, { threshold: .25 }).observe(kutu);
+  }
+
+  /* ——— Tarihte bugün: bugünün ya da sıradaki olay işaretlenir ——— */
+  function tarihte() {
+    const g = istanbul().gun.slice(5), L = $$("[data-ag]"), s = L.find((x) => x.dataset.ag >= g) || L[0], ayni = L.filter((x) => x.dataset.ag === s.dataset.ag), ay = $$(".bgn-ay a")[+g.slice(0, 2) - 1];
+    ayni.forEach((x) => { x.classList.add("on"); $("h3", x).insertAdjacentHTML("beforeend", `<em>${x.dataset.ag === g ? "Bugün" : "Sıradaki"}</em>`); }); ay.setAttribute("aria-current", "true");
+  }
+
+  /* ——— Güzergâhlar: "Kaç saatin var?" ———
      Hesap site/simdi.js'te, duraklar a/simdi.json'da. Bölüm ekrana yaklaşınca yüklenir. Konum yalnızca "Bana yakın" düğmesiyle istenir, tarayıcıdan çıkmaz. */
   function simdiKur() {
-    const kok = $("#simdi"); if (!kok) return;
+    const kok = $("#kac-saat"); if (!kok) return;
     const durum = $(".sm-durum", kok), kutu = $(".sm-kartlar", kok), bes = (m) => Math.round(m / 5) * 5, S = (m) => ZR_PLAN.saat(bes(m)), sec = { saat: 2, yarin: false, az: false, ben: null }; let R = null, istek = null, L = [], ilk = 0;
     const ertesi = (g) => new Date(Date.parse(g + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
     const gunAd = (g) => new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", weekday: "long" }).toLocaleLowerCase("tr");
@@ -1381,6 +1459,6 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
 
   if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
-  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, ramazan: () => ZR_RAMAZAN({ $, $$, veri, istanbul, haritaKur, buyutKur, imk, esc }), hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
+  const SAYFA = { iletisim, ana: () => { bugunKur(); ana(); }, guzergahlar: simdiKur, "tarihte-bugun": tarihte, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, ramazan: () => ZR_RAMAZAN({ $, $$, veri, istanbul, haritaKur, buyutKur, imk, esc }), hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

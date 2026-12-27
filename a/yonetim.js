@@ -90,7 +90,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     const c = await gh("/git/commits/" + D.taban), t = await gh("/git/trees/" + c.tree.sha + "?recursive=1");
     if (t.truncated) throw new Error("Depodaki dosya listesi eksik geldi; yeniden dene.");
     D.agac = new Map(t.tree.filter((x) => x.type === "blob").map((x) => [x.path, { sha: x.sha, mode: x.mode }]));
-    const gerek = [...D.agac.keys()].filter((f) => (/^(site|kaynak)\//.test(f) && !/^kaynak\/(dist|vendor\/(maplibre|jspdf)|bogaz\/\w+)\//.test(f) && /\.(js|json|css|html)$/.test(f)) || f === REHBER_DOSYA);
+    const gerek = [...D.agac.keys()].filter((f) => (/^(site|kaynak)\//.test(f) && !/^kaynak\/(dist|cizim|vendor\/(maplibre|jspdf)|bogaz\/\w+)\//.test(f) && /\.(js|json|css|html)$/.test(f)) || f === REHBER_DOSYA);
     D.kaynak = new Map();
     // Kaynaklar önce sitenin kendisinden okunur (GitHub anahtarsız okumayı saatte 60 istekle sınırlar); depodakiyle birebir aynı değilse depodan alınır.
     await havuz(gerek, 6, async (f) => {

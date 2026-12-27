@@ -1,0 +1,48 @@
+/* Ana sayfadaki "Bugün İstanbul'da" bölümü ve "Tarihte bugün İstanbul" sayfası (/tarihte-bugun/).
+   Olaylar site/tarih.json'dadır. Çizimleri kaynak/cizim/yap.js kurar; burada yalnızca adları ve sürümü okunur (site/cizim.json). Hangi günün gösterileceği, güneş ve haftalık tatiller ziyaretçinin tarayıcısında belli olur (site.js, bugunKur).
+   Kural: olayın günü kaynakta açıkça yazar, cümle kaynağın söylediğinden fazlasını söylemez. Yeni olay eklemek: README, "Bugün İstanbul'da".
+   Bu dosya yönetici panelinde tarayıcıda da çalışır: Node'a özgü hiçbir şey kullanılmaz. */
+module.exports = function (S) {
+  const { V, CIZIM, ROTALAR, RAM, yol, KOK, esc, ic, sayfa, kod, PLAN } = S;
+  const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"], AY_KOD = ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"];
+  const DURAK = new Map(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.b.s, d]))), SAYFA = { ulasim: "Ulaşım" }, iki = (n) => String(n).padStart(2, "0");
+
+  /* Durağın başındaki "~": olay orada değil yakınında geçti. "=": durak yerine sitenin bir sayfası. Durak sonradan silinirse olay kalır, bağlantısı yazılmaz. */
+  const olaylar = V.gunler.map(([t, ciz, yer, m, k]) => {
+    const [g, a, y] = t.split(".").map(Number), s = yer.replace(/^[~=]/, ""), d = DURAK.get(s), [ad, ek] = k.split(":"), K = V.kaynak[ad];
+    return { g, a, y, ciz, m, tarih: `${g} ${AY[a - 1]} ${y}`, yakin: yer[0] === "~", yer: yer[0] === "=" ? [SAYFA[s], yol[s]] : d ? [d.ad, d.b.u] : ["", ""], kaynak: [K[0], K[1] + (ek || "")] };
+  }).sort((p, q) => p.a - q.a || p.g - q.g);
+  const surum = CIZIM.surum, cizimler = [...new Set(olaylar.map((o) => o.ciz))], resim = (k) => `${KOK}a/cizim/${k}.svg?v=${surum}`; for (const k of cizimler) if (!CIZIM.adlar.includes(k)) throw new Error(`site/tarih.json: "${k}" adında bir çizim yok (kaynak/cizim/yap.js)`);
+
+  /* Haftalık tatiller durağın saat notundan okunur (kaynak/plan.js); 0 pazar, 1 pazartesi. İlk dörtte en çok sorulan yerler görünür. */
+  const ONCE = ["dolmabahce-sarayi", "topkapi-sarayi", "kapalicarsi", "rumeli-hisari", "yildiz-sarayi", "beylerbeyi-sarayi", "kanuni-sultan-suleyman-turbesi", "sultan-birinci-ahmed-turbesi", "deniz-muzesi"], sira = (d) => (ONCE.includes(d.b.s) ? ONCE.indexOf(d.b.s) : 99);
+  const tatil = ROTALAR.flatMap((r) => r.duraklar.map((d) => ({ d, r, g: d.saat ? PLAN.coz(d.saat).kapali.map((x) => x.g) : [] }))).filter((x) => x.g.length).sort((p, q) => sira(p.d) - sira(q.d)).map((x) => [x.d.ad, x.d.b.u, x.r.name, x.g]);
+
+  const veri = JSON.stringify({ c: surum, o: olaylar.map((o) => [o.g, o.a, o.y, o.ciz, o.m, ...o.yer, o.yakin ? 1 : 0, ...o.kaynak]), k: tatil });
+  const ramazan = (() => { const s = new Date(Date.parse(RAM.bas + "T00:00:00Z") + (RAM.vakit.length - 1) * 864e5).toISOString().slice(0, 10); return `data-ram="${RAM.bas},${s}"`; })();
+
+  /* Güneşin yolu: ufuk y = 150. Yay ve güneş site.js'te çizilir; kıyıdaki şehir ve dalgalar burada durur. */
+  const SEHIR = "M0 150h84l3 -5h5v-23l3 -10l3 10v23h8v-9h7c0 -13 8 -20 18 -20s18 7 18 20h7v9h8v-23l3 -10l3 10v23h5l3 5h62l3 -5h6v-18h-2v-3.500h2.500l5.500 -14l5.500 14h2.500v3.500h-2v18h6l3 5h157";
+  const bolum = () => `<section class="bolum kap bgn" id="bugun" aria-labelledby="bugun-b" data-veri="${KOK}a/bugun.json?v=${kod(veri)}" data-cizim="${KOK}a/cizim/" ${ramazan}>
+<div class="bolum-bas" data-g><h2 id="bugun-b">Bugün İstanbul’da</h2><p class="bgn-gun">Tarihte bugün ne oldu, güneş ne zaman batıyor, hangi duraklar kapalı?</p></div>
+<div class="bgn-k">
+<article class="bgn-1" data-g><div class="bgn-u"><p class="bgn-e">Tarihte bugün</p><div class="bgn-n" hidden><button type="button" data-bgn="-1" aria-label="Önceki olay">${ic("once")}</button><button type="button" data-bgn="1" aria-label="Sonraki olay">${ic("fwd")}</button></div></div>
+<div class="bgn-y"><h3>${olaylar.length} olay</h3><p class="bgn-m">İstanbul’un camilerinde, türbelerinde ve saraylarında hangi gün ne oldu? Kaynağıyla, günü gününe.</p><div class="bgn-d"><a class="btn kucuk bgn-yer" hidden></a><a class="btn kucuk yumusak" href="${yol.tarihte}">Bütün yılın olayları</a><a class="bgn-s" target="_blank" rel="noopener nofollow" hidden></a></div></div>
+<div class="bgn-c"></div></article>
+<article class="bgn-2" data-g><p class="bgn-e">Güneş</p><h3></h3><svg viewBox="0 36 420 150" aria-hidden="true"><path class="yol"/><path class="gd"/><circle r="11"/><path class="sh" d="${SEHIR}"/><path class="pn" d="M123 141v-5a3 3 0 0 1 6 0v5M133 141v-5a3 3 0 0 1 6 0v5M143 141v-5a3 3 0 0 1 6 0v5M131 116v-5M250 145v-6a3 3 0 0 1 6 0v6M250 126h6"/><path class="dn" d="M118 161h26M168 170h34M206 160h20M252 168h30M286 159h18M136 175h16"/><text x="46" y="180" text-anchor="middle"></text><text x="374" y="180" text-anchor="middle"></text></svg><p class="bgn-m"></p><p class="ince"></p></article>
+<article class="bgn-3" data-g><div class="bgn-u"><p class="bgn-e">Haftalık tatil</p><div class="bgn-t" role="group" aria-label="Gün"><button type="button" data-gun="0" aria-pressed="true">Bugün</button><button type="button" data-gun="1" aria-pressed="false">Yarın</button></div></div><div class="bgn-l" aria-live="polite"></div></article>
+<article class="bgn-4" id="bgn-hepsi" hidden></article>
+</div></section>`;
+
+  /* ——— Bütün yıl: /tarihte-bugun/ ——— */
+  const satir = (o) => `<li data-g data-ag="${iki(o.a)}-${iki(o.g)}"><img src="${resim("k/" + o.ciz)}" srcset="${resim("k/" + o.ciz)} 420w, ${resim(o.ciz)} 900w" sizes="(max-width: 640px) 104px, 340px" alt="" width="224" height="150" loading="lazy" decoding="async"><div><h3><time datetime="${String(o.y).padStart(4, "0")}-${iki(o.a)}-${iki(o.g)}">${o.tarih}</time></h3><p>${esc(o.m)}</p><p class="ince">${o.yer[1] ? `<a href="${o.yer[1]}">${o.yakin ? "Yakınındaki durak: " : ""}${esc(o.yer[0])}</a>` : ""}<a href="${esc(o.kaynak[1])}" target="_blank" rel="noopener nofollow">Kaynak: ${esc(o.kaynak[0])}</a></p></div></li>`;
+  const tarihteSayfa = () => sayfa({ dosya: "tarihte-bugun/index.html", s: "", id: "tarihte-bugun", baslik: "Tarihte bugün İstanbul", ozet: `İstanbul’un camileri, türbeleri, sarayları ve müzeleriyle ilgili ${olaylar.length} olay, günü gününe ve kaynağıyla.`,
+    govde: `<div class="kap"><header class="sayfa-bas"><span class="goz">${olaylar.length} olay</span><h1>Tarihte bugün İstanbul</h1><p class="ozet">İstanbul’un camilerinde, türbelerinde ve saraylarında hangi gün ne oldu? Her olayın altında kaynağı yazar.</p>
+<nav class="bgn-ay" aria-label="Aylar">${AY.map((a, i) => `<a href="#${AY_KOD[i]}">${a}</a>`).join("")}</nav></header>
+${AY.map((a, i) => `<section class="bolum bgn-as" id="${AY_KOD[i]}"><h2>${a}</h2><ul class="bgn-ls">${olaylar.filter((o) => o.a === i + 1).map(satir).join("\n")}</ul></section>`).join("\n")}
+<section class="bolum"><div class="ipucu" data-g><span class="menu-sim">${ic("ampul")}</span><p><strong>Yalnızca günü kaynakta açıkça yazan olayları aldık.</strong> 1582’den önceki günler Jülyen takvimine göredir. Çizimler temsilîdir. Yanlış gördüğün ya da eklenmesini istediğin bir olay varsa <a href="${yol.iletisim}">bize yaz</a>.</p></div></section></div>` });
+
+  // Arama ve asistan için: ay ay, tek metin
+  const bilgi = () => AY.map((a, i) => [`Tarihte bugün: ${a}`, `${yol.tarihte}#${AY_KOD[i]}`, olaylar.filter((o) => o.a === i + 1).map((o) => `${o.tarih}: ${o.m}`).join(" ")]);
+  return { bolum, tarihteSayfa, veri, cizimler, bilgi, sayi: olaylar.length };
+};

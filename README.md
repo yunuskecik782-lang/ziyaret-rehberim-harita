@@ -27,7 +27,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 Üretilen dosyalar elle düzenlenmez; kaynak değişir, sonra iki komut çalışır: `node kaynak/build.js && node site/build.js`.
 
 - `index.html`, `404.html`, `sitemap.xml`, `robots.txt` ve `a/`, `rota-olustur/`, `guzergahlar/`, `ulasim/`, `ucretler-ve-saatler/`,
-  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/`, `ramazan/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
+  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/`, `ramazan/`, `tarihte-bugun/`, `en/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
   (`KLASOR` listesi) silip baştan yazar.
 - `harita/index.html`: harita uygulaması; betiği `harita/app.js`, stili `harita/app.css` dosyasındadır (tarayıcı saklasın diye ayrı). Üçünü `node kaynak/build.js` üretir. Leaflet ortak `/a/` dosyasından gelir. Site sayfalarına `?gomulu=1` ile gömülür.
 - `404.html`: olmayan adreslerde çıkar. Eski önizleme adreslerini (`/yeni/…`) ve eski "Hakkında" sayfasını yeni yerlerine yönlendirir.
@@ -40,8 +40,10 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/icerik.js`: Ulaşım, Ücretler ve Saatler, Ziyaret Âdâbı metinleri. Bir maddeyi değiştirmek ya da eklemek için yalnızca bu dosya düzenlenir.
 - `site/rota-metin.json`: rota sayfalarındaki açıklamalar ("Güzergâh hakkında", "Nasıl gidilir?", ipucu) ve çocuk soruları (`cocuk`).
 - `site/durak-ek.json`: durağın kaynağı, son kontrol günü, saat kuralı, kolaylıkları ve sayfa adresi; `site/durak.js` durak sayfalarını üretir.
-- `site/ekler.js`: ücret ve saat tabloları, "Bu rotayı kolaylaştır" bölümü, öğretmen sayfası, "Şimdi ne gezebilirim?" ve Hakkımızda sayfası.
-- `site/simdi.js`: "Şimdi ne gezebilirim?" hesabı. `kaynak/plan.js`: saat notunu çözen ve "şu an açık mı" sorusunu cevaplayan ortak dosya.
+- `site/ekler.js`: ücret ve saat tabloları, "Bu rotayı kolaylaştır" bölümü, öğretmen sayfası, "Kaç saatin var?" ve Hakkımızda sayfası.
+- `site/simdi.js`: "Kaç saatin var?" hesabı (Güzergâhlar sayfası). `kaynak/plan.js`: saat notunu çözen, "şu an açık mı" sorusunu cevaplayan ve güneşi hesaplayan ortak dosya.
+- `site/tarih.json`, `site/bugun.js`: ana sayfadaki "Bugün İstanbul'da" ve `/tarihte-bugun/` sayfası (olaylar, bölüm).
+- `kaynak/cizim/`: yapıların ince çizgi resimleri. `node kaynak/cizim/yap.js` kurar (`kaynak/cizim/svg/`, `site/cizim.json`); `node site/build.js` yalnızca `a/cizim/` klasörüne kopyalar.
 - `site/ramazan.json`, `site/ramazan.js`, `site/ramazan-sayfa.js`: Ramazan sayfası (bilgi, sayfa, tarayıcıdaki gün seçimi).
 - `site/yuruyus.json`: hazır rotaların ve Ramazan akşamı rotasının önceden hesaplanmış yürüyüş yolu; `kaynak/yuru-yol.py` üretir.
 - `site/olanak.json`: yakındaki tuvalet, çeşme ve banklar (OpenStreetMap); `kaynak/olanak.py` üretir.
@@ -394,14 +396,30 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 
 - **Kural:** kaynağı olmayan saat yazılmaz. Durağın saat notu `kaynak/data.js`'tedir; not boşsa `site/durak-ek.json` içindeki `kural` konuşur (`cami`, `avlu`, `dis`, `acik`; boşsa "Saat bilgisi yok, gitmeden sor"). 27 Aralık 2026'da 32 durağın saati kaynaklı, 44'ü genel kurala bağlı, 22'si bilinmiyordu.
 - **`site/durak-ek.json`:** `kaynak` ortak kaynak listesidir (kısa ad → [görünen ad, adres]). Durak alanları: `s` sayfa adresi (yayınlandıktan sonra değişmez), `kural`, `kaynak`, `kontrol` (yoksa dosyanın başındaki gün geçerlidir), `ek` (saate ek cümle), `tel`, `rivayet`, `uyari` ([metin, son gün]; günü geçince kendiliğinden kalkar), `sure` (durakta geçen dakika), `olanak` (yerinde görülen tuvalet, abdest yeri, rampa, oturma yeri). Her durak tek satırdır; dosyayı `ekYaz` (`site/durak.js`) yazar. Basın kuruluşlarının adı görünen adlara yazılmaz.
-- **Saat notunun yazımı** hesaba girer: parçalar ` · ` ile ayrılır, ör. `Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00`. "Şu an açık", ücret tabloları ve "Şimdi ne gezebilirim?" bu nottan hesaplanır; yaz 1 Mayıs–1 Ekim, kış 1 Ekim–1 Nisan, nisanda "gitmeden sor".
-- **Her yıl eklenecek:** `BAYRAM` (`kaynak/plan.js`), dinî bayramların ilk ve son günü. O günlerde hiçbir yer için "açık" denmez.
+- **Saat notunun yazımı** hesaba girer: parçalar ` · ` ile ayrılır, ör. `Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00`. "Şu an açık", ücret tabloları, "Kaç saatin var?" ve ana sayfadaki kapalı duraklar bu nottan hesaplanır; yaz 1 Mayıs–1 Ekim, kış 1 Ekim–1 Nisan, nisanda "gitmeden sor".
+- **Her yıl eklenecek:** `BAYRAM` (`kaynak/plan.js`), dinî bayramların ilk ve son günü. O günlerde ve 1 Ocak'ta (Milli Saraylar'ın bazı yerleri kapalıdır) hiçbir yer için "açık" denmez (`ozelGun`).
 - **Durakta geçen süre** (`sure`, yoksa rotanın `ZIYARET` değeri) tahmindir. Değişirse rota sayfasında yazan toplam süreyle uyumuna bakılır.
-- **"Şimdi ne gezebilirim?"**: yalnızca o saatte açık olduğu bilinen duraklardan, hazır rotanın sırasını bozmadan kısa rota önerir. "Bana yakın" konumu tarayıcıda kullanır, hiçbir yere göndermez.
+- **"Kaç saatin var?"** (`/guzergahlar/#kac-saat`): yalnızca o saatte açık olduğu bilinen duraklardan, hazır rotanın sırasını bozmadan kısa rota önerir. "Bana yakın" konumu tarayıcıda kullanır, hiçbir yere göndermez. 27 Aralık 2026'ya kadar ana sayfada "Şimdi ne gezebilirim?" adıyla duruyordu; site sahibi başlığı garip buldu ve oraya rota dışında bir bilgi istedi. Eski `/#simdi` adresi buraya gelir.
 - **Az yürüyüşlü hâl** (`kisaHal`, `site/ekler.js`): rotanın art arda gelen dört durağından (olmazsa üç) en az yürütenleri; 1,4 kilometreyi aşarsa kutu çıkmaz.
 - **Öğretmen sayfası** (`/guzergahlar/<rota>/ogretmen/`): çocuk sorusu olan rotada üretilir, tek A4'e sığar. Soruların cevabı sitenin kendi durak metninde geçmelidir.
 - **Gruba mesaj:** gün, saat ve not yalnızca mesajı kurar; saklanmaz, gönderilmez.
 - **Kolaylık kayıtları:** `python3 kaynak/olanak.py` ile yenilenir (OpenStreetMap, ODbL). Uzaklıklar kuş uçuşu uzaklıktan tahmindir.
+
+## Bugün İstanbul'da (27 Aralık 2026)
+
+Ana sayfada kapağın altındaki bölüm. Site sahibi dört taslaktan bunu seçti. Üç kart vardır: tarihte bugün, güneş, haftalık tatilde olan duraklar.
+
+- **Olaylar `site/tarih.json`'dadır** (88 olay, 81 gün). Satır: `["27.12.0537", çizim, durak, cümle, kaynak]`. Durağın başındaki `~` "yakınındaki durak", `=` sitenin bir sayfası demektir. Kaynak `ad:ek` biçimindedir; `tdv:ayasofya`, TDV İslâm Ansiklopedisi'nin o maddesini açar.
+- **Olay eklerken:** gün kaynakta açıkça yazmalı, cümle kaynağın söylediğinden fazlasını söylememeli (en çok 165 harf). Kaynaklar günde ayrılıyorsa olay konmaz; bu yüzden Sirkeci Garı'nın açılışı, 22 Mayıs 1766 depremi ve II. Selim'in vefatı yoktur. Resmî bayram ve günümüz kişilerinin adı konmaz. Satır takvim sırasına yazılır, sonra `node site/build.js` çalışır; ana sayfa, `/tarihte-bugun/`, arama ve asistan aynı dosyadan beslenir.
+- **Hangi olay görünür:** o güne düşen; yoksa en yakın yıl dönümü. Oklar bütün yılı gezdirir. Seçim ziyaretçinin tarayıcısında, İstanbul saatiyle yapılır (`bugunKur`, `site/site.js`); bölüm yaklaşınca `a/bugun.json` ve tek çizim yüklenir.
+- **Çizimler üç boyutlu modelden kurulur** (`kaynak/cizim/`, 45 yapı). Site sahibi düz ön görünüşü yetersiz buldu ("çizimler geliştirilmeli"); her yapı gerçek oranlarına yakın modellendi, minare, şerefe ve kubbe sayıları kaynağından denetlendi. Resimler temsilîdir; Ayasofya'nın iki hâli vardır, minare ve hilal yalnızca fetihten sonraki olaylarda çizilir.
+  - `motor.js` modeli görüntüye çevirir: görünmeyen çizgiyi atar, kalınlığı seçer (1 dış çizgi, 2 kenar, 3 ayrıntı, 6 uzak), gölgeyi ve tonu alana dönüştürür. `parca.js` kubbe, kemer, pencere, ağaç gibi parçalar; `cami.js` minare ve avlu; `yapilar.js`, `sinan.js`, `saray.js`, `esya.js` yapıların kendisi.
+  - **Yeni çizim:** bu dört dosyadan birine `Y.ad = { goz, bak, kur(S) { … }, en, boy }` yazılır. `node kaynak/cizim/yap.js ad --dene /tmp/x` yalnızca denemeyi yazar; beğenilince `node kaynak/cizim/yap.js` hepsini kurar (yarım dakika) ve sürümü yeniler. İki tam üretim aynı anda çalıştırılmaz. Sonra `node site/build.js`.
+  - **İki boy vardır:** ana sayfa için tam çizim (ağda 7-37 KB), liste sayfasında telefon için `k/` altında az çizgili küçük boy. Tarayıcı ikisinden birini `srcset` ile seçer.
+  - **Canlanma** (`bugunKur`, `site.css` `bgn-ciz`): tarayıcı çizimi üst üste katmanlara ayırır. Ana çizgiler kendini çizer (yoldaki `pathLength` en uzun parçaya göredir), iç ayrıntı ve güneş ardından gelir, martı ve dalga yavaşça kımıldar; ekran dışındayken durur. "Sakin hareket"te ve cihazda hareket azaltılmışsa resim olduğu gibi durur. İşlemci dört kat yavaşlatıldığında giriş saniyede 46 kare ölçüldü.
+  - Yönetim paneli `kaynak/cizim/` klasörünü okumaz; çizim panelden değişmez.
+- **Güneş** `ZR_PLAN.gunes` ile hesaplanır (`kaynak/plan.js`). 2026-2029 arasındaki her gün NOAA hesabıyla karşılaştırıldı, fark 0,1 dakikayı geçmedi; Diyanet'in İstanbul iftar vakitleri hep bundan 6-7 dakika sonradır (temkin payı). Bu yüzden kartta "namaz vakti değildir" yazar; Ramazan'da imsakiyeye bağlanır. "Yumuşak ışık" güneşin 6 dereceye indiği andan batımına kadardır.
+- **Kapalı duraklar** durağın saat notundaki haftalık tatilden gelir, ayrıca yazılmaz. Saat 17.00'den sonra yarın gösterilir. Bayramda ve 1 Ocak'ta sayı verilmez.
 
 ## Seyr-i İstanbul'da beş kolaylık (27 Aralık 2026)
 

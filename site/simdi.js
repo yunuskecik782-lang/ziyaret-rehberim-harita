@@ -1,4 +1,4 @@
-/* "Şimdi ne gezebilirim?" (ana sayfa): verilen sürede, o saatte açık olduğu bilinen duraklardan kısa rotalar önerir.
+/* "Kaç saatin var?" (Güzergâhlar): verilen sürede, o saatte açık olduğu bilinen duraklardan kısa rotalar önerir.
    Hesap tamamen tarayıcıda yapılır; veri a/simdi.json. Öneri, hazır bir rotanın sırasını bozmadan art arda gelen açık duraklarından oluşur.
    Saati bilinmeyen durak önerilmez (ZR_PLAN.acikMi yalnızca kesin açıkken true döner). Süreler tahmindir. */
 globalThis.ZR_SIMDI = (() => {

@@ -1,4 +1,4 @@
-/* Rehberin ek bölümleri: ana sayfadaki "Şimdi ne gezebilirim?", rota sayfasındaki "Bu rotayı kolaylaştır" (az yürüyüşlü kısa hâl, çocuk soruları, grup),
+/* Rehberin ek bölümleri: Güzergâhlar sayfasındaki "Kaç saatin var?", rota sayfasındaki "Bu rotayı kolaylaştır" (az yürüyüşlü kısa hâl, çocuk soruları, grup),
    tek sayfalık öğretmen çıktısı, "Hakkımızda ve kaynaklar" ve Ücretler sayfasının tabloları. site/build.js çağırır.
    Tablolardaki saat ve ücret durağın kendi saat notundan okunur (kaynak/data.js): aynı bilgi iki yerde yazılmaz, biri düzelince öteki eski kalmaz.
    Bu dosya yönetici panelinde tarayıcıda da çalışır: Node'a özgü hiçbir şey kullanılmaz. */
@@ -80,8 +80,8 @@ ${soru.length ? `<h2>Yolda sorulacak üç soru</h2><ol class="og-s">${soru.map((
 ${soru.length ? `<p class="og-c"><b>Cevaplar</b> ${soru.map((x, i) => `${i + 1}) ${esc(x[1])}`).join(" ")}</p>` : ""}</article></div>` });
   };
 
-  /* ——— Ana sayfa: "Şimdi ne gezebilirim?" (hesap site/simdi.js) ——— */
-  const simdiBolum = () => `<section class="bolum kap simdi" id="simdi" aria-labelledby="simdi-b"><div class="bolum-bas" data-g><h2 id="simdi-b">Şimdi ne gezebilirim?</h2><p>Kaç saatin olduğunu söyle; o saatte açık duraklardan kısa bir rota çıksın.</p></div>
+  /* ——— Güzergâhlar: "Kaç saatin var?" (hesap site/simdi.js) ——— */
+  const simdiBolum = () => `<section class="bolum simdi" id="kac-saat" aria-labelledby="simdi-b"><div class="bolum-bas" data-g><h2 id="simdi-b">Kaç saatin var?</h2><p>Süreni söyle; o saatte açık duraklardan kısa bir rota çıksın.</p></div>
 <div class="sm-ust" data-g><div class="sm-sec" role="group" aria-label="Kaç saatin var?">${[1, 2, 3, 5].map((n) => `<button type="button" data-sm-saat="${n}" aria-pressed="${n === 2}">${n} saat</button>`).join("")}</div>
 <div class="sm-sec ince-s" role="group" aria-label="Seçenekler"><button type="button" data-sm-yarin aria-pressed="false">Yarın 10:00</button><button type="button" data-sm-az aria-pressed="false">${ic("walk")}Az yürüyüş</button><button type="button" data-sm-yakin aria-pressed="false">${ic("loc")}Bana yakın</button></div></div>
 <p class="sm-durum" role="status">Öneriler hazırlanıyor…</p><div class="sm-kartlar"></div>

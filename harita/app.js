@@ -575,15 +575,17 @@ globalThis.ZR_PLAN = (() => {
     return null;
   }
 
-  /* Öğle ve yatsının güneşten kabaca hesabı. Yalnızca "camiler öğleden bir saat önce açılır, yatsıdan sonra kapanır" kuralını işletir;
-     namaz vakti olarak hiçbir yerde yazılmaz. */
+  /* Gün doğumu, gün batımı ve öğle: güneşin o günkü yerinden, İstanbul için (dakika olarak; NOAA hesabıyla farkı yarım dakikayı geçmez).
+     "isik": güneşin 6 dereceye indiği an, akşamın yumuşak ışığı başlar. Yatsı kabacadır ve yalnızca "camiler öğleden bir saat önce açılır, yatsıdan sonra kapanır" kuralını işletir; öğle ve yatsı namaz vakti olarak hiçbir yerde yazılmaz. */
   function gunes(tarih) {
-    const [y, a, g] = tarih.split("-").map(Number), n = Math.round((Date.UTC(y, a - 1, g) - Date.UTC(y, 0, 1)) / 864e5) + 1, R = Math.PI / 180;
-    const B = (2 * Math.PI * (n - 81)) / 364, ogle = 900 - 4 * 28.97 - (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)), dekl = 23.45 * R * Math.sin(2 * Math.PI * (284 + n) / 365), fi = 41.02 * R;
+    const [y, a, g] = tarih.split("-").map(Number), n = Date.UTC(y, a - 1, g, 9) / 864e5 - 10957.5, R = Math.PI / 180, fi = 41.02 * R; // n: 1 Ocak 2000 öğlesinden bu yana gün
+    const M = (357.529 + 0.98560028 * n) * R, q = 280.459 + 0.98564736 * n, L = (q + 1.915 * Math.sin(M) + 0.02 * Math.sin(2 * M)) * R, e = (23.439 - 0.00000036 * n) * R;
+    const dekl = Math.asin(Math.sin(e) * Math.sin(L)), sag = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / R, fark = ((q - sag) % 360 + 540) % 360 - 180, ogle = 900 - 4 * 28.97 - 4 * fark;
     const yay = (h) => (Math.acos((Math.sin(h * R) - Math.sin(fi) * Math.sin(dekl)) / (Math.cos(fi) * Math.cos(dekl))) / R) * 4;
-    return { ogle, dogus: ogle - yay(-0.83), batis: ogle + yay(-0.83), yatsi: ogle + yay(-17) };
+    return { ogle, dogus: ogle - yay(-0.83), isik: ogle + yay(6), batis: ogle + yay(-0.83), yatsi: ogle + yay(-17) };
   }
-  const bayramMi = (tarih) => BAYRAM.some(([a, b]) => tarih >= a && tarih <= b);
+  /* Saatlerin değiştiği günler: "bayram", "yilbasi" ya da "". 1 Ocak'ta Milli Saraylar'ın bazı yerleri kapalıdır, müzelerin saati de ayrıca duyurulur; hangisinin açık olduğu notlardan bilinemez. */
+  const ozelGun = (tarih) => (BAYRAM.some(([a, b]) => tarih >= a && tarih <= b) ? "bayram" : tarih.endsWith("-01-01") ? "yilbasi" : "");
 
   /* d: { saat, kural }. Kesin açıksa true, kesin kapalıysa false, bilinmiyorsa null.
      kural: "cami" (genel kural) · "acik" (açık alan) · "dis" (dışarıdan görülür) · "avlu" ya da boş (bilgi yok). */
@@ -592,7 +594,7 @@ globalThis.ZR_PLAN = (() => {
       if (durum(d.saat, tarih, m, sure)) return false;
       const { acik: L, gise } = gecerli(coz(d.saat), tarih);
       if (L.length) {
-        if (bayramMi(tarih)) return null;
+        if (ozelGun(tarih)) return null;
         // Birden çok aralık yazıyorsa (Nisan'da yaz ve kış) hepsine uymalıdır; gişe saati varsa varış ondan önce olmalıdır.
         return L.every((x) => m >= x.b && (x.gise ? m + Math.min(sure, 30) <= x.s : m + sure <= x.s)) && gise.every((x) => m <= x.s) ? true : null;
       }
@@ -605,7 +607,7 @@ globalThis.ZR_PLAN = (() => {
   }
   /* Durak sayfasındaki "şu an" satırı: { tur: "acik" | "kapali", t } ya da söylenecek kesin bir şey yoksa null. */
   function simdi(d, tarih, m) {
-    if (!d.saat || bayramMi(tarih)) return null;
+    if (!d.saat || ozelGun(tarih)) return null;
     const u = durum(d.saat, tarih, m), c = coz(d.saat), { acik: L, gise } = gecerli(c, tarih);
     if (u && u.tur === "gun") return { tur: "kapali", t: "Bugün kapalı" };
     if (!L.length) return null;
@@ -617,7 +619,7 @@ globalThis.ZR_PLAN = (() => {
   }
   const tasitMi = (kusUcusu, a, b) => kusUcusu > TASIT_ESIK && !(a === "r6" && b === "r6");
   const tasitDk = (m) => TASIT_BEKLE + Math.max(1, Math.round(m / TASIT_HIZ));
-  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, mevsim, gunNo, tasitMi, tasitDk, saat: yaz, dk };
+  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, mevsim, gunNo, ozelGun, tasitMi, tasitDk, saat: yaz, dk };
 })();
 
 ;
