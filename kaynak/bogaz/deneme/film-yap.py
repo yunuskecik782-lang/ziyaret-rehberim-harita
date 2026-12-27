@@ -11,6 +11,9 @@ D = [
     ('13-bulut.js', 'od+=bulYog(q,k<1&&T>.5?1:2,1e4)*st;st*=2.2;', 'od+=bulYog(q,k<2?1:2,1e4)*st;st*=2.2;'),
     ('13-bulut.js', 'if(uz<9000.){', 'if(uz<18000.){'),
     ('13-bulut.js', 'e=mix(e,w3,0.26*smoothstep(9000.,1500.,uz));', 'float w4=textureLod(tVol,q/23.+.7,0.).g;e=mix(e,w3*.7+w4*.3,.34*smoothstep(18000.,3000.,uz));'),
+    # başyapıtların ve sokakların ayrıntılı hâli daha uzaktan görünür
+    ('09b-anit.js', 'R1 = [170, 330, 480, 620][kaliteNo]', 'R1 = 1300'), ('09d-galata.js', 'R1 = [170, 330, 480, 620][kaliteNo]', 'R1 = 1300'),
+    ('10b-yakin.js', 'R: [150, 290, 560, 760][kaliteNo], Ry: [180, 300, 330, 330][kaliteNo]', 'R: 960, Ry: 420'), ('10c-sahil.js', 'R: [0, 230, 340, 440][kaliteNo]', 'R: 700'),
     # martı: gövde ve gaga iki kat ince örülür, telek başına daha çok nokta
     ('12-marti.js', 'iyi ? .07 : .10', 'iyi ? .040 : .10'), ('12-marti.js', 'iyi ? .032 : .045', 'iyi ? .018 : .045'),
     ('12-marti.js', 'TU = kaliteNo > 1 ? 5 : 3, TV = kaliteNo > 1 ? 11 : 9, KS = 40, KR = 14, KT = 12', 'TU = 7, TV = 21, KS = 90, KR = 26, KT = 12'),

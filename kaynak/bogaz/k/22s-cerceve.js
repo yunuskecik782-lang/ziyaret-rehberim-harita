@@ -55,7 +55,7 @@ function cerPay(v) { const q = O.foto && O.cer && CER.q; if (!q) return 1; const
 function cerAd(q) {
   if (O.cer === 4) { const m = HTR.yer; if (m) { for (const k of [.1, .5, .95]) { _hv.set(m.x, m.y - m.h * k, m.z).project(KAM); if (_hv.z < 1 && Math.abs(_hv.x) < 1.35 && Math.abs(_hv.y) < 1.25) return m.ad; } } /* seçilen yer, kare biraz kaydırılsa da adını korur */ q = { x: 0, y: 0, s: 1, o: { p: [0, 0, innerWidth, innerHeight] } }; } // hatırada tuval zaten kartın penceresidir
   const [px, py, pw, ph] = q.o.p, X0 = q.x + px * q.s, Y0 = q.y + py * q.s, W = pw * q.s, H = ph * q.s, P5 = KAM.projectionMatrix.elements[5]; let b = null, bp = .12;
-  for (const L of [MEKAN, REHBER.ad, ANIT.ad]) for (const m of L) {
+  for (const L of [MEKAN, REHBER.ad, ANIT.ad, YAD.yk]) for (const m of L) {
     let en = 9; for (const k of [.2, .55, .9]) { _hv.set(m.x, m.y - m.h * k, m.z).project(KAM); if (_hv.z > 1 || _hv.z < -1) continue; const u = ((_hv.x * .5 + .5) * innerWidth - X0) / W * 2 - 1, v = ((-_hv.y * .5 + .5) * innerHeight - Y0) / H * 2 - 1; if (Math.abs(u) < .8 && Math.abs(v) < .9) en = Math.min(en, u * u * (W > H ? W / H : 1) + v * v); } if (en > 1) continue;
     const boy = m.h * P5 / 2 / -_hv.set(m.x, m.y - m.h * .5, m.z).applyMatrix4(KAM.matrixWorldInverse).z * innerHeight / H; if (boy < (O.cer === 4 && !(m.on >= 8) ? .1 : en < .02 ? .018 : .06) || !D.harita && ardinda(m, KAM.position)) continue;
     const p = (m.on ? .6 + m.on * .045 : .75) * Math.exp(-en * 7) * Math.min(1, .5 + boy * 2.5) * (O.cer === 4 ? 1 + 1.4 * sat(boy * 2) : 1); if (p > bp) { bp = p; b = m; }
