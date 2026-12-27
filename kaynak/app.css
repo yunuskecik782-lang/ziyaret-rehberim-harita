@@ -430,6 +430,11 @@ a.btn { text-decoration: none; }
 .yol-kart > span { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .yol-kart .row { display: flex; gap: 8px; }
 .yol-kart .btn { justify-self: start; }
+/* Eski bağlantıda ya da kayıtta kalan, rehberden kaldırılmış duraklar */
+.eksik-kart { display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px; gap: 10px; align-items: start; margin-bottom: 8px; }
+.eksik-kart > svg { width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
+.eksik-kart b { display: block; font: 700 14px/1.3 var(--f-display); color: var(--heading); }
+.eksik-kart small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .rlist.yollu .rstart::after, .rlist.yollu .ri::after { content: none; }
 .rleg { position: relative; padding: 1px 0 1px 41px; }
 .rleg::before { content: ""; position: absolute; left: 14px; top: -9px; bottom: -9px; width: 2px; border-radius: 2px; background: var(--line); }
@@ -818,6 +823,23 @@ a.btn { text-decoration: none; }
 .bitti-s { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; font-size: 12.5px; color: var(--muted); }
 .bitti-s span { display: grid; animation: mini-in .4s .35s var(--ease) both; } .bitti-s span + span { animation-delay: .5s; } .bitti-s span + span + span { animation-delay: .65s; }
 .bitti-s b { font: 800 18px/1.3 var(--f-display); color: var(--heading); }
+/* Rota sonundaki soru */
+.nasil { display: grid; justify-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding-top: 14px; border-top: 1px solid var(--line, #E3E8EF); }
+.nasil > b { font: 700 15px/1.3 var(--f-display); color: var(--heading); }
+.nasil-s { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.nasil-s .pill { min-height: 44px; }
+.nasil-y { display: grid; justify-items: start; gap: 7px; width: 100%; text-align: left; }
+.nasil-y[hidden] { display: none; }
+.nasil-y label { font-size: 13px; font-weight: 600; color: var(--heading); }
+.nasil-y textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #B9C3D2; border-radius: 10px; background: #fff; color: var(--heading); font: 16px/1.4 inherit; font-family: inherit; resize: vertical; }
+.nasil-y textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.nasil-y small { font-size: 12px; line-height: 1.45; color: var(--muted); }
+.nasil-h[hidden] { display: none; }
+.nasil-h { color: #A3341F !important; font-size: 13px !important; }
+.nasil-t { display: flex; align-items: center; gap: 8px; font-weight: 600; outline: none; }
+.d-yanlis { margin: 10px 2px 0; font-size: 13px; }
+.d-yanlis a { color: var(--muted); text-underline-offset: 3px; }
+.d-yanlis a:hover { color: var(--heading); }
 /* Varış: durağın çevresinde bir kez açılan halka */
 .nmk-k.vardi .nmk i { background: #1E7A5E; } .nmk-k.vardi .nmk i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid #1E7A5E; animation: varis .6s ease-out both; }
 @keyframes varis { from { transform: scale(1); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }

@@ -173,8 +173,10 @@ Kurallar:
     ciz();
   }
   const dugme = () => $(".as-ac");
-  function ac() {
+  // soru verilirse (arama penceresinden) kutuya yazılır ama gönderilmez: Google'a gidecek her cümleyi ziyaretçi kendisi yollar.
+  function ac(soru) {
     if (!kutu) kur();
+    if (soru) { alan.value = String(soru).slice(0, UZUN); boyla(); }
     kutu.hidden = false; document.documentElement.classList.add("as-acik"); dugme().setAttribute("aria-expanded", "true"); alta(); alan.focus();
     bilgiAl().catch(() => {}); baglan().catch(() => {}); // ilk cevap gecikmesin diye pencere açılınca hazırlanır
   }

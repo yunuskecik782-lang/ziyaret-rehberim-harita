@@ -13,6 +13,7 @@ function rehberKur() {
       if (!M) { const y = Math.max(0, yuk(x, z)), t = Math.max(engel(x, z), y); d.yr = { ad, soz: d.soz, x, z, y: t + 9, h: Math.max(10, t + 9 - y), on: 5.5, tani: 74, rhb: d, gor: 0 }; REHBER.ad.push(d.yr); }
     }); REHBER.R.push(R);
   }
+  $('bulR').textContent = `Rehberin güzergâhları, ${REHBER.R.length} rota`; // sayı sitedeki rotalardan gelir
 }
 const rotaAdi = s => s.replace(' — ', ' '), yakNot = d => d.yak && !/yaklaşık/i.test(d.m) ? ' Yeri yaklaşıktır.' : '', saatNot = d => d.saat ? ` Ziyaret: ${d.saat}.` + (/doğrulayın/i.test(d.saat + d.m) ? '' : ' Gitmeden doğrulayın.') : '';
 // Ziyaretçinin bu cihazdaki rotaları: sayfada hazırladığı taslak ve kaydettikleri (kaynak/hesap.js aynı anahtarları kullanır). Hiçbir yere gönderilmez

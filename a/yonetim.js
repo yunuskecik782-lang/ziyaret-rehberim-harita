@@ -1,4 +1,4 @@
-globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","dallar":["main","gh-pages"]};
+globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","dallar":["main","gh-pages"],"bildirim":"https://ziyaretrehberim.wordpress.com/wp-admin/edit.php?post_type=feedback","sayac":""};
 /* Ziyaret Rehberim · yönetim paneli (/yonetim/).
    Sunucu yoktur. Panel, durak ve rota bilgilerini depodan (GitHub) okur; "Kaydet ve yayınla" denince kaynak/data.js ile site/rota-metin.json
    dosyalarını yeniden yazar, siteyi tarayıcıda yeniden üretir (kaynak/build.js ve site/build.js aynen çalışır) ve hepsini tek kayıt olarak
@@ -91,7 +91,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     const kap = {}; new Function("globalThis", "module", D.kaynak.get("kaynak/data.js"))(kap, undefined);
     const Z = kap.ZR_DATA;
     M.rotalar = Z.ROUTES.map((r) => { const { url, ...k } = r; return k; });
-    M.kavram = Z.CONCEPTS;
+    M.kavram = Z.CONCEPTS; M.kalkan = { ...Z.KALKAN };
     M.durak = Z.RAW.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((a) => ({ k: a[11] || Z.ROUTES[a[0]].id + "-" + a[1], r: a[0], ad: a[2], hon: a[3] || "", tur: a[4] || "", yer: a[5] || "", acik: a[6] || "", saat: a[7] || "", yak: !!a[8], lat: a[9], lng: a[10] }));
     M.metin = JSON.parse(D.kaynak.get("site/rota-metin.json"));
     M.rehber = rehberHazirla(D.kaynak.has(REHBER_DOSYA) ? JSON.parse(D.kaynak.get(REHBER_DOSYA)) : null);
@@ -101,6 +101,9 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
   const degisti = () => JSON.stringify(durum()) !== ILK;
   const rotaDuraklari = (i) => M.durak.filter((d) => d.r === i);
   const ham = () => { const say = {}; return M.durak.map((d) => { say[d.r] = (say[d.r] || 0) + 1; return [d.r, say[d.r], d.ad.trim(), d.hon.trim(), d.tur.trim(), d.yer.trim(), d.acik.trim(), d.saat.trim(), d.yak ? 1 : 0, +d.lat, +d.lng, d.k]; }); };
+
+  // Silinen durağın anahtarı ve adı saklanır: eski bağlantı ya da kayıtlı rota açan ziyaretçi neyin eksildiğini görür. Yayında olmayan anahtarı veri-yaz.js ayıklar.
+  const kalkanlar = () => { const var_ = new Set(M.durak.map((d) => d.k)); return { ...M.kalkan, ...Object.fromEntries(ILKV.durak.filter((d) => !var_.has(d.k)).map((d) => [d.k, d.ad.trim()])) }; };
 
   /* ——— Değişiklik özeti ve denetim ——— */
   const ALAN = { ad: "ad", hon: "kısaltma", tur: "tür", yer: "yer", acik: "açıklama", saat: "saat ve ücret", yak: "yaklaşık konum", lat: "konum", lng: "konum" };
@@ -187,7 +190,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     adim("Site yeniden üretiliyor…");
     await new Promise((r) => setTimeout(r, 30));
     const kaynak = new Map(D.kaynak);
-    kaynak.set("kaynak/data.js", VERI_YAZ(kaynak.get("kaynak/data.js"), { ROUTES: M.rotalar, CONCEPTS: M.kavram, RAW: ham() }));
+    kaynak.set("kaynak/data.js", VERI_YAZ(kaynak.get("kaynak/data.js"), { ROUTES: M.rotalar, CONCEPTS: M.kavram, RAW: ham(), KALKAN: kalkanlar() }));
     kaynak.set("site/rota-metin.json", JSON.stringify(M.metin, null, 1) + "\n");
     const { cikti, silinen, kopya } = derle(kaynak);
     cikti.set("kaynak/data.js", kaynak.get("kaynak/data.js")); cikti.set("site/rota-metin.json", kaynak.get("site/rota-metin.json"));
@@ -809,6 +812,7 @@ ${ek.length ? `<div class="iki"><select data-tr-sec aria-label="Eklenecek mekân
 <label class="bas-ara">Bir durağı düzelt<input data-b-ara value="${esc(S.bq)}" placeholder="Adını yaz: Fatih Camii, Topkapı, Vefa…" autocomplete="off"></label>
 ${q ? `<ol class="liste bas-l">${l.slice(0, 12).map((d) => `<li><button type="button" class="satir" data-b-durak="${esc(d.k)}"><i>${rotaDuraklari(d.r).indexOf(d) + 1}</i><span><b>${esc(d.ad)}</b><small>${esc(M.rotalar[d.r].name)}${d.yer ? " · " + esc(d.yer) : ""}</small></span></button></li>`).join("") || '<li class="bos">Bu adla durak yok.</li>'}</ol>` : ""}
 <div class="bas-k"><button type="button" data-b-is="yeni"><b>Yeni yer ekle</b><span>Rotayı seç, listeden bul ya da haritada yerine dokun.</span></button><button type="button" data-b-is="rota"><b>Rota ve durak sırası</b><span>Durakları haritada gör, sırala, rota metnini değiştir.</span></button><button type="button" data-b-is="rehber"><b>Mekân rehberi</b><span>Bütün mekânların notları, kategorileri ve hikâyeleri.</span></button></div>
+<div class="bas-d"><h2>Ziyaretçilerden gelenler</h2><p class="ince">“Bu bilgi yanlış mı?”, “Bu yeri öner”, iletişim formu ve rota sonu yanıtları WordPress’teki form gönderilerine düşer. İstenmeyen sayılanlar orada “Spam” sekmesindedir; oraya da bak.</p><a class="btn" href="${esc(A.bildirim)}" target="_blank" rel="noopener">Gelen bildirimleri aç</a>${A.sayac ? `<a class="btn" href="${esc(A.sayac)}" target="_blank" rel="noopener">Sayacı aç</a>` : ""}</div>
 <p class="ince">Değişikliklerin sağ üstteki “Kaydet ve yayınla” düğmesine basınca siteye gider. Yanlış bir şey yaparsan “Değişiklikleri geri al” hepsini eski hâline döndürür.</p></div>`;
   }
   function kategoriSayfa() {
