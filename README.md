@@ -44,6 +44,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/simdi.js`: "Kaç saatin var?" hesabı (Güzergâhlar sayfası). `kaynak/plan.js`: saat notunu çözen, "şu an açık mı" sorusunu cevaplayan ve güneşi hesaplayan ortak dosya.
 - `site/tarih.json`, `site/bugun.js`: ana sayfadaki "Bugün İstanbul'da" ve `/tarihte-bugun/` sayfası (olaylar, bölüm).
 - `kaynak/cizim/`: yapıların ince çizgi resimleri. `node kaynak/cizim/yap.js` kurar (`kaynak/cizim/svg/`, `site/cizim.json`); `node site/build.js` yalnızca `a/cizim/` klasörüne kopyalar.
+- `site/cizim.js`: aynı yapıların ilk, düz ön görünüşlü çizimleri. Kullanılmaz, karşılaştırma için durur; site sahibi onaylarsa silinir.
 - `site/ramazan.json`, `site/ramazan.js`, `site/ramazan-sayfa.js`: Ramazan sayfası (bilgi, sayfa, tarayıcıdaki gün seçimi).
 - `site/yuruyus.json`: hazır rotaların ve Ramazan akşamı rotasının önceden hesaplanmış yürüyüş yolu; `kaynak/yuru-yol.py` üretir.
 - `site/olanak.json`: yakındaki tuvalet, çeşme ve banklar (OpenStreetMap); `kaynak/olanak.py` üretir.
