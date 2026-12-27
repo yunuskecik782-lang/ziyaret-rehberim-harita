@@ -1567,11 +1567,27 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 @media (max-width: 960px) { .dk-iki { grid-template-columns: 1fr; } .dk-sag { position: static; } .dk-sag .harita { height: 300px; } }
 .dk-sol .dugmeler { margin-top: 12px; }
 @media (max-width: 960px) {
-  /* Telefonda sıra: saat, harita, gidiş, kolaylıklar, tarih, kaynak, yakındaki duraklar */
+  /* Telefonda sıra: saat, harita, gidiş, yazı, kolaylıklar, tarih, kaynak, yakındaki duraklar */
   .dk-sol, .dk-sag { display: contents; }
   .dk-iki > * > #harita-kart { order: 1; }
-  .dk-iki > * > #nasil { order: 2; } .dk-iki > * > #kolaylik { order: 3; } .dk-iki > * > #tarih { order: 4; } .dk-iki > * > #kaynak { order: 5; } .dk-iki > * > .dk-yakin { order: 6; }
+  .dk-iki > * > #nasil { order: 2; } .dk-iki > .dk-yazi { order: 3; } .dk-iki > * > #kolaylik { order: 4; } .dk-iki > * > #tarih { order: 5; } .dk-iki > * > #kaynak { order: 6; } .dk-iki > * > .dk-yakin { order: 7; }
 }
+/* Yakından tanı: durağın tarihi, mimarisi, hikâyesi ve gezerken bakılacaklar (site/durak-yazi.json) */
+.dk-yazi { grid-column: 1 / -1; min-width: 0; scroll-margin-top: calc(var(--ust-h) + 16px); }
+.dk-yazi h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; } .dk-yazi h2 .ic { color: var(--soluk); }
+.dk-yazi h3 { margin-bottom: 6px; }
+.dk-yi { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(20px, 3.4vw, 52px); align-items: start; }
+.dk-metin { display: grid; gap: 20px; } .dk-metin p { max-width: 68ch; line-height: 1.68; text-wrap: pretty; } .dk-metin p + p { margin-top: 10px; }
+.dk-metin em { display: inline-block; margin-right: 9px; padding: 3px 9px; border: 1px solid var(--cizgi2); border-radius: 999px; font: 700 .76rem/1.2 var(--fd); font-style: normal; color: var(--murekkep); vertical-align: 1px; }
+.dk-bak { padding-left: clamp(18px, 2.4vw, 34px); border-left: 1px solid var(--cizgi2); }
+.dk-bak ol { list-style: none; counter-reset: bak; margin: 0; padding: 0; }
+.dk-bak li { counter-increment: bak; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding: 11px 0; line-height: 1.58; text-wrap: pretty; } .dk-bak li + li { border-top: 1px solid var(--cizgi); }
+.dk-bak li::before { content: counter(bak); display: grid; place-items: center; width: 26px; height: 26px; border: 1.2px solid var(--murekkep); border-radius: 50%; font: 700 .8rem/1 var(--fd); color: var(--murekkep); }
+.dk-yazi > .ince { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--cizgi); } .dk-yazi > .ince a { color: inherit; text-underline-offset: 3px; text-decoration-color: rgba(16,36,66,.32); }
+@media (max-width: 860px) { .dk-yi { grid-template-columns: minmax(0, 1fr); } .dk-bak { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--cizgi2); } }
+/* Olaylar ve rivayet kartı yazının altında, bütün genişlikte; geniş ekranda olaylar iki sütun */
+.dk-alt { grid-column: 1 / -1; }
+@media (min-width: 961px) { .dk-alt .dk-ol:not(:has(li:only-child)) { columns: 2; column-gap: 44px; } .dk-alt .dk-ol li { break-inside: avoid; } }
 /* Durağın kendi çizimi (site/bugun.js durak.ciz, davranış cizimKutusu): geniş ekranda başlığın sağında, haritayla aynı hizada; telefonda başlığın altında */
 .dk-res { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(16px, 2vw, 26px); }
 .dk-yz { display: grid; align-content: center; gap: 12px; min-width: 0; }

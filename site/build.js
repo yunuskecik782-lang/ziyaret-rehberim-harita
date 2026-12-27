@@ -145,7 +145,7 @@ const olc = (a, b) => { const x = (b[1] - a[1]) * RAD * Math.cos(((a[0] + b[0]) 
 
 /* ——— Veri ——— */
 // Duraklara eklenen bilgi: kalıcı adres, saat kuralı, kaynak, son kontrol günü (site/durak.js, site/durak-ek.json). "acikMi" hesabı harita uygulamasıyla ortaktır (kaynak/plan.js).
-const DURAK = io.modul("site/durak.js"), EK = JSON.parse(oku("site/durak-ek.json")), OL = JSON.parse(oku("site/olanak.json"));
+const DURAK = io.modul("site/durak.js"), EK = JSON.parse(oku("site/durak-ek.json")), OL = JSON.parse(oku("site/olanak.json")), YAZILAR = JSON.parse(oku("site/durak-yazi.json")); // YAZILAR: durakların tarihi, mimarisi, hikâyesi
 // Ramazan sayfasının bilgisi ve hazır rotaların önceden hesaplanmış yürüyüş yolu (kaynak/yuru-yol.py). Ramazan duyurusu ve alt bilgideki bağlantı yalnızca "duyuru" günleri arasında görünür (data-bas, data-son; site.js).
 const RAM = JSON.parse(oku("site/ramazan.json")), YURU = JSON.parse(oku("site/yuruyus.json")), RAM_GUN = `data-bas="${RAM.duyuru[0]}" data-son="${RAM.duyuru[1]}" hidden`;
 new Function("globalThis", oku("kaynak/plan.js"))(g); const PLAN = g.ZR_PLAN;
@@ -619,7 +619,7 @@ ${EKLER.rotaEkleri(r)}
 /* ——— Durak sayfaları (/durak/<ad>/): site/durak.js ——— */
 // Kitaptaki yirmi dokuz zatın durakları: sonradan panelden eklenen duraklar kitaba bağlanmaz.
 const KITAP = [...Array.from({ length: 15 }, (_, i) => "r1-" + (i + 1)), ...Array.from({ length: 14 }, (_, i) => "r2-" + (i + 1))];
-const durakSayfalari = () => DURAK.sayfalar({ ROTALAR, yol, TAM, GEZI, SEYIR: SEYIR_DURAK, esc, ic, olc, sayfa, BILDIR, AG: IC.ulasim.ag, EK, OL, KITAP, grupBul, BUGUN: BUGUNDE.durak });
+const durakSayfalari = () => DURAK.sayfalar({ ROTALAR, yol, TAM, GEZI, SEYIR: SEYIR_DURAK, esc, ic, olc, sayfa, BILDIR, AG: IC.ulasim.ag, EK, OL, KITAP, grupBul, BUGUN: BUGUNDE.durak, YAZILAR });
 
 /* ——— Ulaşım ——— */
 function ulasimSayfa() {
@@ -1011,6 +1011,7 @@ if (AS_ACIK) {
   for (const r of ROTALAR) {
     ekle(`Rota ${r.no}: ${r.name}`, r.yol, `${r.duraklar.length} durak, ${r.km}, ${r.sure}. ${rotaMetni(r)} Duraklar sırayla: ${r.duraklar.map((d) => d.ad).join(", ")}.`);
     for (const d of r.duraklar) ekle(d.ad, d.b.u, `Rota ${r.no} (${r.name}), ${d.n}. durak. ${[d.tur, d.yer, d.acik, "Ziyaret: " + d.b.kisa, d.b.ek, "Son kontrol: " + DURAK.tarihYaz(d.b.kontrol), d.yak && "Haritadaki konumu yaklaşıktır"].filter(Boolean).join(". ")}`);
+    for (const d of r.duraklar) if (YAZILAR.durak[d.k]) ekle(`${d.ad}: tarihi, mimarisi, hikâyesi`, d.b.u + "#hikaye", DURAK.yaziMetni(YAZILAR.durak[d.k]));
   }
   for (const b of BILGI) ekle(b.ad, b.u, b.metin);
   const ozetM = ROTALAR.map((r) => `Rota ${r.no} ${r.name} (${r.duraklar.length} durak, ${r.km}, ${r.sure}): ${r.duraklar.map((d) => [d.ad, d.yer, d.saat].filter(Boolean).join(" · ")).join("; ")}`).join("\n");
@@ -1061,7 +1062,7 @@ ARA_S.push(["Kaç saatin var?", "Bugün açık duraklardan, vaktine göre kısa 
 // Arama dizini: rotalar, duraklar, sayfa ve bölüm adları (s), konu konu sayfa metinleri (p) ve eş anlamlılar (es).
 io.yaz("a/ara.json", JSON.stringify({
   r: ROTALAR.map((r) => [r.id, r.no, r.name, r.yol, r.kicker, r.duraklar.length, rotaMetni(r)]),
-  d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || "", [d.acik, d.b.kisa, d.b.ek].filter(Boolean).join(" "), d.b.s])),
+  d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || "", [d.acik, d.b.kisa, d.b.ek, DURAK.yaziMetni(YAZILAR.durak[d.k])].filter(Boolean).join(" "), d.b.s])),
   s: ARA_S, p: BILGI.filter((b) => b.aramada).map((b) => [b.ad, b.u, b.metin]), es: IC.araEs }));
 io.yaz("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${HARITA_SAYFALARI.map((u) => `<url><loc>${u}</loc><lastmod>${BUGUN}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 /* İnternetsiz kullanım: açılan sayfalar ve sitenin kendi betikleri tarayıcıda bir kopya bırakır. Sayfalarda her zaman önce internete bakılır,

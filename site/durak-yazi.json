@@ -1,0 +1,1780 @@
+{
+"kaynak": {
+ "sahabiler": ["Büyük İstanbul Tarihi, “İstanbul’daki Sahâbîler”","https://istanbultarihi.ist/assets/uploads/pdf/istanbuldaki-sahabiler-164.pdf"],
+ "ayvansaray": ["TDV İslâm Ansiklopedisi, “Ayvansaray”","https://islamansiklopedisi.org.tr/ayvansaray"],
+ "eyyub": ["TDV İslâm Ansiklopedisi, “Ebû Eyyûb el-Ensârî”","https://islamansiklopedisi.org.tr/ebu-eyyub-el-ensari"],
+ "eyupk": ["TDV İslâm Ansiklopedisi, “Eyüp Sultan Külliyesi”","https://islamansiklopedisi.org.tr/eyup-sultan-kulliyesi"],
+ "eyupsahabe": ["Eyüpsultan’da medfun sahâbîler, dosya yazısı","https://www.fikriyat.com/fikriyat-ozel/2018/06/04/eyupsultanda-medfun-sahabeler"],
+ "surboyu": ["Eğrikapı’dan Ayvansaray’a sahâbe türbeleri, gezi yazısı","https://www.gzt.com/skyroad/istanbul-surlari-cevresindeki-sahabe-turbeleri-egri-kapidan-ayvansaraya-bir-yolculuk-3600359"],
+ "semt": ["Tarihî Yarımada, “Balat, Fener, Ayvansaray”","https://tarihiyarimada.net.tr/adim-adim-tarihi-yarimada/durak-balat-fener-ayvansaray/"],
+ "kitaplik": ["İslam ve İhsan, İstanbul’daki sahâbe kabirleri listesi","https://www.islamveihsan.com/istanbuldaki-sahabe-kabirleri-nerede.html"],
+ "dugmeciler": ["Eyüpsultan Belediyesi, “Düğmeciler Camii”","https://www.eyupsultan.bel.tr/tr/main/pages/dugmeciler-camii/944"],
+ "derda": ["TDV İslâm Ansiklopedisi, “Ebü’d-Derdâ”","https://islamansiklopedisi.org.tr/ebud-derda"],
+ "derdabel": ["Eyüpsultan Belediyesi, “Ebu Derda Türbesi”","https://www.eyupsultan.bel.tr/tr/main/pages/ebu-derda-turbesi/964"],
+ "edhem": ["Eyüpsultan Belediyesi, “Hazreti Ethem Türbesi”","https://www.eyupsultan.bel.tr/tr/main/pages/hazreti-ethem-turbesi/973"],
+ "muhammed": ["Tarihî Yarımada, “Hz. Muhammed el-Ensârî Türbesi”","https://tarihiyarimada.net.tr/diger/hz-muhammed-el-ensari-turbesi/"],
+ "cabir": ["TDV İslâm Ansiklopedisi, “Câbir b. Abdullah”","https://islamansiklopedisi.org.tr/cabir-b-abdullah"],
+ "atikmustafa": ["TDV İslâm Ansiklopedisi, “Atik Mustafa Paşa Camii”","https://islamansiklopedisi.org.tr/atik-mustafa-pasa-camii"],
+ "ebuzer": ["TDV İslâm Ansiklopedisi, “Ebû Zer el-Gıfârî”","https://islamansiklopedisi.org.tr/ebu-zer-el-gifari"],
+ "ebusaid": ["TDV İslâm Ansiklopedisi, “Ebû Saîd el-Hudrî”","https://islamansiklopedisi.org.tr/ebu-said-el-hudri"],
+ "gunani": ["Tarihî Yarımada, “Hoca Kasım Günani Camii”","https://tarihiyarimada.net.tr/camiler/hoca-kasim-gunani-camii/"],
+ "gunani2": ["İstanbul’un Sırları, “Eyüp Sultan Hazretlerine hizmet eden askerler”","https://www.istanbulunsirlari.net/2017/10/26/eyup-sultan-hazretlerine-hizmet-eden-askerler/"],
+ "babacafer": ["Büyük İstanbul Tarihi, “Baba Cafer Zindanı”","https://istanbultarihi.ist/assets/uploads/pdf/baba-cafer-zindani-763.pdf"],
+ "yeralti": ["Vikipedi (İngilizce), “Yeraltı Mosque”","https://en.wikipedia.org/wiki/Yeralt%C4%B1_Mosque"],
+ "amr": ["TDV İslâm Ansiklopedisi, “Amr b. Âs”","https://islamansiklopedisi.org.tr/amr-b-as"],
+ "sufyan": ["TDV İslâm Ansiklopedisi, “Süfyân b. Uyeyne”","https://islamansiklopedisi.org.tr/sufyan-b-uyeyne"],
+ "sami": ["TDV İslâm Ansiklopedisi, “Abdurrahman Şâmî Tekkesi”","https://islamansiklopedisi.org.tr/abdurrahman-sami-tekkesi"],
+ "tabli": ["Ali Tablî Türbesi, tanıtım yazısı","https://hayalleme.com/tarihi-eserler/camilerturbeler/ali-tabli-turbesi/"],
+ "kmp": ["TDV İslâm Ansiklopedisi, “Koca Mustafa Paşa Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/koca-mustafa-pasa-camii-ve-kulliyesi"],
+ "cifte": ["Gülgün Uyar’ın makalesi, Osmanlı Araştırmaları XXXIV (2009)","https://dergipark.org.tr/en/download/article-file/112298"],
+ "mihrisah": ["TDV İslâm Ansiklopedisi, “Mihrişah Vâlide Sultan Külliyesi”","https://islamansiklopedisi.org.tr/mihrisah-valide-sultan-kulliyesi"],
+ "resad": ["Küre Ansiklopedi, “Mehmed Reşad Türbesi”","https://kureansiklopedi.com/tr/detay/mehmed-resad-turbesi"],
+ "yavuz": ["TDV İslâm Ansiklopedisi, “Sultan Selim Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/sultan-selim-camii-ve-kulliyesi--istanbul"],
+ "fatih": ["TDV İslâm Ansiklopedisi, “Fâtih Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/fatih-camii-ve-kulliyesi"],
+ "naksidil": ["TDV İslâm Ansiklopedisi, “Nakşidil Sultan Külliyesi”","https://islamansiklopedisi.org.tr/naksidil-sultan-kulliyesi"],
+ "sehzade": ["TDV İslâm Ansiklopedisi, “Şehzade Külliyesi”","https://islamansiklopedisi.org.tr/sehzade-kulliyesi"],
+ "suleymaniye": ["TDV İslâm Ansiklopedisi, “Süleymaniye Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/suleymaniye-camii-ve-kulliyesi"],
+ "beyazit": ["TDV İslâm Ansiklopedisi, “Beyazıt II Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/beyazit-ii-camii-ve-kulliyesi--istanbul"],
+ "mahmud": ["TDV İslâm Ansiklopedisi, “Mahmud II Türbesi, Sebili, Çeşmesi ve Hazîresi”","https://islamansiklopedisi.org.tr/mahmud-ii-turbesi-sebili-cesmesi-ve-haziresi"],
+ "sultanahmet": ["TDV İslâm Ansiklopedisi, “Sultan Ahmed Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/sultan-ahmed-camii-ve-kulliyesi"],
+ "ibrahim": ["TDV İslâm Ansiklopedisi, “İbrâhim Türbesi”","https://islamansiklopedisi.org.tr/ibrahim-turbesi"],
+ "selim2": ["TDV İslâm Ansiklopedisi, “Selim II Türbesi”","https://islamansiklopedisi.org.tr/selim-ii-turbesi"],
+ "murad3": ["TDV İslâm Ansiklopedisi, “Murad III Türbesi”","https://islamansiklopedisi.org.tr/murad-iii-turbesi"],
+ "mehmed3": ["TDV İslâm Ansiklopedisi, “Mehmed III Türbesi”","https://islamansiklopedisi.org.tr/mehmed-iii-turbesi"],
+ "yenicami": ["TDV İslâm Ansiklopedisi, “Yenicami Külliyesi”","https://islamansiklopedisi.org.tr/yenicami-kulliyesi"],
+ "edirnekapi": ["TDV İslâm Ansiklopedisi, “Edirnekapı Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/edirnekapi-camii-ve-kulliyesi"],
+ "kariye": ["TDV İslâm Ansiklopedisi, “Kariye Camii”","https://islamansiklopedisi.org.tr/kariye-camii"],
+ "kariyev": ["Vikipedi, “Kariye Camii”","https://tr.wikipedia.org/wiki/Kariye_Camii"],
+ "rustem": ["TDV İslâm Ansiklopedisi, “Rüstem Paşa Külliyesi”","https://islamansiklopedisi.org.tr/rustem-pasa-kulliyesi--istanbul"],
+ "nuruosmaniye": ["TDV İslâm Ansiklopedisi, “Nuruosmaniye Külliyesi”","https://islamansiklopedisi.org.tr/nuruosmaniye-kulliyesi"],
+ "ayasofya": ["TDV İslâm Ansiklopedisi, “Ayasofya”","https://islamansiklopedisi.org.tr/ayasofya"],
+ "kadirga": ["TDV İslâm Ansiklopedisi, “Sokullu Mehmed Paşa Külliyesi”","https://islamansiklopedisi.org.tr/sokullu-mehmed-pasa-kulliyesi--eminonu"],
+ "kucuk": ["TDV İslâm Ansiklopedisi, “Küçük Ayasofya Külliyesi”","https://islamansiklopedisi.org.tr/kucuk-ayasofya-kulliyesi"],
+ "topkapi": ["TDV İslâm Ansiklopedisi, “Topkapı Sarayı”","https://islamansiklopedisi.org.tr/topkapi-sarayi"],
+ "muze": ["TDV İslâm Ansiklopedisi, “Müze”","https://islamansiklopedisi.org.tr/muze"],
+ "cinilikosk": ["TDV İslâm Ansiklopedisi, “Çinili Köşk”","https://islamansiklopedisi.org.tr/cinili-kosk"],
+ "gulhane": ["Vikipedi (İngilizce), “Gülhane Park”","https://en.wikipedia.org/wiki/G%C3%BClhane_Park"],
+ "gotlar": ["Vikipedi (İngilizce), “Column of the Goths”","https://en.wikipedia.org/wiki/Column_of_the_Goths"],
+ "sarnic": ["TDV İslâm Ansiklopedisi, “Sarnıç”","https://islamansiklopedisi.org.tr/sarnic"],
+ "yere2": ["Yerebatan Sarnıcı tanıtım yazısı","https://www.radarturkiye.com/blog/yerebatan-sarnici"],
+ "yere3": ["istanbul.com, “Yerebatan Sarnıcı’nın hikâyesi”","https://istanbul.com/tr/blog/fountains-cisterns/story-of-basilica-cistern"],
+ "yerev": ["Vikipedi, “Yerebatan Sarnıcı”","https://tr.wikipedia.org/wiki/Yerebatan_Sarn%C4%B1c%C4%B1"],
+ "vefav": ["Vikipedi, “Vefa Bozacısı”","https://tr.wikipedia.org/wiki/Vefa_Bozac%C4%B1s%C4%B1"],
+ "atmeydani": ["TDV İslâm Ansiklopedisi, “Atmeydanı”","https://islamansiklopedisi.org.tr/atmeydani"],
+ "dikilitas": ["Vikipedi (İngilizce), “Obelisk of Theodosius”","https://en.wikipedia.org/wiki/Obelisk_of_Theodosius"],
+ "orme": ["Vikipedi (İngilizce), “Walled Obelisk”","https://en.wikipedia.org/wiki/Walled_Obelisk"],
+ "tiem": ["TDV İslâm Ansiklopedisi, “Türk ve İslâm Eserleri Müzesi”","https://islamansiklopedisi.org.tr/turk-ve-islam-eserleri-muzesi"],
+ "serefiye": ["Küre Ansiklopedi, “Şerefiye Sarnıcı”","https://kureansiklopedi.com/tr/detay/serefiye-sarnici-7aab7"],
+ "cember": ["The Byzantine Legacy, “Column of Constantine”","https://www.thebyzantinelegacy.com/constantine-column"],
+ "cemberh": ["TDV İslâm Ansiklopedisi, “Çemberlitaş Hamamı”","https://islamansiklopedisi.org.tr/cemberlitas-hamami"],
+ "carsi": ["TDV İslâm Ansiklopedisi, “Büyük Çarşı”","https://islamansiklopedisi.org.tr/buyuk-carsi--istanbul"],
+ "sahaflar": ["TDV İslâm Ansiklopedisi, “Sahaflar Çarşısı”","https://islamansiklopedisi.org.tr/sahaflar-carsisi"],
+ "bozdogan": ["TDV İslâm Ansiklopedisi, “Bozdoğan Kemeri”","https://islamansiklopedisi.org.tr/bozdogan-kemeri"],
+ "vefa": ["Küre Ansiklopedi, “Tarihi Vefa Bozacısı”","https://kureansiklopedi.com/tr/detay/tarihi-vefa-bozacisi"],
+ "sirkeci": ["Vikipedi (İngilizce), “Istanbul Sirkeci Terminal”","https://en.wikipedia.org/wiki/Istanbul_Sirkeci_Terminal"],
+ "azapkapi": ["TDV İslâm Ansiklopedisi, “Azapkapı Camii”","https://islamansiklopedisi.org.tr/azapkapi-camii"],
+ "arap": ["TDV İslâm Ansiklopedisi, “Arap Camii”","https://islamansiklopedisi.org.tr/arap-camii"],
+ "kilicali": ["TDV İslâm Ansiklopedisi, “Kılıç Ali Paşa Külliyesi”","https://islamansiklopedisi.org.tr/kilic-ali-pasa-kulliyesi"],
+ "nusretiye": ["TDV İslâm Ansiklopedisi, “Nusretiye Camii”","https://islamansiklopedisi.org.tr/nusretiye-camii"],
+ "cihangir": ["TDV İslâm Ansiklopedisi, “Cihangir Camii”","https://islamansiklopedisi.org.tr/cihangir-camii"],
+ "dolmacami": ["TDV İslâm Ansiklopedisi, “Dolmabahçe Camii”","https://islamansiklopedisi.org.tr/dolmabahce-camii"],
+ "sinan": ["TDV İslâm Ansiklopedisi, “Sinan Paşa Külliyesi”","https://islamansiklopedisi.org.tr/sinan-pasa-kulliyesi--istanbul"],
+ "hamidiye": ["TDV İslâm Ansiklopedisi, “Yıldız Camii”","https://islamansiklopedisi.org.tr/yildiz-camii"],
+ "ortakoy": ["TDV İslâm Ansiklopedisi, “Ortaköy Camii”","https://islamansiklopedisi.org.tr/ortakoy-camii"],
+ "mihrimah": ["TDV İslâm Ansiklopedisi, “Mihrimah Sultan Külliyesi”","https://islamansiklopedisi.org.tr/mihrimah-sultan-kulliyesi--uskudar"],
+ "yenivalide": ["TDV İslâm Ansiklopedisi, “Yeni Vâlide Külliyesi”","https://islamansiklopedisi.org.tr/yeni-valide-kulliyesi"],
+ "semsi": ["TDV İslâm Ansiklopedisi, “Şemsi Paşa Külliyesi”","https://islamansiklopedisi.org.tr/semsi-pasa-kulliyesi"],
+ "rum": ["TDV İslâm Ansiklopedisi, “Rum Mehmed Paşa Külliyesi”","https://islamansiklopedisi.org.tr/rum-mehmed-pasa-kulliyesi"],
+ "ayazma": ["TDV İslâm Ansiklopedisi, “Ayazma Camii”","https://islamansiklopedisi.org.tr/ayazma-camii"],
+ "selimiye": ["TDV İslâm Ansiklopedisi, “Selimiye Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/selimiye-camii-ve-kulliyesi--istanbul"],
+ "atikvalide": ["TDV İslâm Ansiklopedisi, “Atik Vâlide Sultan Külliyesi”","https://islamansiklopedisi.org.tr/atik-valide-sultan-kulliyesi"],
+ "cinilienv": ["Türkiye Kültür Envanteri, “Çinili Cami”","https://kulturenvanteri.com/en/yer/cinili-camii/"],
+ "cinili": ["Vikipedi (İngilizce), “Çinili Mosque”","https://en.wikipedia.org/wiki/%C3%87inili_Mosque"],
+ "beylercami": ["TDV İslâm Ansiklopedisi, “Beylerbeyi Camii ve Külliyesi”","https://islamansiklopedisi.org.tr/beylerbeyi-camii-ve-kulliyesi--istanbul"],
+ "camlica": ["Büyük Çamlıca Camii tanıtım haberi","https://www.trthaber.com/haber/855018.html"],
+ "galata": ["TDV İslâm Ansiklopedisi, “Galata Kulesi”","https://islamansiklopedisi.org.tr/galata-kulesi"],
+ "tunel": ["İETT, “Tünel”","https://iett.istanbul/icerik/Tunnel"],
+ "dolmabahce": ["TDV İslâm Ansiklopedisi, “Dolmabahçe Sarayı”","https://islamansiklopedisi.org.tr/dolmabahce-sarayi"],
+ "deniz": ["TDV İslâm Ansiklopedisi, “İstanbul Deniz Müzesi”","https://islamansiklopedisi.org.tr/istanbul-deniz-muzesi"],
+ "yildiz": ["TDV İslâm Ansiklopedisi, “Yıldız Sarayı”","https://islamansiklopedisi.org.tr/yildiz-sarayi"],
+ "rumeli": ["İstanbul İl Kültür ve Turizm Müdürlüğü, “Rumeli Hisarı”","https://istanbul.ktb.gov.tr/TR-309618"],
+ "beylersaray": ["TDV İslâm Ansiklopedisi, “Beylerbeyi Sarayı”","https://islamansiklopedisi.org.tr/beylerbeyi-sarayi"],
+ "kizkulesi": ["Üsküdar Belediyesi, “Maiden’s Tower”","https://www.uskudar.bel.tr/en/main/pages/maidens-tower/307"]
+},
+"durak": {
+ "r1-1": {
+  "kim": [
+   "Medineli Neccâroğulları’ndandır. Hicretten önce Akabe’de Hz. Peygamber’e bağlılık sözü verenlerin arasındaydı. Hz. Peygamber Medine’ye geldiğinde yedi ay kadar onun evinde kaldı; bu yüzden “Mihmandâr-ı Nebî”, yani Peygamber’i ağırlayan kişi diye anılır. Kendisinden yüz elli kadar hadis nakledilmiştir."
+  ],
+  "tarih": [
+   "İlerlemiş yaşına rağmen İstanbul kuşatmasına katıldı. 669 yılında hastalanıp vefat etti ve vasiyeti üzerine surlara yakın bir yere defnedildi.",
+   "Osmanlı kaynaklarına göre kabrin yerini, İstanbul’un fethi sırasında Fâtih Sultan Mehmed’in hocası Akşemseddin gösterdi. Önce türbe, ardından 1458-59’da cami yapıldı. Sonraki padişahlar türbeyi onarıp süsledi: I. Ahmed 1613’te sebili ve hâcet penceresini, III. Selim gümüş şebekeyi ekledi."
+  ],
+  "mimari": [
+   "Türbe sekizgen planlı, kesme taştan ve tek kubbelidir. Sadeliğine karşılık içi ve avluya bakan yüzü çinilerle kaplıdır. Bu çiniler tek bir dönemden değildir; farklı yüzyılların desenleri yan yana durur."
+  ],
+  "hikaye": [
+   ["Tarihten","Tahta çıkan padişahlar Eyüp’te kılıç kuşanırdı. Bu tören Osmanlı’da tahta geçişin önemli duraklarından biriydi."],
+   ["Halk arasında","Avlunun ortasındaki parmaklıklı, çınarlı setin, Hz. Hâlid’in naaşının yıkandığı yer olduğuna inanılır. Setin köşelerindeki çeşmelere “hâcet çeşmesi” ya da “kısmet çeşmesi” denir."]
+  ],
+  "bak": [
+   "Avluya bakan hâcet penceresinin tunç şebekesinde mühr-i Süleyman denen altı köşeli yıldızları ara. Bir bölümünün kesik olduğu görülür.",
+   "Sandukanın çevresindeki gümüş şebeke III. Selim döneminden, 1792-93’ten kalmadır.",
+   "Türbenin içindeki kuyuyu I. Ahmed 1607-08’de yeniden kullanıma açtırdı.",
+   "Kapının yanındaki hücrede, Hz. Peygamber’e nisbet edilen ayak izi (kadem-i şerif) bulunur."
+  ],
+  "kaynak": ["eyyub","eyupk"]
+ },
+ "r1-2": {
+  "kim": [
+   "Kabrin sahibi genellikle, ünlü sahâbî Câbir bin Abdullah’ın oğlu Muhammed olarak anılır. Bazı listelerde adı baba oğul yer değiştirerek “Câbir bin Muhammed” diye geçer. Hayatı hakkında bilinen çok azdır."
+  ],
+  "tarih": [
+   "Düğmeciler Camii’ni Dökmecizâde Mehmed Bâkır Efendi en geç 1565’te yaptırdı; eser Mimar Sinan’ınkiler arasında sayılır. Semtin adı düğmeden değil dökmeden gelir: fetihte kullanılan büyük topu döken ustaların burada yattığı anlatılır. Cami 1822’de, 1894 depreminin ardından 1895’te ve 1970’te onarıldı."
+  ],
+  "hikaye": [
+   ["Rivayet","Anlatılana göre bütün aile fetih ümidiyle yola çıkmıştır: babası Câbir bin Abdullah’ın makamı Ayvansaray’da, annesi olarak anılan Dâye Hâtun’unki Koca Mustafa Paşa’dadır. Üç durağın üçü de bu sitedeki rotalardadır. Câbir bin Abdullah’ın kabri ise Medine’dedir; Ayvansaray’daki yer makamdır."]
+  ],
+  "bak": [
+   "Avluda yan yana üç kabir vardır; ziyaret edilen, ortadakidir. Öteki ikisinin yazılı taşı yoktur.",
+   "Çevresini saran alçak duvar kabri avludan ayırır, üstü açıktır.",
+   "Kabrin taşlarından birinde 1642 yılı ve Mehmed Çavuş adı okunur. Hatıranın üzerine sonraki yüzyılların mezar taşları eklenmiştir."
+  ],
+  "kaynak": ["dugmeciler","eyupsahabe","kitaplik"]
+ },
+ "r1-3": {
+  "kim": [
+   "Asıl adı Uveymir’dir. Medineli Hazrec kabilesindendir ve önceleri ticaretle uğraşırdı. Müslüman olunca kendini ilme ve ibadete verdi. Hz. Peygamber onu Selmân-ı Fârisî ile kardeş yaptı. Şam’ın ilk kadısı oldu, orada Kur’an öğretti ve 652’de orada vefat etti. Kendisinden 179 hadis nakledilir."
+  ],
+  "tarih": [
+   "Kabri Şam’da anılır; Eyüp’teki yer onun hatırasına yapılmış bir makamdır. İstanbul’da Karacaahmet’te de bir makamı vardır. Eyüp’teki yapı, kapısının üstündeki 1835 tarihli kitabeye göre II. Mahmud tarafından onarılmıştır."
+  ],
+  "mimari": [
+   "Kesme taştan, dikdörtgen planlı ve üstü açık bir yapıdır. Caddeye bir kapısı ve iki hâcet penceresi açılır."
+  ],
+  "hikaye": [
+   ["Sözü","“Bilmeyene bir kere, bilip de yapmayana yedi kere yazıklar olsun.” Bu söz, ilmin ancak yaşandığında değer kazandığını anlatmak için ona nisbetle aktarılır."]
+  ],
+  "bak": [
+   "Kapının üstündeki altı sıralık kitabeye ve II. Mahmud’un tuğrasına bak; metni dönemin tarihçisi Es‘ad Efendi yazmıştır.",
+   "İki yanında iki eski cami durur: Zal Mahmud Paşa ve Cezerî Kasım Paşa.",
+   "Hâcet penceresinden dua etmek için içeri girmek gerekmez."
+  ],
+  "kaynak": ["derda","derdabel"]
+ },
+ "r1-4": {
+  "kim": [
+   "Bu durağın iki farklı anlatımı vardır. Halk arasında burası, Ebû Eyyûb el-Ensârî’nin su taşıyan askeri (sakası) Edhem’in makamı diye bilinir. Eyüpsultan Belediyesi’nin tanıtımına göre ise burada, Hacı Bayrâm-ı Velî’nin müridlerinden, İstanbul’un fethinde bulunmuş ve 1460 dolaylarında vefat etmiş Edhem Baba yatar."
+  ],
+  "tarih": [
+   "İçeride, sandukanın önünde Hicrî 46 (666) yılını taşıyan bir levha bulunur. Belediyenin tanıtımı bu levhayı sonradan yapılmış bir yakıştırma sayar. Türbe 1965’te onarılmış ve çatısı yenilenmiştir."
+  ],
+  "mimari": [
+   "Kesme taştan, ahşap çatılı ve bir mahalle türbesi için geniş bir yapıdır. Yapının kendisine ait bir inşa kitabesi yoktur."
+  ],
+  "bak": [
+   "Caddeye bakan büyük hâcet penceresinden içerideki üç ahşap sanduka görülür.",
+   "Üçüncü sandukanın, Eyüp Sultan Camii imamlarından Abdurrahman Efendi’ye ait olduğu yazılır.",
+   "Karşı köşedeki küçük yapı Arpacı Hayreddin Mescidi’dir."
+  ],
+  "kaynak": ["edhem","eyupsahabe"]
+ },
+ "r1-5": {
+  "kim": [
+   "Sahâbe arasında Ka‘b adını taşıyan birçok kişi vardır; bir kaynak bu sayının on yedi olduğunu yazar. İstanbul önlerine gelenin hangisi olduğu bilinmiyor. Bazı listeler onu Ka‘b bin Mâlik diye anar, fakat bu kesin değildir. Bu yüzden burası bir makam olarak ziyaret edilir."
+  ],
+  "tarih": [
+   "Türbe 1835’te, II. Mahmud’un İstanbul’daki sahâbe kabirlerini baştan başa onarttığı yıllarda yapıldı. 1858’de Sultan Abdülmecid döneminde onarılarak bugünkü biçimini aldı."
+  ],
+  "bak": [
+   "Yapının üstünde süslü hatla “Ashâb’tan Ka‘b Hazretleri” yazar.",
+   "Türbe surların dışındadır; hemen yanında aynı adla anılan mescit durur.",
+   "Karşıdaki Yâ Vedûd Camii ile birlikte, kara surlarının Haliç’e indiği köşeyi gösterir."
+  ],
+  "kaynak": ["eyupsahabe","sahabiler","kitaplik"]
+ },
+ "r1-6": {
+  "kim": [
+   "Hz. Peygamber’in süt kardeşi olduğu rivayet edilir; bu yüzden halk ona “Süt Kardeş” der. Kuşatmaya seksen beş, doksan yaşlarında katıldığı ve surların önünde vefat ettiği anlatılır. Bir araştırma yazısı, İstanbul’daki sahâbe kabirleri içinde yalnızca onunkiyle Ebû Eyyûb el-Ensârî’ninkinin kesin sayıldığını belirtir."
+  ],
+  "tarih": [
+   "İlk türbeyi Fâtih Sultan Mehmed yaptırdı. II. Bayezid, sonra Çorlulu Ali Paşa onarttı. Bugünkü yapı II. Mahmud döneminden, 1835-36’dandır. Hazire adını, fetihten sonra buranın ilk türbedarı olan Toklu İbrâhim Dede’den alır."
+  ],
+  "mimari": [
+   "Türbe dikdörtgen planlı, kâgir ve kırma çatılıdır. Aynı çatının altında iki ayrı oda vardır: birinde Ebû Şeybe, ötekinde Hamdullah el-Ensârî yatar."
+  ],
+  "bak": [
+   "Durduğun yer iki surun arasıdır: bir yanında Bizans’ın Ayvansaray surları, öte yanında onların önüne çekilen ikinci duvar yükselir.",
+   "Haziredeki en eski mezar taşı 1502 tarihlidir.",
+   "İstanbul camilerini ve türbelerini tek tek yazan Hüseyin Ayvansarâyî’nin babası da burada yatar. Bugün bu durakları bilmemizi onun kitabına borçluyuz."
+  ],
+  "kaynak": ["sahabiler","ayvansaray","surboyu"]
+ },
+ "r1-7": {
+  "kim": [
+   "Medineli ensardan olduğu ve kuşatmada şehit düştüğü kabul edilir. Eski kaynaklarda hayatına dair ayrıntı bulunmaz; adı, fetihten beri süren ziyaret geleneğiyle bugüne ulaşmıştır."
+  ],
+  "tarih": [
+   "Kabri, II. Mahmud’un 1835-36’da yenilettiği türbede, Ebû Şeybe el-Hudrî ile aynı çatının altındadır."
+  ],
+  "bak": [
+   "Kapısı ayrıdır; Ebû Şeybe’nin odasından çıktıktan sonra ikinci kapıya yönel.",
+   "İki oda aynı bahçeye açılır: Ahmed el-Ensârî’nin açık kabri de birkaç adım ötededir. Üç ziyaret birlikte yapılır.",
+   "Hazirenin çevresindeki sur duvarında taş ve tuğla sıralarının nasıl değiştiğine bak."
+  ],
+  "kaynak": ["surboyu","ayvansaray","sahabiler"]
+ },
+ "r1-8": {
+  "kim": [
+   "Ensardan olduğu nakledilen ve bu kuşatmanın hatırasıyla anılan zatlardan biridir. Hayatı hakkında kaynaklarda bilgi verilmez."
+  ],
+  "tarih": [
+   "Toklu Dede Haziresi, fetihten sonra surların arasındaki kabirlerin çevresinde oluştu. Yüzyıllar içinde mahallelinin de defnedildiği küçük bir mezarlığa dönüştü."
+  ],
+  "bak": [
+   "Kabir, türbenin karşısındadır ve üstü açıktır.",
+   "İçinden yükselen büyük ağaç, yerini uzaktan belli eder.",
+   "Çevredeki eski mezar taşlarının başlıklarına bak: kavuk, fes ve çiçek biçimleri taşın kime ait olduğuna dair ipucu verir."
+  ],
+  "kaynak": ["surboyu","ayvansaray"]
+ },
+ "r1-9": {
+  "kim": [
+   "Medineli ensardan olduğu ve İstanbul kuşatmasında şehit düştüğü kabul edilir. Hayatına dair ayrıntılı bilgi bulunmaz."
+  ],
+  "tarih": [
+   "Türbe II. Mahmud’un emriyle 1835-36’da yenilendi. Aynı yıllarda padişah, şehirdeki sahâbe kabirlerinin neredeyse tamamını onarttı ve çoğuna tuğralı bir kitabe koydurdu."
+  ],
+  "mimari": [
+   "Yapı doğrudan kara surlarına yaslanır. Zemini caddenin altında kaldığı için içeriye bir iki basamakla inilir."
+  ],
+  "bak": [
+   "Kapının üstündeki beş satırlık kitabeyi ve tuğrayı ara. Metin Es‘ad Efendi’nindir.",
+   "Türbe kapalıysa kabir pencereden görülür.",
+   "Yanındaki küçük yapı Hatice Sultan Sıbyan Mektebi’dir; mahallenin çocukları ilk derslerini burada alırdı."
+  ],
+  "kaynak": ["muhammed","sahabiler"]
+ },
+ "r1-10": {
+  "kim": [
+   "Medineli ensardandır. Akabe’de Hz. Peygamber’e söz verenlerin en küçüğüydü; oraya babasıyla gitmişti. On dokuz gazveye katıldı. 1540 hadis nakleden Câbir, en çok hadis rivayet eden sahâbîlerden biridir. 697’de Medine’de vefat etti."
+  ],
+  "tarih": [
+   "Kabri Medine’dedir; Ayvansaray’daki yer onun hatırasını yaşatan bir makamdır. İçinde bulunduğu yapı bir Bizans kilisesiydi. II. Bayezid’in vezirlerinden Koca Mustafa Paşa onu camiye çevirdi. Sultan I. Mahmud’un makamı ziyaret ettiği kaydedilir."
+  ],
+  "mimari": [
+   "Yapı haç planlıdır; bu tür Bizans kiliselerinin şehirdeki az sayıdaki örneğindendir. Makam, mihrabın bulunduğu apsisin sağındaki küçük hücrededir. Minare 1894 depreminden sonra yenilenmiştir."
+  ],
+  "bak": [
+   "Yapının bir kilise olarak yapıldığını, içerideki haç biçimli düzenden ve doğudaki yuvarlak apsisten anlayabilirsin.",
+   "Makam perde ile yaldızlı kapının ardındadır.",
+   "Caminin yakınındaki çeşme 1692-93 tarihlidir ve Şatır Hasan Ağa’nın hayratıdır."
+  ],
+  "kaynak": ["cabir","atikmustafa","sahabiler"]
+ },
+ "r1-11": {
+  "kim": [
+   "Gıfâr kabilesindendir ve ilk Müslümanlar arasındadır. Mescid-i Nebevî’nin gölgesinde yaşayan Suffe ehlindendi. Dünya malından uzak durması ve doğru bildiğini herkesin yüzüne söylemesiyle tanındı. 281 hadis nakletti. 653’te, Medine yakınlarındaki Rebeze’de vefat etti."
+  ],
+  "tarih": [
+   "Kabri Rebeze’dedir; Ayvansaray’daki yer makamdır. Yanındaki caminin 1716’da Şehit Ali Paşa tarafından yaptırıldığı, 1812’de Nakşidil Vâlide Sultan tarafından yenilendiği yazılır."
+  ],
+  "bak": [
+   "Makam cami bahçesinde, kendine ayrılmış bir bölümdedir; cami kapalıyken kaldırımdan da görülür.",
+   "Sokağın adı Çınarlıçeşme’dir. Semtte sokak adları çoğu zaman artık yerinde olmayan bir çeşmeyi, ağacı ya da tekkeyi hatırlatır.",
+   "Birkaç yüz adım ötedeki Câbir makamıyla birlikte ziyaret edilir."
+  ],
+  "kaynak": ["ebuzer","semt"]
+ },
+ "r1-12": {
+  "kim": [
+   "Kuşatmaya katılıp burada vefat ettiği kabul edilen zatlardandır. Adındaki “Hudrî”, onu Medine’nin Hudre koluna bağlar. Hayatı hakkında başka bilgi bulunmaz."
+  ],
+  "tarih": [
+   "Türbe sur içinde, duvara bitişik yapılmıştır. 19. yüzyıl kayıtlarında hem türbe hem tekke olarak geçer. Eskiden çatılıydı; 1994 onarımından beri üstü açıktır."
+  ],
+  "bak": [
+   "Yerini bulmak için İvaz Efendi Camii’ni hedef al: surun yanındaki bu 16. yüzyıl camisi çevrenin en belirgin yapısıdır.",
+   "İvaz Efendi Camii’nin İznik çinili mihrabı, açık bulursan görmeye değer.",
+   "Sokak surun dibinde biter; türbe duvarın gölgesindedir."
+  ],
+  "kaynak": ["surboyu","semt"]
+ },
+ "r1-13": {
+  "kim": [
+   "Mahallede sahâbî diye ziyaret edilir. Sahâbe kabirlerini inceleyen bir yazı, Şu‘be, Hâfir ve Abdüssâdık gibi bazı adların eski sahâbe kitaplarında geçmediğini belirtir. Bu yüzden burası yüzyıllık bir hatıranın yeri olarak görülmelidir."
+  ],
+  "tarih": [
+   "Kabir II. Mahmud döneminde, sonra 1953’te onarılmıştır. Yüzyıllar içinde çevresine evler yapılmış, kabir bir bahçenin içinde kalmıştır."
+  ],
+  "bak": [
+   "Kabre komşu bahçeden geçilir. Orası birinin evidir; kapıyı çalıp izin istemek gerekir.",
+   "Karşıdaki Avcı Bey Camii’nin ilk bânisi, Fâtih’in avcıbaşısı olarak anılan Mehmed Bey’dir.",
+   "İki yanı evlerle sarılı bu küçük kabir, sahâbe ziyaretlerinin mahalle hayatına nasıl karıştığını en iyi gösteren duraktır."
+  ],
+  "kaynak": ["semt","sahabiler"]
+ },
+ "r1-14": {
+  "kim": [
+   "Rivayete göre Ebû Eyyûb el-Ensârî’nin yeğenidir ve dayısıyla birlikte geldiği kuşatmada şehit düşmüştür. Eski sahâbe kitaplarında adına rastlanmadığını belirten araştırmacılar vardır."
+  ],
+  "tarih": [
+   "Kabri, I. Mahmud döneminin ünlü saray ağası Beşir Ağa’nın bulduğu anlatılır. Türbe 1835’te II. Mahmud döneminde yapılmıştır."
+  ],
+  "mimari": [
+   "Türbe Eğrikapı’ya bitişiktir; duvarlarının bir bölümü doğrudan sur duvarıdır. Yakın zamana kadar kapalı olan üstü bugün açıktır."
+  ],
+  "bak": [
+   "Girişte II. Mahmud’un tuğrasını ara. Bu tuğra, İstanbul’da onun onarttığı sahâbe kabirlerinin ortak işaretidir.",
+   "Hemen yanındaki Eğrikapı, kara surlarının bugün de kullanılan eski kapılarındandır.",
+   "Kapıdan geçen yol türbenin önünde kıvrılır; kapının adının bu eğrilikten geldiği söylenir."
+  ],
+  "kaynak": ["surboyu","eyupsahabe"]
+ },
+ "r1-15": {
+  "kim": [
+   "İlk kuşatmada şehit olduğu rivayet edilir. Buranın gerçek kabir mi yoksa makam mı olduğu bilinmez; eski sahâbe kitaplarında adına rastlanmadığı da yazılır."
+  ],
+  "tarih": [
+   "Mezar taşına göre ilk türbe 1790’da onarılmıştır. Yapı yakın zamanda yeniden elden geçmiştir."
+  ],
+  "hikaye": [
+   ["Tarihten","Ayak ucunda, “hattatların reisi” diye anılan Eğrikapılı Mehmed Râsim Efendi yatar. 18. yüzyılın büyük hattatının bu sade mezarlıkta, bir sahâbî hatırasının dibinde olması, Osmanlı insanının nereye defnedilmek istediğini de anlatır."]
+  ],
+  "bak": [
+   "Kabir taşında, onun sahâbî olduğunu söyleyen Arapça bir ibare vardır.",
+   "Eğrikapılı Râsim Efendi’nin taşını da ara; hat meraklıları burayı onun için ziyaret eder.",
+   "Hâfir’in türbesi yakındadır; iki ziyaret birlikte yapılır."
+  ],
+  "kaynak": ["surboyu","eyupsahabe","semt"]
+ },
+ "r2-1": {
+  "kim": [
+   "Kimliği tartışmalı bir duraktır. Sahâbe kabirlerini derleyen kitapta Abdurrahman Paşa ve arkadaşı olarak yer alır. Bazı kaynaklar ise kabrin, Sakabaşı Abdullah Paşa adlı bir Osmanlı’ya ait olduğunu söyler. “Paşa” unvanı da ilk kuşatmaların değil Osmanlı döneminin unvanıdır."
+  ],
+  "bak": [
+   "Kesin nokta kaynaklarda verilmez; haritadaki yer yaklaşıktır. Yakındaki esnafa sormak en doğrusudur.",
+   "Durak, kara surlarının en iyi görülen bölümlerinden birindedir. İç sur, dış sur ve önlerindeki hendeği burada ayırt edebilirsin.",
+   "1453 kuşatmasında en ağır çarpışmalar bu surların Topkapı ile Edirnekapı arasındaki kesiminde oldu."
+  ],
+  "kaynak": ["kitaplik","sahabiler"]
+ },
+ "r2-2": {
+  "kim": [
+   "Medineli ensardandır. Uhud Savaşı’na katılmak istediğinde on üç yaşındaydı ve yaşı küçük bulunup geri çevrildi. Hendek’le birlikte on iki gazvede bulundu. 1170 hadis nakletti; bu sayıyla en çok hadis rivayet eden sahâbîler arasındadır. 693-94’te Medine’de vefat etti."
+  ],
+  "tarih": [
+   "Kabri Medine’dedir. TDV İslâm Ansiklopedisi, onun Kariye’de medfun olduğu bilgisinin gerçekle ilgisi bulunmadığını açıkça yazar; burası bir makamdır."
+  ],
+  "bak": [
+   "Türbe Kariye Camii’nin hemen arkasındaki bahçededir; iki durağı birlikte gez.",
+   "Kariye bir kilise olarak yapılıp II. Bayezid döneminde camiye çevrilmişti.",
+   "Sokağın adı da Kariye Türbesi’dir."
+  ],
+  "kaynak": ["ebusaid","kariye"]
+ },
+ "r2-3": {
+  "kim": [
+   "Listelerde iki ayrı adla geçer: kimi Hüsam bin Abdullah, kimi Abdullah bin Hişâm der. Hayatı hakkında güvenilir bilgi yoktur."
+  ],
+  "tarih": [
+   "Eski kaynaklar kabri bir hamamın külhanı, yani ateşinin yakıldığı bölüm yanında tarif eder. Hamamın adı sokağın adında yaşar: Paşa Hamamı."
+  ],
+  "bak": [
+   "Osmanlı’da mahalle hamamı, mescidi ve çeşmesiyle birlikte kurulurdu. Sokak adlarını okuyarak bu eski düzenin izini sürebilirsin.",
+   "Sultan Çeşme Caddesi Balat’ın yukarı ucudur; buradan aşağı doğru yürüyünce rotanın öteki durakları sırayla gelir."
+  ],
+  "kaynak": ["kitaplik","sahabiler"]
+ },
+ "r2-4": {
+  "kim": [
+   "Kuşatma ordusunun sakası, yani askere su taşıyan kişi olarak anılır. Ebû Eyyûb el-Ensârî ile birlikte geldiği rivayet edilir."
+  ],
+  "tarih": [
+   "Avlusunda yattığı cami, Fâtih devrinin âlimlerinden Hoca Kasım Günânî tarafından 15. yüzyılda mescit olarak yaptırıldı. Sonradan minber konularak camiye çevrildi. 1835-36’da II. Mahmud döneminde yenilendi, 1970’te ahşap kaplaması elden geçti."
+  ],
+  "mimari": [
+   "Cami dışarıdan eski bir ahşap konağı andırır: giriş katı taş ve tuğladır, üst kat ahşap desteklerle dışarı taşar."
+  ],
+  "bak": [
+   "Giriş kapısının üstündeki siyah zeminli kitabeye bak: ortasında tuğra, iki yanında beşer satır vardır, sonunda 1251 yılı yazar.",
+   "Kabir caminin mihrap duvarının önündedir.",
+   "Dışarı taşan üst katın altındaki ahşap desteklere bak; aynı düzeni Balat’ın eski evlerinde de görürsün."
+  ],
+  "kaynak": ["gunani","gunani2"]
+ },
+ "r2-5": {
+  "kim": [
+   "Ebû Eyyûb el-Ensârî ile birlikte gelen ve bu civarda şehit düşen iki kardeş olarak anılırlar. Ona imamlık ettikleri rivayeti, İstanbul camilerini anlatan 18. yüzyıl eseri Hadîkatü’l-cevâmi‘ye dayandırılır."
+  ],
+  "tarih": [
+   "Yanlarındaki Hoca Kasım Günânî Camii eskiden onların adıyla, Hasan Hüseyin Mescidi diye de bilinirdi. Yokuş da adını onlardan alır."
+  ],
+  "bak": [
+   "Kabir yokuşun üzerindedir; adları Hz. Peygamber’in torunlarıyla aynı olduğu için karıştırılmamalıdır.",
+   "Birkaç adım ötedeki cami avlusunda ordunun sakası Câfer bin Abdullah yatar.",
+   "Yokuştan aşağı bakınca Haliç görünür. Balat’ın dar ve dik sokakları eski parselleri büyük ölçüde korur."
+  ],
+  "kaynak": ["gunani2","gunani"]
+ },
+ "r2-6": {
+  "kim": [
+   "Ensardan olduğu nakledilir. Aynı adı taşıyan birçok sahâbî bulunduğundan hangisi olduğu bilinmiyor."
+  ],
+  "bak": [
+   "Kabir apartmanların arasında kalmış, dikdörtgen biçimli bir mermer mezardır.",
+   "Bir evin önündeki küçük bahçededir; yanından geçerken fark etmemek kolaydır. Sultan Çeşme ile Kürkçü Çeşme caddelerinin kesiştiği köşeyi ara.",
+   "Bir ziyaret yazısı, çevresinde dört kabir daha bulunduğunu kaydeder."
+  ],
+  "kaynak": ["semt","kitaplik"]
+ },
+ "r2-7": {
+  "kim": [
+   "Rivayete göre Abbâsî halifesi Hârûnürreşîd’in elçisi olarak Baba Maksud ile İstanbul’a geldi. İmparator Nikeforos’a sert sözler söylediği için zindana atıldı ve orada vefat etti. Kabrinin burada bulunduğu inancı tarihî belgeye değil bu anlatıya dayanır."
+  ],
+  "tarih": [
+   "Kule, Haliç kıyısındaki deniz surlarının bir parçasıydı. Osmanlılar da uzun süre zindan olarak kullandı. 1539 yangınında içerideki yedi yüz kadar mahkûmun öldüğü yazılır. Zindan 1830’larda kapatıldı.",
+   "Fetihten sonra Şeyh Abdürraûf Zindânî burayı türbe olarak düzenledi. Onarım kitabesi 1875-76 tarihlidir."
+  ],
+  "bak": [
+   "Makam alt kattadır; kalın duvarlar yapının kule olduğunu hatırlatır.",
+   "Çevredeki eski yapılar 1956-58’de yıkıldı. Kulenin bir zamanlar sıkışık bir çarşının içinde olduğunu düşünerek bak.",
+   "Dışarıdan bakınca kulenin yanından geçen deniz surunun izini ara."
+  ],
+  "kaynak": ["babacafer"]
+ },
+ "r2-8": {
+  "kim": [
+   "Kuşatmada şehit düştüğü nakledilen bir zattır. Adı İstanbul’daki sahâbe listelerinde geçer; hayatına dair bilgi bulunmaz."
+  ],
+  "tarih": [
+   "Cami, Galata’daki bir Bizans kalesinin bodrumudur. Haliç’i kapatan ünlü zincirin bir ucunun bu kalede tutulduğu kabul edilir. Fetihten sonra mühimmat deposu olarak kullanıldı ve “Kurşunlu Mahzen” diye anıldı. 1753’te Sadrazam Köse Bâhir Mustafa Paşa tarafından camiye çevrildi. Ertesi yılki depremden sonra yenilenip 1756’da tamamlandı."
+  ],
+  "mimari": [
+   "Gün ışığı almayan, alçak tonozlu bir mahzendir. Altı sıra hâlinde elli dört kalın ayak tavanı taşır. İstanbul’da benzeri olmayan bir ibadet yeridir."
+  ],
+  "hikaye": [
+   ["Rivayet","Bir Nakşibendî dervişi rüyasında bu zatların mahzende yattığını görmüş, makamlar da bunun üzerine düzenlenmiştir."]
+  ],
+  "bak": [
+   "Kemerlerin altında yürürken ayakların kalınlığına bak; bunlar bir cami için değil, bir kaleyi taşımak için yapılmıştı.",
+   "İki makam arka girişe yakın, parmaklıklı odadadır; Vehb bin Huşeyre ile Amr ibnü’l-Âs yan yanadır.",
+   "Kapıdan girince birkaç dakika bekle; göz alışınca kemer sıraları belirir."
+  ],
+  "kaynak": ["yeralti","kitaplik"]
+ },
+ "r2-9": {
+  "kim": [
+   "Mekkeli Kureyş’in ileri gelenlerindendir ve İslâm tarihinin en ünlü komutanlarından biridir. 640-642 yıllarında Mısır’ı fethetti, bugünkü Kahire’nin çekirdeği olan Fustat şehrini kurdu ve oranın valisi oldu. 664’te Mısır’da vefat etti."
+  ],
+  "tarih": [
+   "Kabri Mısır’dadır; Yeraltı Camii’ndeki yer makamdır. 18. yüzyılda mahzen camiye çevrildiğinde yanındaki makamla birlikte düzenlenmiştir."
+  ],
+  "hikaye": [
+   ["Tarihten","Fustat’ta yaptırdığı mescit, Afrika kıtasındaki ilk camidir. Kahire’de onun adını taşıyan cami, yüzyıllar içinde defalarca yenilenmiş hâliyle bugün de kullanılır."]
+  ],
+  "bak": [
+   "Makamı, Vehb bin Huşeyre’ninkiyle aynı parmaklıklı odadadır.",
+   "Haliç’i kapatan zincirin bir ucunun, altında durduğun kalede tutulduğu kabul edilir. Zincirin bir bölümü bugün İstanbul’daki müzelerde sergilenir."
+  ],
+  "kaynak": ["amr","yeralti"]
+ },
+ "r2-10": {
+  "kim": [
+   "Sahâbî değildir; onları gören neslin öğrencisi, yani tebe-i tâbiîndendir. 725’te Kûfe’de doğdu, Mekke’de yaşadı. Yedi bin kadar hadis nakletti. İmam Şâfiî ile Ahmed bin Hanbel onun öğrencileri arasındadır. 814’te Mekke’de vefat etti ve Hacûn’a defnedildi."
+  ],
+  "tarih": [
+   "Klasik kaynaklar onun İstanbul’a geldiğinden söz etmez. Yeraltı Camii’ndeki yer, hatırasını yaşatan bir makamdır."
+  ],
+  "bak": [
+   "Makamı caminin ayrı bir odasındadır; öteki ikisini gördükten sonra ayrıca sor.",
+   "Bir zamanlar barut ve silah saklanan mahzende bugün bir hadis âliminin adının yaşadığını hatırla."
+  ],
+  "kaynak": ["sufyan","yeralti"]
+ },
+ "r2-11": {
+  "kim": [
+   "668-69 kuşatmasında şehit düştüğü, Ebû Eyyûb el-Ensârî’nin sancaktarı olduğu rivayet edilir. Halk arasındaki “Sancaktar Baba” adı buradan gelir. Uzmanlar yerin, fetihten sonra belirlenmiş bir makam olabileceğini yazar."
+  ],
+  "tarih": [
+   "Türbeyi I. Abdülhamid yeniden ihya etti. 1873-74’te yanına bir Rifâî tekkesi eklendi. Kitabesi 1885 tarihlidir. Tekkeler kapandıktan sonra boş kalan yapı 1985’te müze olarak düzenlendi."
+  ],
+  "bak": [
+   "Türbe, eski tekkenin sokak köşesine gelen bölümündedir.",
+   "Ayasofya ile Sultanahmet Camii arasında yürüyen kalabalığın çoğu burayı fark etmez; köşedeki pencereyi ara.",
+   "Tekke dışarıdan sıradan bir İstanbul evine benzer. Tekkelerin çoğu böyleydi: hem ev, hem ibadet, hem misafir yeri."
+  ],
+  "kaynak": ["sami"]
+ },
+ "r2-12": {
+  "kim": [
+   "Kuşatmada tabl, yani davul çalarak askere moral verdiği ve bu sırada şehit düştüğü anlatılır. “Tablî” adı davulcu demektir. Eski kaynaklarda hayatına dair bilgi bulamadık; bu yüzden rivayet olarak aktarıyoruz."
+  ],
+  "bak": [
+   "Kabir Şehzade külliyesinin çevresinde anılır; haritadaki nokta yaklaşıktır. Cami görevlisine sormak en kısa yoldur.",
+   "Buraya kadar gelmişken caminin avlusunu ve haziredeki türbeleri de gör; ikisi de rehberde ayrı duraktır.",
+   "Ordularda davul yalnızca coşku için değil, toplanma ve yürüyüş işareti vermek için de çalınırdı."
+  ],
+  "kaynak": ["tabli","kitaplik"]
+ },
+ "r2-13": {
+  "kim": [
+   "“Dâye” sütanne ya da dadı demektir. Rivayete göre Câbir bin Abdullah’ın hanımıdır ve orduya hizmet eden kadınlardandır. Yanı başındaki Çifte Sultanlar’ın naaşlarını yıkadığı da anlatılır."
+  ],
+  "tarih": [
+   "Bu bilgiler tarihî kayda değil menkıbeye dayanır. Avlu, 1486’da kiliseden camiye çevrilen Koca Mustafa Paşa Camii’nindir; Sünbül Sinan burada Halvetîliğin Sünbüliyye kolunu kurmuştur."
+  ],
+  "bak": [
+   "Türbe ahşaptır ve zincirli servinin hemen yanındadır.",
+   "Kurumuş olan yaşlı servi bugün ahşap bir koruma içindedir; ünlü zinciri müzeye kaldırılmıştır.",
+   "Bir adım ötede Çifte Sultanlar’ın parmaklıklı açık türbesi vardır; iki ziyaret birlikte yapılır."
+  ],
+  "kaynak": ["cifte","kmp"]
+ },
+ "r2-14": {
+  "kim": [
+   "Halk arasında Hz. Hüseyin’in kızları Fâtıma ve Sakîne olarak anılırlar. Esir olarak İstanbul’a getirildikleri anlatılır. Konuyu inceleyen akademik çalışma, bu bilginin menkıbeye dayandığını ve kızların İstanbul’a geldiğine dair bir tarih kaydı bulunmadığını belirtir."
+  ],
+  "tarih": [
+   "Türbe, Sünbül Sinan’ın türbesi ile yaşlı servi arasında, parmaklıkla çevrili açık bir yapıdır. Parmaklıktaki kitabeler 1813 tarihlidir ve II. Mahmud dönemindendir."
+  ],
+  "hikaye": [
+   ["Rivayet","Servinin dalından sarkan zincirin, altında doğruyu söyleyene dokunmayıp yalan söyleyene uzandığı anlatılırdı. Zincir bugün yerinde değil, müzededir."],
+   ["Gelenek","Muharrem ayının onuncu günü burada Kerbelâ şehitleri anılır ve su dağıtılırdı."]
+  ],
+  "bak": [
+   "Parmaklığın üstündeki yazıları oku; türbenin en eski tanığı bunlardır.",
+   "Avlunun öteki ucundaki Sümbül Efendi türbesi, bu mekânın asıl merkezidir.",
+   "Camiye içeriden bakınca Bizans kilisesinin izlerini, avluda ise 1737 tarihli Beşir Ağa çeşmesini görebilirsin."
+  ],
+  "kaynak": ["cifte","kmp"]
+ },
+ "r3-1": {
+  "kim": [
+   "Mihrişah Vâlide Sultan, yenilikçi padişah III. Selim’in annesidir. Oğlu tahta çıkınca vâlide sultan oldu ve servetinin büyük bölümünü hayır işlerine ayırdı."
+  ],
+  "tarih": [
+   "Külliye 1792-96 yılları arasında yapıldı. Türbe, sebil, çeşmeler, mektep ve imaretten oluşur. Yapımda saray mimarlarından Ârif Ağa ile Ahmed Nûrullah Ağa’nın adı geçer."
+  ],
+  "mimari": [
+   "Osmanlı barokunun Eyüp’teki en zarif örneğidir. Türbenin gövdesi on iki yüzlüdür; yüzler hafifçe dışa kavislendiği için yapı yuvarlak görünür."
+  ],
+  "bak": [
+   "Sokağa doğru taşan sebilin ince dökme şebekelerine yaklaş. Buradan geçenlere ücretsiz su ve özel günlerde şerbet verilirdi.",
+   "Sebilin kitabesi, büyük şair Şeyh Galib’in dizeleridir; yazısı Yesârî Mehmed Es‘ad Efendi’nindir.",
+   "Türbede beş sanduka vardır: Mihrişah Sultan’ın yanında Hatice, Beyhan, Refet ve Pirîstû sultanların adları anılır.",
+   "İmaret, yani aşevi, külliyenin en uzun ömürlü bölümüdür. Avlunun yanındaki kapısına bak."
+  ],
+  "kaynak": ["mihrisah"]
+ },
+ "r3-2": {
+  "kim": [
+   "V. Mehmed Reşad 1909’da tahta çıktı. Balkan Savaşları ile Birinci Dünya Savaşı onun dönemine rastladı. 3 Temmuz 1918’de, savaş bitmeden vefat etti."
+  ],
+  "tarih": [
+   "Türbesini sağlığında, Eyüp’te Haliç kıyısında yaptırdı. İstanbul’da surların dışına defnedilen tek padişahtır."
+  ],
+  "mimari": [
+   "Mimarı, Osmanlı’nın son döneminde millî mimarlık akımının öncüsü olan Mimar Kemâleddin’dir. Klasik kubbeli türbe biçimini sadeleştirerek yeniden yorumladı. İç yazılarında 1914 yılı okunur."
+  ],
+  "hikaye": [
+   ["Rivayet","Padişahın türbesinin yerini, su sesi ile çocuk sesini duyabileceği bir yer olsun diye seçtiği anlatılır. Yanına bir de okul yaptırmıştır."]
+  ],
+  "bak": [
+   "İçerideki çiniler İznik değil Kütahya işidir; üzerlerinde Fecr sûresi yazar.",
+   "Yanındaki okulu gör. Türbe ile okul baştan birlikte tasarlanmıştır.",
+   "İçeride eşi Kâmures Kadın ile oğlu Necmeddin Efendi de yatar."
+  ],
+  "kaynak": ["resad"]
+ },
+ "r3-3": {
+  "kim": [
+   "I. Selim yalnızca sekiz yıl hüküm sürdü. Çaldıran, Mercidâbık ve Ridâniye seferleriyle Suriye ve Mısır’ı aldı. Mekke ile Medine de onun döneminde Osmanlı yönetimine girdi. 21 Eylül 1520’de vefat etti."
+  ],
+  "tarih": [
+   "Türbeyi ve yanındaki camiyi oğlu Kanûnî Sultan Süleyman, babasının adına yaptırdı. Külliye 1522’de tamamlandı."
+  ],
+  "mimari": [
+   "Sekiz kenarlı, dilimli kubbeli bir yapıdır. Kesme taştan gövdesi sadedir. Kapının iki yanındaki çini panolar ile kakmalı ahşap kapı kanatları en süslü yerleridir."
+  ],
+  "hikaye": [
+   ["Tarihten","Bir yolculukta, dönemin büyük âlimi Kemalpaşazâde’nin atı padişahın kaftanına çamur sıçratır. Yavuz Selim âlimin atından sıçrayan çamurun kendisine süs olduğunu söyler ve kaftanın sandukasının üstüne örtülmesini vasiyet eder. İçerideki tek sandukanın büyük kavuğu ve üzerindeki kaftan bu hikâyenin hatırasıdır."]
+  ],
+  "bak": [
+   "Kapı kanatlarındaki geometrik ahşap işçiliğini yandan gelen ışıkta incele; küçük parçalar birbirine geçirilerek yapılmıştır.",
+   "Kapının yanındaki çini panoları incele. Üzerlerindeki yazı, türbenin 1522’de Kanûnî döneminde yapıldığını bildirir.",
+   "Hazirede Sultan Abdülmecid’in türbesi ile şehzadeler türbesi de bulunur. Yavuz Selim’in eşi Hafsa Sultan’ın türbesi ise yıkıktır."
+  ],
+  "kaynak": ["yavuz"]
+ },
+ "r3-4": {
+  "kim": [
+   "II. Mehmed 1432’de Edirne’de doğdu, yirmi bir yaşında İstanbul’u fethetti. Şehri başkent yaptı, medreseler, çarşılar ve camilerle yeniden kurdu. 3 Mayıs 1481’de, yeni bir seferin başında vefat etti."
+  ],
+  "tarih": [
+   "İlk türbe 1766 depreminde camiyle birlikte zarar gördü. 1782’deki büyük Cibali yangınından sonra bir kez daha onarıldı. Bugün gördüğün yapı bu yenilemelerin eseridir. Son büyük onarımlardan biri 1952-53’tedir."
+  ],
+  "mimari": [
+   "Sekiz köşeli ve tek kubbelidir. İçindeki bezeme 15. yüzyıldan değildir: büyük bölümü Sultan Abdülaziz’in 1865-66’da yaptırdığı onarımdan kalır."
+  ],
+  "hikaye": [
+   ["Söylenti","Padişahın naaşının sandukanın altında değil, mihrabın altındaki bir odada olduğu gibi anlatılar dolaşır. TDV İslâm Ansiklopedisi bunları kanıtı olmayan söylentiler sayar."]
+  ],
+  "bak": [
+   "Türbede yalnızca Fâtih yatar. Osmanlı padişah türbelerinin çoğunda aile birlikte bulunurken bu tek sanduka dikkat çeker.",
+   "Birkaç adım ileride eşi Gülbahar Hatun’un türbesi vardır. Hazirede Plevne savunmasının komutanı Gazi Osman Paşa da yatar.",
+   "Yüksekteki alçı pencerelerin renkli camlarına bak; 20. yüzyıldaki onarımda Lâleli Camii’ndekiler örnek alınarak yapılmıştır."
+  ],
+  "kaynak": ["fatih"]
+ },
+ "r3-5": {
+  "kim": [
+   "Nakşidil Sultan, II. Mahmud’un annesidir. 1817’de Beşiktaş’ta vefat etti."
+  ],
+  "tarih": [
+   "Türbe, vefatının ardından bir yıl içinde yapılmış olmalıdır; yanındaki sebilin kitabesi 1818 tarihlidir."
+  ],
+  "mimari": [
+   "Gövdesi silindir biçimindedir ve iri gömme sütunlarla bölünür. Kubbesi basık ve dilimlidir. Altta kemerli, üstte oval pencereler sıralanır; üsttekilerin çevresinde taştan çiçek dizileri vardır. Barok bir yapıdır."
+  ],
+  "bak": [
+   "Türbenin ve çeşmenin kitabelerini büyük hattat Mustafa Râkım, sebilinkini Yesârîzâde Mustafa İzzet yazdı. İki yazı biçimini karşılaştır.",
+   "İçeride on beş sanduka bulunur.",
+   "Üzerlerinde ad yazmaz, fakat birinin Cevrî Kalfa’ya ait olduğu bilinir. Şehzade Mahmud’u ölümden kurtaran saraylı odur; Mahmud padişah olunca onu hazinedarbaşı yaptı.",
+   "Köşedeki sebilin geniş ahşap saçağına bak."
+  ],
+  "kaynak": ["naksidil"]
+ },
+ "r3-6": {
+  "kim": [
+   "Şehzade Mehmed, Kanûnî ile Hürrem Sultan’ın oğluydu. 1543’te, yirmi bir yaşındayken sancak beyi olduğu Manisa’da vefat etti."
+  ],
+  "tarih": [
+   "Kanûnî naaşı İstanbul’a getirtti ve oğlu için büyük bir külliye yaptırdı. İlk biten yapı bu türbe oldu; cami ise 1548’de açıldı."
+  ],
+  "mimari": [
+   "Mimar Sinan’ın erken dönem eseridir. Dışı renkli taşlarla örülmüş, kubbesi dilimlenmiştir. Sade klasik türbelere göre çok süslü sayılır. Duvarların içi baştan sona çiniyle kaplıdır."
+  ],
+  "hikaye": [
+   ["Tarihten","Yanında, ondan on yıl sonra yirmi iki yaşında ölen kardeşi Şehzade Cihangir yatar. Beyoğlu’ndaki Cihangir semti adını bu kardeşten alır."]
+  ],
+  "bak": [
+   "İçeride çini bütün duvarları kaplar. Aynı bahçedeki öteki türbelerle karşılaştırınca bu bolluğun ne kadar az rastlanır olduğu anlaşılır.",
+   "Kapının iki yanındaki taş örgüsünde renklerin nasıl sırayla dizildiğine bak.",
+   "Hazire başlı başına bir türbeler bahçesidir: Rüstem Paşa, Bosnalı İbrahim Paşa, Destârî Mustafa Paşa ve Şehzade Mahmud’un türbeleri de buradadır."
+  ],
+  "kaynak": ["sehzade"]
+ },
+ "r3-7": {
+  "kim": [
+   "I. Süleyman kırk altı yıl hüküm sürdü; Osmanlı tarihinin en uzun saltanatıdır. Batı onu “Muhteşem”, kendi halkı kanunları nedeniyle “Kânûnî” diye andı. 1566’da Sigetvar seferinde, kale düşmeden az önce vefat etti."
+  ],
+  "tarih": [
+   "Türbe, padişahın ölümünden sonra, Mimar Sinan tarafından Süleymaniye Camii’nin kıble tarafındaki bahçede yapıldı."
+  ],
+  "mimari": [
+   "Sekizgen gövdenin dışını sütunlu bir revak dolaşır. Bu düzen Osmanlı türbelerinde az görülür. İç içe iki kubbe vardır: içteki bezemeyi taşır, dıştaki yapıyı korur."
+  ],
+  "bak": [
+   "Sedef ve fildişi kakmalı kapıya yakından bak.",
+   "Kubbenin iç yüzündeki kalem işlerini, duvarlardaki çinileri ve renkli taşları birlikte izle; türbe caminin sadeliğine göre çok daha süslüdür.",
+   "Hemen yanında Hürrem Sultan’ın türbesi vardır. İkisinin büyüklüğünü ve süslerini karşılaştır.",
+   "Mimar Sinan’ın kendi mezarı da külliyenin kuzey köşesinde, sokağın ucundadır. Bu sade taş yapıyı görmeden ayrılma."
+  ],
+  "kaynak": ["suleymaniye"]
+ },
+ "r3-8": {
+  "kim": [
+   "Hürrem Sultan, Kanûnî’nin nikâhlı eşi ve II. Selim ile Mihrimah Sultan’ın annesidir. İstanbul’da, Mekke’de, Medine’de ve Kudüs’te vakıflar kurdu. 15 Nisan 1558’de vefat etti."
+  ],
+  "tarih": [
+   "Türbesi Mimar Sinan tarafından, Süleymaniye Camii’nin henüz yeni açıldığı günlerde yapıldı."
+  ],
+  "mimari": [
+   "Dıştan sekizgen, küçük ve sade bir yapıdır. Zenginliği içerideki çinilerdedir."
+  ],
+  "bak": [
+   "Duvarların alt bölümündeki yazılı ve bitki desenli çinilere yakından bak.",
+   "Dıştaki kasnağı dolanan celî sülüs âyet kuşağını oku.",
+   "Kanûnî’nin türbesindeki sütunlu revakı burada arama: Hürrem Sultan’ın yapısı daha küçük ve daha sadedir."
+  ],
+  "kaynak": ["suleymaniye"]
+ },
+ "r3-9": {
+  "kim": [
+   "II. Bayezid, Fâtih’in oğludur ve otuz bir yıl hüküm sürdü. Âlimleri ve sanatçıları koruyan, dindarlığıyla anılan bir padişahtı. 1492’de İspanya’dan sürülen Yahudileri Osmanlı topraklarına kabul etti. 1512’de tahtı oğlu Yavuz Selim’e bıraktı, kısa süre sonra Çorlu yakınlarında vefat etti."
+  ],
+  "tarih": [
+   "Türbesini oğlu Yavuz Sultan Selim, 1505’te tamamlanan caminin kıble tarafındaki haziresinde yaptırdı."
+  ],
+  "mimari": [
+   "Küfeki taşından, sekizgen ve sade bir yapıdır; her kenarı beş metreyi biraz geçer. İçeride tek sanduka bulunur."
+  ],
+  "bak": [
+   "İçerideki kalem işleri türbe kadar eski değildir; geç barok döneminde yapılmıştır.",
+   "Oymalı kapı kanatlarındaki yaldızlı maden süslerin çoğu eksiktir; çalınmıştır.",
+   "Hemen yanındaki türbe kızı Selçuk Sultan’a aittir.",
+   "Hazireden çıkınca Beyazıt Meydanı’na dön; meydanın adı da bu padişahtan gelir."
+  ],
+  "kaynak": ["beyazit"]
+ },
+ "r3-10": {
+  "kim": [
+   "II. Mahmud 1808’de tahta çıktı. 1826’da Yeniçeri Ocağı’nı kaldırdı, ilk resmî gazeteyi çıkarttı, kıyafetten okullara kadar pek çok yenilik yaptı. 1839’da vefat etti."
+  ],
+  "tarih": [
+   "Türbe, kardeşi Esmâ Sultan’ın saray bahçesinde yapıldı. Yapı bitene kadar kabrin üstüne bir çadır kuruldu. 12 Ekim 1840’ta tamamlandı."
+  ],
+  "mimari": [
+   "Mermerden, sekizgen ve ampir üsluptadır. Klasik türbelerin kurşunlu, çinili görünüşünden çok, dönemin Avrupa anıtlarını andırır."
+  ],
+  "bak": [
+   "Kubbenin tepesindeki alem hilal değil, ışınlı bir güneş biçimindedir.",
+   "İçeride Sultan Abdülaziz ile Sultan II. Abdülhamid de yatar; böylece üç padişah tek çatının altındadır. Toplam on sekiz sanduka vardır.",
+   "Büyük kristal avizeye bak. 19. yüzyıl sarayının zevki türbenin içine kadar gelmiştir.",
+   "Geniş haziredeki yüz kırk kadar mezar arasında Ziya Gökalp ve Sâdullah Paşa da vardır. Burası bir devrin aydınlarının mezarlığıdır."
+  ],
+  "kaynak": ["mahmud"]
+ },
+ "r3-11": {
+  "kim": [
+   "I. Ahmed on dört yaşında tahta çıktı, Sultanahmet Camii’ni yaptırdı ve cami bittikten kısa süre sonra, 22 Kasım 1617’de, yirmi yedi yaşında vefat etti."
+  ],
+  "tarih": [
+   "Türbeyi oğlu II. Osman 1619’da tamamlattı. Zamanla bütün ailenin türbesi oldu."
+  ],
+  "mimari": [
+   "Padişah türbelerinin çoğu sekizgendir, bu ise kare planlıdır. Önünde geniş bir revak vardır."
+  ],
+  "hikaye": [
+   ["Tarihten","Otuz altı sandukadan ikisi genç padişahlarındır: tahttan indirilip öldürülen II. Osman ile Bağdat’ı geri alan IV. Murad. Saltanatın en güçlü kadınlarından Kösem Sultan da eşinin ve oğlunun yanındadır. Bir dönemin bütün hikâyesi bu tek salondadır."]
+  ],
+  "bak": [
+   "Abanoz kaplı kapı fildişi, sedef ve gümüşle işlenmiştir; üstündeki alınlık istiridye kabuğu biçimindedir.",
+   "Sandukaların başındaki kavuklar padişahları ve şehzadeleri, küçük sandukalar çocuk yaşta ölenleri gösterir.",
+   "Türbe caminin avlusunda değil, meydanın Ayasofya’ya yakın köşesindedir; çoğu ziyaretçi önünden fark etmeden geçer."
+  ],
+  "kaynak": ["sultanahmet"]
+ },
+ "r3-12": {
+  "tarih": [
+   "Fetihten sonra Ayasofya’nın bahçesi hanedan mezarlığına dönüştü. Üç büyük türbe yaklaşık otuz yıl içinde yan yana yapıldı: II. Selim’inki 1576-77’de, III. Murad’ınki 1599’da, III. Mehmed’inki 1608-09’da bitti.",
+   "Ayasofya’nın eski vaftizhanesi de türbe oldu. Uzun süre kandil yağı deposu olarak kullanılan bu Bizans yapısına önce I. Mustafa, 1648’de de Sultan İbrahim defnedildi."
+  ],
+  "mimari": [
+   "II. Selim Türbesi Mimar Sinan’ındır: köşeleri kesilmiş kare bir gövdenin içinde sekizgen bir iç mekân ve çift kubbe saklar. III. Murad Türbesi altıgendir ve Dalgıç Ahmed Ağa tarafından tamamlanmıştır. III. Mehmed Türbesi ise sekizgendir."
+  ],
+  "hikaye": [
+   ["Tarihten","II. Selim Türbesi’nin girişinde, kapının iki yanında birbirinin eşi gibi duran iki çini pano vardır. Soldaki taklittir. Aslını Dorigny adlı bir Fransız, eksiklerini tamamlayacağını söyleyerek söktü ve yerine kopyasını koydu. Özgün pano bugün Paris’te, Louvre Müzesi’ndedir."]
+  ],
+  "bak": [
+   "İki panoyu karşılaştır: sağdaki özgün çininin rengi canlıdır, soldaki soluktur.",
+   "III. Murad’ın türbesinde elli kadar sanduka bulunur. Eşi Safiye Sultan’ınkini ara; Yeni Cami’yi ilk başlatan odur.",
+   "III. Mehmed Türbesi’nde duvarı dolanan yazı kuşağı Cum‘a sûresidir.",
+   "Küçük sandukaların çokluğu, o çağda sarayda da çocuk ölümlerinin ve taht kavgalarının ne kadar ağır olduğunu anlatır."
+  ],
+  "kaynak": ["selim2","murad3","mehmed3","ibrahim"]
+ },
+ "r3-13": {
+  "kim": [
+   "Hatice Turhan Sultan, IV. Mehmed’in annesidir. Oğlu yedi yaşında tahta çıkınca devleti onun adına yönetti. Elli yıldan uzun süre yarım kalan Yeni Cami’yi tamamlattı. 5 Temmuz 1683’te Edirne’de vefat etti."
+  ],
+  "tarih": [
+   "Türbe caminin külliyesiyle birlikte yapıldı. Sonraki kuşaklar da buraya defnedildi: IV. Mehmed, II. Mustafa, III. Ahmed, I. Mahmud ve III. Osman. Toplam kırk dört kişi yatar."
+  ],
+  "mimari": [
+   "Kare planlı, tek kubbeli ve büyük bir türbedir. Girişinde üç bölümlü bir revak vardır. Duvarlarını çiniler ve kalem işleri süsler."
+  ],
+  "bak": [
+   "Beş padişah ve bir vâlide sultan aynı salondadır; sandukaların başındaki levhalardan adları izle.",
+   "Sokağa açılan hâcet penceresi, yoldan geçenlerin durup dua etmesi içindir.",
+   "Buradan çıkınca Mısır Çarşısı’na bak: çarşı, camiye ve türbeye gelir sağlasın diye yapılmıştı."
+  ],
+  "kaynak": ["yenicami"]
+ },
+ "r4-1": {
+  "tarih": [
+   "Fetihten birkaç yıl sonra, 1458-59’da yapılan ilk cami, 1766 depreminde ağır hasar gördü. 1776’daki onarım yetmedi. III. Selim 1798’de yapıyı yıktırdı ve yerine bugünkü camiyi yaptırdı. Yapım 7 Temmuz 1800’de bitti, cami 25 Ekim 1800’de açıldı."
+  ],
+  "mimari": [
+   "On altı metrelik kubbe sekiz desteğin üstünde durur ve çevresi yarım kubbelerle genişler. Plan klasik, bezeme barok üsluptadır. İki minare eskidir: 1723-24’te, aralarına mahya kurulabilsin diye yükseltilmişti."
+  ],
+  "hikaye": [
+   ["Tarihten","1823’te Haliç tarafındaki minareye yıldırım düştü ve gövde üst şerefeye kadar çatladı."],
+   ["Halk arasında","İç avludaki setin köşelerinde dört küçük mermer çeşme vardır. Çevresinde dolanan genç kızların dileğinin kabul olacağına inanılırdı; “hâcet çeşmesi” adı buradan gelir."]
+  ],
+  "bak": [
+   "İki avlu vardır. Dıştaki daha kalabalık, içteki türbeye açılır.",
+   "İç avludaki parmaklıklı set ve köşelerindeki küçük çeşmeler bu caminin en özgün köşesidir.",
+   "Kubbenin çevresindeki yarım kubbecikleri say; yükü sekiz yöne dağıtırlar.",
+   "Cuma günleri çok kalabalıktır; sakin gezmek için hafta içi sabahı seç."
+  ],
+  "kaynak": ["eyupk"]
+ },
+ "r4-2": {
+  "tarih": [
+   "Kanûnî’nin kızı Mihrimah Sultan için yapıldı. Yapım izni 1563 tarihlidir; cami 1566’ya doğru bitti. 1719, 1766 ve 1894 depremlerinde yara aldı."
+  ],
+  "mimari": [
+   "Mimar Sinan burada tek bir büyük kubbeyi, neredeyse yalnızca pencerelerden oluşan dört duvarın üstüne oturttu. Kubbenin çapı yirmi metreyi biraz geçer. Kubbenin yükünü dört büyük kemer ile köşelerdeki ağırlık kuleleri karşılar. Duvarlar böylece hafifler ve içerisi ışıkla dolar."
+  ],
+  "hikaye": [
+   ["Söylenti","Sinan’ın Mihrimah’a olan aşkını, Edirnekapı ile Üsküdar’daki iki camisine gizlediği, yılın belli bir günü birinin ardından güneş batarken ötekinin ardından ay doğduğu anlatılır. Sevilen bir hikâyedir, fakat TDV İslâm Ansiklopedisi’nin cami maddesinde böyle bir bilgi yoktur."]
+  ],
+  "bak": [
+   "İçeride ortada dur ve pencereleri say; kısa sürede vazgeçeceksin.",
+   "Dışarıdan minareye bak: gövdenin alt kısmı kalın, üstü incedir. Minare 1894 depreminde yarısına kadar yıkıldı, üstü daha ince yapıldı.",
+   "Mermer minberin oymalarına bak. Camide çini yoktur; süsü ışık ve taştır.",
+   "Kıble duvarındaki renkli camların bir bölümü ilk yapıdan kalmadır.",
+   "Avluyu çevreleyen odalar medresedir; on altı sütunlu saçaklı şadırvan da onun ortasındadır."
+  ],
+  "kaynak": ["edirnekapi"]
+ },
+ "r6-6": {
+  "tarih": [
+   "“Khora” Yunancada dış, taşra demektir. Bugünkü “Kariye” adının da aynı anlama yakın “karye”, yani köy sözünden geldiği düşünülür. Yapı birkaç kez yenilendi. Bugünkü süslemesini, devlet adamı ve bilgin Theodoros Metokhites’e borçluyuz; onarımı 1321’de bitirdi.",
+   "II. Bayezid döneminde Atik Ali Paşa camiye çevirdi. 1945’te müze yapılması kararlaştırıldı, birkaç yıl sonra mozaiklerin üstündeki sıva temizlenmeye başlandı. 2024’te yeniden ibadete açıldı."
+  ],
+  "mimari": [
+   "Küçük ama karmaşık bir yapıdır: ana mekân, ona ekli iki giriş holü ve yan tarafta mezar şapeli. Mozaikler hollerde, freskler şapeldedir."
+  ],
+  "bak": [
+   "İç kapının üstünde Metokhites’i, Hz. Îsâ’nın ayaklarının dibinde kilisenin maketini sunarken bul.",
+   "Hollerdeki mozaiklerde Hz. Meryem’in ve Hz. Îsâ’nın hayatından sahneler vardır.",
+   "Yan şapelin sonundaki yarım kubbede, mezarlarından kaldırılan Âdem ile Havvâ’yı gösteren fresk, geç Bizans resminin başyapıtlarından sayılır.",
+   "Kıbleyi gösteren mihrabın, eski kilisenin yönünden biraz farklı durduğuna dikkat et."
+  ],
+  "kaynak": ["kariye","kariyev"]
+ },
+ "r4-3": {
+  "tarih": [
+   "Kanûnî, babası Yavuz Sultan Selim için yaptırdı. Cami 1522’de tamamlandı. Mimarının Acem Ali olduğu düşünülür; Mimar Sinan’dan önceki kuşağın eseridir."
+  ],
+  "mimari": [
+   "Yirmi dört metrelik kare bir mekânı tek bir kubbe örter; içeride kubbeyi taşıyan ayak ya da sütun yoktur. İki yanında, gezgin dervişlerin ve yolcuların kaldığı dörder odalı tabhâneler vardır. Sadeliği ve büyüklüğü bir arada taşır."
+  ],
+  "bak": [
+   "Avludaki ve camideki pencere kemerlerinin içini dolduran sarı ve yeşil çini panoları ara; Rüstem Paşa’daki kırmızılı çinilerden kırk yıla yakın daha eskidirler.",
+   "Sol arka köşedeki hünkâr mahfilinin altın yaldızlı kabartma tavanına bak. Yağlı boyayla kapatılmıştı; 1937 onarımında yeniden ortaya çıkarıldı.",
+   "Avlunun arka duvarına yürü: Haliç’in en geniş manzaralarından biri buradadır.",
+   "Yanındaki geniş çukurluk Çukurbostan’dır. Bizans döneminden kalma, üstü açık dev bir su haznesiydi.",
+   "Yavuz Selim’in türbesi avlunun arkasındadır."
+  ],
+  "kaynak": ["yavuz"]
+ },
+ "r4-4": {
+  "tarih": [
+   "Fâtih Sultan Mehmed, Bizans’ın On İki Havâri Kilisesi’nin bulunduğu tepeye şehrin ilk büyük külliyesini kurdu. Yapım 1463-1470 yılları arasında sürdü; mimarı Atik Sinan’dır. 1509 depreminde zarar gördü, 1766 depreminde ana kubbesi çöktü. III. Mustafa camiyi yeniden yaptırdı; bugünkü yapı 1771’de açıldı."
+  ],
+  "mimari": [
+   "Yeni camide ortadaki kubbeyi dört yandan dört yarım kubbe destekler. Avlu, taç kapı ve minarelerin alt bölümleri ise 15. yüzyıldaki ilk camiden kalmadır. Yani tek bir yapıda iki ayrı yüzyılı birlikte gezersin."
+  ],
+  "hikaye": [
+   ["Tarihten","Caminin iki yanında dizilen Sahn-ı Semân, yani sekiz medrese, dönemin en yüksek dereceli öğretim kurumuydu. Fâtih böylece yeni başkentin merkezine bir cami kadar bir de üniversite yerleştirmiş oldu."]
+  ],
+  "bak": [
+   "Avlunun iki penceresinin üstündeki sarılı çini yazılar 15. yüzyıldandır; besmele ile Âyetü’l-kürsî’den bir bölümü oku.",
+   "Taç kapıdaki iki satırlık kitabe ilk camiden kalmadır; Ali Sofî hattıyla yazılmıştır.",
+   "Taç kapının yanındaki minarelerden birinin kaidesine oyulmuş güneş saatini ara. Gökbilimci Ali Kuşçu’nun hatırası olabileceği söylenmiştir.",
+   "Külliyenin çevresini dolaş: medreseler, kütüphane ve çarşı hâlâ caminin etrafındadır."
+  ],
+  "kaynak": ["fatih"]
+ },
+ "r4-5": {
+  "tarih": [
+   "Kanûnî, 1543’te genç yaşta ölen oğlu Mehmed’in hatırasına yaptırdı. Caminin temeli 23 Mayıs 1544’te atıldı, açılışı 1548’de oldu. Mimar Sinan’ın padişah adına yaptığı ilk büyük camidir."
+  ],
+  "mimari": [
+   "Sinan, ortadaki kubbeyi dört yöne eşit açılan dört yarım kubbeyle çevreledi. İç mekânla avlu neredeyse aynı büyüklükte iki karedir. Bu tam simetri sonraki yüzyıllarda Sultanahmet ile Yeni Cami’ye örnek oldu. Sinan’ın kendisi ise aynı planı bir daha büyük bir camide denemedi."
+  ],
+  "hikaye": [
+   ["Rivayet","Sinan’ın bu cami için “çıraklık eserim”, Süleymaniye için “kalfalık”, Edirne’deki Selimiye için “ustalık eserim” dediği aktarılır."]
+  ],
+  "bak": [
+   "Minarelerin gövdesindeki kabartma süslere bak; İstanbul’da bu kadar bezeli başka klasik minare zor bulunur.",
+   "Yan cephelerdeki kemerli galeriler, kalın payandaları gözden saklamak içindir.",
+   "İçeride dört büyük ayağı bul: bütün yük onların üzerindedir.",
+   "Haziresindeki türbeleri atlama; Şehzade Mehmed’inki rehberde ayrı duraktır."
+  ],
+  "kaynak": ["sehzade"]
+ },
+ "r4-6": {
+  "tarih": [
+   "Kanûnî Sultan Süleyman için Mimar Sinan yaptı. Temel 13 Haziran 1550’de atıldı, büyük kubbe 16 Ağustos 1557’de kapandı, cami 15 Ekim 1557’de açıldı. Çevresindeki medreseler, hastane, imaret ve hamamla bir şehir parçası gibi tasarlandı."
+  ],
+  "mimari": [
+   "Kubbenin çapı 27,40 metre, yerden yüksekliği elli metreyi biraz aşkındır. İki yarım kubbe onu mihrap yönünde uzatır. Bu, Ayasofya’nın düzenidir; Sinan yanlardaki kemerleri açarak bütün iç mekânı tek bakışta görülür hâle getirdi."
+  ],
+  "hikaye": [
+   ["Söylenti","Dört minare, Kanûnî’nin İstanbul’un fethinden sonraki dördüncü padişah oluşuna; on şerefe, Osmanlı’nın onuncu padişahı oluşuna yorulur."],
+   ["Tarihten","Yüzlerce kandilin isi, hava akımıyla girişin üstündeki “is odası”nda toplanırdı. Bu isten mürekkep yapıldığı da anlatılır."]
+  ],
+  "bak": [
+   "Kubbeye bakarken sesi dinle. Kubbenin içine yerleştirilen altmış dört boş küp sesi eşit dağıtır, kubbeyi de hafifletir.",
+   "Mihrap duvarındaki çiniler 16. yüzyıl İznik işidir.",
+   "Kıble duvarının renkli camları Sarhoş İbrâhim adlı ustaya atfedilir.",
+   "Avlunun ön duvarından Haliç’e bak; aşağıdaki bacalı kubbeler medrese odalarıdır.",
+   "Arkadaki bahçede Kanûnî ile Hürrem Sultan’ın türbeleri, dış köşede de Sinan’ın kendi mezarı vardır."
+  ],
+  "kaynak": ["suleymaniye"]
+ },
+ "r4-7": {
+  "tarih": [
+   "Sadrazam Rüstem Paşa, Mihrimah Sultan’ın eşiydi. Camisini 1555-61 arasında Mimar Sinan yaptı. Paşa 1561’de vefat etti. 1660 yangınında ve 1766 depreminde zarar gördü; kubbesi ve minaresi yenilendi."
+  ],
+  "mimari": [
+   "Cami, kalabalık bir çarşının ortasında yer açabilmek için tonozlu dükkân ve depoların üstüne kuruldu. Bu dükkânların kirası camiye gelir sağlıyordu. Üstü kapalı merdivenlerden çıkınca beklenmedik bir teras açılır. Kubbeyi sekiz destek taşır."
+  ],
+  "bak": [
+   "İçeride duvarlar, ayaklar, mihrap ve minber İznik çinisiyle kaplıdır. Lale, karanfil, nar çiçeği ve yaprak desenlerini ayırt etmeye çalış.",
+   "Kırmızının hafifçe kabarık olduğunu göreceksin. Bu mercan kırmızısı İznik’in kısa süre ulaşabildiği bir sırdı. Çinilere dokunma.",
+   "Girmeden önce kapının solundaki lacivert zeminli panoya bak.",
+   "Şadırvan terasta değil, aşağıda, sokak kotundadır.",
+   "Kapıyı bulmak zordur: çarşının içinde küçük bir merdiven girişi ara."
+  ],
+  "kaynak": ["rustem"]
+ },
+ "r4-8": {
+  "tarih": [
+   "III. Mehmed’in annesi Safiye Sultan 1598’de başlattı. Yapı, 1603’te padişahın ölümüyle yarım kaldı ve elli yıldan uzun süre öyle bekledi. 1660’taki büyük yangından sonra IV. Mehmed’in annesi Hatice Turhan Sultan işi üstlendi. Cami 30 Ekim 1665’te açıldı."
+  ],
+  "mimari": [
+   "İlk mimarı Dâvud Ağa, sonra Dalgıç Ahmed Ağa; tamamlayanı Mustafa Ağa’dır. Şehzade Camii’nin dört yarım kubbeli planını daha dik bir siluetle tekrarlar. Kıyıdaki yumuşak zemine önce uçları kurşun kuşaklı kazıklar çakıldı, temel bunların üstüne oturdu."
+  ],
+  "bak": [
+   "İki minarenin üçer şerefesi vardır.",
+   "Avlunun ortasındaki sekizgen şadırvan taş bir mücevher kutusu gibidir; bugün abdest için yandaki musluklar kullanılır.",
+   "Avlu duvarlarında üç güneş saati ara.",
+   "Caminin yanındaki kemerin üstünde duran yapı hünkâr kasrıdır. Padişah oraya atıyla çıkabilsin diye rampalı yapılmıştı; içi çini ve sedefle süslüdür.",
+   "Külliyenin öteki parçaları Mısır Çarşısı ile Turhan Sultan’ın türbesidir."
+  ],
+  "kaynak": ["yenicami"]
+ },
+ "r4-9": {
+  "tarih": [
+   "I. Mahmud 1749’da başlattı, bitişini göremedi. Kardeşi III. Osman 5 Aralık 1755’te açtı ve “Nûr-ı Osmânî”, yani Osmanlı’nın nuru adını verdi. Ad hanedana ait gibi görünür, ama padişahın kendi adını da yaşatır. Yapının ustası Simeon Kalfa’dır."
+  ],
+  "mimari": [
+   "İstanbul’daki ilk büyük barok selâtin camisidir. 25,50 metrelik tek kubbe dört dev kemerin üstünde durur. Avlusu dikdörtgen değil yarım dairedir; Osmanlı mimarisinde bu ilk kez denendi. Avluda şadırvan da yoktur."
+  ],
+  "hikaye": [
+   ["Söylenti","Walsh adlı bir seyyah, padişahın Avrupa’ya bir mimar gönderip katedralleri incelettiğini yazar. Bu iddia doğrulanamamıştır."]
+  ],
+  "bak": [
+   "Mihrapta, minberde ve pencerelerde kıvrımlı barok süsleri ara. Eski geleneği sürdüren neredeyse tek şey duvarlardaki yazılardır.",
+   "Kemerlerin içini dolduran pencereler mekânı olağanüstü aydınlatır.",
+   "Padişahın camiye atıyla çıktığı rampayı ve hünkâr kasrını dışarıdan gör.",
+   "Bastığın terasın altında büyük bir mahzen vardır. Belki çarşı olsun diye yapılmıştı, ama hiç kullanılmadı.",
+   "Kapalıçarşı’ya açılan avlu kapısının dışında tunç şebekeli sebili ve çeşmeyi gör."
+  ],
+  "kaynak": ["nuruosmaniye"]
+ },
+ "r4-10": {
+  "tarih": [
+   "Fâtih’in oğlu II. Bayezid yaptırdı. Cami 13 Ekim 1505’te tamamlandı. Belgeler mimarın Yâkub Şah olduğunu gösterir. İstanbul’da ilk yapıldığı hâli büyük ölçüde koruyan en eski selâtin camisi budur; çünkü daha eski olan Fatih Camii depremden sonra baştan yapılmıştır."
+  ],
+  "mimari": [
+   "On yedi metreye yakın ana kubbeyi önden ve arkadan iki yarım kubbe destekler. Ayasofya’dan esinlenen bu düzen, sonradan Süleymaniye’de olgunlaşacaktır. İki yandaki kanatlar yüzünden minareler birbirinden çok uzaktadır: aralarında yetmiş dokuz metre vardır."
+  ],
+  "hikaye": [
+   ["Tarihten","Cami biteli dört yıl olmadan, 1509’da halkın “küçük kıyamet” dediği deprem İstanbul’u sarstı."]
+  ],
+  "bak": [
+   "Sağdaki minarenin gövdesindeki renkli taş süsler özgündür; soldaki sonradan sadeleşmiştir.",
+   "Avlunun döşemesindeki kırmızı porfir levhalar büyük olasılıkla Bizans yapılarından gelmedir.",
+   "Avluyu çeviren sütunların renklerini karşılaştır: beyaz mermer, yeşil ve pembe taş yan yana kullanılmıştır.",
+   "Meydanın öte yanındaki eski medrese, hat sanatı müzesi olarak düzenlenmiştir."
+  ],
+  "kaynak": ["beyazit"]
+ },
+ "r5-4": {
+  "tarih": [
+   "Bugünkü yapı, aynı yerdeki üçüncü Ayasofya’dır. İmparator Iustinianos, isyanda yanan ikinci kilisenin yerine yaptırdı ve 27 Aralık 537’de açtı. Fetihten sonra camiye çevrildi. 1934’te alınan kararla müze oldu, 24 Temmuz 2020’de kılınan cuma namazıyla yeniden ibadete açıldı."
+  ],
+  "mimari": [
+   "Matematikçi Anthemios ile İsidoros tasarladı. Dev kubbe iki yandan yarım kubbelere yaslanır ve kenarındaki pencereler yüzünden havada asılıymış gibi görünür. İlk kubbe 558’de çöktü, yerine altı metre kadar daha yüksek olanı yapıldı. Kubbenin çapı tam daire değildir; 31 ile 33 metre arasında değişir."
+  ],
+  "hikaye": [
+   ["Tarihten","Mimar Sinan yapıyı dışarıdan payandalarla güçlendirdi. Ayasofya’nın bugüne ulaşmasında Osmanlı onarımlarının payı büyüktür. 1847-49’da Fossati kardeşler yapıyı baştan başa elden geçirdi; bu sırada üstü açılan mozaiklerin resimleri çizildi."]
+  ],
+  "bak": [
+   "Büyük yuvarlak levhalar yedi buçuk metre çapındadır; Kazasker Mustafa İzzet Efendi’nin hattıdır.",
+   "Tek parça mermerden oyulmuş iki dev küp Bergama’dan, III. Murad döneminde getirildi.",
+   "Koyu kırmızı porfir sütunları ara; bu taş imparatorlara yakışır sayılırdı.",
+   "Dört minare aynı dönemden değildir. Güneybatıdaki tuğladır, güneydoğudaki yivlidir ve Mimar Sinan’a atfedilir, kuzeydeki ikisi III. Murad dönemindendir.",
+   "Mozaiklerin bir bölümü üst galeridedir; galeri ayrı ziyaret düzenine bağlıdır."
+  ],
+  "kaynak": ["ayasofya"]
+ },
+ "r4-11": {
+  "tarih": [
+   "I. Ahmed henüz on dokuz yaşındayken, 1609’da temelini attırdı. Mimar Sinan’ın öğrencisi Sedefkâr Mehmed Ağa yaptı. Cami 1616-17’de tamamlandı; padişah kısa süre sonra vefat etti."
+  ],
+  "mimari": [
+   "Ayasofya’nın tam karşısında, ona cevap veren bir yapıdır. 22,40 metrelik kubbe ile dört yarım kubbe, her biri beş metre kalınlığındaki dört yuvarlak ayağın üstünde durur. Altı minaresinde toplam on altı şerefe vardır."
+  ],
+  "hikaye": [
+   ["Söylenti","Padişahın “altın minare” istediği, mimarın bunu “altı minare” anladığı anlatılır. Hoş bir kelime oyunudur; TDV İslâm Ansiklopedisi’nin cami maddesinde yer almaz."]
+  ],
+  "bak": [
+   "Adını veren mavilik boyadan değil çiniden gelir: yirmi bir binden fazla İznik ve Kütahya çinisi, elliden fazla farklı kompozisyonla duvarları kaplar. En güzelleri üst mahfildedir.",
+   "Altın yaldızla bezenmiş mermer minberi uzaktan da olsa gör.",
+   "Caminin yanındaki hünkâr kasrı, selâtin camilerinde bu tür yapıların ilk örneğidir.",
+   "Arka taraftaki arasta, külliyeye gelir getiren eski bir çarşıdır ve bugün de dükkânlarla doludur."
+  ],
+  "kaynak": ["sultanahmet"]
+ },
+ "r4-12": {
+  "tarih": [
+   "Mimar Sinan yaptı, 1572’de bitti. Sadrazam Sokollu Mehmed Paşa’nın adını taşır, fakat asıl bânisi tartışmalıdır: paşanın vakfiyesi camiyi eşi İsmihan Sultan’a armağan olarak yaptırdığını, sultanın vakfiyesi ise caminin kendisine ait olduğunu söyler. İsmihan, II. Selim’in kızıydı. Kitabede burada eskiden bir kilise bulunduğu da yazar."
+  ],
+  "mimari": [
+   "Sinan dik bir yamacı üstünlüğe çevirdi. Alt sokaktan girince dükkânların arasından bir merdiven doğrudan avlunun ortasına çıkar. Avluyu medresenin on altı odası sarar, dershane merdivenin tam üstündedir. On üç metrelik kubbeyi altı destek taşır."
+  ],
+  "bak": [
+   "Merdivenden çıkarken avlunun ve caminin yavaş yavaş belirmesini izle; bu bir sahne düzenidir.",
+   "İçeride çini her yeri kaplamaz: kıble duvarının büyük bölümünde ve kubbeyi çeviren altı üçgen yüzeyde toplanır. Mermer mihrap bu çinilerin ortasında durur.",
+   "Minberin külahı da çinilidir.",
+   "Camide Hacerülesved’den parçalar bulunduğu çok anlatılır. TDV İslâm Ansiklopedisi’nin maddesinde bu bilgi yer almaz."
+  ],
+  "kaynak": ["kadirga"]
+ },
+ "r4-13": {
+  "tarih": [
+   "İmparator Iustinianos ile eşi Theodora, 530’lara doğru, Ayasofya’dan birkaç yıl önce yaptırdı. Aziz Sergios ile Bakkhos’a adanmıştı. II. Bayezid döneminde Kapıağası Hüseyin Ağa camiye çevirdi; vakfiyesi 1507 tarihlidir."
+  ],
+  "mimari": [
+   "Düzensiz bir karenin içine sekizgen bir mekân yerleştirilmiştir. Kubbe de alışılmıştan farklıdır: kabuğu düz değil, dalgalı örülmüştür. İki katlı sütun dizisi mekânı bir dantel gibi çevreler."
+  ],
+  "hikaye": [
+   ["Efsane","Iustinianos, amcası İmparator Iustinos’a karşı bir ayaklanmaya karışmakla suçlanır. Cezası verilecekken Aziz Sergios ile Bakkhos imparatorun rüyasına girip onu savunur. Iustinianos tahta çıkınca bu kiliseyi yaptırır."]
+  ],
+  "bak": [
+   "Alt kat sütunlarının üstünden dolaşan mermer kuşaktaki kabartma Yunanca yazıya bak; imparatorla eşinin adı geçer.",
+   "Sütun başlıklarında harflerden örülmüş monogramları ara.",
+   "Avluyu çeviren eski derviş odalarını gör; bir zamanlar otuz altı taneydi.",
+   "Camiye çeviren Hüseyin Ağa’nın türbesi kuzey taraftadır.",
+   "Hemen arkadan demiryolu geçer; 1860’larda yapılan hat yüzünden yapı çukurda kaldı, denizle bağı kesildi."
+  ],
+  "kaynak": ["kucuk"]
+ },
+ "r5-1": {
+  "tarih": [
+   "Fâtih Sultan Mehmed, 1460’larda eski şehrin deniz tarafındaki burnunda yeni bir saray yaptırmaya başladı. Dış kapıdaki kitabe 1478 tarihlidir. Saray dört yüzyıla yakın hem padişahın evi hem devletin merkezi oldu. 1856’da Dolmabahçe açılınca eski önemini yitirdi. Uzun süre “Yeni Saray” diye anıldı. Bugünkü adı, kıyıda topların durduğu “Toplu Kapı” adlı köşkten gelir."
+  ],
+  "mimari": [
+   "Tek bir büyük bina değil, avlular çevresinde sıralanan köşklerden oluşur. Her kapıdan sonra daha az kişi girebilirdi: ilk avlu halka açıktı, ikincisinde devlet işleri görülür, üçüncüsünde padişah yaşardı. Kısacası planı, sarayın kurallarının haritasıdır."
+  ],
+  "hikaye": [
+   ["Tarihten","Dîvân toplantılarının yapıldığı Kubbealtı’nda, kafesli bir pencere vardır. Pencere arkadaki Adalet Kulesi’ne açılır, kuleye Harem’den gizlice geçilirdi. Padişah böylece vezirleri görünmeden izleyebilirdi."]
+  ],
+  "bak": [
+   "Mutfakların sıra sıra bacalarına bak. Burada günde bin beş yüz ile üç bin kişiye yemek çıkabilirdi. Bölümü 1574 yangınından sonra Mimar Sinan yeniledi.",
+   "Mukaddes Emanetler dairesinde Hz. Peygamber’e nisbet edilen Hırka-i Saâdet korunur. Burası bir müze salonundan çok ziyaret yeridir.",
+   "Harem’in dar geçitleri ve çinili odaları ayrı gezilir; en az bir saat ayır.",
+   "Bağdat ve Revan köşklerini IV. Murad yaptırdı; adları onun iki seferini hatırlatır.",
+   "En sondaki terastan Boğaz’a, Haliç’e ve Marmara’ya aynı anda bak; sarayın neden burada olduğunu o an anlarsın."
+  ],
+  "kaynak": ["topkapi"]
+ },
+ "r5-2": {
+  "tarih": [
+   "Osmanlı’nın ilk müzesi 1869’da kuruldu, 1881’de Çinili Köşk’e taşındı. Ressam ve arkeolog Osman Hamdi Bey müdür olunca müze büyüdü. Sayda’da yaptığı kazıda bulunan lahitler için yeni bir bina gerekti; bu bina 1891’de açıldı, 1900’lerin başında iki kanat eklendi."
+  ],
+  "mimari": [
+   "Müze üç yapıdan oluşur. Ana binayı mimar Alexandre Vallaury, içindeki lahitlerden esinlenen bir cepheyle tasarladı. Karşısındaki Çinili Köşk 1472-73’te Fâtih için yapılmış bir saray köşküdür ve İstanbul’un en eski Osmanlı sivil yapılarındandır. Eski Şark Eserleri binası ise önce sanat okuluydu."
+  ],
+  "hikaye": [
+   ["Tarihten","İskender Lahdi’nin adı yanıltıcıdır: içinde Büyük İskender yatmamıştır. Adını, üzerindeki kabartmalarda İskender’in savaşırken ve avlanırken gösterilmesinden alır."]
+  ],
+  "bak": [
+   "İskender Lahdi’nde mermerin üzerindeki solgun boya izlerini ara. Antik heykellerin çoğu bembeyaz değil, renkliydi.",
+   "Çinili Köşk’ün girişindeki derin eyvanı ve mozaik çiniyi incele; Orta Asya ve İran geleneğini hatırlatır.",
+   "Köşkün bir odasındaki tavuslu çeşme gözden kaçmasın.",
+   "Yılanlı Sütun’un kopmuş başlarından birinin parçası da buradadır; gövdesi Sultanahmet Meydanı’ndadır.",
+   "Bazı bölümler onarım için kapalı olabilir; girişte sor."
+  ],
+  "kaynak": ["muze","cinilikosk"]
+ },
+ "r5-3": {
+  "tarih": [
+   "Burası yüzyıllarca Topkapı Sarayı’nın dış bahçesiydi. 3 Kasım 1839’da Tanzimat Fermanı burada okundu. 1912’de İstanbul Belediye Başkanı Cemil Topuzlu bahçeyi halka açık parka çevirdi."
+  ],
+  "mimari": [
+   "Park, sarayın surlarıyla deniz arasında eğimli bir şerittir. Büyük çınarlar ortadaki uzun yolu gölgeler. Girişteki Alay Köşkü, sur duvarının üstünde bir balkon gibi durur."
+  ],
+  "hikaye": [
+   ["Tarihten","Padişahlar Alay Köşkü’nden aşağıdaki geçit törenlerini izler, karşıdaki Bâbıâli’ye, yani sadrazamın kapısına bakarlardı. Köşk bugün bir edebiyat müzesi ve kütüphanedir."]
+  ],
+  "bak": [
+   "Parkın Sarayburnu’na yakın ucundaki Gotlar Sütunu’nu ara. On sekiz buçuk metrelik bu mermer sütun üçüncü ya da dördüncü yüzyıldandır, şehrin en eski anıtlarından biridir.",
+   "İslam Bilim ve Teknoloji Tarihi Müzesi eski has ahırlardadır; gökyüzü aletleri ve saat modelleri ilgi çekicidir.",
+   "İlkbaharda lale tarhları açar.",
+   "Yukarıdaki sur duvarı sarayın sınırıdır; onun ardında Topkapı’nın avluları vardır."
+  ],
+  "kaynak": ["gulhane","gotlar"]
+ },
+ "r5-5": {
+  "tarih": [
+   "İmparator Iustinianos altıncı yüzyılda, 532’deki büyük isyanın ardından şehri yeniden kurarken yaptırdı. Su, şehrin kuzeyindeki ormanlardan kemerlerle gelirdi. Osmanlı döneminde üstünde evler ve bir mescit vardı. Fransız bilgin Petrus Gyllius 1545’te burayı, ev bodrumlarındaki deliklerden su çeken ve balık tutan mahalleliden öğrendi.",
+   "1985-87’de temizlenip müzeye dönüştürüldü. Uzun bir onarımın ardından 2022’de yeniden açıldı."
+  ],
+  "mimari": [
+   "Yaklaşık 140 metre uzunluğunda, 65-70 metre genişliğinde bir yeraltı salonudur. On iki sıra hâlinde 336 mermer sütun tuğla tonozları taşır. Her sütun dokuz metre kadardır; kırk biri sonradan örülen bir duvarın ardında kaldığı için görünmez. Seksen bin tondan fazla su alabildiği yazılır."
+  ],
+  "hikaye": [
+   ["Söylenti","İki Medusa başından biri yan, biri baş aşağı durur. Bakışının gücünü kırmak için böyle konulduğu anlatılır. Daha sade açıklama, başka yapılardan getirilen taşların sütuna uygun yükseklik versin diye çevrilmiş olmasıdır."]
+  ],
+  "bak": [
+   "En sondaki iki sütunun altında Medusa başlarını bul.",
+   "Sütun başlıklarını karşılaştır; birbirine benzemezler, çünkü çoğu başka yapılardan toplanmıştır.",
+   "Gövdesi oymalarla bezeli sütunu ara; öteki sade sütunların arasında hemen seçilir.",
+   "Suyun üstündeki yansımalar için ortadaki yürüyüş yolunda bir süre dur."
+  ],
+  "kaynak": ["sarnic","yere2","yere3","yerev"]
+ },
+ "r5-6": {
+  "tarih": [
+   "Meydan, Bizans’ın at yarışı alanı Hipodrom’dur. İmparator Septimius Severus’un başlattığı alanı Konstantin büyüttü. Araba yarışları, törenler ve isyanlar burada yaşandı. Osmanlılar “At Meydanı” dedi. III. Murad’ın oğlu için 1582’de burada düzenlenen sünnet şenliği elli günden uzun sürdü."
+  ],
+  "mimari": [
+   "Yarış pistinin ortasındaki alçak duvar, yani spina üzerinde anıtlar dizilirdi. Bugün ayakta duran üç anıt bu çizginin üstündedir. Eski zemin bugünkü meydanın birkaç metre altındadır; anıtların çukurda kalması bundandır."
+  ],
+  "hikaye": [
+   ["Tarihten","Dikilitaş meydanın hatta şehrin en yaşlı eseridir: milattan önce 15. yüzyılda Firavun III. Tutmosis için Mısır’da dikildi. 390’da İmparator Theodosius buraya koydurdu. Kaidedeki Latince yazı işin otuz günde, Yunanca yazı otuz iki günde bittiğini söyler."]
+  ],
+  "bak": [
+   "Dikilitaş’ın mermer kaidesinin dört yüzünü dolaş: imparator ailesi, seyirciler, dansçılar ve taşın nasıl dikildiği kabartmalarda anlatılır.",
+   "Taş ile kaide arasındaki dört tunç küpü ara; yirmi metrelik granit onların üstünde durur.",
+   "Yılanlı Sütun, Yunan şehirlerinin milattan önce 479’da Perslere karşı kazandığı zaferin anıtıdır ve Delfi’den getirildi. Üç yılanın başları kopuktur.",
+   "Otuz iki metrelik Örme Sütun bir zamanlar yaldızlı tunçla kaplıydı. Kaplama 1204’te Haçlılar tarafından sökülüp eritildi.",
+   "Alman Çeşmesi 1901’de açıldı; kubbesinin içindeki altın mozaiklere alttan bak."
+  ],
+  "kaynak": ["atmeydani","dikilitas","orme"]
+ },
+ "r5-7": {
+  "tarih": [
+   "Müze 1914’te Süleymaniye’nin imaretinde, cami, türbe ve öteki vakıf yapılarındaki değerli eserleri korumak için kuruldu. 1983’te bugünkü binasına taşındı. Ertesi yıl Avrupa’da bir müzecilik ödülü aldı."
+  ],
+  "mimari": [
+   "Bina, Kanûnî’nin sadrazamı Pargalı İbrahim Paşa’nın sarayıdır. Padişah saraylarının dışında ayakta kalan 16. yüzyıl saraylarının en büyüğüdür. Terası Sultanahmet Meydanı’na bakar; şenlikler buradan izlenirdi."
+  ],
+  "bak": [
+   "Konya Alâeddin Camii’nden gelen Selçuklu halılarını gör. 1906’da orada bulunan bu halılar müzenin en değerli eserleri arasındadır.",
+   "Kur’an nüshalarının tezhiplerine yaklaş; bir sayfanın bitmesi aylar sürebilirdi.",
+   "Ahşap kapı kanatlarında ve rahlelerde Selçuklu, Timurlu, Safevî ve Osmanlı oymacılığını karşılaştır.",
+   "Terastan karşıdaki Sultanahmet Camii’ne bak; altı minare en iyi buradan sayılır.",
+   "Kırk binden fazla eserin yalnızca bir bölümü sergilenir."
+  ],
+  "kaynak": ["tiem"]
+ },
+ "r5-14": {
+  "tarih": [
+   "Beşinci yüzyılda, İmparator II. Theodosius döneminde yapıldığı kabul edilir. Buna göre Yerebatan’dan yüz yıl kadar eskidir. Zamanla üstüne bir konak, sonra belediye binası yapıldı ve sarnıç altta kaldı. Üstteki bina 2010’da kaldırılınca yeniden ortaya çıktı. Onarımın ardından 2018’de ziyarete açıldı."
+  ],
+  "mimari": [
+   "Yaklaşık 42 metreye 25 metredir. Dört sıra hâlinde otuz iki mermer sütun, salonu beş bölüme ayırır ve tuğla tonozları taşır. Tavan yer yer on metreyi aşar."
+  ],
+  "bak": [
+   "Sütun sıralarını say: sekizerli dört sıra. Hepsi Marmara mermerindendir.",
+   "Tuğla tonozların sütundan sütuna nasıl atladığını izle; bütün tavan bu küçük kubbemsi birimlerden oluşur.",
+   "Yerebatan’la aynı gün gezersen farkı görürsün: burası daha küçük, daha sakin ve daha yaşlıdır.",
+   "Işık gösterisi belirli aralıklarla tekrarlanır; başlangıç saatini girişte sor."
+  ],
+  "kaynak": ["sarnic","serefiye"]
+ },
+ "r5-8": {
+  "tarih": [
+   "İmparator Konstantin, şehri başkent yaptığında kendi adını taşıyan yuvarlak bir meydan kurdurdu. Ortasına bu sütunu diktirdi. Yeni şehir 11 Mayıs 330’da burada törenle açıldı. Tepesinde imparatorun güneş ışınlı heykeli vardı; 1106 dolaylarında bir fırtınada düştü. İmparator Manuel tepeye bugün de görülen taş başlığı koydurdu."
+  ],
+  "mimari": [
+   "Gövde, üst üste konmuş yedi büyük porfir silindirdendir. Bu mor taş Mısır’dan gelirdi ve imparatorluk rengi sayılırdı. Bugünkü yüksekliği otuz beş metreye yakındır."
+  ],
+  "hikaye": [
+   ["Efsane","Kaidenin altında kutsal emanetlerin saklı olduğuna inanılırdı. Bizanslılar buraya şehrin uğuru gözüyle bakardı."]
+  ],
+  "bak": [
+   "Adını veren demir çemberleri say; çatlayan gövdeyi bir arada tutmak için takıldılar.",
+   "Alt bölümdeki taş örgü kılıf, 1779 yangınından sonra eklendi. Sütunun kararmış yüzü de yangınların izidir.",
+   "Yanındaki hamam, III. Murad’ın annesi Nurbânû Sultan için 1584’te yapıldı ve kadın erkek bölümleriyle hâlâ çalışır. Mimar Sinan’a atfedilir, ancak bu kesin değildir.",
+   "Durduğun Divanyolu, Bizans’ın ana caddesi Mese’nin üstünden geçer."
+  ],
+  "kaynak": ["cember","cemberh"]
+ },
+ "r5-9": {
+  "tarih": [
+   "Çekirdeği, Fâtih Sultan Mehmed’in fetihten hemen sonra vakıflarına gelir sağlamak için yaptırdığı bedestendir. Çevresine dükkânlar, hanlar ve sokaklar eklendikçe çarşı büyüdü, üstü zamanla örtüldü. 1766 ve 1894 depremleri ile 1954 yangınında ağır hasar gördü ve her seferinde yeniden kuruldu."
+  ],
+  "mimari": [
+   "İki bedesten çarşının kalbidir: İç Bedesten on beş, Sandal Bedesteni yirmi kubbelidir. Kalın duvarlı ve demir kapılı bu yapılarda değerli mallar saklanırdı. Çevredeki sokaklar tonozla örtülüdür ve ışığı üstteki küçük pencerelerden alır."
+  ],
+  "hikaye": [
+   ["Tarihten","Her sokak bir mesleğe ayrılmıştı ve adını oradan alırdı: Kalpakçılar, Yorgancılar, Kavaflar, Fesçiler. Mesleklerin çoğu değişti, sokak adları kaldı."]
+  ],
+  "bak": [
+   "Hattat Sâmi Efendi’nin iki yazısını ara: Nuruosmaniye kapısında onarım kitabesi, Beyazıt tarafındaki kapıda “el-kâsibü habîbullah”, yani çalışıp kazanan Allah’ın sevgili kuludur.",
+   "İç Bedesten’e gir; ahşap dolaplı eski dükkân düzeni en iyi burada görülür.",
+   "Tabelalardaki sokak adlarını takip ederek hangi mesleğin nerede olduğunu çıkarmaya çalış.",
+   "Çarşının kenarındaki hanlara uğra. Zincirli Han’ın dışarıya kapısı yoktur, yalnızca çarşının içinden girilir.",
+   "Kaybolursan sorun değil: ana cadde Kalpakçılar, iki büyük kapıyı düz bir çizgiyle bağlar."
+  ],
+  "kaynak": ["carsi"]
+ },
+ "r5-15": {
+  "tarih": [
+   "Osmanlı’da sahaflar uzun süre Kapalıçarşı’nın içindeydi. 1894 depreminden sonra bu avluya, o zamanki adıyla Hakkâklar Çarşısı’na taşındılar. 1950’deki yangında çarşı yandı, 1952’de bugünkü dükkânlarla yeniden açıldı."
+  ],
+  "hikaye": [
+   ["Tarihten","Sahaflar bir esnaf loncasıydı ve kitabı yalnızca satmaz, okur, değer biçer, el yazmalarını kopyalatırdı. Loncanın başı “sahaflar şeyhi” diye anılırdı. İlk resmî gazeteyi çıkaran Es‘ad Efendi bu unvanı taşıyan bir babanın oğluydu."]
+  ],
+  "bak": [
+   "Avlunun ortasındaki büst, Osmanlı’da Türkçe kitap basan ilk matbaayı 18. yüzyılda kuran İbrahim Müteferrika’nındır.",
+   "Dükkânların önündeki eski kartpostal ve haritalara göz at; pazarlık olağandır.",
+   "Çarşı küçük ama gölgelidir; kalabalık Kapalıçarşı’dan sonra dinlenmek için iyidir.",
+   "Bir kapısı Kapalıçarşı’ya, öteki Beyazıt Camii’nin yanına açılır; ikisini bağlayan en güzel geçit budur."
+  ],
+  "kaynak": ["sahaflar"]
+ },
+ "r5-16": {
+  "tarih": [
+   "İmparator Valens döneminde, dördüncü yüzyılda tamamlandı. Şehre uzaktan gelen suyu iki tepe arasındaki vadiden geçiriyordu. Fetihten sonra Osmanlılar da onardı ve kullandı; Süleymaniye’nin suyu da buradan geçti. II. Mustafa’nın 1697-98 onarımını anlatan bir kitabesi vardır."
+  ],
+  "mimari": [
+   "İki katlı kemer dizisidir. Bugün ayakta kalan bölümü bin metreye yaklaşır, en yüksek yeri yirmi sekiz, yirmi dokuz metredir. Alt kemerler büyük kesme taştan, üstler daha küçük taş ve tuğladandır."
+  ],
+  "hikaye": [
+   ["Tarihten","1908’deki büyük yangında çevredeki minareler yanınca müezzinlerin kemerin üstüne çıkıp ezan okuduğu aktarılır."]
+  ],
+  "bak": [
+   "Atatürk Bulvarı’nda durup kemerlerin altından geçen trafiğe bak. On altı yüzyıllık bir yapı bugün de şehrin yoluna uyum sağlıyor.",
+   "Farklı onarımları taşların renginden ve boyundan ayırt etmeye çalış; kemer 1509 depreminden sonra da onarılmıştı.",
+   "Yanındaki parkta oturursan iki katı da baştan sona görürsün.",
+   "“Bozdoğan” adının nereden geldiği kesin bilinmiyor. Bir yırtıcı kuşun ve Osmanlı’da kullanılan bir gürzün adıdır."
+  ],
+  "kaynak": ["bozdogan"]
+ },
+ "r5-17": {
+  "tarih": [
+   "Prizren’den gelen Sadık ve İbrahim kardeşler İstanbul’da önce Zeyrek dolaylarında salep, şıra ve boza sattı. 1876’dan beri Vefa Bozacısı adıyla bilinen iş, Hacı Sadık Bey’den sonra kardeşi, oğulları ve torunlarıyla sürdü."
+  ],
+  "hikaye": [
+   ["Tarihten","Boza, darı ve benzeri tahılların mayalanmasıyla yapılır. Osmanlı’da kış gecelerinde sokak satıcıları “boza” diye bağırarak mahalle mahalle dolaşırdı."]
+  ],
+  "bak": [
+   "Bozanın içinde beklediği mermer küplere bak.",
+   "Duvardaki camlı dolapta Atatürk’ün boza içtiği bardak saklanır.",
+   "Boza burada üstüne tarçın serpilip sarı leblebiyle içilir.",
+   "Yazın boza yerine şıra gibi soğuk içecekler satılır. Bozanın asıl mevsimi kıştır.",
+   "Çıkınca Vefa’nın eski sokaklarında yürü; Süleymaniye buradan on dakikadır."
+  ],
+  "kaynak": ["vefa","vefav"]
+ },
+ "r5-10": {
+  "tarih": [
+   "Hatice Turhan Sultan, Yeni Cami’ye gelir getirsin diye 1660’larda yaptırdı. Önce “Vâlide Çarşısı” ya da “Yeni Çarşı” denirdi. Baharat ve ilaç hammaddeleri Mısır üzerinden geldiği için 18. yüzyıldan sonra “Mısır Çarşısı” adı yerleşti. 1688 ve 1691’de yandı, 1940-43’te büyük bir onarım gördü."
+  ],
+  "mimari": [
+   "L biçiminde iki uzun koldan oluşur ve altı kapısı vardır. Yüksek tonozlu sokağın iki yanında, birer kemerle açılan seksen sekiz dükkân sıralanır."
+  ],
+  "hikaye": [
+   ["Tarihten","İki kolun birleştiği yere “dua meydanı” denir. Esnaf sabahları burada toplanır, dua ile işe başlardı."]
+  ],
+  "bak": [
+   "Aktarların kavanozlarına bak: baharatın yanında kök, çiçek ve kabuklar hâlâ şifa niyetine satılır.",
+   "Kapıları say: altı kapıdan her biri başka bir sokağa açılır.",
+   "Dışarıdaki Tahtakale sokakları çarşının devamı gibidir ve fiyatlar çoğu zaman daha uygundur.",
+   "Yeni Cami ile çarşı arasındaki meydan, ikisinin aynı külliye olduğunu görmek için en iyi yerdir."
+  ],
+  "kaynak": ["yenicami"]
+ },
+ "r5-18": {
+  "tarih": [
+   "Yapımına 11 Şubat 1888’de başlandı, 1890’da açıldı. Mimarı Alman August Jasmund’dur. Paris’ten kalkan Şark Ekspresi’nin son durağı olarak dünyada tanındı. Marmaray açılınca ana hat trenleri buradan çekildi; bugün altındaki derin istasyon kullanılır."
+  ],
+  "mimari": [
+   "Avrupalı bir mimarın Doğu’yu yorumlayışıdır: Selçuklu taç kapılarını andıran girişler, sivri kemerler, tuğla şeritler ve renkli camlar bir garda buluşur. Yapıldığı yıllarda gaz lambaları ve Avusturya’dan getirilen sobalarıyla çok modern sayılırdı."
+  ],
+  "hikaye": [
+   ["Tarihten","Şark Ekspresi ilk seferine 1883’te çıktı. Yolcuları arasında krallar, yazarlar ve casuslar vardı; tren romanlara konu oldu."]
+  ],
+  "bak": [
+   "Renkli yuvarlak pencerelere gündüz içeriden bak; bekleme salonunun zeminine renk düşer.",
+   "Küçük demiryolu müzesini ara. Eski biletler, telgraf aletleri ve vagon parçaları sergilenir.",
+   "Peronun yanındaki eski gar lokantası, yolcuların buluşma yeriydi.",
+   "Denize bakan cephe zamanla yolun ve yeni yapıların gerisinde kaldı; eskiden garın önü kıyıya daha yakındı."
+  ],
+  "kaynak": ["sirkeci"]
+ },
+ "r7-1": {
+  "tarih": [
+   "Sadrazam Sokollu Mehmed Paşa 1577-78’de, donanmanın tersanesine yakın bu kıyıda yaptırdı. 1807 yangınında zarar gördü. Otuz yılı aşkın süre harabe hâlinde kaldı, yıktırılması bile düşünüldü. 1938’de başlayan onarımın ardından 1941’de yeniden açıldı."
+  ],
+  "mimari": [
+   "Mimar Sinan’ın geç dönem eserlerindendir. Kıyıdaki zemin güvenli olmadığı için cami mahzenlerin üstüne yükseltilmiştir; içeriye merdivenle çıkılır. Ana kubbe sekiz desteğe oturur. Sinan burada Edirne’deki Selimiye’nin düzenini küçük ölçüde yeniden kullandı."
+  ],
+  "bak": [
+   "Minare camiye bitişik değildir: araya giren kapalı bir köprü geçitle bağlanır. İstanbul’da bu çözüm nadirdir.",
+   "İlk çinilerin çoğu çalındı. Bugün gördüklerin 1941 onarımında konan Kütahya çinileridir.",
+   "Kubbedeki yazı hattat Halim Efendi’nindir.",
+   "Yandaki Atatürk Köprüsü camiye çok yakın geçer. Kıyının bir zamanlar tersane olduğunu gözünün önüne getirmeye çalış.",
+   "Minarenin altındaki eski çeşmeye de bak."
+  ],
+  "kaynak": ["azapkapi"]
+ },
+ "r7-2": {
+  "tarih": [
+   "Bugünkü yapıyı 14. yüzyıl başında Dominiken rahipler kilise olarak yaptı. Fetihten sonra, 1475’e doğru Fâtih Sultan Mehmed’in vakfı olarak camiye çevrildi. 1492’den sonra İspanya’dan gelen Endülüslü Müslümanlar bu çevreye yerleştirildi; “Arap Camii” adı onlardan gelir. 18. yüzyılda Sâliha Sultan genişletti ve 1734-35’te yeni bir şadırvan ekledi. Cami 1807 yangınından sonra ve 1913-19’da yine onarıldı."
+  ],
+  "mimari": [
+   "İstanbul’da gotik mimarinin en iyi korunan örneğidir. Uzun dikdörtgen gövdesi, sivri kemerleri ve kare kulesi bir Osmanlı camisine hiç benzemez. Kıble yönündeki tonozlu bölüm eski kiliseden kalmadır."
+  ],
+  "hikaye": [
+   ["Rivayet","Yerinde ilk camiyi, 716-717 kuşatmasına komuta eden Mesleme bin Abdülmelik’in yaptırdığı anlatılır. TDV İslâm Ansiklopedisi bu rivayeti asılsız sayar. Mihrabın solundaki küçük oda yine de “Mesleme’nin çilehânesi” diye gösterilir."]
+  ],
+  "bak": [
+   "Minareye dönüşen kare çan kulesinin altındaki geçidi gör; üstündeki kemer gotiktir. Kule Şam’daki Emeviyye Camii’nin minarelerine benzetilmiştir.",
+   "Üst kattaki mahfilleri ahşap direkler taşır; bunlar 1913-19 onarımından kalmadır.",
+   "Döşemenin altından yüzden fazla İtalyan mezar taşı çıktı; bunlar bugün Arkeoloji Müzeleri’ndedir. Minarenin alt duvarında kiliseden kalma bir fresk bulundu.",
+   "Avludaki sarnıçlı şadırvanı 1868-69’da Âdile Sultan yaptırdı."
+  ],
+  "kaynak": ["arap"]
+ },
+ "r7-3": {
+  "tarih": [
+   "Osmanlı donanmasının başındaki Kaptanıderya Kılıç Ali Paşa camiyi Mimar Sinan’a yaptırdı; kitabesine göre 1580’de bitti. 1587’de vefat etti ve caminin yanına defnedildi."
+  ],
+  "mimari": [
+   "Sinan seksen yaşını aşmışken Ayasofya’nın planını küçük ölçüde yeniden ele aldı. On üç metreye yakın kubbeyi iki yarım kubbe uzatır, yanlarda üst katlı galeriler dolaşır. Ayasofya’nın basit bir kopyası değil, taşıma sistemi sağlamlaştırılmış bir yorumu sayılır. Külliyede türbe, medrese ve hamam da vardır."
+  ],
+  "hikaye": [
+   ["Tarihten","Cami denizin hemen kıyısında, Beyoğlu’na çıkılan işlek bir iskelenin başındaydı. Denizcilerin camisi böylece karaya ayak basanı ilk karşılayan yapıydı."]
+  ],
+  "bak": [
+   "Mihrap çevresindeki İznik çinileri ve üstlerindeki lacivert zeminli yazı kuşağı, dönemin en iyi işlerindendir.",
+   "Yan galerilere bakarken Ayasofya’yı hatırla; hangi yanlarının benzediğini bul.",
+   "1583 tarihli hamamın soyunma bölümünü on dört metrelik bir kubbe örter. Hamam onarımdan sonra yeniden çalışmaktadır.",
+   "Köşedeki Tophane Çeşmesi 18. yüzyıldandır; meydanın eski zenginliğini gösterir."
+  ],
+  "kaynak": ["kilicali"]
+ },
+ "r7-4": {
+  "tarih": [
+   "24 Şubat 1823’teki büyük Tophane yangınında yanan kışla camisinin yerine II. Mahmud yaptırdı. 8 Nisan 1826’da bitti. İki ay sonra Yeniçeri Ocağı kaldırıldı. “Nusret” zafer demektir."
+  ],
+  "mimari": [
+   "Mimarı Krikor Balyan’dır. Barokun kıvrımları ile ampir üslubun Fransa’dan gelen düz çizgileri aynı yapıda buluşur. Yüksek bir kaide üstünde, ince ve dik durur."
+  ],
+  "hikaye": [
+   ["Tarihten","Minareler bittiğinde kısa bulundu: kubbe, denizden bakınca mahyanın görünmesini engelliyordu. 14 Mayıs 1826’da alt şerefeye kadar yıktırılıp daha uzun yapıldılar."]
+  ],
+  "bak": [
+   "Minarelerin inceliğine bak; İstanbul’un en narin minareleri arasındadır.",
+   "İçerideki yazılar Mustafa Râkım, Mehmed Hâşim ve Recâi Şâkir efendilerindir. Bezemenin geri kalanı Avrupa üslubundadır; Osmanlı geleneğini burada yazılar yaşatır.",
+   "Avluya yer olmadığı için şadırvan caminin sol tarafındadır.",
+   "Önündeki sebil ile muvakkithane, yani namaz vakitlerinin hesaplandığı oda, yolun karşısından buraya taşınmıştır.",
+   "Çevresindeki eski depolar ve kışla binaları bugün sanat yapılarına dönüşmüştür."
+  ],
+  "kaynak": ["nusretiye"]
+ },
+ "r7-5": {
+  "tarih": [
+   "Kanûnî, 1553’te yirmi iki yaşında ölen oğlu Cihangir için bu tepeye bir cami yaptırdı. 1559-60’ta tamamlanan ilk caminin mimarı Sinan’dı. Yapı sonraki yüzyıllarda beş kez yandı. Bugünkü cami 1890’da II. Abdülhamid döneminde yapıldı."
+  ],
+  "mimari": [
+   "Tek kubbeli, iki minareli ve geniş pencereli bir 19. yüzyıl yapısıdır. Yelpaze biçimli büyük pencereler içeriyi manzaraya açar. Sinan’ın camisinden bugüne yalnızca yeri ve adı kalmıştır."
+  ],
+  "hikaye": [
+   ["Tarihten","Cihangir, Kanûnî ile Hürrem Sultan’ın oğluydu. Burada değil, Şehzade Camii’ndeki türbede ağabeyi Mehmed’in yanında yatar. Semt ise beş yüzyıla yakın zamandır onun adıyla yaşar."]
+  ],
+  "bak": [
+   "Avlunun deniz tarafına yürü: Boğaz’ın girişi, Topkapı Sarayı ve Üsküdar aynı çerçevededir.",
+   "İçeride otuz dokuz hat levhası vardır.",
+   "Avludaki türbede, burada kendi adıyla anılan bir tarikat kolu kuran Halvetî şeyhi Hasan Burhâneddin Cihangîrî yatar. Tekkesi de bu avludaydı.",
+   "Buraya en güzel, Tophane’den merdivenli yokuşlarla çıkılır."
+  ],
+  "kaynak": ["cihangir"]
+ },
+ "r7-6": {
+  "tarih": [
+   "Sultan Abdülmecid’in annesi Bezmiâlem Vâlide Sultan başlattı. 1853’te vefat edince oğlu tamamladı. 1948’den 1961’e kadar Deniz Müzesi olarak kullanıldı, sonra yeniden cami oldu."
+  ],
+  "mimari": [
+   "Mimarı Nikogos Balyan’dır. Kubbe dört büyük kemere oturur; köşelerdeki kuleler kubbenin yanlara açılmasını önleyen ağırlıklardır. Bezemede barok, ampir ve rokoko bir aradadır."
+  ],
+  "bak": [
+   "Büyük kemerlerin altında yelpaze gibi açılan üçer pencereye bak.",
+   "Minareler birer sütunu andırır: gövdeleri yivlidir, şerefelerin altını kenger (akantus) yaprakları süsler.",
+   "Caminin önündeki küçük kule muvakkithanedir. Yol genişletilirken deniz kıyısına taşınmıştır.",
+   "Hünkâr bölümü, camiye eklenmiş iki katlı küçük bir saray gibidir.",
+   "Deniz tarafında durursan Üsküdar kıyısını ve Kız Kulesi’ni görürsün."
+  ],
+  "kaynak": ["dolmacami"]
+ },
+ "r7-7": {
+  "tarih": [
+   "Kaptanıderya Sinan Paşa, Sadrazam Rüstem Paşa’nın kardeşiydi. Yapımını başlattığı camiyi göremedi: 1553’te vefat etti, cami 1555-56’da bitti. Kendisi Üsküdar’da, Mihrimah Sultan Camii’nin haziresinde yatar."
+  ],
+  "mimari": [
+   "Mimar Sinan, yüz yıl önce Edirne’de yapılmış Üç Şerefeli Cami’nin planını burada küçük ölçüde yeniden denedi: ortadaki kubbeyi altı destek taşır, iki yana ikişer küçük kubbe eklenir. Duvarlar bir sıra kesme taş, üç sıra tuğla ile örülmüştür."
+  ],
+  "bak": [
+   "Taş ve tuğla şeritleri dışarıdan izle; padişah camilerinde görülmeyen bu örgü daha sıcak bir görünüm verir.",
+   "Avluyu on iki medrese odası çevirir. Ortadaki şadırvanın haznesi tek parça beyaz mermerdendir.",
+   "Girişteki beş bölümlü son cemaat yeri 1749’da içeri katıldı; cami bu yüzden dışarıdan göründüğünden derindir.",
+   "Külliyenin hamamı 1957’de yol açılırken yıkıldı.",
+   "Yolun karşısında Barbaros Hayreddin Paşa’nın türbesi ile Deniz Müzesi vardır; üçü birlikte Beşiktaş’ın denizci geçmişini anlatır."
+  ],
+  "kaynak": ["sinan"]
+ },
+ "r7-8": {
+  "tarih": [
+   "II. Abdülhamid, yaşadığı Yıldız Sarayı’nın hemen önüne yaptırdı. Temel 20 Aralık 1881’de atıldı, cami 1885’te açıldı. Padişahın halkın önüne çıktığı cuma selamlıkları burada yapılırdı."
+  ],
+  "mimari": [
+   "Mimarı Nikolaki Kalfa’dır; Sarkis Balyan’a ait olduğu bilgisi yaygındır, fakat TDV İslâm Ansiklopedisi bunu yanlış bulur. Tek minarelidir. Yüksek ve dar kubbesi, sivri kemerli pencereleriyle gotik ve doğu etkilerini karıştırır, klasik camilere benzemez."
+  ],
+  "hikaye": [
+   ["Tarihten","21 Temmuz 1905’te, selamlık çıkışında caminin önünde bir arabaya konan bomba patladı. Yirmi altı kişi öldü, elli sekiz kişi yaralandı. Padişah, şeyhülislâmla ayaküstü konuştuğu için geç kalmıştı ve kurtuldu."]
+  ],
+  "bak": [
+   "Kubbenin içine bak: koyu mavi zemin üstünde yıldızlar vardır. Ortadaki yazı Necm, yani yıldız sûresinin ilk âyetleridir.",
+   "Hünkâr mahfilinin sedir ağacından kafesleri padişahın kendi elinden çıkmıştır. II. Abdülhamid iyi bir marangozdu.",
+   "Avludaki saat kulesi 1890’da yapıldı; üç katlıdır ve camiyle aynı karışık üslubu taşır. Dört yüzünde de yazı vardır.",
+   "Kubbe kasnağındaki on altı sivri pencereyi say."
+  ],
+  "kaynak": ["hamidiye"]
+ },
+ "r7-9": {
+  "tarih": [
+   "Yerinde 1721’den kalma küçük bir mescit vardı. Bugünkü camiyi Sultan Abdülmecid 1854’te yaptırdı. 1894 depreminin hasarı 1909’da giderildi, yivli minareler o onarımda yivsiz olarak yeniden yapıldı. 1960’larda kubbesi yenilendi, 1984’te bir yangın geçirdi ve yine onarıldı."
+  ],
+  "mimari": [
+   "Dolmabahçe Sarayı’nın mimarlarından Nikogos Balyan’ın eseridir. Harim on iki metreyi biraz geçen bir karedir; küçük ama yüksektir. Duvarların büyük bölümü penceredir ve denizin ışığı içeriye yansır."
+  ],
+  "bak": [
+   "Minberin üstündeki kelime-i tevhid Sultan Abdülmecid’in kendi yazısıdır. Duvarlardaki levhalardan bazılarını da o yazdı.",
+   "Yüksek pencereler Boğaz’ın gün boyu değişen ışığını içeri alır; başka saatte gelirsen başka bir cami görürsün.",
+   "Kubbenin içindeki kalem işlerinde manzara ve yapı resimlerini ara.",
+   "Fotoğraf için iskelenin yanından bak: on dokuzuncu yüzyıl camisi ile yirminci yüzyıl köprüsü aynı kareye girer.",
+   "Caminin arkasındaki dar sokaklarda bir kilise ile bir sinagog da vardır; üç ibadet yeri birkaç dakika arayla durur."
+  ],
+  "kaynak": ["ortakoy"]
+ },
+ "r8-1": {
+  "tarih": [
+   "Kanûnî ile Hürrem Sultan’ın kızı Mihrimah Sultan için Mimar Sinan yaptı. Kitabesine göre 1547’de tamamlandı. Yanında medrese, mektep ve hayır yapıları vardır. Edirnekapı’daki ikinci Mihrimah Camii bundan on beş yıl kadar sonradır."
+  ],
+  "mimari": [
+   "Ana kubbeyi üç yandan yarım kubbeler destekler, giriş yönünde ise yarım kubbe yoktur. Dar kıyıda avlu yoktur; onun yerine son cemaat yeri ahşap çatılı ikinci bir bölümle çift sıra yapılmıştır."
+  ],
+  "bak": [
+   "Çatının öne uzanan ucu şadırvanı örter ve sütunlu bir köşke dönüşür.",
+   "İki minaresi vardır. Sağdaki daha ince ve uzundur; daha geç bir dönemden olduğu düşünülür.",
+   "Camiye yüksek bir setten girilir. Eskiden deniz bu setin dibine kadar gelirdi.",
+   "Haziredeki en eski mezar, 1554 tarihiyle Kaptanıderya Sinan Paşa’nındır. Beşiktaş’taki caminin bânisi ve Mihrimah Sultan’ın kayınbiraderidir.",
+   "On altı odalı medrese bugün sağlık hizmeti için kullanılır."
+  ],
+  "kaynak": ["mihrimah"]
+ },
+ "r8-2": {
+  "tarih": [
+   "III. Ahmed annesi Gülnûş Emetullah Sultan için yaptırdı. Yapım 7 Kasım 1708’de başladı, 5 Mart 1711’de açıldı. Lâle Devri’nin hemen öncesindeki zevki taşır: plan klasik, süsler ise çiçeklenmeye başlamıştır."
+  ],
+  "mimari": [
+   "Kubbe sekizgen bir taşıyıcı düzene oturur, iki yanda üçer bölümlü sahınlar uzanır. Külliyede mektep, imaret, sebil, çeşme ve dükkânlar bulunur."
+  ],
+  "bak": [
+   "Vâlide sultanın türbesinin üstü kapalı değildir: kubbesi kafes biçimindedir, yağmur ve ışık içeri girer. Kemerlerin arası bronz şebekelerle örtülüdür.",
+   "Duvarlardaki kuş evlerini ara. Bu türün ilk örneklerinden sayılırlar.",
+   "Çeşmenin üstünde taşa oyulmuş meyve dolu kâselere bak.",
+   "1709 tarihli sebilin tunç şebekesi ile hünkâr mahfilinin şebekesini karşılaştır."
+  ],
+  "kaynak": ["yenivalide"]
+ },
+ "r8-3": {
+  "tarih": [
+   "Şemsi Ahmed Paşa, Kanûnî, II. Selim ve III. Murad’a yakın bir devlet adamıydı. Külliyeyi 1580’de Mimar Sinan’a yaptırdı ve aynı yıl vefat etti."
+  ],
+  "mimari": [
+   "Sinan’ın en küçük külliyelerindendir. Kubbe yalnızca sekiz metredir. Cami, medrese ve türbe tam suyun kıyısında, küçücük bir avlunun çevresine dizilir. Medrese L biçimindedir ve on iki odası vardır."
+  ],
+  "hikaye": [
+   ["Halk arasında","Camiye “Kuşkonmaz” denir; kubbesine kuş konmadığı anlatılır."]
+  ],
+  "bak": [
+   "Türbe camiye bitişiktir; ikisini yalnızca geniş bir açıklıktaki bronz şebeke ayırır. Caminin içinden sandukayı ara.",
+   "Avlunun deniz duvarındaki pencerelerden Boğaz’a bak.",
+   "Medrese 1953’ten beri kütüphanedir.",
+   "Gün batımında karşı kıyının siluetini buradan izle: Topkapı Sarayı, Ayasofya ve Sultanahmet yan yana görünür."
+  ],
+  "kaynak": ["semsi"]
+ },
+ "r8-4": {
+  "tarih": [
+   "Fâtih Sultan Mehmed’in vezirlerinden Rum Mehmed Paşa 1471-72’de yaptırdı. Üsküdar’da fetihten sonra yapılan ilk büyük camilerdendir. 1950 ve 1953’te onarıldı; son cemaat yerinin beş kubbesi de o yıllardan kalmadır."
+  ],
+  "mimari": [
+   "Büyük kubbeye kıble yönünde bir yarım kubbe eklenir. İki yanında, yolcuların ve dervişlerin konakladığı tabhâne odaları vardır. Taş ve tuğla örgüsü, yuvarlak kasnağı ve dalgalanan saçak hattı Bizans kiliselerini hatırlatır; bu görünüş eskiden paşanın Rum kökenine bağlanırdı."
+  ],
+  "hikaye": [
+   ["Rivayet","Paşanın idam edildiği ve bedeninin Tire’de, başının burada gömülü olduğu anlatılır."]
+  ],
+  "bak": [
+   "Dışarıdan kasnağın pencereleri üstünde dalgalanan saçağı izle. Bu hat bugünkü biçimini 1953 onarımında aldı.",
+   "Kapının üstündeki kitabede tarih rakamla değil, harflerin sayı değeriyle (ebced) yazılıdır.",
+   "Kıble tarafındaki sekizgen türbe paşanındır.",
+   "Setin üstünden deniz görünür; karşıda Sarayburnu vardır."
+  ],
+  "kaynak": ["rum"]
+ },
+ "r8-5": {
+  "tarih": [
+   "III. Mustafa, annesi Mihrişah Kadın ile ağabeyi Şehzade Süleyman’ın hatırasına yaptırdı. 29 Mart 1758’de başlandı, 1761’in başında açıldı. Yerinde daha önce Ayazma Sarayı ve bahçesi vardı."
+  ],
+  "mimari": [
+   "Tek büyük kubbeli, yüksek ve ince bir barok camidir. Boğaz’a hâkim bir setin üstünde durur. Girişine on basamaklı, yarım yuvarlak bir merdivenle çıkılır."
+  ],
+  "bak": [
+   "Duvarlardaki kuş evlerini ara; her biri küçük bir Türk köşkü biçimindedir.",
+   "Yarım yuvarlak merdiveni aşağıdan gör ve basamaklarını say.",
+   "Avlu duvarının köşesindeki mermer çeşme camiyle yaşıttır; 1761 tarihli kitabesini şair Zihnî yazdı.",
+   "Minaresi iki kez yenilenmiştir.",
+   "Haziredeki mezar taşları arasında saray çevresinden pek çok kişi vardır."
+  ],
+  "kaynak": ["ayazma"]
+ },
+ "r8-6": {
+  "tarih": [
+   "III. Selim, yeni kurduğu Nizâm-ı Cedîd ordusunun kışlası için yaptırdı. 1802’de başlandı, 5 Nisan 1805’te açıldı. Arazi, eski Kavak Sarayı’nın bahçesiydi. Cami bir mahalleyle birlikte düşünüldü: çevresine düzgün sokaklar, hamam ve matbaa yapıldı, kumaş dokunan bir bölge kuruldu."
+  ],
+  "mimari": [
+   "On beş metrelik kare bir mekânı tek kubbe örter. Barok bezemenin arasına yer yer ampir ayrıntılar karışır. Padişahın dairesi son cemaat yerine bağlanan bir köşk gibidir; batı kanadı bugün kütüphanedir."
+  ],
+  "hikaye": [
+   ["Tarihten","İki ince minare 1823’teki şiddetli bir lodosta yıkıldı ve yeniden yapıldı."]
+  ],
+  "bak": [
+   "Harimi üç yandan saran yazı kuşağı Fetih sûresidir; III. Selim’in yeni bir fetih dönemi umudunu yansıttığı düşünülür.",
+   "Çevredeki sokakların birbirini dik kestiğine dikkat et; mahalle camiyle birlikte planlandı.",
+   "Kubbedeki yazılar caminin kendisinden çok sonradır; 20. yüzyıl hattatı İsmail Hakkı Altunbezer’indir.",
+   "Karşıdaki dört kuleli büyük kışla hâlâ askerî yapıdır; fotoğraf çekerken uyarılara uy. Florence Nightingale Kırım Savaşı’nda burada yaralılara bakmıştı."
+  ],
+  "kaynak": ["selimiye"]
+ },
+ "r8-7": {
+  "tarih": [
+   "III. Murad’ın annesi Nurbânû Sultan için Mimar Sinan yaptı. Çalışmalar 1570-79 arasında sürdü, cami 1582-83’te iki yana doğru genişletildi. Medrese, tekke, hastane, imaret, kervansaray ve hamam bir yamaca yayılır."
+  ],
+  "mimari": [
+   "Kubbe on üç metreye yakındır; altı kemere oturur ve beş yarım kubbeyle desteklenir. İçeriyi yüz on dört pencere aydınlatır. Avluyu otuz sekiz kubbeli bir revak çevirir."
+  ],
+  "hikaye": [
+   ["Tarihten","Yapıların bir bölümü sonradan bambaşka işlerde kullanıldı: kışla, akıl hastanesi, tütün atölyesi, cezaevi ve öğrenci yurdu oldular. Hamam da bir ara marangozhaneydi."]
+  ],
+  "bak": [
+   "Mihrabın iki yanındaki, vazodan taşan çiçekleri gösteren iki büyük İznik panosu buranın en değerli parçasıdır.",
+   "Pencerenin üstündeki çini kuşakta Âyetü’l-kürsî yazar.",
+   "Hünkâr mahfilinin duvarlarında hayalî saray resimleri vardır. II. Mahmud döneminden kalan bu resimlerin birinde Nusretiye Camii’ne benzeyen bir yapı görünür.",
+   "Kuzeydeki merdivenli geçidi bul; caminin altında kalan medreseye buradan inilir."
+  ],
+  "kaynak": ["atikvalide"]
+ },
+ "r8-8": {
+  "tarih": [
+   "Kösem Mahpeyker Sultan yaptırdı. Avlu kapısındaki kitabe 1640 tarihlidir, cami ertesi yıl tamamlandı. Mimarı Kasım Ağa’dır. 1890’larda onarıldı; 1964’te minaresinin külahına yıldırım düştü ve üst bölümü yenilendi."
+  ],
+  "mimari": [
+   "Küçük, tek kubbeli bir yapıdır ve dışarıdan çok sadedir. Asıl sürpriz içeridedir: duvarlar kubbenin başladığı yere kadar çiniyle kaplıdır. Külliyede at nalı biçimli bir medrese, mektep, sebil, çeşme ve çifte hamam vardır."
+  ],
+  "bak": [
+   "Mavi, beyaz ve turkuaz ağırlıklı çinileri Rüstem Paşa’dakilerle karşılaştır. Aralarında seksen yıl vardır; mercan kırmızısının kaybolduğunu görürsün.",
+   "Pencerelerin üstündeki çini yazılarda besmele, Âyetü’l-kürsî ve Fetih sûresi okunur.",
+   "Beyaz mermer minberin kafesli oymasına ve çinili külahına bak.",
+   "Son cemaat yerindeki bazı çiniler sonradan yenilenmiştir; renk farkını ara.",
+   "Çinili Hamam caddenin biraz aşağısındadır."
+  ],
+  "kaynak": ["cinilienv","cinili"]
+ },
+ "r8-9": {
+  "tarih": [
+   "I. Abdülhamid, annesi Râbia Sultan’ın hatırasına yaptırdı. 3 Nisan 1777’de başlandı, 15 Ağustos 1778’de açıldı. Mimarı Tâhir Ağa’dır. 13 Mart 1983’te yandaki yalıdan sıçrayan yangın ahşap kubbeyi bütünüyle yaktı; cami onarılıp aynı yılın 29 Mayıs’ında yeniden açıldı."
+  ],
+  "mimari": [
+   "Kıyıda, suyun kenarında duran barok bir camidir. Sekizgen kasnaklı ana kubbeye mihrap önünde küçük bir kubbe eklenir. Çevresinde hamam, muvakkithane ve çeşme bulunur."
+  ],
+  "bak": [
+   "Duvarlardaki çiniler bir koleksiyon gibidir: 16. yüzyıldan 18. yüzyıla kadar Osmanlı çinileri ile Avrupa’dan gelenler yan yanadır. Farklı desenleri say; mihrabın iki yanında Âyetü’l-kürsî yazılı panolar vardır.",
+   "Camiyi en iyi vapurdan ya da iskeleden görürsün; asıl cephesi denize bakar.",
+   "1811 tarihli mermer meydan çeşmesini II. Mahmud yaptırdı. 1778 tarihli hamam ise bugün hâlâ çalışır.",
+   "Az ötede Beylerbeyi Sarayı vardır; ikisini bir yürüyüşte birleştir."
+  ],
+  "kaynak": ["beylercami"]
+ },
+ "r8-10": {
+  "tarih": [
+   "Çamlıca Tepesi’nde yapıldı ve 2019’da açıldı. Türkiye’nin en büyük camisidir: kapalı bölümünde yirmi beş bin, bütün alanında altmış bini aşkın kişi aynı anda namaz kılabilir. 2022’de altında İslam Medeniyetleri Müzesi açıldı."
+  ],
+  "mimari": [
+   "Şehrin klasik camilerinin düzenini büyütür: ortada büyük kubbe, çevresinde yarım kubbeler ve revaklı avlu. Kubbenin çapı otuz dört, yerden yüksekliği yetmiş iki metredir."
+  ],
+  "hikaye": [
+   ["Sayıların dili","Ölçüler simgelerle seçildi. Dört minarenin 107,1 metrelik boyu 1071 Malazgirt zaferine, kubbenin otuz dört metrelik çapı İstanbul’un plaka numarasına yorulur."]
+  ],
+  "bak": [
+   "Terastan şehre bak: Boğaz, köprüler, tarihî yarımada ve açık havada adalar görünür.",
+   "Ana kapının büyüklüğüne dikkat et; altı ton ağırlığındadır.",
+   "Altı minare vardır: dördü uzun, ikisi doksan metredir.",
+   "Alt kattaki müzeye zaman ayır. Emevîlerden Osmanlı’ya uzanan eserler sergilenir.",
+   "Tepe rüzgârlıdır, yazın bile ince bir üst giysi işe yarar."
+  ],
+  "kaynak": ["camlica"]
+ },
+ "r5-11": {
+  "tarih": [
+   "Cenevizliler 1348’de, surlarla çevrili Galata kolonisinin en yüksek yerine yaptı. 1445-46’da yükselttiler. 1509 depreminin ardından Osmanlılar onardı. 16. yüzyılda savaş esirleri burada tutuldu. 18. yüzyılda mehter takımı burada çalar, yangın gözcüleri şehri buradan izlerdi. 1794 ve 1831’de yandı, 1875’te külahını fırtınada kaybetti. 1967’de bugünkü külahıyla yeniden açıldı."
+  ],
+  "mimari": [
+   "Yüksekliği altmış iki metre dolayındadır. Duvarın kalınlığı dipte dört metreye yakındır; içerideki çap dokuz metre bile değildir. İlk iki, üç kat Ceneviz, üstü Osmanlı yapısıdır."
+  ],
+  "hikaye": [
+   ["Rivayet","Evliya Çelebi, Hezarfen Ahmed Çelebi’nin kollarına taktığı kanatlarla buradan havalanıp Boğaz’ı aşarak Üsküdar’a, Doğancılar’a indiğini anlatır. Olayı yazan tek kaynak odur."]
+  ],
+  "bak": [
+   "Girişin üstünde II. Mahmud dönemi onarımını anlatan kitabeyi oku; dizeler Pertev’indir.",
+   "Dışarıdan, on yedi metre kadar yukarıda gövdeyi saran zencirek desenli tuğla kuşağı ara; 1510 onarımının izi olduğu düşünülür.",
+   "Çepeçevre balkonda yavaş yürü: Haliç, tarihî yarımada, Boğaz ve Beyoğlu sırayla döner.",
+   "Gün batımı en kalabalık saattir; sabah açılışında sıra kısadır.",
+   "Kulenin çevresindeki sokaklarda eski Ceneviz surlarından parçalar kalmıştır."
+  ],
+  "kaynak": ["galata"]
+ },
+ "r5-12": {
+  "tarih": [
+   "Fransız mühendis Eugène-Henri Gavand, her gün yüzlerce insanın Karaköy ile Beyoğlu arasındaki dik yokuşu tırmandığını görünce bir tünel önerdi. İzni 1869’da aldı. Hat 17 Ocak 1875’te yolcu taşımaya başladı. Dünyanın Londra’dan sonra ikinci yeraltı toplu taşıma hattı olarak anılır."
+  ],
+  "mimari": [
+   "573 metre uzunluğundadır. İki vagon bir halatla birbirine bağlıdır; biri çıkarken öteki iner. Önceleri buharla çalışır, içerisi gaz lambalarıyla aydınlatılırdı. 1971’de elektriğe geçti. Yolculuk bir buçuk dakika sürer."
+  ],
+  "hikaye": [
+   ["Tarihten","İstiklal Caddesi’nin Osmanlı’daki adı Cadde-i Kebîr, yani Büyük Cadde’ydi. Elçilikler, pasajlar, tiyatrolar ve pastaneler bu cadde boyunca sıralandı. Bugünkü adını Cumhuriyet’ten sonra aldı."]
+  ],
+  "bak": [
+   "Tünel’in üst istasyonundan çıkınca kırmızı nostaljik tramvay seni karşılar; Taksim’e kadar gider.",
+   "Cadde boyunca başını kaldır: asıl güzellik dükkânların üstündeki cephelerdedir.",
+   "Pasajlara gir. Avlulu, camlı tavanlı bu geçitler 19. yüzyılın alışveriş merkezleriydi.",
+   "Galata Mevlevîhânesi Tünel’e iki dakikadır; semanın İstanbul’daki en eski yerlerindendir.",
+   "Cadde akşamları çok kalabalıktır; cepheleri görmek için sabah gel."
+  ],
+  "kaynak": ["tunel"]
+ },
+ "r5-13": {
+  "tarih": [
+   "Bulunduğun yer eskiden bir koydu. 17. yüzyılda doldurulup padişah bahçesi yapıldı; “dolma bahçe” adı buradan gelir. Sultan Abdülmecid 1842’de sarayın yapımını başlattı, 7 Haziran 1856’da açtı. Osmanlı yönetimi Topkapı’dan buraya taşındı. Atatürk İstanbul’a geldiğinde burada kaldı ve 10 Kasım 1938’de burada vefat etti."
+  ],
+  "mimari": [
+   "Garabet ve Nikogos Balyan tasarladı. Dışı Avrupa saraylarına benzer, içindeki yaşam düzeni ise Osmanlı’dır: resmî bölüm, büyük tören salonu ve harem yan yana dizilir. İç süslemede Paris Operası’nda da çalışan Séchan’ın payı vardır."
+  ],
+  "bak": [
+   "Resmî bölümün iki katını bağlayan merdivenin tırabzan ayakları kristaldir.",
+   "Muâyede Salonu’nda, yani tören salonunda durup yukarı bak: yirmi beşe otuz yedi metrelik salonu tek bir kubbe örter. Burası sarayın resmî yarısıyla haremi de birbirinden ayırır.",
+   "Atatürk’ün çalışma ve yatak odaları harem bölümündedir, denize bakar.",
+   "Resmî bölümün bahçesindeki sekizgen fıskiyeli havuz Yıldız Sarayı’ndan getirilmiştir.",
+   "İçeride rehber düzenine göre yürünür. Selamlık ve harem için ayrı zaman ayır."
+  ],
+  "kaynak": ["dolmabahce"]
+ },
+ "r9-1": {
+  "tarih": [
+   "1897’de tersanede küçük bir müze olarak kuruldu. İkinci Dünya Savaşı’nda eserleri Anadolu’ya taşındı. 1948’de Dolmabahçe Camii’nde açıldı, 1961’de Beşiktaş’a geldi. Kayıkların sergilendiği geniş salon ise bu yüzyılda yapıldı."
+  ],
+  "hikaye": [
+   ["Tarihten","Beşiktaş denizcilerin semtidir. Barbaros Hayreddin Paşa donanmayla sefere buradan çıkardı ve 1546’dan beri müzenin hemen yanındaki türbede yatar."]
+  ],
+  "bak": [
+   "Padişahların Boğaz’da gezerken bindiği saltanat kayıklarını gör. İnce uzun gövdeler ve altın yaldızlı oymalar birer sanat eseridir.",
+   "Tarihî Kadırga’yı kaçırma. Sultan IV. Mehmed’e ait olduğu kabul edilen bu gemi, özgün hâliyle ayakta kalan kürekli savaş gemilerinin dünyadaki en eski örneklerindendir.",
+   "Kürek yerlerini say ve bu boyda bir gemiyi yürütmek için kaç kişi gerektiğini düşün.",
+   "Kayıklar bölümünün girişindeki duvarda Pîrî Reis haritasının seramikten bir kopyasını ara.",
+   "Çıkışta Barbaros anıtı ile türbesine uğra."
+  ],
+  "kaynak": ["deniz"]
+ },
+ "r9-2": {
+  "tarih": [
+   "III. Selim’in bu tepede yaptırdığı köşkle başladı. Asıl büyümesi II. Abdülhamid ile oldu. Padişah 1877’den sonra Dolmabahçe’yi bırakıp buraya yerleşti ve otuz yıldan uzun süre devleti buradan yönetti."
+  ],
+  "mimari": [
+   "Tek bir saray değil, yüksek duvarların ardında koru içine dağılmış köşk, atölye ve bahçelerden oluşan bir küçük şehirdir. Büyük Mâbeyin devlet işleri, Küçük Mâbeyin padişahın özel çalışmaları, Çit Kasrı elçi kabulleri içindi. Şale, konuklar için İsviçre dağ evlerinden esinlenerek yapıldı."
+  ],
+  "hikaye": [
+   ["Tarihten","II. Abdülhamid ince bir marangozdu ve sarayda kendi atölyesi vardı. Yaptığı mobilyalardan bazıları bugün de sergilenir. Sarayda bir tiyatro, fotoğraf atölyesi ve porselen fabrikası da bulunuyordu."]
+  ],
+  "bak": [
+   "Şale Köşkü’nün büyük salonundaki dev Hereke halısını gör; dokunduğu salona göre tek parça yapılmıştır.",
+   "Marangozhanede padişahın aletlerini ve sedef işlerini ara.",
+   "1889’da yapılan saray tiyatrosunun yıldızlı tavanına bak.",
+   "Aşağıdaki Yıldız Parkı sarayın dış bahçesiydi; göletleri ve köşkleriyle ayrıca gezilir.",
+   "Hamidiye Camii ve saat kulesi sarayın kapısının önündedir."
+  ],
+  "kaynak": ["yildiz"]
+ },
+ "r9-3": {
+  "tarih": [
+   "Fâtih Sultan Mehmed, İstanbul’u kuşatmadan önce Karadeniz’den gelebilecek yardımı kesmek istedi. Karşı kıyıda dedesinin babası Yıldırım Bayezid’in Anadolu Hisarı vardı. 1452’de tam karşısına bu hisarı yaptırdı. Dört, beş ayda bitti.",
+   "Fetihten sonra askerî önemi azaldı, uzun süre hapishane olarak kullanıldı. İçinde kurulan ahşap mahalle 1953’teki onarımda kaldırıldı; hisar 1968’de müze oldu."
+  ],
+  "mimari": [
+   "Üç büyük kule ve aralarındaki surlar dik bir yamaca yaslanır. Uzunluğu iki yüz elli, genişliği yüz yirmi beş metre kadardır. Kulelerin her birinin sorumluluğunu bir vezir üstlendi: Halil, Zağanos ve Saruca paşalar. Kuleler onların adıyla anılır."
+  ],
+  "hikaye": [
+   ["Rivayet","Hisarın yukarıdan bakınca eski harflerle “Muhammed” yazısını andırdığı söylenir. Belgesi olmayan, sevilen bir yorumdur."]
+  ],
+  "bak": [
+   "Boğaz’a bakan surun önünde durup karşıya bak. Suyun en dar yeri burasıdır, yaklaşık yedi yüz metre.",
+   "Avludaki tek minare kalıntısı, hisarın içindeki eski caminin yeridir.",
+   "Zağanos Paşa Kulesi’ndeki kitabe 1452 yazını, yani yapım günlerini gösterir.",
+   "Bahçede eski toplar ve Haliç’i kapatan zincirden kaldığı söylenen parçalar sergilenir.",
+   "Basamaklar dik ve korkuluksuzdur; düz tabanlı ayakkabı giy, çocuğunun elini bırakma."
+  ],
+  "kaynak": ["rumeli"]
+ },
+ "r9-4": {
+  "tarih": [
+   "Sultan Abdülaziz 1861-65’te, eski bir ahşap sarayın yerine yaptırdı. Yazları geçirmek ve yabancı konukları ağırlamak için kullanıldı. Fransa İmparatoriçesi Eugénie 1869’da burada kaldı. II. Abdülhamid 1912’den vefat ettiği 10 Şubat 1918’e kadar burada yaşadı."
+  ],
+  "mimari": [
+   "Mimarı Sarkis Balyan’dır. Dışı beyaz taştan ve Avrupa üslubundadır, iç süslemede ise Doğu motifleri ağır basar. Ana katlarda altı salon ve yirmi beş oda bulunur."
+  ],
+  "hikaye": [
+   ["Tarihten","Abdülaziz denizi ve gemileri severdi. Tavanlardaki gemi resimlerinin bazılarının onun çizimlerinden yola çıktığı anlatılır."]
+  ],
+  "bak": [
+   "Alt kattaki havuzlu salona gir. Yazın serinlik versin diye içeriye büyük bir mermer havuz yapılmıştır.",
+   "Kıyıdaki iki küçük çadır biçimli köşkü denizden ya da bahçeden gör; biri harem, biri selamlık içindi.",
+   "Setli bahçede yukarı çıkınca büyük havuz ve eski köşkler karşına çıkar. Ahır Köşkü padişahın atları içindi.",
+   "Bahçenin altındaki eski tünel bir zamanlar kıyı yoluydu.",
+   "Başını kaldırınca Boğaz Köprüsü sarayın tam üstünden geçer."
+  ],
+  "kaynak": ["beylersaray"]
+ },
+ "r9-5": {
+  "tarih": [
+   "Adacıkta 1110’da İmparator Aleksios’un gemileri denetlemek için bir kule yaptırdığı bilinir. Kule ile kıyı arasına zincir de gerilmişti. Fâtih Sultan Mehmed burayı gözetleme yeri yaptı. Kule 1509 depreminde yıkıldı, 1721’de yandı ve 1763’te taştan yeniden yapıldı. 19. yüzyılda karantina yeri oldu. 1832’de II. Mahmud döneminde bugünkü biçimine kavuştu."
+  ],
+  "mimari": [
+   "Küçük bir kayalığı neredeyse bütünüyle kaplayan alçak bir kale ile onun içinden yükselen kare kuleden oluşur. Balkonu, kubbesi ve uzun direği 19. yüzyıl başının zevkidir."
+  ],
+  "hikaye": [
+   ["Efsane","Bir kâhin, hükümdarın kızının on sekiz yaşında yılan sokmasıyla öleceğini söyler. Baba kızını denizin ortasındaki kuleye yerleştirir; fakat üzüm sepetine gizlenen yılan yine de onu bulur. Benzer hikâyeler başka ülkelerdeki kuleler için de anlatılır."],
+   ["Efsane","Batılılar buraya “Leandros Kulesi” der: sevgilisi Hero’ya kavuşmak için her gece yüzen gencin hikâyesidir. Aslında o hikâye Çanakkale Boğazı’nda geçer."]
+  ],
+  "bak": [
+   "Karşıdaki Salacak kıyısının basamakları, kuleyle birlikte gün batımını izlemenin en güzel yeridir ve ücretsizdir.",
+   "İçeri girersen balkona çık: Boğaz’ın iki kıyısını denizin ortasından görürsün.",
+   "Giriş kapısının üstünde II. Mahmud’un tuğrasını taşıyan kitabeyi ara.",
+   "Tekneler hava durumuna göre çalışır; rüzgârlı günde önceden sor."
+  ],
+  "kaynak": ["kizkulesi"]
+ }
+}
+}
