@@ -410,7 +410,7 @@ Site sahibi istanbulsimulator.com incelemesindeki on fikirden ilk beşini seçti
 - **Mola menüsü (`k/22ze-mola.js`):** solda liste (`#molA`), sağda şehir. Oklar gezdirir, Enter seçer, Esc geziye döndürür. Bütün ayarlar "Ayarlar" sayfasındadır (`#molB`); orada Esc listeye döner. Tekne ve haritada olmayan satırlar gizlenir.
 - **Havadan geçiş (`k/22zc-suzul.js`, `gecisBasla`):** mekân seçilince kuş damların üstünden aşan bir eğriyle 3,4-9 saniyede oraya uçar; bir tuş ya da dokunuş hemen vardırır. Uzak ilçede, hafif ayarda, "Sakin hareket"te, çocuk modunda, derste ve "Buradan bak"ta eski kısa kararma kalır. Sınama kipinde (`?w=`) yalnızca `&gecis=1` ile çalışır, çünkü denetimler anında varışı bekler.
 - **Tıkla ve kon (aynı dosya, `tiklaKon`):** 260 milisaniyeden kısa tıklama ya da dokunuş, görünen dama, rıhtıma, suya ya da giden vapura kondurur; basılı tutmak kanat çırpar. Mezarın üstü seçilirse kuş en yakın yola iner.
-- **Sürüye katıl (`k/22zd-katil.js`):** denizde uçarken arada bir yunus sürüsü geçer; ilkbahar ve sonbaharda leylek göçü. "Katıl" (Enter) denince kuş sürüyü 48-80 saniye izler, bir uçuş tuşu bırakır.
+- **Sürüye katıl (`k/22zd-katil.js`):** denizde uçarken beş ile sekiz dakikada bir yunus sürüsü geçer (yunus'un isteğiyle 27 Aralık 2026'da seyrekleşti; alçak uçana ya da tekneye eşlik edenler de on altı saniye kalır, dört ile yedi dakika görünmez, `k/15-hayat.js` `yBek`); ilkbahar ve sonbaharda leylek göçü. "Katıl" (Enter) denince kuş sürüyü 48-80 saniye izler, bir uçuş tuşu bırakır.
 - **Uçulan yol (`k/22zb-yol.js`):** `zr.bogaz.yol`, metre. Mola'da ve keşif defterinde yazar. Sıralama yoktur, hiçbir yere gönderilmez. Havadan geçiş ve tekne sayılmaz.
 
 Denetim: `bes.js <adres> yol|gecis|kon|katil|mola [tel]`.
@@ -543,5 +543,5 @@ Her ayın ilk haftası yapılır. Amaç "Gittim, kapalıydı" sözünü duymadan
    Kart bedeli bu belgede yoktur; ayrıca bakılır.
 4. **Gelen sözler:** form gönderileri, boş kalan aramalar ve rota sonu yanıtları gruplanır; öne çıkan üç iş site sahibinin seçimine sunulur. Aynı durağa iki "kapalıydı" bildirimi gelmişse o gün
    `site/durak-ek.json` içindeki `uyari` alanına son günüyle birlikte yazılır.
-5. **Yayın:** bütün kaynaklar karşılaştırıldıysa `site/durak-ek.json` başındaki `kontrol` o günün tarihi olur; yarım kalan kontrolde bu tarih değişmez, yalnızca bakılan durakların kendi `kontrol` alanı yazılır.
+5. **Yayın:** bulunan her değişiklik önce site sahibine gösterilir (eski değer, yeni değer, kaynak); onayı gelmeden yayınlanmaz. Bütün kaynaklar karşılaştırıldıysa `site/durak-ek.json` başındaki `kontrol` o günün tarihi olur; yarım kalan kontrolde bu tarih değişmez, yalnızca bakılan durakların kendi `kontrol` alanı yazılır.
    Değişen durağın İngilizcesi de yenilenir (`kaynak/en-kod.py`).
