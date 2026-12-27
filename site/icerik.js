@@ -96,6 +96,8 @@ module.exports = {
       ["İstanbulkart kart bedeli", "165 TL"],
     ],
     kartNot: "20.07.2026 tarifesi. Ücretler İBB kararlarıyla yıl içinde değişir; İstanbulkart uygulamasından ya da ALO 153’ten doğrulayın.",
+    // Kart bedeli dışında bütün ulaşım ücretleri, havalimanı otobüsleri dâhil, bu belgeyle karşılaştırıldı (27 Aralık 2026).
+    kaynak: ["İBB Toplu Ulaşım Hizmetleri Müdürlüğü, ulaşım ücret tarifesi (20 Temmuz 2026’dan beri)", "https://tuhim.ibb.gov.tr/media/27490/2027ucretler.pdf"],
     kartIpucu: [
       ["Aktarma", "İlk binişten sonraki 120 dakika içindeki aktarmalar kademeli indirimlidir. Temassız banka kartıyla geçişte aktarma indirimi yoktur."],
       ["Gece", "00:30–05:30 arası gece seferlerinde çift ücret alınır."],

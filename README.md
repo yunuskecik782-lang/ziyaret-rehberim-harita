@@ -45,6 +45,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/ramazan.json`, `site/ramazan.js`, `site/ramazan-sayfa.js`: Ramazan sayfası (bilgi, sayfa, tarayıcıdaki gün seçimi).
 - `site/yuruyus.json`: hazır rotaların ve Ramazan akşamı rotasının önceden hesaplanmış yürüyüş yolu; `kaynak/yuru-yol.py` üretir.
 - `site/olanak.json`: yakındaki tuvalet, çeşme ve banklar (OpenStreetMap); `kaynak/olanak.py` üretir.
+- `kaynak/aylik.js`: aylık kontrol listesi (saat, ücret ve tarife kaynakları, kırık bağlantı, eskiyen bilgi). Hiçbir dosyayı değiştirmez.
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
 - `site/ara.js`: arama motoru. Sitenin arama penceresi ve haritadaki durak araması aynı dosyayı kullanır.
 - `site/duy.js`, `site/sayac-ayar.json`: adsız sayaç (kod boşken kapalı) ve rota sonu yanıtının gönderimi; site ve harita birlikte kullanır.
@@ -518,3 +519,17 @@ Ayar `site/depo-ayar.json` dosyasındadır, boşken her şey sitenin kendisinded
 
 O adrese ulaşılamazsa film, tanıtım videoları ve Seyr-i dosyayı sitenin kendisinden alır (`yerelden`, `site/site.js`; `agirAl`, `kaynak/bogaz/k/23-dongu.js`). Bu yüzden dosyalar depodan silinmez.
 İki durum da (depo ayakta, depo kapalı) sahte bir adresle denendi; gerçek Cloudflare hesabıyla denenmedi.
+
+## Aylık kontrol
+
+Her ayın ilk haftası yapılır. Amaç "Gittim, kapalıydı" sözünü duymadan düzeltmek ve gelen sözleri işe çevirmektir.
+
+1. **Liste:** `node kaynak/aylik.js --canli`. Hangi saatin ve ücretin hangi kaynaktan geldiğini kaynak kaynak yazar; bütün sayfaları açar, iç bağlantıları tarar. Hiçbir dosyayı değiştirmez.
+   En alttaki "Bakılacak" başlığı kendiliğinden bulunanlardır: kırık bağlantı, eskiyen İngilizce metin, geçen yıldan kalan yaz ya da kış listesi, eklenmemiş bayram günü, süresi dolan Ramazan bilgisi.
+2. **Kaynaklar:** birinci başlıktaki adresler açılır, saat ve ücret satır satır karşılaştırılır. Açılmayan ya da eskiyen kaynağın yerine yenisi bulunur. Kaynağı bulunamayan saat silinir, durağın `kural` alanı konuşur; tahmin yazılmaz.
+3. **Tarife:** İstanbulkart, Marmaray, vapur ve havalimanı ücretlerinin kaynağı İBB'nin resmî tarife belgesidir (`ucret.kaynak`, `site/icerik.js`). Yeni belge çıkınca adresi, `ucret.tarih` ve `ucret.kartNot` birlikte değişir.
+   Kart bedeli bu belgede yoktur; ayrıca bakılır.
+4. **Gelen sözler:** form gönderileri, boş kalan aramalar ve rota sonu yanıtları gruplanır; öne çıkan üç iş site sahibinin seçimine sunulur. Aynı durağa iki "kapalıydı" bildirimi gelmişse o gün
+   `site/durak-ek.json` içindeki `uyari` alanına son günüyle birlikte yazılır.
+5. **Yayın:** bütün kaynaklar karşılaştırıldıysa `site/durak-ek.json` başındaki `kontrol` o günün tarihi olur; yarım kalan kontrolde bu tarih değişmez, yalnızca bakılan durakların kendi `kontrol` alanı yazılır.
+   Değişen durağın İngilizcesi de yenilenir (`kaynak/en-kod.py`).

@@ -299,6 +299,7 @@ const AS = JSON.parse(oku("site/asistan-ayar.json")), AS_ACIK = !!(AS.projectId 
 const SAYAC = JSON.parse(oku("site/sayac-ayar.json")).sayac || "", SAYAC_ACIK = /^[a-z0-9-]{2,60}$/.test(SAYAC);
 /* Büyük dosyalar (tanıtım videoları; Seyr-i'nin şehir verisi ve müziği) başka bir adresten sunulabilir: site/depo-ayar.json. Boşken hepsi sitenin kendisindedir.
    Seyr-i tarafını aynı dosyadan kaynak/bogaz/yap.py okur. O adrese ulaşılamazsa dosya sitenin kendisinden alınır (README, "Büyük dosyalar"). */
+const TARIFE = (ad) => `<a href="${esc(IC.ucret.kaynak[1])}" target="_blank" rel="noopener nofollow">${ad}</a>`; // ulaşım ücretlerinin resmî belgesi
 const DEPO = JSON.parse(oku("site/depo-ayar.json")).adres || "", DEPO_ACIK = /^https:\/\/[a-z0-9.-]+$/.test(DEPO), AGIR = (DEPO_ACIK ? DEPO : "") + GORSEL;
 const BILDIR = (yer) => `${yol.iletisim}#konu=hata&amp;yer=${encodeURIComponent(yer)}`; // "Bu bilgi yanlış mı?": form, yeri hazır yazılı açılır
 /* Ek bölümler (site/ekler.js). Ücretler sayfasındaki iki tablo duraklardan hesaplanır; IC.ucret'e eklenince sayfa, arama ve asistan aynı tabloyu kullanır. */
@@ -651,7 +652,7 @@ function ulasimSayfa() {
 
 <section class="bolum" id="havalimani"><div class="kart" data-g><h2>Havalimanından merkeze</h2><p>${U.hava.metin}</p>
 <div class="tablo-sar" style="margin-top:14px"><table class="tablo kartla"><thead><tr><th>Nereden nereye</th><th>Hat</th><th class="sayi">Ücret</th></tr></thead><tbody>${U.hava.tablo.map((o) => `<tr><td>${esc(o[0])}</td><td data-b="Hat">${esc(o[1])}</td><td class="sayi" data-b="Ücret">${esc(o[2])}</td></tr>`).join("")}</tbody></table></div>
-<p class="ince" style="margin-top:12px">${esc(U.hava.not)}</p></div></section>
+<p class="ince" style="margin-top:12px">Ücretler: ${TARIFE("resmî ulaşım tarifesi (PDF)")}. ${esc(U.hava.not)}</p></div></section>
 </div>`;
   return sayfa({ bolumListe: [["#oneri", "Buradan nasıl giderim?", "Hangi hat, hangi durak"], ["#nasil", "Rotalara nasıl gidilir?"], ["#hatlar", "Hatlar ve önemli duraklar"], ["#otobus", "Otobüsler ve sefer saatleri"], ["#havalimani", "Havalimanından merkeze"]], dosya: "ulasim/index.html", s: "ulasim", id: "ulasim", baslik: "Ulaşım", ozet: U.ozet + " Konumuna göre hangi hatta, hangi duraktan bineceğini haritada gör.", govde, harita: true, ekJs: "ulasim.js",
     veri: { hat: JSON.parse(oku("site/ulasim-ag.json")), yerler: U.yerler, rotalar: ROTALAR.map((r) => ({ id: r.id, no: r.no, ad: r.name, yol: r.yol, lat: r.duraklar[0].lat, lng: r.duraklar[0].lng, ilk: r.duraklar[0].ad })) } });
@@ -668,7 +669,7 @@ function ucretSayfa() {
 <nav class="capa" aria-label="Sayfa içi"><a href="#kart">İstanbulkart</a><a href="#turbeler">Türbe saatleri</a><a href="#muzeler">Müzeler ve çarşılar</a></nav>
 
 <section class="bolum" id="kart" style="padding-top:clamp(22px,3vw,36px)"><div class="ikili">
-<div class="kart" data-g><h2>İstanbulkart ve ulaşım ücretleri</h2><div class="liste">${C.kart.map((k) => `<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b></div>`).join("")}</div><p class="ince" style="margin-top:12px">${esc(C.kartNot)}</p></div>
+<div class="kart" data-g><h2>İstanbulkart ve ulaşım ücretleri</h2><div class="liste">${C.kart.map((k) => `<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b></div>`).join("")}</div><p class="ince" style="margin-top:12px">${esc(C.kartNot)} ${TARIFE("Resmî tarife (PDF)")}</p></div>
 <div class="kart" data-g style="--i:1"><h2>Bilmeniz gerekenler</h2>${notlar(C.kartIpucu)}<div class="dugmeler" style="margin-top:16px"><a class="btn kucuk yumusak r1" href="${yol.ulasim}">${ic("tram")}Ulaşım sayfası</a></div></div>
 </div></section>
 
