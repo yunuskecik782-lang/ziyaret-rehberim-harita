@@ -1040,47 +1040,36 @@ globalThis.ZR_HESAP = (() => {
   const ALAN = STOPS.reduce((a, s) => [Math.min(a[0], s.lat - 0.02), Math.min(a[1], s.lng - 0.03), Math.max(a[2], s.lat + 0.02), Math.max(a[3], s.lng + 0.03)], [40.88, 28.74, 41.2, 29.22]);
   const alanIc = (la, lo) => la >= ALAN[0] && la <= ALAN[2] && lo >= ALAN[1] && lo <= ALAN[3];
   const CONCEPT = new Map(D.CONCEPTS.map((c) => [c.id, c]));
-  /* Harita işaretleri: rengi başlığı (manevi yeşil, tarihî kahve, cami lacivert), içindeki beyaz simge yerin türünü söyler.
-     Düz renkli, beyaz kenarlı konum işareti; resimleri aşağıdaki iki işlev çizer (kendi çizimimiz, dışarıdan dosya yok) ve CSS’e
-     --mk-pin ve --mk-top olarak verilir. Yeri yaklaşık olanların kenarı kesiklidir.
+  /* Harita işaretleri: beyaz gövde, ince mürekkep kenar, içinde yerin türünü söyleyen çizgi simge. Renk yoktur (site sahibinin isteği, 27 Aralık 2026);
+     rotadaki ve seçili işaret tersine döner: koyu gövde, beyaz çizim. Resimleri aşağıdaki iki işlev çizer (dışarıdan dosya yok) ve CSS’e
+     --mk-pin, --mk-top (açık) ile --mk-pin-k, --mk-top-k (koyu) olarak verilir. Yeri yaklaşık olanların kenarı kesiklidir.
      Hesabım › Görünüm’den "hepsi yuvarlak" seçilebilir (html[data-isaret]). */
-  const mkKar = (h, r, t) => { const n = parseInt(h.slice(1), 16); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v + (r[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
-  const mkAcik = (h, t) => mkKar(h, [255, 255, 255], t), mkKoyu = (h, t) => mkKar(h, [10, 14, 26], t);
-  const MK_GOVDE = "M30 77.500C29 77.5 28.2 76.9 27.4 75.700C19.5 63.5 4 48.5 4 30A26 26 0 0 1 56 30C56 48.5 40.5 63.5 32.6 75.700C31.8 76.9 31 77.5 30 77.500Z";
-  const mkRenk = (c) => `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mkAcik(c, .1)}"/><stop offset="1" stop-color="${mkKoyu(c, .14)}"/></linearGradient></defs>`;
-  const mkKenar = (kesik) => `stroke="#fff" stroke-width="4.4"${kesik ? ' stroke-dasharray="8 4.5"' : ""}`;
-  const mkPin = (c, kesik) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">${mkRenk(c)}<path d="${MK_GOVDE}" fill="url(#a)" ${mkKenar(kesik)}/></svg>`;
-  const mkTop = (c, kesik) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">${mkRenk(c)}<circle cx="30" cy="30" r="26.5" fill="url(#a)" ${mkKenar(kesik)}/></svg>`;
+  const MK_MUREKKEP = "#1F3B64", MK_GOVDE = "M30 77.500C29 77.5 28.2 76.9 27.4 75.700C19.5 63.5 4 48.5 4 30A26 26 0 0 1 56 30C56 48.5 40.5 63.5 32.6 75.700C31.8 76.9 31 77.5 30 77.500Z";
+  const mkBoya = (koyu, kesik) => `fill="${koyu ? MK_MUREKKEP : "#fff"}" stroke="${koyu ? "#fff" : MK_MUREKKEP}" stroke-width="${koyu ? 3.6 : 2.6}"${kesik ? ' stroke-dasharray="7 4.5"' : ""}`;
+  const mkPin = (koyu, kesik) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80"><path d="${MK_GOVDE}" ${mkBoya(koyu, kesik)}/></svg>`;
+  const mkTop = (koyu, kesik) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26.5" ${mkBoya(koyu, kesik)}/></svg>`;
   const mkUrl = (svg) => `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[%#<>]/g, encodeURIComponent)}")`;
   function mkResimler() {
-    let css = "";
-    // Renkler tek seferde okunur: her rota için ayrı ekleyip okumak tarayıcıya sayfayı altı kez hesaplatıyordu.
-    const orn = D.ROUTES.map((r) => { const t = document.createElement("i"); t.className = "c-" + r.id; return t; });
-    mkEl.append(...orn); const renk = orn.map((t) => getComputedStyle(t).getPropertyValue("--c").trim()); orn.forEach((t) => t.remove());
-    for (const [ri, r] of D.ROUTES.entries()) {
-      let c = renk[ri];
-      if (!/^#[0-9a-f]{6}$/i.test(c)) c = "#2E5AAC";
-      css += `.mk.c-${r.id}{--mk-pin:${mkUrl(mkPin(c))};--mk-top:${mkUrl(mkTop(c))}}.mk.c-${r.id}.approx{--mk-pin:${mkUrl(mkPin(c, 1))};--mk-top:${mkUrl(mkTop(c, 1))}}`;
-    }
-    const st = document.createElement("style"); st.textContent = css; document.head.append(st);
+    const kural = (sec, kesik) => `${sec}{--mk-pin:${mkUrl(mkPin(0, kesik))};--mk-top:${mkUrl(mkTop(0, kesik))};--mk-pin-k:${mkUrl(mkPin(1, kesik))};--mk-top-k:${mkUrl(mkTop(1, kesik))}}`;
+    const st = document.createElement("style"); st.textContent = kural(".mk", 0) + kural(".mk.approx", 1); document.head.append(st);
   }
   // Yerin türü adından anlaşılır; panelden eklenen yeni durak da kendiliğinden doğru simgeyi alır. Hiçbirine uymayan, başlığının simgesini taşır.
   const MK_TUR = [["saray", /saray|köşk|kasr/i], ["muze", /müze/i], ["kemer", /sarnı|kemer/i], ["hisar", /hisar|\bsur|burç/i], ["kule", /kule/i], ["fincan", /boza|kahve|lokanta/i], ["carsi", /çarşı|bedesten|han\b/i], ["tren", /\bgar/i], ["agac", /park|koru|bahçe/i], ["sutun", /meydan|taş\b|sütun/i]];
   const mkTur = (s) => { const k = s.r.concept; return k === "manevi" ? (/türbe/i.test(s.name) ? "turbe" : "tas") : k === "cami" ? "cami" : (MK_TUR.find(([, d]) => d.test(s.name)) || ["kule"])[0]; };
-  const MK_SIMGE = {
-    tas: '<path d="M12 2.200c2.3 0 4.2 1.5 4.2 3.6 0 1.5-.9 2.6-2.2 3.200v1.200h2.600c.8 0 1.4.6 1.4 1.400V20.400H6v-8.800c0-.8.6-1.4 1.4-1.400H10V9c-1.3-.6-2.2-1.7-2.2-3.2 0-2.1 1.9-3.6 4.2-3.600zM4.6 20.400h14.800V22H4.600z"/>',
-    turbe: '<path d="M11.3 1.600h1.400v2.200c3.5.4 6 3 6.3 6.400H5c.3-3.4 2.8-6 6.3-6.400zM4 11h16v1.800H4zM5.2 13.600h13.600v6.800h-4.400v-2.600a2.4 2.4 0 0 0-4.8 0v2.600H5.200zM3.8 20.800h16.400v1.400H3.800z"/>',
-    cami: '<path d="M11.4 2.600h1.200v2.600c3 .5 5 2.7 5.2 5.700H6.200c.2-3 2.2-5.2 5.2-5.700zM6.2 11.800h11.600V22h-3.600v-2.800a2.2 2.2 0 0 0-4.4 0V22H6.200zM3.2 4l1.3 4.200V22H1.900V8.200zM20.8 4l1.3 4.200V22h-2.600V8.200z"/>',
-    saray: '<path d="M12 2.2 21.4 7.600v1.800H2.600V7.600zM4 10.400h2.400v8H4zM8.5 10.400h2.400v8H8.500zM13.1 10.400h2.400v8h-2.400zM17.6 10.400H20v8h-2.400zM2.6 19.400h18.800V22H2.600z"/>',
-    muze: '<path d="M8.2 2.600h7.600v1.700h-1.500v1.500c2.3.9 3.9 3 3.9 5.8 0 3.3-2 5.7-4.1 7.300v1.300h1.700V22H8.200v-1.800h1.700v-1.300c-2.1-1.6-4.1-4-4.1-7.3 0-2.8 1.6-4.9 3.9-5.800V4.300H8.200z"/>',
-    kemer: '<path fill-rule="evenodd" d="M2 4h20v3H2zM2.6 8h18.800v13H18v-6.200a2.3 2.3 0 0 0-4.6 0V21h-2.800v-6.200a2.3 2.3 0 0 0-4.6 0V21H2.600z"/>',
-    hisar: '<path fill-rule="evenodd" d="M3 3.500h2.600v2.300h2.200V3.500h2.600v4.700h3.200V3.500h2.600v2.300h2.200V3.500H21V22h-6.400v-4.400a2.6 2.6 0 0 0-5.2 0V22H3z"/>',
-    kule: '<path d="M11.4 1h1.200v2.200l4 6.200H7.400l4-6.200zM7 10.200h10v2H7zM8 13h8v2.200H8zM7.8 16h8.400l.6 6h-3.300v-2.300a1.5 1.5 0 0 0-3 0V22H7.200z"/>',
-    fincan: '<path fill-rule="evenodd" d="M4 8h13v1.500h1.400a3.3 3.3 0 0 1 0 6.600h-1.700C15.8 18.5 13.7 20 10.5 20S4 17.5 4 13.500zM17 11.500v2.600h1.400a1.3 1.3 0 0 0 0-2.600zM7.2 2.500h1.600V6H7.200zM11.8 2.500h1.600V6h-1.600z"/>',
-    carsi: '<path d="M4.5 3h15L22 8.600c0 1.5-1.2 2.7-2.6 2.7-1.3 0-2.2-.8-2.5-1.8-.4 1-1.3 1.8-2.5 1.800s-2-.8-2.4-1.800c-.4 1-1.3 1.8-2.4 1.800S7.5 10.5 7.1 9.500c-.3 1-1.2 1.8-2.5 1.800C3.2 11.3 2 10.1 2 8.600zM4 12.800h16V21h-5.400v-5.200H9.400V21H4z"/>',
-    tren: '<path fill-rule="evenodd" d="M8 2.500h8c2 0 3.4 1.4 3.4 3.400v8.700c0 1.7-1.2 3-2.8 3.300l2.4 3.600h-2.600l-2.2-3.400H9.800l-2.2 3.400H5l2.4-3.600c-1.6-.3-2.8-1.6-2.8-3.300V5.900c0-2 1.4-3.4 3.4-3.400zM7 5.500v5h4.200v-5zM12.8 5.500v5H17v-5zM8.4 13a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.600zM15.6 13a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.600z"/>',
-    agac: '<path d="M12 2c3 0 5.3 2.1 5.5 4.8 1.8.7 3 2.3 3 4.3 0 2.7-2.2 4.7-5 4.700h-2.300V22h-2.400v-6.200H8.500c-2.8 0-5-2-5-4.7 0-2 1.2-3.6 3-4.300C6.7 4.1 9 2 12 2z"/>',
-    sutun: '<path d="M12 1.5 14 5v11.500h-4V5zM8.5 17.500h7v2h-7zM6 20.300h12V22H6z"/>',
+  const MK_SIMGE = { // 24×24, çizgi
+    tas: "M6 21.500h12M8 21.500v-9c0-1.300.7-2 2-2h4c1.300 0 2 .7 2 2v9M12 10.500c-2.600 0-4.300-1.200-4.300-3 0-1.300.9-2.200 2.200-2.500.2-1.600 1-2.500 2.100-2.500s1.900.9 2.100 2.500c1.300.3 2.200 1.200 2.200 2.500 0 1.800-1.700 3-4.300 3zM10.500 14.500h3M10.500 17.500h3",
+    turbe: "M4 21.500h16M12 2v2.500M6 11c.2-3.800 2.600-6.200 6-6.500 3.400.3 5.800 2.700 6 6.500M4.500 11h15v2.500h-15zM6 13.500v8M18 13.500v8M9.800 21.500v-3a2.200 2.200 0 0 1 4.400 0v3",
+    cami: "M2 21.500h20M12 3v2.500M7.500 12c.2-3.700 1.900-6 4.500-6.500 2.600.5 4.300 2.800 4.500 6.500M6.500 12h11v9.500M6.500 12v9.500M10 21.500v-3a2 2 0 0 1 4 0v3M3.500 21.500V7l.8-3 .7 3v14.500M19 21.500V7l.7-3 .8 3v14.500",
+    saray: "M3 21.500h18M3 9.500 12 4l9 5.500zM5 9.500v9M9.700 9.500v9M14.300 9.500v9M19 9.500v9M4 18.500h16",
+    muze: "M9 3h6M10 3v3c-2.500 1-4 3-4 5.700 0 3.300 2 5.800 4 7.300v2.500h4V19c2-1.500 4-4 4-7.300C18 9 16.500 7 14 6V3M8.500 21.500h7M6.300 10.500h11.400M6.500 14h11",
+    kemer: "M2.500 5h19M2.500 8.500h19M3 8.500v12.500M21 8.500v12.500M12 13.500V21M4.800 21v-5.200a2.700 2.700 0 0 1 5.400 0V21M13.800 21v-5.200a2.700 2.700 0 0 1 5.400 0V21",
+    hisar: "M2.500 21.500h19M4 21.500V5h2.500v2.500H9V5h2.500v4h1V5H15v2.500h2.500V5H20v16.500M9.500 21.500V17a2.500 2.500 0 0 1 5 0v4.500",
+    kule: "M5 21.500h14M12 1.500v2.300M12 3.800l4 6H8zM7.300 9.800h9.400M7.300 13h9.400M8.300 9.800V13M15.700 9.800V13M8.700 13l-.7 8.500M15.300 13l.7 8.500M10.700 21.500v-2a1.300 1.300 0 0 1 2.600 0v2",
+    fincan: "M4.500 9.500h12v4.300c0 3-2.300 5.200-6 5.200s-6-2.200-6-5.200zM16.500 11h1.300a2.300 2.300 0 0 1 0 4.600h-1.600M6 21.500h9M8.500 6.500c-1-1.300 1-2 0-3.500M12.500 6.500c-1-1.300 1-2 0-3.500",
+    carsi: "M4.500 3.500h15l2 5.500h-19zM2.500 9c0 1.500 1 2.500 2.400 2.500S7.200 10.500 7.200 9c0 1.500 1 2.500 2.400 2.500S12 10.500 12 9c0 1.500 1 2.500 2.400 2.500s2.400-1 2.400-2.500c0 1.500 1 2.500 2.300 2.500S21.500 10.500 21.500 9M4.500 11.500v9.500h15v-9.500M9.500 21v-5.500h5V21",
+    tren: "M8 3h8a3 3 0 0 1 3 3v8.500a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 11.500h14M12 5.500v6M8.500 14.500h.01M15.500 14.500h.01M8.500 17.500l-2.500 4M15.500 17.500l2.500 4",
+    agac: "M12 21.500V11M12 16l3-2.500M12 14l-2.500-2M8.500 17c-2.700 0-4.700-1.900-4.700-4.400 0-1.900 1.200-3.400 2.900-4C6.900 5.500 9.100 3 12 3s5.100 2.500 5.300 5.600c1.700.6 2.900 2.100 2.900 4 0 2.500-2 4.400-4.700 4.400M8 21.500h8",
+    sutun: "M6 21.500h12M8 21.500v-2.500h8v2.500M10 19V5.500L12 2l2 3.500V19M10 9h4M10 13h4",
   };
   const mkSekil = () => (document.documentElement.dataset.isaret === "daire" ? "daire" : "igne");
   // Aynı noktadaki duraklar (ör. aynı yapıdaki kabirler) haritada küçük bir yelpaze hâlinde açılır.
@@ -1557,7 +1546,7 @@ globalThis.ZR_HESAP = (() => {
       b.type = "button"; b.className = `mk c-${s.r.id} s-${mkSekil(s)}${s.approx ? " approx" : ""}`; b.dataset.stop = s.id;
       b.setAttribute("aria-label", `${s.name}${s.hon ? " " + s.hon : ""}, ${s.r.name}`);
       // i: işaretin gövdesi (resmi CSS verir) · mk-s: yerin türünü gösteren simge · b: rotadaki sıra numarası
-      b.innerHTML = `<i><svg class="mk-s" viewBox="0 0 24 24" aria-hidden="true">${MK_SIMGE[mkTur(s)]}</svg><b></b></i>`;
+      b.innerHTML = `<i><svg class="mk-s" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${MK_SIMGE[mkTur(s)]}"/></svg><b></b></i>`;
       s.el = b; s.dot = b.querySelector("b");
       if (!REAL) { f.append(b); continue; }
       b.style.setProperty("--fx", s.fx.toFixed(3)); b.style.setProperty("--fy", s.fy.toFixed(3));
@@ -1610,9 +1599,7 @@ globalThis.ZR_HESAP = (() => {
     if (!KUME.lyr) KUME.lyr = L.layerGroup().addTo(map);
     KUME.lyr.clearLayers();
     for (const g of kume) {
-      const say = new Map(); for (const t of g) say.set(t.r.id, (say.get(t.r.id) || 0) + 1);
-      let a = 0; const halka = [...say].map(([id, n]) => { const b = a; a += (n / g.length) * 360; return `var(--${id}) ${b.toFixed(1)}deg ${a.toFixed(1)}deg`; }).join(",");
-      const b = document.createElement("button"); b.type = "button"; b.className = "km"; b.style.setProperty("--h", `conic-gradient(${halka})`); b.style.setProperty("--b", 34 + Math.min(16, g.length) + "px");
+      const b = document.createElement("button"); b.type = "button"; b.className = "km"; b.style.setProperty("--b", 34 + Math.min(16, g.length) + "px");
       b.setAttribute("aria-label", `${g.length} durak bir arada. Yakınlaştır`); b.title = g.slice(0, 5).map((t) => t.name).join(", ") + (g.length > 5 ? "…" : ""); b.innerHTML = `<span>${g.length}</span>`;
       L.marker([g.reduce((n, t) => n + t.lat, 0) / g.length, g.reduce((n, t) => n + t.lng, 0) / g.length], { icon: L.divIcon({ className: "lmk", html: b, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 500 })
         .on("click", () => { if (S.picking) return toast("Başlangıç noktası için haritada boş bir yere dokun."); fit(g, 700, 0.9); }).addTo(KUME.lyr);

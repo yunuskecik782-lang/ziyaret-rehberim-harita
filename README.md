@@ -47,7 +47,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   kutusuz ve simgesiz bir yazı listesi; Güzergâhlar başta kapalıdır, dokununca başlıklar açılır.
   Görünüm (21 Kasım 2026'dan beri) ATLAS'ın "Kurumsal Lacivert" düzenini örnek alır: soğuk açık gri zemin, beyaz kart, hafif gölge, lacivert
   yazı ve düğme (`--ink`, `--koyu`), küçük köşeler (kart 14-16, kutu 8-10 piksel), altın yalnızca ince çizgi ve
-  rakam rozetinde. Renkli zeminler ve renkli yazılar yoktur; rota renkleri (`--r1`…`--r6`) yalnızca haritada ve küçük noktalarda kullanılır.
+  rakam rozetinde. Renkli zeminler ve renkli yazılar yoktur; bütün rotalar tek mürekkep rengindedir (`--murekkep`).
   22 Kasım 2026'da 40 kurumsal sitenin (e-Devlet, bakanlıklar, GOV.UK ve benzerleri) incelemesine göre sadeleştirildi: düğmeler düz
   lacivert (parlama ve geçiş rengi yok), kart gölgeleri ince, etiketler büyük harf yerine cümle düzeninde, odak halkası 3 piksel lacivert
   (lacivert zeminde beyaz), başlıklardaki altın alt çizgi kaldırıldı. Bu kurallar `site/site.css` ve `kaynak/app.css` sonundaki
@@ -92,8 +92,8 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   görünür (`syncGo`); Keşfet'teki "Rotama git" oraya götürür. Rota çizgisinin üstünde gidiş yönüne doğru küçük noktalar akar (`.rt-akis`).
   Keşfet'te en yakın beş durak görünür (`LISTE_KISA`), kurulan rota hemen altındadır (`rotaKisaHtml`); haritanın üstünde kategori düğmesi, sağında
   sütun yoktur (site sahibinin isteği, 27 Aralık 2026). "Tümü" düğmesi hiçbir yerde yoktur.
-  Harita işaretleri düz ve tek renktir; içlerinde türün simgesi durur (`MK_TUR`, `MK_SIMGE`: türbe, cami, saray, çarşı, kule…). Çizimler kendimizindir.
-  Rotaya giren işarette simgenin yerine sıra numarası gelir; yeri yaklaşık olanların kenarı kesiklidir.
+  Harita işaretleri renksizdir (site sahibinin isteği, 27 Aralık 2026): beyaz gövde, ince mürekkep kenar, içinde yerin türünü söyleyen çizgi simge
+  (`MK_TUR`, `MK_SIMGE`). Rotadaki ve seçili işaret tersine döner; seçilince çizim yeniden çizilir. Yeri yaklaşık olanların kenarı kesiklidir.
 - `kaynak/build.js`: harita uygulamasının parçalarını birleştirir. Sitenin bu alan adındaki yolu `SITE_YOL` sabitindedir.
 - `kaynak/yol.js`: sokakları izleyen yürüyüş yolu ve dönüş tarifi. Hesap, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda
   (FOSSGIS · routing.openstreetmap.de) yapılır; sunucuya yalnızca noktaların enlem ve boylamı gider. Ziyaretçinin kendi konumu,
@@ -157,7 +157,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   sonradan değişip kaymaz.
 - "Rotayı başlat" (adım adım tarif) aynı düz (2B) Leaflet haritasında çalışır; ek kütüphane yüklenmez, dokununca hemen açılır.
 - `onizleme/`: sitede kullanılan görseller. Ana sayfa kapağındaki üç gerçek fotoğraf (`kapak-*.webp`, liste `site/build.js` içinde `KAPAK_FOTO`) Unsplash'tandır; üçünün sayfasında da "Free to use under the Unsplash License" yazar (ticari kullanım serbest, ad belirtme şartı yok; 25 Aralık 2026'da okundu): `suleymaniye-halic` https://unsplash.com/photos/2uemAqyp9rk (gök rengi doğal maviye çekildi), `suleymaniye-kubbe` https://unsplash.com/photos/ukXyJKPg94s (alttaki hat yazısı düğmelerin altında kalmasın diye kırpıldı), `sultanahmet` https://unsplash.com/photos/_63Z9xUczLU . `kapak-paylasim.jpg` paylaşım görselidir. Lisansı bilinmeyen eski kapak (`ana-kapak*`) site sahibinin onayıyla silindi, geri konmaz;
-  kaynağı ve lisansı henüz yazılmadı. `ana-harita.jpg` OpenStreetMap haritası üzerinde üretilmiştir
+  kaynağı ve lisansı henüz yazılmadı. `ana-harita.jpg` ve telefondaki `ana-harita-2-900.webp` OpenStreetMap haritası üzerinde üretilmiştir
   (© OpenStreetMap katkıda bulunanlar). `rota-r*` ve `kapak-r*` görsellerini `node kaynak/rota-gorsel.js` çizer (OpenFreeMap karoları, © OpenMapTiles © OpenStreetMap);
   bir rotanın durakları değişince yeniden çalıştırılır, `site/build.js` içindeki `rotaSet` sayısı (`?v=`) artırılır. `zr-simgeler.png` simge şerididir: Lucide (ISC) ve Tabler Icons (MIT) simgelerinden derlenmiştir.
 
@@ -269,7 +269,9 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - "Duyurular" sayfanın en altında sade bir listedir (`DUYURU`). Yalnızca ziyaretçinin işine yarayan haber yazılır (kapanan yer, değişen saat, yeni kolaylık); kalıp tanıtım sözü yazılmaz.
 - Martı (`site.js`, `marti`): logodan kalkar, menünün üstünden geçip sayfanın sağ ucuna kadar uçar ve çıkar; ardından iki küçük martı geçer. Hiçbir harfe konmaz (site sahibinin isteği, 27 Aralık 2026). Hareketi azaltan cihazda görünmez.
 - **Başlıklar** (`site/gruplar.json`, `GRUPLAR`): Manevi Ziyaretler (Eyüp ve Ayvansaray; Balat, Karaköy ve Fatih; Padişah Türbeleri), Tarihî Rotalar (camisiz ve türbesiz), Tarihî Camiler (Fatih ve Eyüp; Beyoğlu ve Beşiktaş; Üsküdar) ve Suriçi Ziyaretleri. Rotası `bekle:true` olan başlık "Yükleniyor" yazar; durak girilip `bekle` kaldırılınca açılır. Her başlığın sayfası vardır (`grupSayfa`). "Sahâbe-i Kirâm" başlık adı olarak kullanılmaz.
-- Harita çerçevesi (`.cer`): eski harita cetveli gibi çizgili kenar; hareketi azaltan cihazda durur.
+- Arka plan (`.z-seyir`): Seyr-i İstanbul filminden beş kare (`onizleme/zemin-*.webp`, açılmış tonlarla) çok soluk durur, 14 saniyede bir değişir. Film değişirse yeniden alınır. Arada çizim yoktur; sürekli kayan zemin sayfayı takıyordu.
+- Harita çerçevesi (`.cer`): kıl kadar ince tek çizgi; görününce çizilir, sonra bir mürekkep izi kenarları dolaşır. Kalın, şeritli çerçeve beğenilmedi, geri konmaz.
+- Başlık simgeleri (`SIMGE`): kutusuz ve renksiz ince çizim; servi salınır, martı geçer, kuşlar kalkar, sur taşları dizilir. Hareketi azaltan cihazda durur.
 - Sol sütunda yalnızca "Ne görmek istersin?" ve "Pratik bilgi" vardır. Sayfaların bölüm listesi (`bolumListe`) artık yalnızca site içi arama içindir.
 - Ayarlar yalnızca giriş yapana görünür: `data-giris-gerek` taşıyan her öğeyi `site/site.js` (`hesapYaz`) açar, `data-cikis-gerek` tersidir. Ayar bölümleri aramada da girişten sonra çıkar.
 - Artık kullanılmayan görseller: `onizleme/bogaz-*`, `onizleme/yer-*`, `onizleme/seyir-kapak*`. Silinmedi, duruyor.

@@ -10,7 +10,7 @@
   --edge: rgba(255,255,255,.95); --line: rgba(16,36,66,.12); --seg: rgba(16,36,66,.07);
   --shadow: 0 22px 46px -26px rgba(16,36,66,.45), 0 6px 16px -10px rgba(16,36,66,.18);
   --shadow-up: 0 -22px 60px -28px rgba(16,36,66,.45);
-  --r1: #1F6B5A; --r2: #1F6B5A; --r3: #1F6B5A; --r4: #24497F; --r5: #9A6632; --r7: #24497F; --r8: #24497F; --r9: #9A6632;
+  --r1: #1F3B64; --r2: #1F3B64; --r3: #1F3B64; --r4: #1F3B64; --r5: #1F3B64; --r7: #1F3B64; --r8: #1F3B64; --r9: #1F3B64;
   --mk-ring: #FFFFFF; --mk-fg: #FFFFFF; --me: #2F6FED;
   --map-land: #F4EDDF; --map-water: #C7DAF0; --map-shoal: #D6E5F5; --map-shore: #FFFFFF; --map-wall: #A9773A;
   --map-label: rgba(10,26,50,.4); --map-wlabel: rgba(47,85,151,.62); --map-bridge: #9FB3CF;
@@ -29,7 +29,7 @@
     --edge: rgba(255,255,255,.13); --line: rgba(255,255,255,.11); --seg: rgba(255,255,255,.07);
     --shadow: 0 22px 46px -24px rgba(0,0,0,.8), 0 6px 16px -10px rgba(0,0,0,.5);
     --shadow-up: 0 -22px 60px -26px rgba(0,0,0,.85);
-    --r1: #5FC5AB; --r2: #5FC5AB; --r3: #5FC5AB; --r4: #7FA6EE; --r5: #DBA86C; --r7: #7FA6EE; --r8: #7FA6EE; --r9: #DBA86C;
+    --r1: #A9C0E6; --r2: #A9C0E6; --r3: #A9C0E6; --r4: #A9C0E6; --r5: #A9C0E6; --r7: #A9C0E6; --r8: #A9C0E6; --r9: #A9C0E6;
     --mk-ring: rgba(255,255,255,.94); --mk-fg: #0A1220; --me: #5B93FF;
     --map-land: #162240; --map-water: #080E1B; --map-shoal: #0D1629; --map-shore: rgba(255,255,255,.2); --map-wall: #C9973A;
     --map-label: rgba(226,233,244,.42); --map-wlabel: rgba(140,172,226,.6); --map-bridge: #3A4C6E;
@@ -45,7 +45,7 @@
   --edge: rgba(255,255,255,.13); --line: rgba(255,255,255,.11); --seg: rgba(255,255,255,.07);
   --shadow: 0 22px 46px -24px rgba(0,0,0,.8), 0 6px 16px -10px rgba(0,0,0,.5);
   --shadow-up: 0 -22px 60px -26px rgba(0,0,0,.85);
-  --r1: #5FC5AB; --r2: #5FC5AB; --r3: #5FC5AB; --r4: #7FA6EE; --r5: #DBA86C; --r7: #7FA6EE; --r8: #7FA6EE; --r9: #DBA86C;
+  --r1: #A9C0E6; --r2: #A9C0E6; --r3: #A9C0E6; --r4: #A9C0E6; --r5: #A9C0E6; --r7: #A9C0E6; --r8: #A9C0E6; --r9: #A9C0E6;
   --mk-ring: rgba(255,255,255,.94); --mk-fg: #0A1220; --me: #5B93FF;
   --map-land: #162240; --map-water: #080E1B; --map-shoal: #0D1629; --map-shore: rgba(255,255,255,.2); --map-wall: #C9973A;
   --map-label: rgba(226,233,244,.42); --map-wlabel: rgba(140,172,226,.6); --map-bridge: #3A4C6E;
@@ -74,8 +74,8 @@ svg.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentC
 @keyframes map-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ——— Harita işaretleri ———
-   Konum işareti (s-igne; ucu tam noktaya değer) ya da ziyaretçi seçerse yuvarlak (s-daire). Resimlerini app.js çizer ve rota rengine
-   göre --mk-pin, --mk-top olarak verir. i gövdedir; içinde yerin türünü gösteren simge (mk-s) ve rotadaki sıra numarası (b) durur.
+   Konum işareti (s-igne; ucu tam noktaya değer) ya da ziyaretçi seçerse yuvarlak (s-daire). Resimlerini app.js çizer ve
+   --mk-pin, --mk-top olarak verir. i gövdedir; içinde yerin türünü gösteren simge (mk-s) ve rotadaki sıra numarası (b) durur.
    --ms işaretin genişliğidir: uzaktan küçük, yakından büyük; rotadaki ve seçili işaret daha büyük. */
 .mk { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; will-change: transform; }
 .mk i { --ms: 24px; position: relative; display: block; width: var(--ms); height: var(--ms); border-radius: 50%; background: var(--mk-top, var(--c)) center / 100% 100% no-repeat; color: var(--mk-fg);
@@ -83,7 +83,9 @@ svg.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentC
   transition: opacity .35s, transform .45s var(--spring); animation: mk-in .7s var(--spring) backwards; }
 /* Leaflet harita içindeki bütün svg’lere z-index 200 verir; işaretin içindeki çizimler için sıra burada açıkça yazılır. */
 .mk .mk-s, .mk i b { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%); }
-.mk .mk-s { width: 58%; height: 58%; fill: #fff; transition: opacity .3s; }
+.mk .mk-s { width: 60%; height: 60%; fill: none; stroke: #1F3B64; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; transition: opacity .3s, stroke .3s; }
+.mk .mk-s path { stroke-dasharray: 1 1; } .mk.sel .mk-s path { animation: mk-ciz .9s cubic-bezier(.45,0,.2,1); } @media (hover: hover) { .mk:not(.dim):hover .mk-s path { animation: mk-ciz .9s cubic-bezier(.45,0,.2,1); } } @keyframes mk-ciz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.mk.mk:is(.sel, .inr) { --mk-pin: var(--mk-pin-k); --mk-top: var(--mk-top-k); } .mk.sel .mk-s { stroke: #fff; }
 .mk i b { font: 800 11.5px/1 var(--f-display); font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; text-shadow: 0 1px 1px rgba(8,14,26,.5); }
 .mk i b:empty { display: none; }
 .z-lo .mk i { --ms: 14px; box-shadow: 0 3px 6px -2px rgba(8,14,26,.55); }
@@ -103,7 +105,7 @@ svg.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentC
 /* Konum işareti: kutu noktanın üstünde durur, ucu noktaya değer; büyüme ve küçülme uçtan olur. Altında yerde küçük bir gölge vardır. */
 .mk.s-igne { width: 42px; height: 60px; margin: -57px 0 0 -21px; place-items: end center; border-radius: 8px; }
 .mk.s-igne i { --ms: 30px; height: calc(var(--ms) * 1.3334); margin-bottom: 2px; border-radius: 0; background-image: var(--mk-pin); box-shadow: none; transform-origin: 50% 100%; animation-name: mk-dus; }
-.mk.s-igne .mk-s { top: 37.5%; width: 52%; height: auto; aspect-ratio: 1; }
+.mk.s-igne .mk-s { top: 37.5%; width: 60%; height: auto; aspect-ratio: 1; }
 .z-lo .mk.s-igne i { --ms: 19px; box-shadow: none; }
 .z-hi .mk.s-igne i { --ms: 36px; }
 .mk.s-igne.inr i, .z-lo .mk.s-igne.inr i { --ms: 34px; box-shadow: none; }
@@ -368,7 +370,7 @@ a.btn { text-decoration: none; }
 /* ——— Gerçek harita (Leaflet) ——— */
 #lmap { position: absolute; inset: 0; z-index: 0; isolation: isolate; background: var(--map-land); font: inherit; outline-offset: -2px; }
 #map.real.is-sat #lmap { background: #2C3530; } /* uydu görüntüsü gelene kadar açık renk parlamasın */
-#map.real { cursor: auto; touch-action: auto; --r1: #1F6B5A; --r2: #1F6B5A; --r3: #1F6B5A; --r4: #24497F; --r5: #9A6632; --r7: #24497F; --r8: #24497F; --r9: #9A6632; --mk-ring: #FFFFFF; --mk-fg: #FFFFFF; --me: #2F6FED; --route: #0F2A4F; --route-casing: #FFFFFF; }
+#map.real { cursor: auto; touch-action: auto; --r1: #1F3B64; --r2: #1F3B64; --r3: #1F3B64; --r4: #1F3B64; --r5: #1F3B64; --r7: #1F3B64; --r8: #1F3B64; --r9: #1F3B64; --mk-ring: #FFFFFF; --mk-fg: #FFFFFF; --me: #2F6FED; --route: #0F2A4F; --route-casing: #FFFFFF; }
 #map.real.is-sat { --route: #FFE08A; --route-casing: #0F2A4F; --route-flow: #0F2A4F; }
 #map.real.z-lo { --fr: 6px; } #map.real.z-mid { --fr: 10px; } #map.real.z-hi { --fr: 16px; }
 .lmk { background: none; border: 0; }
@@ -581,7 +583,6 @@ a.btn { text-decoration: none; }
 .nmk.hedef i { width: 38px; height: 38px; font-size: 15px; box-shadow: 0 0 0 3px #fff, 0 0 0 8px color-mix(in srgb, var(--c) 40%, transparent), 0 10px 16px -4px rgba(0,0,0,.65); }
 .nmk.gecti { opacity: .55; }
 .nmk.gecti i { background: #5A6578; }
-.nmk:is(.c-r1, .c-r2, .c-r3) { --c: #1F6B5A; } .nmk:is(.c-r4, .c-r7, .c-r8) { --c: #24497F; } .nmk:is(.c-r5, .c-r9) { --c: #9A6632; }
 
 /* Uydu görüntüsü koyu olduğu için panel ve çipler onun üstünde daha dolu durur. */
 
@@ -645,7 +646,7 @@ a.btn { text-decoration: none; }
 :root, :root[data-theme="light"] { --glass: rgba(255,255,255,.95); --glass-soft: rgba(246,249,255,.92); }
 .mk.kumede { visibility: hidden; }
 .z-lo .mk.dim { visibility: hidden; }
-.km { position: absolute; width: var(--b); height: var(--b); margin: calc(var(--b) / -2) 0 0 calc(var(--b) / -2); padding: 4px; border: 0; border-radius: 50%; background: var(--h); box-shadow: 0 0 0 2px #fff, 0 8px 16px -5px rgba(16,36,66,.55); cursor: pointer; pointer-events: auto; transition: transform .35s var(--spring); animation: km-gel .35s var(--ease); }
+.km { position: absolute; width: var(--b); height: var(--b); margin: calc(var(--b) / -2) 0 0 calc(var(--b) / -2); padding: 4px; border: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.300px #1F3B64, 0 8px 16px -5px rgba(16,36,66,.55); cursor: pointer; pointer-events: auto; transition: transform .35s var(--spring); animation: km-gel .35s var(--ease); }
 .km span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; color: #12305E; font: 800 14px/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .km::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 @media (hover: hover) { .km:hover { transform: scale(1.1); } }

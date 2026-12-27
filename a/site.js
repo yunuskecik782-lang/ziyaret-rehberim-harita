@@ -47,7 +47,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     // İlk slaytın fotoğrafları: slayt açıkken ve otomatik geçiş çalışırken 6 saniyede bir değişir. İkinci ve üçüncü fotoğraf sayfa yüklendikten sonra iner.
     const fg = $(".foto-gor", kser), fr = $$("img", fg), fb = $$("button", fg); const yavas = navigator.connection || {}, az3 = yavas.saveData || /2g|3g/.test(yavas.effectiveType || ""); let fi = 0, fs = 0;
     const foto = (i) => { i %= fr.length; if (!fr[i].src || !fr[i].complete) return; fi = i; fr.forEach((x, k) => { x.classList.toggle("on", k === i); if (k !== i) x.setAttribute("aria-hidden", "true"); else x.removeAttribute("aria-hidden"); }); fb.forEach((b, k) => { if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); };
-    const fotoSaat = () => { clearInterval(fs); if (calis && su === 0 && !az3) fs = setInterval(() => { if (gorunur && !document.hidden && !ustunde) foto(fi + 1); }, 6000); };
+    const fotoSaat = () => { clearInterval(fs); if (calis && slayt[su]?.classList.contains("kapak-foto") && !az3) fs = setInterval(() => { if (gorunur && !document.hidden && !ustunde) foto(fi + 1); }, 6000); };
     const fotoIn = () => fr.forEach((x) => { if (x.dataset.src) { x.srcset = x.dataset.srcset; x.src = x.dataset.src; x.removeAttribute("data-src"); } });
     fb.forEach((b, i) => b.addEventListener("click", () => { fotoIn(); if (fr[i].complete) foto(i); else fr[i].addEventListener("load", () => foto(i), { once: true }); }));
     $(".foto-bol", fg).hidden = false; foto(0); if (!az3) { if (document.readyState === "complete") fotoIn(); else addEventListener("load", fotoIn, { once: true }); }
@@ -143,6 +143,14 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
   // Gezinin dosyaları önceden iner: düğmenin üstüne gelince. Adresleri (?v=) gezinin kendi sayfasından okunur.
   let indi = false;
   const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
+  /* Sayfanın arkasında Seyr-i İstanbul: gezinin beş görüntüsü çok soluk durur, 14 saniyede bir yumuşakça değişir. Arada hiçbir şey çizilmez;
+     sayfa yüklendikten sonra iner, veri tasarrufunda hiç inmez, hareketi azaltan cihazda tek görüntü kalır. */
+  const zs = $(".z-seyir");
+  if (zs && !tutumlu && document.body.dataset.sayfa !== "seyir") acildi(() => {
+    const Z = ["gunbatimi", "kizkulesi", "surici", "ortakoy", "galata"], dik = innerWidth < innerHeight ? "-y" : ""; let i = 0;
+    const koy = () => { const im = new Image(); im.decoding = "async"; im.alt = ""; im.src = `/onizleme/zemin-${Z[i]}${dik}.webp`; im.decode().then(() => { const eski = [...zs.children]; zs.append(im); im.getBoundingClientRect(); im.classList.add("on"); setTimeout(() => eski.forEach((x) => x.remove()), 3200); }).catch(() => {}); };
+    koy(); if (!azH) setInterval(() => { if (document.hidden) return; i = (i + 1) % Z.length; koy(); }, 14000);
+  });
   /* Ana sayfadaki tanıtım filmi: tek dosya. Slayt açılınca baştan oynar, görünmeyince durur; bölüm düğmeleri o ana atlar. HEVC açan tarayıcılar (Safari) 2560, ötekiler 1920 piksellik sürümü, telefon dik kadrajı alır. */
   const film = $("[data-film]");
   if (film && !tutumlu && !azH) acildi(() => {
@@ -861,7 +869,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     if (g === "cizgi") { const c = G_CIZGI[v]; return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true"><path d="${G_YOL}" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round"/><path d="${G_YOL}" fill="none" stroke="${c[0]}" stroke-width="3.4" stroke-linecap="round"/><path d="${G_YOL}" fill="none" stroke="${c[2]}" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 7"/></svg></span>`; }
     if (g === "stil") { const c = G_CIZGI[sec.cizgi]; return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true"><path d="${G_YOL}" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round"/><path d="${G_YOL}" fill="none" stroke="${c[0]}" stroke-width="3.4" stroke-linecap="round"/>${v === "duz" ? "" : `<path class="g-akis" d="${G_YOL}" fill="none" stroke="${c[2]}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${v === "kesik" ? "4 6" : ".1 7"}"/>`}</svg></span>`; }
     if (g === "isaret") { const igne = (x, r) => `<g transform="translate(${x} 13)"><path d="${G_IGNE}" fill="${r}" stroke="#fff" stroke-width="1.4"/><circle cy=".4" r="2.7" fill="#fff"/></g>`, daire = (x, r) => `<circle cx="${x}" cy="17" r="6.6" fill="${r}" stroke="#fff" stroke-width="1.4"/><ellipse cx="${x - 2.4}" cy="13.8" rx="2.8" ry="1.3" transform="rotate(-34 ${x - 2.4} 13.8)" fill="#fff" fill-opacity=".6"/>`;
-      return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true">${v === "daire" ? daire(13, "#1F6B5A") + daire(29, "#24497F") : igne(13, "#1F6B5A") + igne(29, "#24497F")}</svg></span>`; }
+      return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true">${v === "daire" ? daire(13, "#fff") + daire(29, "#1F3B64") : igne(13, "#fff") + igne(29, "#1F3B64")}</svg></span>`; }
     return `<span class="g-on">${ic(v === "az" ? "basla" : "spark")}</span>`;
   }
   function gorunumHtml() {
