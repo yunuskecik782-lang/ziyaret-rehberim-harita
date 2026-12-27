@@ -75,9 +75,10 @@
   const mins = (m) => Math.max(1, Math.round(m / SPEED));
   const fmtT = (m) => { const t = mins(m); return t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""); };
 
+  const DEK = globalThis.ZR_DURAK || { kural: { "": "" }, kontrol: "", d: {} }; // durak ekleri: d[anahtar] = [sayfa adı, saat kuralı, kendi kontrol günü, durakta geçen süre]
   const STOPS = D.RAW.map((a, i) => {
     const [x, y] = proj(a[9], a[10]), r = D.ROUTES[a[0]];
-    return { id: i, key: a[11] || r.id + "-" + a[1], r, n: a[1], name: a[2], hon: a[3], tag: a[4], addr: a[5], desc: a[6], hours: a[7], approx: !!a[8], lat: a[9], lng: a[10], x, y, fx: 0, fy: 0 };
+    return { id: i, key: a[11] || r.id + "-" + a[1], ek: DEK.d[a[11]] || null, r, n: a[1], name: a[2], hon: a[3], tag: a[4], addr: a[5], desc: a[6], hours: a[7], approx: !!a[8], lat: a[9], lng: a[10], x, y, fx: 0, fy: 0 };
   });
   const BYKEY = new Map(STOPS.map((s) => [s.key, s]));
   /* Saklanan ya da paylaşılan durak anahtarlarını duraklara çevirir. Rehberden kaldırılmış durak (D.KALKAN) sessizce atlanmaz: ziyaretçiye adıyla söylenir. */
@@ -1137,7 +1138,7 @@
       <p class="d-desc">${esc(s.desc)}</p>
       <ul class="facts">
         <li>${ic("walk")}<div><b>${S.me.src === "gps" ? "Senden uzaklık" : "Başlangıç noktasına uzaklık"}</b>${fmtD(d)} · yürüyerek ≈ ${fmtT(d)} (tahmini)</div></li>
-        ${s.hours ? `<li>${ic("clock")}<div><b>Ziyaret bilgisi</b>${esc(s.hours)}</div></li>` : ""}
+        ${s.hours || s.ek ? `<li>${ic("clock")}<div><b>Ziyaret bilgisi</b>${esc(s.hours || DEK.kural[s.ek[1]])}${s.ek ? `<small>Son kontrol: ${esc(s.ek[2] || DEK.kontrol)}</small>` : ""}</div></li>` : ""}
         <li>${ic("pin")}<div><b>Yer</b>${esc(s.addr)}</div></li>
       </ul>
       <div class="acts c-${s.r.id}">
@@ -1149,7 +1150,7 @@
         <button class="pill" type="button" ${i > 0 ? `data-stop="${sib[i - 1].id}"` : "disabled"}>${ic("back")}Önceki durak</button>
         <button class="pill" type="button" ${i < sib.length - 1 ? `data-stop="${sib[i + 1].id}"` : "disabled"}>Sonraki durak${ic("fwd")}</button>
       </div>
-      <a class="pill back" href="${s.r.url}#durak-${s.n}" target="_blank" rel="noopener">${ic("ext")}Sitedeki rota sayfasında gör</a>
+      <a class="pill back" href="${s.ek ? `${SITE}durak/${s.ek[0]}/` : `${s.r.url}#durak-${s.n}`}" target="_blank" rel="noopener">${ic("ext")}Durağın sayfası: kaynak, tuvalet, ulaşım</a>
       <p class="d-yanlis"><a href="${SITE}iletisim/#konu=hata&yer=${encodeURIComponent(`Rota ${s.r.no}, ${s.n}. durak: ${s.name}`)}" target="_blank" rel="noopener">Bu bilgi yanlış mı?</a></p>`;
   }
   function selectStop(id, from) {
@@ -1187,7 +1188,7 @@
 
   /* Gün planı: her durağa varış saati, durakta kalınan süre ve saat notuna göre uyarı.
      1,5 km'den uzun aralar (surlar rotası dışında) taşıtla sayılır ve yürüyüş toplamına girmez; ziyaretçi her ara için değiştirebilir. */
-  const ziyDk = (s) => (S.ziy[s.key] != null ? S.ziy[s.key] : PLAN.ZIYARET[s.r.id] || 15);
+  const ziyDk = (s) => (S.ziy[s.key] != null ? S.ziy[s.key] : (s.ek && s.ek[3]) || PLAN.ZIYARET[s.r.id] || 15);
   const tasitli = (a, s) => (S.gecis[s.key] ? S.gecis[s.key] === "tasit" : PLAN.tasitMi(dist(a, s), a.r ? a.r.id : "", s.r.id));
   const fmtDk = (t) => (t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""));
   function plan() {

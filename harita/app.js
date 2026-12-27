@@ -314,7 +314,7 @@ globalThis.ZR_DATA = (() => {
     {"id":"r6","no":"09","name":"Suriçi Ziyaretleri","kicker":"Hazırlanıyor","concept":"sur","slug":"surici-ziyaretleri","km":"6,5 km","sure":"≈ 3,5 saat","lede":"Bu bölüm hazırlanıyor.","bekle":true},
     {"id":"r7","no":"07","name":"Beyoğlu ve Beşiktaş Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"beyoglu-besiktas-camileri","km":"8,2 km","sure":"≈ 5 saat","lede":"Azapkapı’dan Ortaköy’e, Haliç ve Boğaz kıyısındaki camiler."},
     {"id":"r8","no":"08","name":"Üsküdar Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"uskudar-camileri","km":"4,2 km","sure":"≈ 5,5 saat","lede":"İskeleden Çamlıca Tepesi’ne, valide sultanların ve Mimar Sinan’ın Üsküdar’ı."},
-    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"2,7 km","sure":"≈ 8 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
+    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"2,7 km","sure":"≈ 9 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
   ];
   ROUTES.forEach((r) => (r.url = BASE + r.slug + "/"));
 
@@ -327,12 +327,12 @@ globalThis.ZR_DATA = (() => {
   // [rota, sıra, ad, kısaltma, tür, yer, açıklama, saat, yaklaşık konum?, enlem, boylam, kalıcı anahtar]
   // Kalıcı anahtar durağın kimliğidir: sıra ya da rota değişse de aynı kalır, ziyaretçilerin kayıtlı rotaları bozulmaz.
   const RAW = [
-    [0, 1, "Hâlid bin Zeyd Ebû Eyyûb el-Ensârî", "r.a.", "Kabir", "Eyüp Sultan Camii iç avlusu · Merkez Mah.", "Hz. Peygamber’in mihmandârı ve sancaktarı. Kabri fetihten sonra bulunmuş; türbe ve cami Fatih Sultan Mehmed döneminde yapılmıştır.", "Her gün açık · yaz 06:30–23:00, kış 07:00–20:00", 0, 41.04796, 28.93378, "r1-1"],
+    [0, 1, "Hâlid bin Zeyd Ebû Eyyûb el-Ensârî", "r.a.", "Kabir", "Eyüp Sultan Camii iç avlusu · Merkez Mah.", "Hz. Peygamber’in mihmandârı ve sancaktarı. Kabri fetihten sonra bulunmuş; türbe ve cami Fatih Sultan Mehmed döneminde yapılmıştır.", "Her gün açık · yaz 06:30–23:00, kış 07:30–20:00", 0, 41.04796, 28.93378, "r1-1"],
     [0, 2, "Câbir oğlu Muhammed el-Ensârî", "r.a.", "Kabir", "Düğmeciler Mescidi avlusu · Düğmeciler Cd.", "Mescidin avlusundaki üç kabirden ortadaki; etrafı duvarla çevrili açık bir kabirdir.", "", 0, 41.04714, 28.92704, "r1-2"],
     [0, 3, "Ebü’d-Derdâ", "r.a.", "Makam", "Zal Paşa Cd. · Nişancı", "İlim ve hikmetiyle tanınan sahâbî. Kabri Şam’da anılır; Zal Mahmud Paşa ile Cezerî Kasım Paşa camileri arasındaki bahçeli makam, iki hâcet penceresiyle ziyaret edilir.", "", 0, 41.04404, 28.93591, "r1-3"],
     [0, 4, "Edhem", "rh.a.", "Kabir", "Abdurrahman Şeref Bey Cd. No:26 · Nişancı", "Arpacı Hayreddin Camii’nin karşısındaki köşe türbe; parmaklık ardından görülür. Bazı kaynaklar burayı 15. yüzyılda yaşamış Edhem Baba’nın kabri olarak tanıtır.", "", 0, 41.0423, 28.93574, "r1-4"],
     [0, 5, "Ka’b", "r.a.", "Makam", "Yâ Vedûd Camii karşısı · sur dışı", "Hz. Kâb (Hacı Hüsrev) Mescidi’nin yanındaki türbe; içine girilebilir.", "", 0, 41.03958, 28.94073, "r1-5"],
-    [0, 6, "Ebû Şeybe el-Hudrî", "r.a.", "Kabir", "Toklu Dede Haziresi · Toklu İbrahim Dede Sk.", "İki sur arasındaki hazirede, İstanbul’da kabri bilinen sahâbîlerden. Türbe restorasyonun ardından 2 Temmuz 2021’de yeniden ziyarete açılmıştır.", "Pazartesi kapalı · 08:30–17:00 · kapalı olabilir", 0, 41.03927, 28.94138, "r1-6"],
+    [0, 6, "Ebû Şeybe el-Hudrî", "r.a.", "Kabir", "Toklu Dede Haziresi · Toklu İbrahim Dede Sk.", "İki sur arasındaki hazirede, İstanbul’da kabri bilinen sahâbîlerden. Türbe restorasyonun ardından 2 Temmuz 2021’de yeniden ziyarete açılmıştır.", "Pazartesi kapalı · 08:30–17:00", 0, 41.03927, 28.94138, "r1-6"],
     [0, 7, "Hamdullah el-Ensârî", "r.a.", "Kabir", "Toklu Dede Haziresi", "Ebû Şeybe ile aynı çatı altında, ayrı kapıdan girilen türbe.", "Pazartesi kapalı · 08:30–17:00", 0, 41.03934, 28.94135, "r1-7"],
     [0, 8, "Ahmed el-Ensârî", "r.a.", "Kabir", "Toklu Dede Haziresi", "Türbenin karşısında, içinden büyük bir ağacın yükseldiği açık kabir.", "", 0, 41.03923, 28.94119, "r1-8"],
     [0, 9, "Muhammed el-Ensârî", "r.a.", "Kabir", "Ayvansaray Cd. · sura bitişik", "Hatice Sultan Sıbyan Mektebi’nin yanında, surlara yaslanmış türbe; kabir pencereden görülür.", "Pazartesi kapalı · 08:30–17:00", 0, 41.03983, 28.94266, "r1-9"],
@@ -348,7 +348,7 @@ globalThis.ZR_DATA = (() => {
     [1, 4, "Câfer bin Abdullah el-Ensârî", "r.a.", "Kabir", "Hoca Kasım Günânî Camii avlusu", "Fetih ordusunun sakası olarak anılır; kabri caminin mihrap önündeki avludadır.", "", 0, 41.03171, 28.94189, "r2-4"],
     [1, 5, "Hasan ve Hüseyin Kardeşler", "r.anhümâ", "Kabir", "Hasan Hüseyin Yokuşu · Hoca Kasım Günânî Camii yanı", "Hz. Eyyûb’a imamlık ettikleri nakledilen iki kardeş; kabirleri yokuş üzerindedir.", "", 0, 41.03202, 28.94173, "r2-5"],
     [1, 6, "Abdullah el-Ensârî", "r.a.", "Kabir", "Sultan Çeşme Cd. × Kürkçü Çeşme Cd. · Balat", "Bir evin önündeki küçük bahçede yer alan kabir.", "", 0, 41.0333, 28.94432, "r2-6"],
-    [1, 7, "Baba Cafer", "rh.a.", "Makam", "Zindan Han (Baba Cafer Zindanı) alt katı · Eminönü", "Hârûn Reşîd devrinde elçi olarak geldiği ve zindanda vefat ettiği rivayet edilen zat; makamı hanın alt katındadır.", "", 0, 41.01879, 28.96918, "r2-7"],
+    [1, 7, "Baba Cafer", "rh.a.", "Makam", "Zindan Han (Baba Cafer Zindanı) alt katı · Eminönü", "Hârûn Reşîd devrinde elçi olarak geldiği ve zindanda vefat ettiği rivayet edilen zat; makamı hanın alt katındadır.", "Pazartesi kapalı · 08:30–17:00", 0, 41.01879, 28.96918, "r2-7"],
     [1, 8, "Vehb bin Huşeyre", "r.a.", "Makam", "Yeraltı Camii · Kemankeş Cd., Karaköy", "Eski Bizans mahzeni Kurşunlu Mahzen’deki camide, arka girişe yakın parmaklıklı odadaki iki makamdan biri.", "", 0, 41.02253, 28.97648, "r2-8"],
     [1, 9, "Amr ibnü’l-Âs", "r.a.", "Makam", "Yeraltı Camii · Karaköy", "Mısır’ın fâtihi büyük kumandan sahâbî. Kabri Mısır’dadır; makamı Vehb bin Huşeyre ile yan yanadır.", "", 0, 41.02253, 28.97648, "r2-9"],
     [1, 10, "Süfyân bin Uyeyne", "rh.a.", "Makam", "Yeraltı Camii · Karaköy", "Hadis ilminin büyük imamlarından (tebe-i tâbiîn); Mekke’de vefat etmiştir. Makamı caminin ayrı bir odasındadır.", "", 0, 41.02253, 28.97648, "r2-10"],
@@ -356,18 +356,18 @@ globalThis.ZR_DATA = (() => {
     [1, 12, "Ali Tablî", "r.a.", "Kabir", "Şehzade Camii çevresi · Kalenderhane Mah.", "Kuşatmada tabl (davul) çalarken şehit olduğu anlatılan zat. Kabri Şehzade külliyesi içinde anılır; nokta yaklaşık gösterilmiştir.", "", 1, 41.01425, 28.95712, "r2-12"],
     [1, 13, "Dâye Hâtun", "r.anhâ", "Kabir", "Sümbül Efendi Camii avlusu · Koca Mustafa Paşa", "Zincirli servinin yanındaki ahşap türbe; fetih ordusuna hizmet eden hanımlardan olduğu nakledilir.", "", 0, 41.00352, 28.92879, "r2-13"],
     [1, 14, "Çifte Sultanlar", "r.anhümâ", "Kabir", "Sümbül Efendi Camii avlusu · Koca Mustafa Paşa", "Hz. Hüseyin’in kızları Fâtıma ve Sakîne olarak anılan (Kerîmeteyn-i Muhteremeyn) açık türbe.", "", 0, 41.00364, 28.92893, "r2-14"],
-    [2, 1, "Mihrişah Vâlide Sultan Türbesi", "", "", "Eyüp Sultan Camii güneyi · Eyüp", "III. Selim’in annesi; 1790’larda tamamlanan Türk barok külliyesi, sebil ve imaretiyle.", "", 1, 41.0466, 28.9344, "r3-1"],
-    [2, 2, "Sultan V. Mehmed Reşad Türbesi", "", "", "Haliç kıyısı · Eyüp", "1918’de vefat eden padişahın türbesi; Mimar Kemâleddin’in eseri.", "Resmî listede ziyarete kapalı görünüyor", 1, 41.0472, 28.937, "r3-2"],
-    [2, 3, "Yavuz Sultan Selim Türbesi", "", "", "Yavuz Selim Camii avlusu · Çarşamba", "Hilâfeti Osmanlı’ya getiren I. Selim; beşinci tepede, Haliç’e bakan caminin avlusundadır.", "Her gün açık · yaz 08:30–19:00, kış 08:30–17:00", 0, 41.02625, 28.95163, "r3-3"],
-    [2, 4, "Fatih Sultan Mehmed Türbesi", "", "", "Fatih Camii haziresi", "İstanbul’un fatihi; adını taşıyan külliyenin kıble tarafındaki türbede yatar.", "Her gün açık · yaz 07:00–21:00, kış 08:30–19:00", 0, 41.01929, 28.95028, "r3-4"],
+    [2, 1, "Mihrişah Vâlide Sultan Türbesi", "", "", "Eyüp Sultan Camii güneyi · Eyüp", "III. Selim’in annesi; 1790’larda tamamlanan Türk barok külliyesi, sebil ve imaretiyle.", "Pazartesi kapalı · yaz 08:30–19:00, kış 08:30–17:00", 1, 41.0466, 28.9344, "r3-1"],
+    [2, 2, "Sultan V. Mehmed Reşad Türbesi", "", "", "Haliç kıyısı · Eyüp", "1918’de vefat eden padişahın türbesi; Mimar Kemâleddin’in eseri.", "", 1, 41.0472, 28.937, "r3-2"],
+    [2, 3, "Yavuz Sultan Selim Türbesi", "", "", "Yavuz Selim Camii avlusu · Çarşamba", "Hilâfeti Osmanlı’ya getiren I. Selim; beşinci tepede, Haliç’e bakan caminin avlusundadır.", "Her gün açık · yaz 08:30–19:00, kış 08:30–18:00", 0, 41.02625, 28.95163, "r3-3"],
+    [2, 4, "Fatih Sultan Mehmed Türbesi", "", "", "Fatih Camii haziresi", "İstanbul’un fatihi; adını taşıyan külliyenin kıble tarafındaki türbede yatar.", "Her gün açık · yaz 07:00–21:00, kış 07:30–19:00", 0, 41.01929, 28.95028, "r3-4"],
     [2, 5, "Nakşidil Vâlide Sultan Türbesi", "", "", "Fatih Camii külliyesi", "II. Mahmud’un annesi; külliyenin doğusunda, ampir üslûbunda zarif bir türbe.", "", 1, 41.0189, 28.9517, "r3-5"],
-    [2, 6, "Şehzade Mehmed Türbesi", "", "", "Şehzade Camii haziresi · Şehzadebaşı", "Kanunî’nin oğlu için Mimar Sinan’ın yaptığı, çinileriyle ünlü türbe.", "", 1, 41.01362, 28.9577, "r3-6"],
-    [2, 7, "Kânûnî Sultan Süleyman Türbesi", "", "", "Süleymaniye Camii haziresi", "46 yıl hüküm süren Kânûnî; Sinan’ın Süleymaniye külliyesinde yatar.", "Pazartesi kapalı · 08:30–17:00 (yazın 20:00’ye kadar)", 0, 41.0157, 28.96447, "r3-7"],
+    [2, 6, "Şehzade Mehmed Türbesi", "", "", "Şehzade Camii haziresi · Şehzadebaşı", "Kanunî’nin oğlu için Mimar Sinan’ın yaptığı, çinileriyle ünlü türbe.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–17:00", 1, 41.01362, 28.9577, "r3-6"],
+    [2, 7, "Kânûnî Sultan Süleyman Türbesi", "", "", "Süleymaniye Camii haziresi", "46 yıl hüküm süren Kânûnî; Sinan’ın Süleymaniye külliyesinde yatar.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00", 0, 41.0157, 28.96447, "r3-7"],
     [2, 8, "Hürrem Sultan Türbesi", "", "", "Süleymaniye Camii haziresi", "Kanunî’nin eşi; çinilerle bezeli türbe, Kanunî’nin hemen yanı başındadır.", "Pazartesi kapalı · 08:30–17:00", 0, 41.01567, 28.96481, "r3-8"],
-    [2, 9, "Sultan II. Bayezid Türbesi", "", "", "Beyazıt Camii haziresi", "Erken klasik dönemin padişahı; Beyazıt Camii’nin kıble tarafındaki hazirede yatar.", "", 1, 41.00995, 28.96585, "r3-9"],
-    [2, 10, "Sultan II. Mahmud Türbesi", "", "", "Divanyolu · Çemberlitaş", "II. Mahmud, Abdülaziz ve II. Abdülhamid’in medfun olduğu türbe ve geniş haziresi.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–19:00", 0, 41.00848, 28.97259, "r3-10"],
-    [2, 11, "Sultan I. Ahmed Türbesi", "", "", "Sultanahmet Camii külliyesi", "I. Ahmed ile II. Osman ve IV. Murad’ın da yattığı türbe; meydanın kuzey köşesindedir.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–19:00", 0, 41.00679, 28.97698, "r3-11"],
-    [2, 12, "Ayasofya Padişah Türbeleri", "", "", "Ayasofya bahçesi · Kabasakal Cd. girişi", "II. Selim, III. Murad ve III. Mehmed’in çinili türbeleri ile şehzadeler türbesi.", "2026 saatleri doğrulanamadı; yerinde kontrol edin", 0, 41.00787, 28.97965, "r3-12"],
+    [2, 9, "Sultan II. Bayezid Türbesi", "", "", "Beyazıt Camii haziresi", "Erken klasik dönemin padişahı; Beyazıt Camii’nin kıble tarafındaki hazirede yatar.", "Pazartesi kapalı · 08:30–17:00", 1, 41.00995, 28.96585, "r3-9"],
+    [2, 10, "Sultan II. Mahmud Türbesi", "", "", "Divanyolu · Çemberlitaş", "II. Mahmud, Abdülaziz ve II. Abdülhamid’in medfun olduğu türbe ve geniş haziresi.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00", 0, 41.00848, 28.97259, "r3-10"],
+    [2, 11, "Sultan I. Ahmed Türbesi", "", "", "Sultanahmet Camii külliyesi", "I. Ahmed ile II. Osman ve IV. Murad’ın da yattığı türbe; meydanın kuzey köşesindedir.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00", 0, 41.00679, 28.97698, "r3-11"],
+    [2, 12, "Ayasofya Padişah Türbeleri", "", "", "Ayasofya bahçesi · Kabasakal Cd. girişi", "II. Selim, III. Murad ve III. Mehmed’in çinili türbeleri ile şehzadeler türbesi.", "", 0, 41.00787, 28.97965, "r3-12"],
     [2, 13, "Hatice Turhan Vâlide Sultan Türbesi", "", "", "Yeni Cami külliyesi · Eminönü", "Külliyenin bânisi. IV. Mehmed, II. Mustafa, III. Ahmed, I. Mahmud ve III. Osman da burada medfundur.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–17:00", 0, 41.01609, 28.97179, "r3-13"],
     [3, 1, "Eyüp Sultan Camii", "", "", "Eyüp", "Şehrin manevî kalbi; Fatih döneminde yapılan, III. Selim döneminde yenilenen selâtin camii.", "", 0, 41.04796, 28.93378, "r4-1"],
     [3, 2, "Mihrimah Sultan Camii", "", "", "Edirnekapı", "Sinan’ın, surların yanındaki bol ışıklı ve zarif eseri; şehrin en yüksek tepesindedir.", "", 0, 41.02936, 28.9357, "r4-2"],
@@ -380,23 +380,23 @@ globalThis.ZR_DATA = (() => {
     [3, 9, "Yeni Cami", "", "", "Eminönü", "Eminönü’nün simgesi; Hatice Turhan Sultan’ın tamamlattığı külliye.", "", 0, 41.01695, 28.97208, "r4-8"],
     [3, 10, "Nuruosmaniye Camii", "", "", "Çemberlitaş", "Osmanlı barokunun başyapıtlarından; Kapalıçarşı’nın kapısındadır.", "", 0, 41.01034, 28.97041, "r4-9"],
     [3, 11, "Sultan II. Bayezid Camii", "", "", "Beyazıt Meydanı", "Erken klasik dönemin önemli selâtin camilerinden.", "", 0, 41.01028, 28.96528, "r4-10"],
-    [3, 12, "Ayasofya", "", "", "Sultanahmet", "Bizans ve Osmanlı mimarisinin eşsiz sentezi; 2020’den beri ibadete açık bir cami.", "İbadet ücretsiz · ziyaretçi galerisi 25 €, 09:00–19:30 · cuma 12:00–14:00 galeri kapalı", 0, 41.00851, 28.98, "r5-4"],
+    [3, 12, "Ayasofya", "", "", "Sultanahmet", "Bizans ve Osmanlı mimarisinin eşsiz sentezi; 2020’den beri ibadete açık bir cami.", "İbadet ücretsiz · ziyaretçi galerisi 25 €, 09:00–19:30 · cuma 12:30–14:30 galeri kapalı", 0, 41.00851, 28.98, "r5-4"],
     [3, 13, "Sultanahmet Camii", "", "", "Sultanahmet", "“Mavi Cami”; altı minaresi ve İznik çinileriyle ünlü.", "Namaz vakitleri dışında ziyaret · ücretsiz", 0, 41.00541, 28.97665, "r4-11"],
     [3, 14, "Sokollu Mehmed Paşa Camii", "", "", "Kadırga", "Sinan’ın çini ve oran şâheseri; yamaca ustalıkla yerleştirilmiş külliye.", "", 0, 41.00484, 28.97204, "r4-12"],
     [3, 15, "Küçük Ayasofya Camii", "", "", "Küçükayasofya · Kumkapı", "6. yüzyılda Aziz Sergios ve Bakhos kilisesi olarak yapılmış, sonra camiye dönüştürülmüştür.", "", 0, 41.00274, 28.9722, "r4-13"],
-    [4, 1, "Topkapı Sarayı", "", "", "Sultanahmet", "Yaklaşık 400 yıl imparatorluğun yönetim merkezi; Kutsal Emanetler, Harem ve Aya İrini.", "Salı kapalı · 09:00–18:00, kışın gişe 17:00 · kombine: yerli 500 TL, yabancı 2.750 TL", 0, 41.01152, 28.98338, "r5-1"],
-    [4, 2, "İstanbul Arkeoloji Müzeleri", "", "", "Gülhane", "İskender Lahdi ve geniş antik eser koleksiyonu; bazı bölümler restorasyon nedeniyle kapalıdır.", "Her gün 09:00–18:30, gişe 17:30 · yerli 200 TL, yabancı 15 €", 0, 41.01169, 28.98121, "r5-2"],
+    [4, 1, "Topkapı Sarayı", "", "", "Sultanahmet", "Yaklaşık 400 yıl imparatorluğun yönetim merkezi; Kutsal Emanetler, Harem ve Aya İrini.", "Salı kapalı · 09:00–18:00, kışın gişe 17:00 · kombine bilet: yerli 650 TL, yabancı 3.300 TL", 0, 41.01152, 28.98338, "r5-1"],
+    [4, 2, "İstanbul Arkeoloji Müzeleri", "", "", "Gülhane", "İskender Lahdi ve geniş antik eser koleksiyonu; bazı bölümler restorasyon nedeniyle kapalıdır.", "Her gün · yaz 09:00–21:00, kış 09:00–18:30 (gişe 17:30) · yerli 200 TL, yabancı 15 €", 0, 41.01169, 28.98121, "r5-2"],
     [4, 3, "Gülhane Parkı", "", "", "Sarayburnu", "Sarayın dış bahçesi niteliğindeki tarihî park; Haliç ve Boğaz manzarası.", "", 0, 41.01331, 28.98151, "r5-3"],
-    [4, 4, "Yerebatan Sarnıcı", "", "", "Sultanahmet", "Bizans su mühendisliğinin başyapıtı; Medusa başlı sütunlarıyla. Haziran 2026’da Vakıflar Genel Müdürlüğü’ne devredilmiştir.", "Her gün · kış 09:00–18:00 · güncel ücret gişede", 0, 41.00848, 28.97838, "r5-5"],
+    [4, 4, "Yerebatan Sarnıcı", "", "", "Sultanahmet", "Bizans su mühendisliğinin başyapıtı; Medusa başlı sütunlarıyla. Haziran 2026’da Vakıflar Genel Müdürlüğü’ne devredilmiştir.", "Her gün · yaz 09:00–19:00, kış 09:00–18:00 · güncel ücret gişede", 0, 41.00848, 28.97838, "r5-5"],
     [4, 5, "Sultanahmet Meydanı (Hipodrom)", "", "", "Sultanahmet", "Dikilitaş, Yılanlı Sütun ve Örme Sütun ile açık hava müzesi.", "", 0, 41.00615, 28.9756, "r5-6"],
-    [4, 6, "Türk ve İslam Eserleri Müzesi", "", "", "İbrahim Paşa Sarayı", "Halı, hat ve çini koleksiyonlarıyla Sultanahmet’in sessiz bir durağı.", "Her gün 09:00–18:30, gişe 17:30 · yerli 200 TL, yabancı 17 €", 0, 41.00628, 28.97491, "r5-7"],
-    [4, 7, "Şerefiye Sarnıcı", "", "", "Piyer Loti Cd. · Çemberlitaş", "Uzun süre bir binanın altında unutulmuş küçük sarnıç; restorasyondan sonra ışık gösterileriyle ziyarete açıldı.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.00741, 28.9724, "r5-14"],
+    [4, 6, "Türk ve İslam Eserleri Müzesi", "", "", "İbrahim Paşa Sarayı", "Halı, hat ve çini koleksiyonlarıyla Sultanahmet’in sessiz bir durağı.", "Her gün · yaz 09:00–21:00, kış 09:00–18:30 (gişe 17:30) · yerli 200 TL, yabancı 17 €", 0, 41.00628, 28.97491, "r5-7"],
+    [4, 7, "Şerefiye Sarnıcı", "", "", "Piyer Loti Cd. · Çemberlitaş", "Uzun süre bir binanın altında unutulmuş küçük sarnıç; restorasyondan sonra ışık gösterileriyle ziyarete açıldı.", "10:00–22:00 · T.C. kimliğiyle 10:00–18:00 arası 1 TL, yabancı 900 TL", 0, 41.00741, 28.9724, "r5-14"],
     [4, 8, "Çemberlitaş", "", "", "Divanyolu", "Konstantin’in porfir sütunu; yanında Sinan’ın tasarladığı hamam.", "", 0, 41.00855, 28.97128, "r5-8"],
     [4, 9, "Kapalıçarşı", "", "", "Beyazıt", "1461’den beri çarşı; binlerce dükkânlık dev kapalı çarşı.", "Pzt–Cmt yaklaşık 08:30–19:00 · pazar ve dinî bayramlarda kapalı", 0, 41.01097, 28.96825, "r5-9"],
-    [4, 10, "Sahaflar Çarşısı", "", "", "Beyazıt", "Kapalıçarşı ile Beyazıt Camii arasında, eski ve ikinci el kitap satan dükkânların avlusu. İbrahim Müteferrika’nın büstü buradadır.", "", 0, 41.01038, 28.96625, "r5-15"],
+    [4, 10, "Sahaflar Çarşısı", "", "", "Beyazıt", "Kapalıçarşı ile Beyazıt Camii arasında, eski ve ikinci el kitap satan dükkânların avlusu. İbrahim Müteferrika’nın büstü buradadır.", "Pazar kapalı · dükkânlar yaklaşık 08:00–19:00", 0, 41.01038, 28.96625, "r5-15"],
     [4, 11, "Bozdoğan Kemeri", "", "", "Saraçhane", "Şehre su taşıyan Bizans su yolunun en görkemli parçası; Atatürk Bulvarı’nın üzerinden geçer. Osmanlılar da yüzyıllarca kullandı ve onardı.", "", 0, 41.01616, 28.95517, "r5-16"],
     [4, 12, "Vefa Bozacısı", "", "", "Vefa · Fatih", "Hacı Sadık Bey’in 1876’da kurduğu bozacı. Boza tarçın ve leblebiyle içilir; dükkân, eski İstanbul semtlerinden Vefa’ya uğramak için güzel bir sebeptir.", "", 0, 41.01532, 28.95842, "r5-17"],
-    [4, 13, "Mısır Çarşısı", "", "", "Eminönü", "Baharat ve lezzet çarşısı; Yeni Cami külliyesinin parçası.", "Her gün yaklaşık 08:00–19:30", 0, 41.01646, 28.9711, "r5-10"],
+    [4, 13, "Mısır Çarşısı", "", "", "Eminönü", "Baharat ve lezzet çarşısı; Yeni Cami külliyesinin parçası.", "Her gün yaklaşık 08:00–19:30 · dinî bayramlarda kapalı", 0, 41.01646, 28.9711, "r5-10"],
     [4, 14, "Sirkeci Garı", "", "", "Sirkeci", "Avrupa’dan gelen trenlerin son durağı; Şark Ekspresi’nin İstanbul garı olarak ün kazandı.", "", 0, 41.01521, 28.97635, "r5-18"],
     [6, 1, "Azapkapı Sokollu Mehmed Paşa Camii", "", "", "Azapkapı", "Haliç kıyısında, yükseltilmiş bir zemin üzerinde duran zarif Sinan camisi.", "", 0, 41.02505, 28.96781, "r7-1"],
     [6, 2, "Arap Camii", "", "", "Karaköy", "Galata’daki Dominiken San Domenico kilisesinden dönüştürülmüş; çan kulesinden kalma minaresi dikkat çeker. İspanya’dan gelen Endülüslü Müslümanlara verildiği için Arap Camii diye anılır. Yerinde 8. yüzyılda bir cami bulunduğu da rivayet edilir.", "", 0, 41.02434, 28.97107, "r7-2"],
@@ -417,14 +417,14 @@ globalThis.ZR_DATA = (() => {
     [7, 8, "Çinili Camii", "", "", "Çinili", "Duvarları baştan sona İznik ve Kütahya çinileriyle kaplı küçük bir cami. Yakınında aynı bânînin çinili hamamı vardır.", "", 0, 41.0199, 29.02925, "r8-8"],
     [7, 9, "Beylerbeyi Camii", "", "", "Beylerbeyi", "Beylerbeyi iskelesinin yanında, Boğaz kıyısındaki camilerin en eskilerinden. Çinileri başka yapılardan getirilmiştir.", "", 0, 41.04514, 29.04573, "r8-9"],
     [7, 10, "Büyük Çamlıca Camii", "", "", "Çamlıca Tepesi", "Çamlıca Tepesi’nde, Türkiye’nin en büyük camisi olarak inşa edildi. Klasik Osmanlı planını büyük ölçekte yorumlar; altında müze ve kütüphane bulunur.", "", 0, 41.03443, 29.07031, "r8-10"],
-    [8, 1, "Galata Kulesi", "", "", "Galata", "14. yüzyılda Cenevizliler tarafından yapılan kule; şehir ve Haliç manzarası.", "Her gün · yerli 200 TL, yabancı 30 € · saatleri gitmeden doğrulayın", 0, 41.02557, 28.97413, "r5-11"],
+    [8, 1, "Galata Kulesi", "", "", "Galata", "14. yüzyılda Cenevizliler tarafından yapılan kule; şehir ve Haliç manzarası.", "Her gün 08:30–23:00, gişe 22:00 · yerli 300 TL, yabancı 30 €", 0, 41.02557, 28.97413, "r5-11"],
     [8, 2, "Tünel ve İstiklal Caddesi", "", "", "Beyoğlu", "1875’te açılan tarihî füniküler; İstiklal’in nostaljik tramvayı.", "", 0, 41.02834, 28.97399, "r5-12"],
-    [8, 3, "Dolmabahçe Sarayı", "", "", "Beşiktaş", "19. yüzyılın görkemli sarayı; Boğaz kıyısında.", "Pazartesi kapalı · 09:00–17:00 · yerli 250 TL, yabancı 2.000 TL", 0, 41.03916, 29.00046, "r5-13"],
-    [8, 4, "Deniz Müzesi", "", "", "Beşiktaş", "Osmanlı donanmasına ait eserler ve padişahların kullandığı saltanat kayıkları sergilenir.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.04107, 29.00568, "r9-1"],
-    [8, 5, "Yıldız Sarayı", "", "", "Yıldız", "II. Abdülhamid’in 33 yıl boyunca yaşadığı ve devleti yönettiği köşk ve kasırlar topluluğu. Şale Köşkü ve Yıldız Sarayı Müzesi gezilebilir.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.05071, 29.0117, "r9-2"],
-    [8, 6, "Rumeli Hisarı", "", "", "Rumelihisarı", "Fetihten bir yıl önce, Boğaz’ın en dar yerinde dört buçuk ay gibi kısa bir sürede yapıldı. “Boğazkesen” diye de anılır; bugün müze ve açık hava sahnesidir.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.08492, 29.05609, "r9-3"],
-    [8, 7, "Beylerbeyi Sarayı", "", "", "Beylerbeyi", "Boğaz’ın Anadolu yakasında, yabancı devlet konuklarının ağırlandığı yazlık saray. Son yıllarında II. Abdülhamid burada yaşadı ve vefat etti.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.04272, 29.04004, "r9-4"],
-    [8, 8, "Kız Kulesi", "", "", "Salacak açıkları", "Üsküdar açığındaki küçük adacıkta yükselen kule. Tarih boyunca gözetleme yeri, deniz feneri ve karantina yeri oldu; çevresinde pek çok efsane anlatılır.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.02109, 29.00414, "r9-5"],
+    [8, 3, "Dolmabahçe Sarayı", "", "", "Beşiktaş", "19. yüzyılın görkemli sarayı; Boğaz kıyısında.", "Pazartesi kapalı · gişe 09:00–17:00 · yerli 350 TL, yabancı 2.500 TL", 0, 41.03916, 29.00046, "r5-13"],
+    [8, 4, "Deniz Müzesi", "", "", "Beşiktaş", "Osmanlı donanmasına ait eserler ve padişahların kullandığı saltanat kayıkları sergilenir.", "Pazartesi kapalı · hafta içi 09:00–17:00, hafta sonu 10:00–18:00, gişe 16:00 · 130 TL (Mart 2026)", 0, 41.04107, 29.00568, "r9-1"],
+    [8, 5, "Yıldız Sarayı", "", "", "Yıldız", "II. Abdülhamid’in 33 yıl boyunca yaşadığı ve devleti yönettiği köşk ve kasırlar topluluğu. Şale Köşkü ve Yıldız Sarayı Müzesi gezilebilir.", "Çarşamba kapalı · gişe 09:00–17:00 · yerli 250 TL, yabancı 1.050 TL", 0, 41.05071, 29.0117, "r9-2"],
+    [8, 6, "Rumeli Hisarı", "", "", "Rumelihisarı", "Fetihten bir yıl önce, Boğaz’ın en dar yerinde dört buçuk ay gibi kısa bir sürede yapıldı. “Boğazkesen” diye de anılır; bugün müze ve açık hava sahnesidir.", "Pazartesi kapalı · yaz 09:00–19:00, kış 09:00–17:00 (gişe 16:00) · yerli 200 TL, yabancı 6 €", 0, 41.08492, 29.05609, "r9-3"],
+    [8, 7, "Beylerbeyi Sarayı", "", "", "Beylerbeyi", "Boğaz’ın Anadolu yakasında, yabancı devlet konuklarının ağırlandığı yazlık saray. Son yıllarında II. Abdülhamid burada yaşadı ve vefat etti.", "Pazartesi kapalı · gişe 09:00–17:00 · güncel ücret gişede", 0, 41.04272, 29.04004, "r9-4"],
+    [8, 8, "Kız Kulesi", "", "", "Salacak açıkları", "Üsküdar açığındaki küçük adacıkta yükselen kule. Tarih boyunca gözetleme yeri, deniz feneri ve karantina yeri oldu; çevresinde pek çok efsane anlatılır.", "Her gün · yaz 09:00–21:00, kış 09:00–18:00 (gişe 17:00) · yabancı 27 €, Müzekart geçerli; tekne ücreti ayrı", 0, 41.02109, 29.00414, "r9-5"],
   ];
 
   // Rehberden kaldırılan duraklar: kalıcı anahtar ve ad. Eski bir bağlantı ya da kayıtlı rota açılınca hangi durağın eksildiği buradan söylenir; satır silinmez.
@@ -504,46 +504,118 @@ globalThis.ZR_DATA = (() => {
 if (typeof module !== "undefined") module.exports = globalThis.ZR_DATA;
 
 ;
-/* Gün planı: durakta geçen süre, taşıtla geçiş ve saat notundan "o gün, o saatte açık mı" hesabı.
-   Süreler tahmindir. Durak başına varsayılan ziyaret süresi, rota sayfalarında yazan toplam süreden çıkarıldı; ziyaretçi her durak için değiştirebilir.
-   Saat notu olmayan ya da notu kesin bir şey söylemeyen durak için hiçbir uyarı üretilmez. */
+globalThis.ZR_DURAK = {"kural":{"":"Saat bilgisi yok, gitmeden sor","cami":"Genel kural: öğleden en geç bir saat önce açılır, yatsıdan sonra kapanır","avlu":"Saat bilgisi yok, gitmeden sor","dis":"Dışarıdan görülür","acik":"Açık alan, her saat görülür","yok":"Kapalı olabilir, gitmeden sor"},"kontrol":"27 Aralık 2026","d":{"r1-1":["eyup-sultan-turbesi","",0,0],"r1-2":["cabir-oglu-muhammed-el-ensari-kabri","avlu",0,0],"r1-3":["ebud-derda-makami","dis",0,0],"r1-4":["edhem-kabri","dis",0,0],"r1-5":["kab-makami","",0,0],"r1-6":["ebu-seybe-el-hudri-turbesi","",0,0],"r1-7":["hamdullah-el-ensari-turbesi","",0,0],"r1-8":["ahmed-el-ensari-kabri","",0,0],"r1-9":["muhammed-el-ensari-turbesi","",0,0],"r1-10":["cabir-bin-abdullah-makami","cami",0,0],"r1-11":["ebu-zerr-i-gifari-makami","dis",0,0],"r1-12":["abdullah-el-hudri-kabri","",0,0],"r1-13":["sube-kabri","",0,0],"r1-14":["hafir-kabri","",0,0],"r1-15":["abdussadik-amir-bin-same-kabri","",0,0],"r2-1":["abdurrahman-pasa-ve-refiki-kabri","",0,0],"r2-2":["ebu-said-el-hudri-makami","",0,0],"r2-3":["husam-bin-abdullah-kabri","",0,0],"r2-4":["cafer-bin-abdullah-el-ensari-kabri","avlu",0,0],"r2-5":["hasan-ve-huseyin-kardesler-kabri","",0,0],"r2-6":["abdullah-el-ensari-kabri","",0,0],"r2-7":["baba-cafer-makami","",0,0],"r2-8":["vehb-bin-huseyre-makami","cami",0,0],"r2-9":["amr-ibnul-as-makami","cami",0,0],"r2-10":["sufyan-bin-uyeyne-makami","cami",0,0],"r2-11":["abdurrahman-i-sami-makami","",0,0],"r2-12":["ali-tabli-kabri","",0,0],"r2-13":["daye-hatun-kabri","avlu",0,0],"r2-14":["cifte-sultanlar-kabri","avlu",0,0],"r3-1":["mihrisah-valide-sultan-turbesi","",0,0],"r3-2":["sultan-resad-turbesi","yok",0,0],"r3-3":["yavuz-sultan-selim-turbesi","",0,0],"r3-4":["fatih-sultan-mehmed-turbesi","",0,0],"r3-5":["naksidil-valide-sultan-turbesi","yok",0,0],"r3-6":["sehzade-mehmed-turbesi","",0,0],"r3-7":["kanuni-sultan-suleyman-turbesi","",0,0],"r3-8":["hurrem-sultan-turbesi","",0,0],"r3-9":["sultan-ikinci-bayezid-turbesi","",0,0],"r3-10":["sultan-ikinci-mahmud-turbesi","",0,0],"r3-11":["sultan-birinci-ahmed-turbesi","",0,0],"r3-12":["ayasofya-padisah-turbeleri","",0,0],"r3-13":["hatice-turhan-sultan-turbesi","",0,0],"r4-1":["eyup-sultan-camii","cami",0,0],"r4-2":["mihrimah-sultan-camii-edirnekapi","cami",0,0],"r6-6":["kariye-camii","",0,30],"r4-3":["yavuz-sultan-selim-camii","cami",0,0],"r4-4":["fatih-camii","cami",0,0],"r4-5":["sehzade-camii","cami",0,0],"r4-6":["suleymaniye-camii","cami",0,0],"r4-7":["rustem-pasa-camii","cami",0,0],"r4-8":["yeni-cami","cami",0,0],"r4-9":["nuruosmaniye-camii","cami",0,0],"r4-10":["beyazit-camii","cami",0,0],"r5-4":["ayasofya","",0,30],"r4-11":["sultanahmet-camii","cami",0,0],"r4-12":["sokollu-mehmed-pasa-camii-kadirga","cami",0,0],"r4-13":["kucuk-ayasofya-camii","cami",0,0],"r5-1":["topkapi-sarayi","",0,120],"r5-2":["istanbul-arkeoloji-muzeleri","",0,60],"r5-3":["gulhane-parki","",0,25],"r5-5":["yerebatan-sarnici","",0,30],"r5-6":["sultanahmet-meydani","acik",0,15],"r5-7":["turk-ve-islam-eserleri-muzesi","",0,45],"r5-14":["serefiye-sarnici","",0,25],"r5-8":["cemberlitas","acik",0,10],"r5-9":["kapalicarsi","",0,40],"r5-15":["sahaflar-carsisi","",0,15],"r5-16":["bozdogan-kemeri","acik",0,10],"r5-17":["vefa-bozacisi","",0,20],"r5-10":["misir-carsisi","",0,20],"r5-18":["sirkeci-gari","dis",0,15],"r7-1":["sokollu-mehmed-pasa-camii-azapkapi","cami",0,0],"r7-2":["arap-camii","cami",0,0],"r7-3":["kilic-ali-pasa-camii","cami",0,0],"r7-4":["nusretiye-camii","cami",0,0],"r7-5":["cihangir-camii","cami",0,0],"r7-6":["dolmabahce-camii","cami",0,0],"r7-7":["sinan-pasa-camii","cami",0,0],"r7-8":["yildiz-hamidiye-camii","cami",0,0],"r7-9":["ortakoy-camii","cami",0,0],"r8-1":["mihrimah-sultan-camii-uskudar","cami",0,0],"r8-2":["yeni-valide-camii","cami",0,0],"r8-3":["semsi-pasa-camii","cami",0,0],"r8-4":["rum-mehmed-pasa-camii","cami",0,0],"r8-5":["ayazma-camii","cami",0,0],"r8-6":["selimiye-camii","cami",0,0],"r8-7":["atik-valide-camii","cami",0,0],"r8-8":["cinili-camii","cami",0,0],"r8-9":["beylerbeyi-camii","cami",0,0],"r8-10":["buyuk-camlica-camii","cami",0,0],"r5-11":["galata-kulesi","",0,40],"r5-12":["istiklal-caddesi-ve-tunel","acik",0,30],"r5-13":["dolmabahce-sarayi","",0,75],"r9-1":["deniz-muzesi","",0,45],"r9-2":["yildiz-sarayi","",0,60],"r9-3":["rumeli-hisari","",0,45],"r9-4":["beylerbeyi-sarayi","",0,45],"r9-5":["kiz-kulesi","",0,45]}};
+
+;
+/* Saat notu ve gün planı: durağın saat notunu ("Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00") çözer, "o gün, o saatte açık mı" sorusunu
+   cevaplar; durakta geçen süreyi ve taşıtla geçişi tahmin eder. Harita uygulaması, site betiği (site/simdi.js) ve üretim betiği (site/durak.js) aynı dosyayı kullanır.
+   İki ayrı soru vardır: durum() yalnızca notun kesin "kapalı" dediği yerde uyarır; acikMi() yalnızca kesin "açık" dediği yerde true döner. Arada kalan null'dur.
+   Süreler tahmindir. Durak başına varsayılan ziyaret süresi, rota sayfalarında yazan toplam süreden çıkarıldı; ziyaretçi her durak için değiştirebilir. */
 globalThis.ZR_PLAN = (() => {
   "use strict";
   const ZIYARET = { r1: 8, r2: 8, r3: 12, r4: 22, r5: 35, r7: 20, r8: 20, r9: 45 };
   const TASIT_ESIK = 1500, TASIT_HIZ = 250, TASIT_BEKLE = 10; // metre · dakikada metre (15 km/sa) · durağa yürüme ve bekleme
   const GUN = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
+  /* Dinî bayramların ilk ve son günü: o günlerde saatler değişir, hiçbir yer için "açık" denmez. Her yıl Diyanet takviminden eklenir. */
+  const BAYRAM = [["2027-03-09", "2027-03-11"], ["2027-05-16", "2027-05-19"]];
   const HARF = "a-zçğıöşüâîû", gunVar = (gun, t) => new RegExp("(^|[^" + HARF + "])" + gun + "(?![" + HARF + "])").test(t);
   const dk = (s) => { const m = /(\d{1,2}):(\d{2})/.exec(s); return m ? +m[1] * 60 + +m[2] : null; };
   const araliklar = (t) => [...t.matchAll(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/g)].map((m) => [dk(m[1]), dk(m[2])]);
   const yaz = (m) => { const t = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const buyuk = (t) => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+  const gunNo = (tarih) => { const [y, a, g] = tarih.split("-").map(Number); return new Date(Date.UTC(y, a - 1, g)).getUTCDay(); };
+  /* Resmî listelerin dönemleri: yaz 1 Mayıs–1 Ekim, kış 1 Ekim–1 Nisan. Nisan ikisinde de yoktur; o ay mevsim belirsizdir. */
+  const mevsim = (tarih) => { const a = +tarih.slice(5, 7); return a >= 5 && a <= 9 ? "yaz" : a === 4 ? "" : "kis"; };
+
+  /* Notun çözülmüş hâli. kapali: [{ g: gün numarası, t }] · mola: [{ g: günler, b, s }] · acik: [{ mev, hs, b, s, gise }] · gise: [{ mev, s }] */
+  const BELLEK = new Map();
+  function coz(not) {
+    if (BELLEK.has(not)) return BELLEK.get(not);
+    const c = { kapali: [], mola: [], acik: [], gise: [], liste: false };
+    for (const p of not.toLocaleLowerCase("tr").split(" · ")) {
+      if (/ziyarete kapalı görün/.test(p)) { c.liste = true; continue; }
+      if (p.includes("kapalı")) {
+        const g = GUN.map((x, i) => (gunVar(x, p) ? i : -1)).filter((i) => i >= 0), ar = araliklar(p);
+        if (ar.length) for (const [b, s] of ar) c.mola.push({ g, b, s }); else for (const i of g) c.kapali.push({ g: i, t: buyuk(p) });
+        continue;
+      }
+      let mev = "";
+      for (const x of p.split(/[,(]/)) {
+        if (/ arası/.test(x)) continue; // saate göre değişen ücret, açılış saati değil
+        const gise = /gişe/.test(x), m = /(^|\s)yaz(ın)?\s/.test(x) ? "yaz" : /(^|\s)kış(ın)?\s/.test(x) ? "kis" : gise ? mev : "", hs = /hafta içi/.test(x) ? 1 : /hafta sonu/.test(x) ? 2 : 0, ar = araliklar(x);
+        for (const [b, s] of ar) c.acik.push({ mev: m, hs, b, s, gise });
+        if (!ar.length && dk(x) != null) { if (gise) c.gise.push({ mev: m, s: dk(x) }); else if (m === "yaz") c.acik.push({ mev: m, hs, b: null, s: dk(x), gise: false }); }
+        mev = m;
+      }
+    }
+    for (const a of c.acik) if (a.b == null) a.b = Math.min(...c.acik.map((x) => (x.b == null ? 1440 : x.b)));
+    BELLEK.set(not, c); return c;
+  }
+  // O gün geçerli olabilecek açılış aralıkları: Nisan'da yaz da kış da listededir.
+  function gecerli(c, tarih) {
+    const m = mevsim(tarih), g = gunNo(tarih), hs = g === 0 || g === 6 ? 2 : 1, u = (x) => !x.mev || !m || x.mev === m;
+    return { acik: c.acik.filter((x) => u(x) && (!x.hs || x.hs === hs)), gise: c.gise.filter(u) };
+  }
 
   /* not: durağın saat notu · tarih: "2026-12-21" · m: varış (gece yarısından dakika) · sure: kalınacak süre.
      Sonuç: null (uyarı yok) ya da { tur: "gun" | "saat", t: kısa uyarı }. */
   function durum(not, tarih, m, sure = 0) {
     if (!not || !tarih) return null;
-    const [y, a, g] = tarih.split("-").map(Number), gun = GUN[new Date(Date.UTC(y, a - 1, g)).getUTCDay()], par = not.toLocaleLowerCase("tr").split(" · ");
-    let ilk = Infinity, son = -Infinity;
-    for (const p of par) {
-      if (/ziyarete kapalı görün/.test(p)) return { tur: "gun", t: "Listede ziyarete kapalı görünüyor" };
-      if (p.includes("kapalı")) {
-        if (!gunVar(gun, p)) continue;
-        const ar = araliklar(p);
-        if (!ar.length) return { tur: "gun", t: p.charAt(0).toLocaleUpperCase("tr") + p.slice(1) };
-        const c = ar.find((x) => m < x[1] && m + sure > x[0]); if (c) return { tur: "saat", t: `${yaz(c[0])}–${yaz(c[1])} arası kapalı` };
-        continue;
-      }
-      // Yaz ve kış saatleri birlikte yazılıysa en geniş aralık alınır: kesin olmayan durumda uyarı verilmez.
-      for (const [b, s] of araliklar(p)) { ilk = Math.min(ilk, b); son = Math.max(son, s); }
-      const ek = /yazın (\d{1,2}:\d{2})/.exec(p); if (ek) son = Math.max(son, dk(ek[1]));
-    }
-    if (son < 0) return null;
+    const c = coz(not), g = gunNo(tarih), k = c.kapali.find((x) => x.g === g);
+    if (c.liste) return { tur: "gun", t: "Listede ziyarete kapalı görünüyor" };
+    if (k) return { tur: "gun", t: k.t };
+    const o = c.mola.find((x) => (!x.g.length || x.g.includes(g)) && m < x.s && m + sure > x.b);
+    if (o) return { tur: "saat", t: `${yaz(o.b)}–${yaz(o.s)} arası kapalı` };
+    const L = gecerli(c, tarih).acik; if (!L.length) return null;
+    const ilk = Math.min(...L.map((x) => x.b)), son = Math.max(...L.map((x) => x.s));
     if (m < ilk) return { tur: "saat", t: `Açılış ${yaz(ilk)}` };
     if (m >= son) return { tur: "saat", t: `Kapanış ${yaz(son)}` };
     return null;
   }
+
+  /* Öğle ve yatsının güneşten kabaca hesabı. Yalnızca "camiler öğleden bir saat önce açılır, yatsıdan sonra kapanır" kuralını işletir;
+     namaz vakti olarak hiçbir yerde yazılmaz. */
+  function gunes(tarih) {
+    const [y, a, g] = tarih.split("-").map(Number), n = Math.round((Date.UTC(y, a - 1, g) - Date.UTC(y, 0, 1)) / 864e5) + 1, R = Math.PI / 180;
+    const B = (2 * Math.PI * (n - 81)) / 364, ogle = 900 - 4 * 28.97 - (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)), dekl = 23.45 * R * Math.sin(2 * Math.PI * (284 + n) / 365), fi = 41.02 * R;
+    const yay = (h) => (Math.acos((Math.sin(h * R) - Math.sin(fi) * Math.sin(dekl)) / (Math.cos(fi) * Math.cos(dekl))) / R) * 4;
+    return { ogle, dogus: ogle - yay(-0.83), batis: ogle + yay(-0.83), yatsi: ogle + yay(-17) };
+  }
+  const bayramMi = (tarih) => BAYRAM.some(([a, b]) => tarih >= a && tarih <= b);
+
+  /* d: { saat, kural }. Kesin açıksa true, kesin kapalıysa false, bilinmiyorsa null.
+     kural: "cami" (genel kural) · "acik" (açık alan) · "dis" (dışarıdan görülür) · "avlu" ya da boş (bilgi yok). */
+  function acikMi(d, tarih, m, sure = 0) {
+    if (d.saat) {
+      if (durum(d.saat, tarih, m, sure)) return false;
+      const { acik: L, gise } = gecerli(coz(d.saat), tarih);
+      if (L.length) {
+        if (bayramMi(tarih)) return null;
+        // Birden çok aralık yazıyorsa (Nisan'da yaz ve kış) hepsine uymalıdır; gişe saati varsa varış ondan önce olmalıdır.
+        return L.every((x) => m >= x.b && (x.gise ? m + Math.min(sure, 30) <= x.s : m + sure <= x.s)) && gise.every((x) => m <= x.s) ? true : null;
+      }
+    }
+    if (d.kural === "acik") return m >= 420 && m + sure <= 1320 ? true : null;
+    const v = gunes(tarih);
+    if (d.kural === "dis") return m >= v.dogus && m + sure <= v.batis ? true : null;
+    if (d.kural === "cami") return gunNo(tarih) === 5 && m < 870 && m + sure > 720 ? null : m >= v.ogle - 60 && m + sure <= v.yatsi ? true : null;
+    return null;
+  }
+  /* Durak sayfasındaki "şu an" satırı: { tur: "acik" | "kapali", t } ya da söylenecek kesin bir şey yoksa null. */
+  function simdi(d, tarih, m) {
+    if (!d.saat || bayramMi(tarih)) return null;
+    const u = durum(d.saat, tarih, m), c = coz(d.saat), { acik: L, gise } = gecerli(c, tarih);
+    if (u && u.tur === "gun") return { tur: "kapali", t: "Bugün kapalı" };
+    if (!L.length) return null;
+    if (u) return { tur: "kapali", t: u.t.startsWith("Kapanış") ? "Bugün kapandı" : "Şu an kapalı · " + u.t.charAt(0).toLocaleLowerCase("tr") + u.t.slice(1) };
+    if (!L.every((x) => m >= x.b && m < x.s)) return null;
+    const son = Math.min(...L.map((x) => x.s)), g = gise.length ? Math.min(...gise.map((x) => x.s)) : null;
+    if (g != null && m > g) return { tur: "kapali", t: `Gişe kapandı · ${yaz(g)}` };
+    return { tur: "acik", t: L.some((x) => x.gise) ? `Şu an açık · gişe ${yaz(son)} saatine kadar` : `Şu an açık · kapanış ${yaz(son)}` + (g != null ? `, gişe ${yaz(g)}` : "") };
+  }
   const tasitMi = (kusUcusu, a, b) => kusUcusu > TASIT_ESIK && !(a === "r6" && b === "r6");
   const tasitDk = (m) => TASIT_BEKLE + Math.max(1, Math.round(m / TASIT_HIZ));
-  return { ZIYARET, durum, tasitMi, tasitDk, saat: yaz, dk };
+  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, mevsim, gunNo, tasitMi, tasitDk, saat: yaz, dk };
 })();
 
 ;
@@ -1185,9 +1257,10 @@ globalThis.ZR_HESAP = (() => {
   const mins = (m) => Math.max(1, Math.round(m / SPEED));
   const fmtT = (m) => { const t = mins(m); return t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""); };
 
+  const DEK = globalThis.ZR_DURAK || { kural: { "": "" }, kontrol: "", d: {} }; // durak ekleri: d[anahtar] = [sayfa adı, saat kuralı, kendi kontrol günü, durakta geçen süre]
   const STOPS = D.RAW.map((a, i) => {
     const [x, y] = proj(a[9], a[10]), r = D.ROUTES[a[0]];
-    return { id: i, key: a[11] || r.id + "-" + a[1], r, n: a[1], name: a[2], hon: a[3], tag: a[4], addr: a[5], desc: a[6], hours: a[7], approx: !!a[8], lat: a[9], lng: a[10], x, y, fx: 0, fy: 0 };
+    return { id: i, key: a[11] || r.id + "-" + a[1], ek: DEK.d[a[11]] || null, r, n: a[1], name: a[2], hon: a[3], tag: a[4], addr: a[5], desc: a[6], hours: a[7], approx: !!a[8], lat: a[9], lng: a[10], x, y, fx: 0, fy: 0 };
   });
   const BYKEY = new Map(STOPS.map((s) => [s.key, s]));
   /* Saklanan ya da paylaşılan durak anahtarlarını duraklara çevirir. Rehberden kaldırılmış durak (D.KALKAN) sessizce atlanmaz: ziyaretçiye adıyla söylenir. */
@@ -2247,7 +2320,7 @@ globalThis.ZR_HESAP = (() => {
       <p class="d-desc">${esc(s.desc)}</p>
       <ul class="facts">
         <li>${ic("walk")}<div><b>${S.me.src === "gps" ? "Senden uzaklık" : "Başlangıç noktasına uzaklık"}</b>${fmtD(d)} · yürüyerek ≈ ${fmtT(d)} (tahmini)</div></li>
-        ${s.hours ? `<li>${ic("clock")}<div><b>Ziyaret bilgisi</b>${esc(s.hours)}</div></li>` : ""}
+        ${s.hours || s.ek ? `<li>${ic("clock")}<div><b>Ziyaret bilgisi</b>${esc(s.hours || DEK.kural[s.ek[1]])}${s.ek ? `<small>Son kontrol: ${esc(s.ek[2] || DEK.kontrol)}</small>` : ""}</div></li>` : ""}
         <li>${ic("pin")}<div><b>Yer</b>${esc(s.addr)}</div></li>
       </ul>
       <div class="acts c-${s.r.id}">
@@ -2259,7 +2332,7 @@ globalThis.ZR_HESAP = (() => {
         <button class="pill" type="button" ${i > 0 ? `data-stop="${sib[i - 1].id}"` : "disabled"}>${ic("back")}Önceki durak</button>
         <button class="pill" type="button" ${i < sib.length - 1 ? `data-stop="${sib[i + 1].id}"` : "disabled"}>Sonraki durak${ic("fwd")}</button>
       </div>
-      <a class="pill back" href="${s.r.url}#durak-${s.n}" target="_blank" rel="noopener">${ic("ext")}Sitedeki rota sayfasında gör</a>
+      <a class="pill back" href="${s.ek ? `${SITE}durak/${s.ek[0]}/` : `${s.r.url}#durak-${s.n}`}" target="_blank" rel="noopener">${ic("ext")}Durağın sayfası: kaynak, tuvalet, ulaşım</a>
       <p class="d-yanlis"><a href="${SITE}iletisim/#konu=hata&yer=${encodeURIComponent(`Rota ${s.r.no}, ${s.n}. durak: ${s.name}`)}" target="_blank" rel="noopener">Bu bilgi yanlış mı?</a></p>`;
   }
   function selectStop(id, from) {
@@ -2297,7 +2370,7 @@ globalThis.ZR_HESAP = (() => {
 
   /* Gün planı: her durağa varış saati, durakta kalınan süre ve saat notuna göre uyarı.
      1,5 km'den uzun aralar (surlar rotası dışında) taşıtla sayılır ve yürüyüş toplamına girmez; ziyaretçi her ara için değiştirebilir. */
-  const ziyDk = (s) => (S.ziy[s.key] != null ? S.ziy[s.key] : PLAN.ZIYARET[s.r.id] || 15);
+  const ziyDk = (s) => (S.ziy[s.key] != null ? S.ziy[s.key] : (s.ek && s.ek[3]) || PLAN.ZIYARET[s.r.id] || 15);
   const tasitli = (a, s) => (S.gecis[s.key] ? S.gecis[s.key] === "tasit" : PLAN.tasitMi(dist(a, s), a.r ? a.r.id : "", s.r.id));
   const fmtDk = (t) => (t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""));
   function plan() {

@@ -33,7 +33,7 @@ ${fonts}
 ${real ? "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io.oku(LF + "leaflet.css").split("\n").filter((l) => !l.includes("url(")).join("\n") + "\n" : ""}${rd("app.css")}</style>
 ${real ? realBody(rd("body.html")) : rd("body.html")}
 ${real ? "<script>\n/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io.oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, "") + "</script>\n" : ""}<script>
-${rd("data.js")}</script>
+${rd("data.js")}${DURAK()}</script>
 ${"<script>\n" + rd("plan.js") + rd("qr.js") + io.oku("site/ara.js") + "</script>\n"}${real ? "<script>\n" + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
 ${rd("app.js")}</script>
 `;
@@ -52,8 +52,10 @@ function y(u,ok,no){var s=d.createElement("script");s.src=u;s.onload=ok;s.onerro
 function son(){var b=function(){y("APPJS")};d.readyState==="loading"?d.addEventListener("DOMContentLoaded",b):b()}
 function eski(){var l=d.createElement("link");l.rel="stylesheet";l.href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}";d.head.appendChild(l);y("${SITE_YOL}a/leaflet.js?v=${LEAFLET}",son,son)}
 g?y("${ML}.js?v=${MAPLIBRE}",son,eski):eski()})()`;
+// Durakların saat kuralı, son kontrol günü ve sayfa adresi (site/durak-ek.json)
+const DURAK = () => { const g = {}; new Function("globalThis", "module", rd("data.js"))(g, undefined); return "globalThis.ZR_DURAK = " + JSON.stringify(io.modul("site/durak.js").haritaOzeti(g.ZR_DATA.RAW.map((a) => ({ k: a[11], ad: a[2], saat: a[7] })), JSON.parse(io.oku("site/durak-ek.json")))) + ";\n"; };
 const DUY = () => "const ZR_DUY = " + JSON.stringify({ sayac: JSON.parse(io.oku("site/sayac-ayar.json")).sayac || "", form: io.modul("site/icerik.js").iletisim }) + ";\n" + io.oku("site/duy.js"); // sayaç ve rota sonu yanıtı
-const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [DUY(), rd("gl.js"), rd("data.js"), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [DUY(), rd("gl.js"), rd("data.js"), DURAK(), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
 const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>

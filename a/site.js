@@ -1,8 +1,162 @@
-/* Ziyaret Rehberim · sayfa betiği. site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */
-const ZR_YER = {"kok":"/","harita":"/harita/","asUcretsiz":true,"ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/","haklar":"/haklarim/","yardim":"/yardim/","iletisim":"/iletisim/","seyir":"/seyr-i-istanbul/","bogaz":"/bogaz/","yonetim":"/yonetim/"};
+/* Ziyaret Rehberim · sayfa betiği. kaynak/plan.js, site/simdi.js, site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */
+const ZR_YER = {"kok":"/","harita":"/harita/","asUcretsiz":true,"ana":"/","olustur":"/rota-olustur/","guz":"/guzergahlar/","ulasim":"/ulasim/","ucret":"/ucretler-ve-saatler/","adab":"/ziyaret-adabi/","hesap":"/hesabim/","rotalarim":"/rotalarim/","gizlilik":"/gizlilik/","erisim":"/erisilebilirlik/","haklar":"/haklarim/","yardim":"/yardim/","iletisim":"/iletisim/","seyir":"/seyr-i-istanbul/","hakkimizda":"/hakkimizda/","bogaz":"/bogaz/","yonetim":"/yonetim/"};
 const ZR_KALKAN = {"r6-1":"Yedikule Hisarı","r6-2":"Silivri Kapı","r6-3":"Mevlanakapı","r6-4":"Topkapı ve Panorama 1453","r6-5":"Edirnekapı","r6-7":"Tekfur Sarayı"};
 const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17\" cy=\"6\" r=\"2.4\"/><circle cx=\"17\" cy=\"18\" r=\"2.4\"/><path d=\"M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7\"/>","indir":"<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>","geri2":"<path d=\"M8.5 5.5L4.5 9.5l4 4\"/><path d=\"M4.5 9.5H14a5 5 0 0 1 0 10H9\"/>","fwd":"<path d=\"M9.5 6l6 6-6 6\"/>","down":"<path d=\"M6 9.5l6 6 6-6\"/>","x":"<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/>","ext":"<path d=\"M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13\"/>","trash":"<path d=\"M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7\"/>","rota":"<circle cx=\"6\" cy=\"18\" r=\"2.2\"/><circle cx=\"18\" cy=\"5\" r=\"2.2\"/><path d=\"M8.2 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.8\"/>","mark":"<path d=\"M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.5a1 1 0 0 1 1-1z\"/>","user":"<circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4\"/>","loc":"<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>","pin":"<path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","walk":"<circle cx=\"13\" cy=\"4.6\" r=\"1.7\"/><path d=\"M10 21l1.8-5.5-2.3-3 1-4.5 3 1 1.8 3 3 1M10.5 8L7.3 9.6 6.5 13M12.3 15.5L15 21\"/>","tram":"<rect x=\"5.5\" y=\"4.5\" width=\"13\" height=\"12.5\" rx=\"2.2\"/><path d=\"M5.5 11h13M9 17l-1.5 3M15 17l1.5 3M9.5 14h.01M14.5 14h.01M10 2.5h4\"/>","bilgi":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5M12 7.8v.01\"/>","sag":"<path d=\"M7 20v-8a3 3 0 0 1 3-3h8M14.5 5l4 4-4 4\"/>","sol":"<path d=\"M17 20v-8a3 3 0 0 0-3-3H6M9.5 5l-4 4 4 4\"/>","duz":"<path d=\"M12 20V5M6.5 10.5L12 5l5.5 5.5\"/>","geri":"<path d=\"M8 20V9a4 4 0 0 1 8 0v3M12.5 9.5L16 13l3.5-3.5\"/>","basla":"<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/>","buyut":"<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","kucult":"<path d=\"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5\"/>","check":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","spark":"<path d=\"M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z\"/><path d=\"M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>"};
 const ZR_DUY = {"sayac":"","form":{"adres":"https://ziyaretrehberim.wordpress.com/iletisim-formu/","gizli":{"contact-form-id":"83","action":"grunion-contact-form","contact-form-hash":"d50ce4ce7f7a2a49b4032d19081dff5d6c6c2211"},"alan":{"konu":"konu","mesaj":"mesaj","yer":"yer","ad":"ad","eposta":"eposta"},"konular":["İstek","Öneri","Şikâyet","Sorun veya hata","Geliştirme fikri"]}};
+/* Saat notu ve gün planı: durağın saat notunu ("Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00") çözer, "o gün, o saatte açık mı" sorusunu
+   cevaplar; durakta geçen süreyi ve taşıtla geçişi tahmin eder. Harita uygulaması, site betiği (site/simdi.js) ve üretim betiği (site/durak.js) aynı dosyayı kullanır.
+   İki ayrı soru vardır: durum() yalnızca notun kesin "kapalı" dediği yerde uyarır; acikMi() yalnızca kesin "açık" dediği yerde true döner. Arada kalan null'dur.
+   Süreler tahmindir. Durak başına varsayılan ziyaret süresi, rota sayfalarında yazan toplam süreden çıkarıldı; ziyaretçi her durak için değiştirebilir. */
+globalThis.ZR_PLAN = (() => {
+  "use strict";
+  const ZIYARET = { r1: 8, r2: 8, r3: 12, r4: 22, r5: 35, r7: 20, r8: 20, r9: 45 };
+  const TASIT_ESIK = 1500, TASIT_HIZ = 250, TASIT_BEKLE = 10; // metre · dakikada metre (15 km/sa) · durağa yürüme ve bekleme
+  const GUN = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
+  /* Dinî bayramların ilk ve son günü: o günlerde saatler değişir, hiçbir yer için "açık" denmez. Her yıl Diyanet takviminden eklenir. */
+  const BAYRAM = [["2027-03-09", "2027-03-11"], ["2027-05-16", "2027-05-19"]];
+  const HARF = "a-zçğıöşüâîû", gunVar = (gun, t) => new RegExp("(^|[^" + HARF + "])" + gun + "(?![" + HARF + "])").test(t);
+  const dk = (s) => { const m = /(\d{1,2}):(\d{2})/.exec(s); return m ? +m[1] * 60 + +m[2] : null; };
+  const araliklar = (t) => [...t.matchAll(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/g)].map((m) => [dk(m[1]), dk(m[2])]);
+  const yaz = (m) => { const t = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const buyuk = (t) => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+  const gunNo = (tarih) => { const [y, a, g] = tarih.split("-").map(Number); return new Date(Date.UTC(y, a - 1, g)).getUTCDay(); };
+  /* Resmî listelerin dönemleri: yaz 1 Mayıs–1 Ekim, kış 1 Ekim–1 Nisan. Nisan ikisinde de yoktur; o ay mevsim belirsizdir. */
+  const mevsim = (tarih) => { const a = +tarih.slice(5, 7); return a >= 5 && a <= 9 ? "yaz" : a === 4 ? "" : "kis"; };
+
+  /* Notun çözülmüş hâli. kapali: [{ g: gün numarası, t }] · mola: [{ g: günler, b, s }] · acik: [{ mev, hs, b, s, gise }] · gise: [{ mev, s }] */
+  const BELLEK = new Map();
+  function coz(not) {
+    if (BELLEK.has(not)) return BELLEK.get(not);
+    const c = { kapali: [], mola: [], acik: [], gise: [], liste: false };
+    for (const p of not.toLocaleLowerCase("tr").split(" · ")) {
+      if (/ziyarete kapalı görün/.test(p)) { c.liste = true; continue; }
+      if (p.includes("kapalı")) {
+        const g = GUN.map((x, i) => (gunVar(x, p) ? i : -1)).filter((i) => i >= 0), ar = araliklar(p);
+        if (ar.length) for (const [b, s] of ar) c.mola.push({ g, b, s }); else for (const i of g) c.kapali.push({ g: i, t: buyuk(p) });
+        continue;
+      }
+      let mev = "";
+      for (const x of p.split(/[,(]/)) {
+        if (/ arası/.test(x)) continue; // saate göre değişen ücret, açılış saati değil
+        const gise = /gişe/.test(x), m = /(^|\s)yaz(ın)?\s/.test(x) ? "yaz" : /(^|\s)kış(ın)?\s/.test(x) ? "kis" : gise ? mev : "", hs = /hafta içi/.test(x) ? 1 : /hafta sonu/.test(x) ? 2 : 0, ar = araliklar(x);
+        for (const [b, s] of ar) c.acik.push({ mev: m, hs, b, s, gise });
+        if (!ar.length && dk(x) != null) { if (gise) c.gise.push({ mev: m, s: dk(x) }); else if (m === "yaz") c.acik.push({ mev: m, hs, b: null, s: dk(x), gise: false }); }
+        mev = m;
+      }
+    }
+    for (const a of c.acik) if (a.b == null) a.b = Math.min(...c.acik.map((x) => (x.b == null ? 1440 : x.b)));
+    BELLEK.set(not, c); return c;
+  }
+  // O gün geçerli olabilecek açılış aralıkları: Nisan'da yaz da kış da listededir.
+  function gecerli(c, tarih) {
+    const m = mevsim(tarih), g = gunNo(tarih), hs = g === 0 || g === 6 ? 2 : 1, u = (x) => !x.mev || !m || x.mev === m;
+    return { acik: c.acik.filter((x) => u(x) && (!x.hs || x.hs === hs)), gise: c.gise.filter(u) };
+  }
+
+  /* not: durağın saat notu · tarih: "2026-12-21" · m: varış (gece yarısından dakika) · sure: kalınacak süre.
+     Sonuç: null (uyarı yok) ya da { tur: "gun" | "saat", t: kısa uyarı }. */
+  function durum(not, tarih, m, sure = 0) {
+    if (!not || !tarih) return null;
+    const c = coz(not), g = gunNo(tarih), k = c.kapali.find((x) => x.g === g);
+    if (c.liste) return { tur: "gun", t: "Listede ziyarete kapalı görünüyor" };
+    if (k) return { tur: "gun", t: k.t };
+    const o = c.mola.find((x) => (!x.g.length || x.g.includes(g)) && m < x.s && m + sure > x.b);
+    if (o) return { tur: "saat", t: `${yaz(o.b)}–${yaz(o.s)} arası kapalı` };
+    const L = gecerli(c, tarih).acik; if (!L.length) return null;
+    const ilk = Math.min(...L.map((x) => x.b)), son = Math.max(...L.map((x) => x.s));
+    if (m < ilk) return { tur: "saat", t: `Açılış ${yaz(ilk)}` };
+    if (m >= son) return { tur: "saat", t: `Kapanış ${yaz(son)}` };
+    return null;
+  }
+
+  /* Öğle ve yatsının güneşten kabaca hesabı. Yalnızca "camiler öğleden bir saat önce açılır, yatsıdan sonra kapanır" kuralını işletir;
+     namaz vakti olarak hiçbir yerde yazılmaz. */
+  function gunes(tarih) {
+    const [y, a, g] = tarih.split("-").map(Number), n = Math.round((Date.UTC(y, a - 1, g) - Date.UTC(y, 0, 1)) / 864e5) + 1, R = Math.PI / 180;
+    const B = (2 * Math.PI * (n - 81)) / 364, ogle = 900 - 4 * 28.97 - (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)), dekl = 23.45 * R * Math.sin(2 * Math.PI * (284 + n) / 365), fi = 41.02 * R;
+    const yay = (h) => (Math.acos((Math.sin(h * R) - Math.sin(fi) * Math.sin(dekl)) / (Math.cos(fi) * Math.cos(dekl))) / R) * 4;
+    return { ogle, dogus: ogle - yay(-0.83), batis: ogle + yay(-0.83), yatsi: ogle + yay(-17) };
+  }
+  const bayramMi = (tarih) => BAYRAM.some(([a, b]) => tarih >= a && tarih <= b);
+
+  /* d: { saat, kural }. Kesin açıksa true, kesin kapalıysa false, bilinmiyorsa null.
+     kural: "cami" (genel kural) · "acik" (açık alan) · "dis" (dışarıdan görülür) · "avlu" ya da boş (bilgi yok). */
+  function acikMi(d, tarih, m, sure = 0) {
+    if (d.saat) {
+      if (durum(d.saat, tarih, m, sure)) return false;
+      const { acik: L, gise } = gecerli(coz(d.saat), tarih);
+      if (L.length) {
+        if (bayramMi(tarih)) return null;
+        // Birden çok aralık yazıyorsa (Nisan'da yaz ve kış) hepsine uymalıdır; gişe saati varsa varış ondan önce olmalıdır.
+        return L.every((x) => m >= x.b && (x.gise ? m + Math.min(sure, 30) <= x.s : m + sure <= x.s)) && gise.every((x) => m <= x.s) ? true : null;
+      }
+    }
+    if (d.kural === "acik") return m >= 420 && m + sure <= 1320 ? true : null;
+    const v = gunes(tarih);
+    if (d.kural === "dis") return m >= v.dogus && m + sure <= v.batis ? true : null;
+    if (d.kural === "cami") return gunNo(tarih) === 5 && m < 870 && m + sure > 720 ? null : m >= v.ogle - 60 && m + sure <= v.yatsi ? true : null;
+    return null;
+  }
+  /* Durak sayfasındaki "şu an" satırı: { tur: "acik" | "kapali", t } ya da söylenecek kesin bir şey yoksa null. */
+  function simdi(d, tarih, m) {
+    if (!d.saat || bayramMi(tarih)) return null;
+    const u = durum(d.saat, tarih, m), c = coz(d.saat), { acik: L, gise } = gecerli(c, tarih);
+    if (u && u.tur === "gun") return { tur: "kapali", t: "Bugün kapalı" };
+    if (!L.length) return null;
+    if (u) return { tur: "kapali", t: u.t.startsWith("Kapanış") ? "Bugün kapandı" : "Şu an kapalı · " + u.t.charAt(0).toLocaleLowerCase("tr") + u.t.slice(1) };
+    if (!L.every((x) => m >= x.b && m < x.s)) return null;
+    const son = Math.min(...L.map((x) => x.s)), g = gise.length ? Math.min(...gise.map((x) => x.s)) : null;
+    if (g != null && m > g) return { tur: "kapali", t: `Gişe kapandı · ${yaz(g)}` };
+    return { tur: "acik", t: L.some((x) => x.gise) ? `Şu an açık · gişe ${yaz(son)} saatine kadar` : `Şu an açık · kapanış ${yaz(son)}` + (g != null ? `, gişe ${yaz(g)}` : "") };
+  }
+  const tasitMi = (kusUcusu, a, b) => kusUcusu > TASIT_ESIK && !(a === "r6" && b === "r6");
+  const tasitDk = (m) => TASIT_BEKLE + Math.max(1, Math.round(m / TASIT_HIZ));
+  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, mevsim, gunNo, tasitMi, tasitDk, saat: yaz, dk };
+})();
+
+/* "Şimdi ne gezebilirim?" (ana sayfa): verilen sürede, o saatte açık olduğu bilinen duraklardan kısa rotalar önerir.
+   Hesap tamamen tarayıcıda yapılır; veri a/simdi.json. Öneri, hazır bir rotanın sırasını bozmadan art arda gelen açık duraklarından oluşur.
+   Saati bilinmeyen durak önerilmez (ZR_PLAN.acikMi yalnızca kesin açıkken true döner). Süreler tahmindir. */
+globalThis.ZR_SIMDI = (() => {
+  "use strict";
+  const P = globalThis.ZR_PLAN, RAD = Math.PI / 180, SOKAK = 1.3, EN_COK = 7;
+  const olc = (a, b) => { const x = (b[1] - a[1]) * RAD * Math.cos(((a[0] + b[0]) / 2) * RAD), y = (b[0] - a[0]) * RAD; return Math.hypot(x, y) * 6371000; };
+
+  function hazirla(v) {
+    const R = v.r.map((r) => ({ id: r[0], ad: r[1], yol: r[2], d: [] }));
+    for (const x of v.d) R[x[0]].d.push({ k: x[1], ad: x[2], s: x[3], p: [x[4], x[5]], saat: x[6], kural: x[7], sure: x[8] || P.ZIYARET[R[x[0]].id] || 15 });
+    return R;
+  }
+
+  // Rotanın i. durağından başlayıp süre dolana kadar açık durakları sırayla toplar.
+  function kur(r, i, o) {
+    const L = r.d, bitis = o.dk + o.saat * 60, sec = []; let t = o.dk, yuru = 0, yolda = 0, tasit = 0;
+    for (let j = i; j < L.length && sec.length < EN_COK; j++) {
+      const d = L[j], once = sec.length ? sec[sec.length - 1].d : null; let yol = 0, m = 0, arac = false;
+      if (once) { const k = olc(once.p, d.p); arac = P.tasitMi(k, r.id, r.id); m = k * SOKAK; yol = arac ? P.tasitDk(m) : m < 20 ? 0 : Math.max(1, Math.round(m / 75)); }
+      if (o.az && (arac || m > 450 || yuru + m > 300 + 220 * o.saat)) break;
+      if (t + yol + d.sure > bitis) { if (d.sure > 40 && once) continue; break; }
+      if (P.acikMi(d, o.gun, t + yol, d.sure) !== true) { if (!once) return null; continue; }
+      sec.push({ d, varis: t + yol, m: arac ? 0 : m, arac }); t += yol + d.sure; yolda += yol; if (arac) tasit++; else yuru += m;
+    }
+    if (sec.length < (o.saat > 1 ? 3 : 2)) return null;
+    const sure = t - o.dk, uzak = o.ben ? olc(o.ben, sec[0].d.p) * SOKAK : 0;
+    return { r, sec, sure, bitis: t, yuru, tasit, uzak, skor: Math.min(1, sure / (o.saat * 60)) - 0.55 * (yolda / sure) - 0.14 * tasit + 0.03 * sec.length - Math.min(1.2, uzak / 5000) };
+  }
+
+  /* o: { saat, gun: "2026-12-28", dk, az, ben: [enlem, boylam] | null } → puan sırasıyla öneriler. Önce her rotanın en iyisi, sonra ondan farklı ikincisi. */
+  function oner(R, o) {
+    const ilk = [], iki = [];
+    for (const r of R) {
+      const a = r.d.map((_, i) => kur(r, i, o)).filter(Boolean).sort((x, y) => y.skor - x.skor); if (!a.length) continue;
+      ilk.push(a[0]); const var_ = new Set(a[0].sec.map((x) => x.d.k)), b = a.find((x) => x.sec.filter((y) => var_.has(y.d.k)).length <= 1); if (b) iki.push(b);
+    }
+    const s = (x, y) => y.skor - x.skor;
+    return [...ilk.sort(s), ...iki.sort(s)];
+  }
+  return { hazirla, oner };
+})();
+
 /* Arama motoru: hem sitenin arama penceresi (site.js) hem haritadaki durak araması (kaynak/app.js) kullanır. Tamamen tarayıcıda çalışır.
    Her sözcük için sırayla denenir: yazıldığı gibi, eş anlamlısı (wc → tuvalet), ek atılmış hâli (türbelerde → türbe), yazım düzeltmesi (sultn → sultan).
    Kayıt: { ad, ek, metin } ; ad başlık, ek yer ve tür gibi kısa bilgi, metin sayfanın yazısıdır. Sonuç kaydın kendisidir. */
@@ -158,6 +312,8 @@ const ZR_FORM = (() => {
   const RAD = Math.PI / 180, olc = (a, b) => { const x = (b[1] - a[1]) * RAD * Math.cos(((a[0] + b[0]) / 2) * RAD), y = (b[0] - a[0]) * RAD; return Math.hypot(x, y) * 6371000; };
   const fmtD = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const dkYuru = (m) => Math.max(1, Math.round(m / 75)); // dakikada 75 m: sitedeki sürelerle aynı ölçü
+  // İstanbul'da şu an: { gun: "2026-12-27", dk: gece yarısından dakika }. Ziyaretçi başka ülkede olsa da saatler İstanbul'a göredir.
+  const istanbul = (t = new Date()) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(t).map((x) => [x.type, x.value])); return { gun: `${p.year}-${p.month}-${p.day}`, dk: +p.hour * 60 + +p.minute }; };
   const fmtDk = (t) => (t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""));
 
   /* ——— Bildirim ——— */
@@ -439,7 +595,7 @@ const ZR_FORM = (() => {
     const yukle = () => yukleniyor || (yukleniyor = fetch(ZR_YER.kok + "a/ara.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((v) => {
       const og = [];
       v.r.forEach((r) => og.push({ t: "rota", ad: r[2], ust: `Rota ${r[1]} · ${r[5]} durak`, alt: r[4], u: r[3], rid: r[0], no: r[1], metin: r[6], onde: 4 }));
-      v.d.forEach((d) => { const r = v.r[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], ust: `Rota ${r[1]} · ${r[2]}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: r[3] + "#durak-" + d[1], rid: r[0], no: d[1], metin: d[6], onde: 2 }); });
+      v.d.forEach((d) => { const r = v.r[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], ust: `Rota ${r[1]} · ${r[2]}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: ZR_YER.kok + "durak/" + d[7] + "/", rid: r[0], no: d[1], metin: d[6], onde: 2 }); });
       v.s.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: x[3] || "Sayfa", alt: x[1], u: x[2], onde: 1, giris: x[2].startsWith(ZR_YER.kok + "hesabim/#") && !x[2].endsWith("#profil") })); // ayar bölümleri aramada da girişten sonra çıkar
       const sayfaAd = new Map(v.s.filter((x) => !x[3]).map((x) => [x[2], x[0]]));
       v.p.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: sayfaAd.get(x[1].split("#")[0]) || "Sayfa", alt: "", u: x[1], metin: x[2] }));
@@ -657,6 +813,69 @@ const ZR_FORM = (() => {
     });
   }
 
+  /* ——— Ana sayfa: "Şimdi ne gezebilirim?" ———
+     Hesap site/simdi.js'te, duraklar a/simdi.json'da. Bölüm ekrana yaklaşınca yüklenir. Konum yalnızca "Bana yakın" düğmesiyle istenir, tarayıcıdan çıkmaz. */
+  function simdiKur() {
+    const kok = $("#simdi"); if (!kok) return;
+    const durum = $(".sm-durum", kok), kutu = $(".sm-kartlar", kok), bes = (m) => Math.round(m / 5) * 5, S = (m) => ZR_PLAN.saat(bes(m)), sec = { saat: 2, yarin: false, az: false, ben: null }; let R = null, istek = null, L = [], ilk = 0;
+    const ertesi = (g) => new Date(Date.parse(g + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+    const gunAd = (g) => new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", weekday: "long" }).toLocaleLowerCase("tr");
+    const sureYaz = (m) => { const t = bes(m), s = Math.floor(t / 60), d = t % 60; return [s ? s + " saat" : "", d ? d + " dakika" : ""].filter(Boolean).join(" "); }; // tahmin olduğu için beş dakikaya yuvarlanır
+    const kart = (o, i) => {
+      const k = o.sec.map((x) => x.d.k).join(".");
+      return `<article class="kart sm-kart" style="--i:${i}"><header><a href="${esc(o.r.yol)}">${esc(o.r.ad)}</a><h3>${o.sec.length} durak, ${sureYaz(o.sure)}</h3></header>
+<ol>${o.sec.map((x) => `<li${x.arac ? ' class="arac"' : ""}><time>${S(x.varis)}</time><span>${x.arac ? `<small>${ic("tram")}taşıtla</small>` : ""}<a href="${ZR_YER.kok}durak/${esc(x.d.s)}/">${esc(x.d.ad)}</a></span></li>`).join("")}</ol>
+<footer><p>${ic("walk")}<span>${fmtD(o.yuru)} yürüyüş, bitiş ${S(o.bitis)}${sec.ben ? `<br>İlk durak sana yaklaşık ${fmtD(o.uzak)}` : ""}</span></p><a class="btn kucuk koyu" href="${ZR_YER.olustur}#durak=${k}" data-hash="durak=${k}">Haritada aç</a></footer></article>`;
+    };
+    function ciz(sifirla = true) {
+      if (!R) return;
+      const t = istanbul(), yarin = { gun: ertesi(t.gun), dk: 600 }, hesap = (z) => ZR_SIMDI.oner(R, { ...z, saat: sec.saat, az: sec.az, ben: sec.ben });
+      if (sifirla) {
+        ilk = 0; let z = sec.yarin ? yarin : { gun: t.gun, dk: Math.min(1435, Math.ceil((t.dk + 1) / 5) * 5) }; L = hesap(z); let on = "";
+        if (!L.length && !sec.yarin) { const y = hesap(yarin); if (y.length) { L = y; z = yarin; on = "Bu saatte yeterince açık durak yok; yarın için öneriyoruz. "; } }
+        durum.textContent = L.length ? `${on}${z === yarin ? "Yarın" : "Bugün"}, ${gunAd(z.gun)} ${S(z.dk)} ile ${S(z.dk + sec.saat * 60)} arası:` : "Bu seçimle öneri çıkmadı. Süreyi uzat ya da “Az yürüyüş” seçimini kaldır.";
+      }
+      const g = L.slice(ilk, ilk + 3); kutu.innerHTML = g.map(kart).join(""); kutu.scrollLeft = 0; baska.hidden = L.length <= 3;
+    }
+    const baska = document.createElement("button"); baska.type = "button"; baska.className = "btn kucuk sm-baska"; baska.textContent = "Başka öneri"; baska.hidden = true; kutu.after(baska);
+    baska.addEventListener("click", () => { ilk = ilk + 3 >= L.length ? 0 : ilk + 3; ciz(false); });
+    const yukle = () => (istek = istek || fetch(ZR_YER.kok + "a/simdi.json", { cache: "no-cache" }).then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); }).then((v) => { R = ZR_SIMDI.hazirla(v); ciz(); })
+      .catch(() => { istek = null; durum.textContent = "Öneriler yüklenemedi. İnternetini denetleyip bir süre seç."; }));
+    const isaret = (b, a) => b.setAttribute("aria-pressed", a);
+    kok.addEventListener("click", (e) => {
+      const b = e.target.closest(".sm-sec button"); if (!b) return;
+      if (b.dataset.smSaat) { sec.saat = +b.dataset.smSaat; $$("[data-sm-saat]", kok).forEach((x) => isaret(x, x === b)); }
+      else if ("smYarin" in b.dataset) isaret(b, (sec.yarin = !sec.yarin));
+      else if ("smAz" in b.dataset) isaret(b, (sec.az = !sec.az));
+      else if (sec.ben) { sec.ben = null; isaret(b, false); }
+      else {
+        b.disabled = true;
+        konumAl((p) => {
+          b.disabled = false;
+          if (R && Math.min(...R.flatMap((r) => r.d.map((d) => olc(p, d.p)))) > 40000) return bildir("İstanbul’dan uzakta görünüyorsun; yakınlık hesaba katılmadı.");
+          sec.ben = p; isaret(b, true); ciz();
+        }, (m) => { b.disabled = false; bildir(m); });
+        return;
+      }
+      R ? ciz() : yukle();
+    });
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); yukle(); } }, { rootMargin: "300px" }); io.observe(kok); } else yukle();
+  }
+
+  /* ——— Rota sayfası, "Grupla": buluşma mesajı. Yazılanlar siteye gönderilmez; paylaşma ekranı ya da pano kullanılır. ——— */
+  function grupKur() {
+    const f = $(".ek-grup"); if (!f || !veri) return;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const g = $("#gn-gun", f).value, s = $("#gn-saat", f).value, n = $("#gn-not", f).value.trim(), d = veri.duraklar[0];
+      const gun = g ? new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", weekday: "long" }) : "";
+      const metin = [`${veri.ad}: ${veri.duraklar.length} durak, ${veri.sure}`, gun || s ? `Zaman: ${[gun, s].filter(Boolean).join(", ")}` : "", `Buluşma: ${f.dataset.grupNot}`, `https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`, n, `Rota: ${location.origin + location.pathname}`].filter(Boolean).join("\n");
+      if (navigator.share && dokunmatik) { try { await navigator.share({ text: metin }); return; } catch (h) { if (h.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(metin); bildir("Mesaj kopyalandı. Gruba yapıştırabilirsin."); } catch (h) { prompt("Gruba gönderilecek mesaj:", metin); }
+    });
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-yazdir]")) print(); });
+
   /* ——— Rota oluştur: tam sayfa harita ——— */
   function olustur() {
     const fr = $(".tam iframe"); cerceveBekle($(".tam"), fr);
@@ -695,6 +914,18 @@ const ZR_FORM = (() => {
     }
     return { map };
   }
+  // "Büyüt": harita kartı bütün ekranı kaplar; aynı düğme ya da Esc küçültür.
+  function buyutKur(kart, dugme, map, sigdir) {
+    const yap = (a) => {
+      kart.classList.toggle("buyuk", a); dugme.setAttribute("aria-pressed", a); dugme.innerHTML = ic(a ? "kucult" : "buyut") + `<span>${a ? "Küçült" : "Büyüt"}</span>`;
+      document.documentElement.style.overflow = a ? "hidden" : "";
+      if (dokunmatik) map.dragging[a ? "enable" : "disable"]();
+      setTimeout(() => { map.invalidateSize(); sigdir(); }, 60);
+    };
+    dugme.addEventListener("click", () => yap(!kart.classList.contains("buyuk")));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && kart.classList.contains("buyuk")) yap(false); });
+    return yap;
+  }
   const imk = (sinif, yazi, stil) => L.divIcon({ className: "imk " + sinif, html: `<span${stil ? ` style="${stil}"` : ""}>${yazi}</span>`, iconSize: [0, 0] });
   function konumAl(tamam, hata) {
     if (!navigator.geolocation) return hata("Bu tarayıcı konum özelliğini desteklemiyor.");
@@ -722,6 +953,28 @@ const ZR_FORM = (() => {
     kapali.forEach((no, j) => { const a = document.createElement("a"); a.href = "#durak-" + no; a.textContent = no + ". durak"; if (j) p.append(", "); p.append(a); });
     p.append(". Saatler değişebilir; gitmeden önce doğrula.");
     not.hidden = false;
+  }
+
+  /* Süreli uyarı ("30 Aralık'a kadar kapalı") günü geçince kendiliğinden kalkar. */
+  const simdi = istanbul();
+  $$("[data-son]").forEach((el) => { if (el.dataset.son && el.dataset.son < simdi.gun) el.hidden = true; });
+
+  /* ——— Durak sayfası: harita, "şu an açık mı" ve paylaşma ——— */
+  function durakSayfasi() {
+    const D = veri, yer = [D.lat, D.lng], saat = $("#saat"), satir = $(".dk-simdi", saat), s = ZR_PLAN.simdi({ saat: saat.dataset.saat, kural: saat.dataset.kural }, simdi.gun, simdi.dk);
+    if (s) { satir.innerHTML = `<i></i>${esc(s.t)}`; satir.classList.add(s.tur); satir.hidden = false; }
+    const { map } = haritaKur($("#harita"), "Haritayı kaydırmak için iki parmağını kullan ya da “Büyüt”e dokun", $('[data-h="uydu"]'), $("#h-kaynak"));
+    const ortala = () => map.setView(yer, D.yak ? 16 : 17, { animate: false });
+    ortala(); buyutKur($("#harita-kart"), $('[data-h="buyut"]'), map, ortala);
+    if (D.yak) L.circle(yer, { radius: 130, className: "dk-cevre", interactive: false }).addTo(map);
+    // Aynı yerdeki iki durağın işareti üst üste binmesin: çok yakındakiler yalnızca listede kalır.
+    D.yakin.forEach((y) => { if (olc(yer, [y.lat, y.lng]) > 12) L.marker([y.lat, y.lng], { icon: imk("kucuk", ""), title: y.ad }).addTo(map).bindTooltip(y.ad, { direction: "top", offset: [0, -6] }).on("click", () => { location.href = y.u; }); });
+    L.marker(yer, { icon: imk("sec", D.n), title: D.ad, zIndexOffset: 500 }).addTo(map);
+    $("[data-durak-paylas]").addEventListener("click", async () => {
+      const url = location.origin + location.pathname;
+      if (navigator.share && dokunmatik) { try { await navigator.share({ title: D.ad + " · Ziyaret Rehberim", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); bildir("Durağın bağlantısı kopyalandı."); } catch (e) { prompt("Durağın bağlantısı:", url); }
+    });
   }
 
   /* ——— Rota sayfası: geniş harita, numaralı duraklar, sokaklardan yürüyüş yolu ve dönüş tarifi ——— */
@@ -811,15 +1064,7 @@ const ZR_FORM = (() => {
     });
 
     // Düğmeler: büyüt, uydu, konum
-    const bBuyut = $('[data-h="buyut"]'), bKonum = $('[data-h="konum"]');
-    function buyut(a) {
-      kart.classList.toggle("buyuk", a); bBuyut.setAttribute("aria-pressed", a); bBuyut.innerHTML = ic(a ? "kucult" : "buyut") + `<span>${a ? "Küçült" : "Büyüt"}</span>`;
-      document.documentElement.style.overflow = a ? "hidden" : "";
-      if (dokunmatik) map.dragging[a ? "enable" : "disable"]();
-      setTimeout(() => { map.invalidateSize(); map.fitBounds(sinir); }, 60);
-    }
-    bBuyut.addEventListener("click", () => buyut(!kart.classList.contains("buyuk")));
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && kart.classList.contains("buyuk")) buyut(false); });
+    const bKonum = $('[data-h="konum"]'), buyut = buyutKur(kart, $('[data-h="buyut"]'), map, () => map.fitBounds(sinir));
     let ben, benC;
     bKonum.addEventListener("click", () => {
       bKonum.disabled = true;
@@ -1381,6 +1626,6 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
 
   if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
-  const SAYFA = { iletisim, ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
+  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

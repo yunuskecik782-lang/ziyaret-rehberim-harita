@@ -8,7 +8,7 @@ module.exports = {
     ["tuvalet", "wc", "lavabo", "hela"], ["abdest", "abdesthane", "şadırvan"], ["ücretsiz", "bedava", "parasız"], ["ücret", "fiyat", "bilet"],
     ["otopark", "park yeri"], ["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"], ["havalimanı", "havaalanı"], ["çocuk", "bebek"],
     ["tekerlekli", "engelli", "rampa"], ["internetsiz", "çevrimdışı", "offline"], ["üyelik", "hesap", "kayıt ol"], ["vapur", "feribot"], ["yemek", "lokanta", "restoran"],
-    ["âdâb", "adap", "edep", "kural"], ["belge", "pdf", "çıktı"], ["müze", "müzekart"],
+    ["âdâb", "adap", "edep", "kural"], ["öğretmen", "okul", "sınıf", "öğrenci"], ["grup", "kafile", "tur"], ["belge", "pdf", "çıktı"], ["müze", "müzekart"],
   ],
   asistan: [
     ["İstanbul'un en eski camisi", "Kısa cevap: fetihten sonra cami olarak yapılan en eski büyük cami Eyüp Sultan Camii'dir (1458); bugünkü yapısı III. Selim döneminde yenilenmiştir. İlk yapıldığı hâliyle ayakta kalan en eski padişah camisi Beyazıt Camii'dir (1501-1506); Fatih Camii 1766 depreminden sonra yeniden yapılmıştır. Camiye çevrilen en eski yapı Ayasofya'dır (537'de kilise olarak tamamlandı, 1453'te cami oldu). Galata'daki Arap Camii'nin 717'de yapıldığı rivayettir; yapı 1325 tarihli bir kiliseden 1475-1478 yıllarında camiye çevrilmiştir.", "/guzergahlar/tarihi-camiler/"],
@@ -67,6 +67,7 @@ module.exports = {
     ],
     hakkinda: [
       "İstanbul’un manevî ve tarihî hazineleri bir arada: kabir ve makamlar, padişah türbeleri, tarihî camiler ve tarihî yerler. Sahâbe kabirlerinin durakları, Cafer E. Babadağlı’nın <em>İstanbul’da Bulunan Ashâb-ı Kirâm Kabir ve Makamları</em> eserindeki yirmi dokuz zatı kapsar.",
+      'Saatlerin, haritanın ve anlatımların kaynağı: <a href="/hakkimizda/">Hakkımızda ve kaynaklar</a>.',
     ],
     ince: "Süreler 4,5 km/sa yürüyüşle hesaplanmış yaklaşık değerlerdir; yokuşlar hesaba katılmamıştır.",
   },
@@ -101,41 +102,34 @@ module.exports = {
       ["Marmaray", "Girişte en yüksek ücret alınır, çıkışta kart okutulunca fark iade edilir."],
       ["Kart", "İstasyon ve iskelelerdeki Biletmatik’lerden ya da büfelerden alınır; bir kart birkaç kişi için art arda okutulabilir."],
     ],
-    turbeAcik: [
-      ["Eyüp Sultan Türbesi", "06:30–23:00", "07:00–20:00"],
-      ["Fatih Sultan Mehmed Türbesi", "07:00–21:00", "08:30–19:00"],
-      ["Yavuz Sultan Selim Türbesi", "08:30–19:00", "08:30–17:00"],
-    ],
-    turbePzt: [
-      ["Kânûnî Sultan Süleyman Türbesi", "08:30–20:00", "08:30–17:00"],
-      ["Sultan II. Mahmud Türbesi", "08:30–20:00", "08:30–19:00"],
-      ["Sultan I. Ahmed Türbesi", "08:30–20:00", "08:30–19:00"],
-      ["Hatice Turhan Sultan Türbesi", "08:30–20:00", "08:30–17:00"],
-      ["Hürrem Sultan Türbesi", "08:30–17:00", "08:30–17:00"],
-      ["Ebû Şeybe · Hamdullah · Muhammed el-Ensârî", "08:30–17:00", "yerinde teyit"],
-    ],
-    turbeNot: "Türbelere giriş ücretsizdir. Kandil gecelerinde Eyüp Sultan sabaha kadar açıktır. Yaz saatleri 1 Mayıs–1 Ekim dönemi içindir.",
+    /* Türbe ve müze tablolarındaki saat ve ücret burada yazılmaz: site/ekler.js onları durağın saat notundan okur (kaynak/data.js).
+       turbeAd: tabloda durağın adından başka bir ad görünecekse. */
+    turbeAd: { "r1-1": "Eyüp Sultan Türbesi" },
+    turbeNot: "Türbelere giriş ücretsizdir. Yaz saatleri 1 Mayıs–1 Ekim, kış saatleri 1 Ekim–1 Nisan içindir; nisan ayında gitmeden sor. Mübarek gün ve gecelerde Eyüp Sultan 24 saat, Fatih, II. Mahmud ve I. Ahmed türbeleri 23:00’e, Kânûnî Türbesi 21:00’e kadar açıktır (kış listesi).",
+    // Durak anahtarı ya da { k, ad, gun, saat, yerli, yabanci }: nottan okunamayan alan elle yazılır. Rehberde durağı olmayan yer beşli satırdır.
     muze: [
-      ["Topkapı Sarayı", "Salı", "09:00–18:00 · kışın gişe 17:00", "500 TL", "2.750 TL"],
-      ["Ayasofya ziyaretçi galerisi", "Cuma 12–14", "09:00–19:30", "25 €", "25 €"],
-      ["Kariye Camii", "Cuma (turist)", "09:00–18:00", "ücretsiz", "20 €"],
-      ["Yerebatan Sarnıcı", "—", "kış 09:00–18:00", "gişede", "gişede"],
-      ["Galata Kulesi", "—", "kaynaklarda farklı", "200 TL", "30 €"],
-      ["Dolmabahçe Sarayı", "Pazartesi", "09:00–17:00", "250 TL", "2.000 TL"],
-      ["Arkeoloji Müzeleri", "—", "09:00–18:30 · gişe 17:30", "200 TL", "15 €"],
-      ["Türk ve İslam Eserleri Müzesi", "—", "09:00–18:30 · gişe 17:30", "200 TL", "17 €"],
-      ["Tekfur Sarayı", "Pazartesi", "09:00–17:00", "50 TL", "300 TL"],
-      ["Yedikule Hisarı", "Pazartesi", "09:00–17:00", "—", "—"],
-      ["Kapalıçarşı", "Pazar", "≈ 08:30–19:00", "serbest", "serbest"],
-      ["Mısır Çarşısı", "—", "≈ 08:00–19:30", "serbest", "serbest"],
+      "r5-1", { k: "r5-4", ad: "Ayasofya ziyaretçi galerisi", gun: "Cuma 12:30–14:30", saat: "09:00–19:30", yerli: "25 €", yabanci: "25 €" },
+      { k: "r6-6", ad: "Kariye Camii", gun: "Cuma (turist)", yerli: "ücretsiz" }, "r5-5", { k: "r5-14", yerli: "1 TL (10:00–18:00)" }, "r5-2", "r5-7", "r5-11", "r5-13", "r9-2", "r9-4",
+      { k: "r9-1", yerli: "130 TL (Mart 2026)" }, "r9-3", { k: "r9-5", yerli: "Müzekart" },
+      ["Tekfur Sarayı", "Pazartesi", "10:00–18:00, son giriş 17:30", "gişede", "570 TL"],
+      ["Yedikule Hisarı", "Pazartesi", "09:00–17:00 (Kasım 2026)", "gişede", "gişede"],
+      { k: "r5-9", yerli: "serbest", yabanci: "serbest" }, { k: "r5-10", yerli: "serbest", yabanci: "serbest" },
     ],
     muzeIpucu: [
       ["Ayasofya", "İbadet ücretsizdir; ziyaretçi galerisine ayrı kapıdan girilir."],
       ["Kariye", "Namaz vakitlerinden 15 dakika önce turistik giriş durur."],
-      ["Topkapı", "Müzekart Harem ve Aya İrini’de geçmez."],
+      ["Topkapı", "Tablodaki ücret kombine bilettir. Müzekart Harem ve Aya İrini’de geçmez."],
+      ["Çarşılar", "Kapalıçarşı ve Mısır Çarşısı dinî bayramlarda kapalıdır."],
       ["Kapalı ve restorasyonda", "Büyük Saray Mozaikleri ve Fethiye müzeleri kapalı; Arkeoloji Müzeleri, Yedikule ve Ayasofya’da bazı bölümler restorasyondadır."],
     ],
-    dip: "Kasım 2026 derlemesi; resmî kurum yayınlarından derlenmiştir. Gitmeden önce doğrulayın.",
+    dip: "Son kontrol: {kontrol}. Her saatin kaynağı o durağın sayfasında yazar; değişebilir, gitmeden önce doğrula.",
+  },
+
+  /* ——— Grupla gelenler (rota sayfası, "Grupla" kutusu) ———  "yarimada": durakları tarihî yarımadada olan rotalar (site/ekler.js) */
+  grup: {
+    yarimada: "Duyurulan düzenlemeye göre 1 Ekim 2026’dan beri Sultanahmet ve Cankurtaran’ın iç sokaklarına tur otobüsü giremiyor; iniş yeri olarak Yenikapı planlanmıştı. Gelmeden önce taşıma firmandan son durumu öğren.",
+    genel: "Bu rotanın başlangıcında kayıtlı bir otobüs iniş yeri bilmiyoruz; taşıma firmanla önceden konuş.",
+    kaynak: ["Duyurunun haberi", "https://www.turizmguncel.com/haber/istanbulun-tarihi-bolgesi-1-ekim-2026dan-itibaren-yayalastiriliyor"],
   },
 
   /* ——— Ulaşım ——— */

@@ -27,7 +27,8 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 Üretilen dosyalar elle düzenlenmez; kaynak değişir, sonra iki komut çalışır: `node kaynak/build.js && node site/build.js`.
 
 - `index.html`, `404.html`, `sitemap.xml`, `robots.txt` ve `a/`, `rota-olustur/`, `guzergahlar/`, `ulasim/`, `ucretler-ve-saatler/`,
-  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları silip baştan yazar.
+  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
+  (`KLASOR` listesi) silip baştan yazar.
 - `harita/index.html`: harita uygulaması; betiği `harita/app.js`, stili `harita/app.css` dosyasındadır (tarayıcı saklasın diye ayrı). Üçünü `node kaynak/build.js` üretir. Leaflet ortak `/a/` dosyasından gelir. Site sayfalarına `?gomulu=1` ile gömülür.
 - `404.html`: olmayan adreslerde çıkar. Eski önizleme adreslerini (`/yeni/…`) ve eski "Hakkında" sayfasını yeni yerlerine yönlendirir.
 - `site/build.js`: sayfaları üretir. Adres sabitleri (`KOK`, `HARITA`, `ALAN`) en üsttedir. Rota ve durak sayıları veriden hesaplanır.
@@ -37,7 +38,11 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Paneli de bu işlev kullanır. `node site/veri-yaz.js` dosyayı aynı biçime getirir.
 - `site/yonetim.js`, `site/yonetim.css`: yönetim paneli (`/yonetim/`).
 - `site/icerik.js`: Ulaşım, Ücretler ve Saatler, Ziyaret Âdâbı metinleri. Bir maddeyi değiştirmek ya da eklemek için yalnızca bu dosya düzenlenir.
-- `site/rota-metin.json`: rota sayfalarındaki açıklamalar ("Güzergâh hakkında", "Nasıl gidilir?", ipucu).
+- `site/rota-metin.json`: rota sayfalarındaki açıklamalar ("Güzergâh hakkında", "Nasıl gidilir?", ipucu) ve çocuk soruları (`cocuk`).
+- `site/durak-ek.json`: durağın kaynağı, son kontrol günü, saat kuralı, kolaylıkları ve sayfa adresi; `site/durak.js` durak sayfalarını üretir.
+- `site/ekler.js`: ücret ve saat tabloları, "Bu rotayı kolaylaştır" bölümü, öğretmen sayfası, "Şimdi ne gezebilirim?" ve Hakkımızda sayfası.
+- `site/simdi.js`: "Şimdi ne gezebilirim?" hesabı. `kaynak/plan.js`: saat notunu çözen ve "şu an açık mı" sorusunu cevaplayan ortak dosya.
+- `site/olanak.json`: yakındaki tuvalet, çeşme ve banklar (OpenStreetMap); `kaynak/olanak.py` üretir.
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
 - `site/ara.js`: arama motoru. Sitenin arama penceresi ve haritadaki durak araması aynı dosyayı kullanır.
 - `site/duy.js`, `site/sayac-ayar.json`: adsız sayaç (kod boşken kapalı) ve rota sonu yanıtının gönderimi; site ve harita birlikte kullanır.
@@ -185,8 +190,11 @@ renk değişkenlerini ve birkaç yüzeyi değiştirir; sayfa düzeni ve üst şe
 Adres: https://ziyaretrehberim.com/yonetim/ (alt bilgide "Yönetim" bağlantısı). Durakların adı, türü, yeri, açıklaması, saati ve konumu,
 durak sırası, rota bilgileri ve rota sayfası metinleri buradan değiştirilir; haritaya dokunarak yeni durak eklenir, durak silinir.
 
-Nasıl çalışır: sunucu yoktur. Panel depoyu GitHub'ın arayüzünden okur, değişiklikleri `kaynak/data.js` ve `site/rota-metin.json`
-dosyalarına yazar, iki üretim betiğini tarayıcıda çalıştırır ve değişen dosyaları tek bir kayıt olarak `main` ile `gh-pages`
+Durak formunda "Bugün kontrol ettim" düğmesi ile "Kolaylıklar, kaynak ve uyarı" bölümü, rota formunda "Çocuklar için sorular" vardır. Saat
+değiştirilince kontrol günü kendiliğinden bugün olur.
+
+Nasıl çalışır: sunucu yoktur. Panel depoyu GitHub'ın arayüzünden okur, değişiklikleri `kaynak/data.js`, `site/rota-metin.json` ve
+`site/durak-ek.json` dosyalarına yazar, iki üretim betiğini tarayıcıda çalıştırır ve değişen dosyaları tek bir kayıt olarak `main` ile `gh-pages`
 dallarına birlikte gönderir. Yayın bir iki dakikada siteye yansır. Her yayın depoda bir kayıttır; eski hâl kayıt geçmişinden geri alınır.
 Paneli açtıktan sonra depo başka bir yerden değiştiyse panel yayınlamaz, sayfayı yenilemeyi ister.
 
@@ -377,3 +385,16 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **Yanıtın ulaştığı** ancak `/iletisim/alindi/` sayfası haber verince söylenir (`ZR_FORM`, `site/duy.js`). 15 saniyede haber gelmezse form bağlantısı gösterilir.
 - **Adsız sayaç** (GoatCounter): `site/sayac-ayar.json` içindeki `sayac` kodu boşken istek çıkmaz ve Gizlilik sayfası "sayaç yoktur" der. Kod girilip yeniden üretilince ikisi birlikte değişir, Haklarım'a kapatma düğmesi gelir. Sayılanlar: sayfa adresi, sonuç çıkmayan arama (yalnız harf, en çok 40), bitirilen rota ve yanıtı. Hesap açılınca GoatCounter ayarlarında Referrer, User-Agent, Size, Country, Region ve Sessions kutuları kapatılmalıdır; metin buna göre yazıldı.
 - **Panel:** başlangıç sayfasındaki "Gelen bildirimleri aç" WordPress'teki form gönderilerine gider. Gönderiler panelin içine alınmaz, çünkü panel sayfası GitHub anahtarını taşır; yabancı metin orada işlenmez.
+
+## Durak bilgisi (27 Aralık 2026)
+
+- **Kural:** kaynağı olmayan saat yazılmaz. Durağın saat notu `kaynak/data.js`'tedir; not boşsa `site/durak-ek.json` içindeki `kural` konuşur (`cami`, `avlu`, `dis`, `acik`; boşsa "Saat bilgisi yok, gitmeden sor"). 27 Aralık 2026'da 32 durağın saati kaynaklı, 44'ü genel kurala bağlı, 22'si bilinmiyordu.
+- **`site/durak-ek.json`:** `kaynak` ortak kaynak listesidir (kısa ad → [görünen ad, adres]). Durak alanları: `s` sayfa adresi (yayınlandıktan sonra değişmez), `kural`, `kaynak`, `kontrol` (yoksa dosyanın başındaki gün geçerlidir), `ek` (saate ek cümle), `tel`, `rivayet`, `uyari` ([metin, son gün]; günü geçince kendiliğinden kalkar), `sure` (durakta geçen dakika), `olanak` (yerinde görülen tuvalet, abdest yeri, rampa, oturma yeri). Her durak tek satırdır; dosyayı `ekYaz` (`site/durak.js`) yazar. Basın kuruluşlarının adı görünen adlara yazılmaz.
+- **Saat notunun yazımı** hesaba girer: parçalar ` · ` ile ayrılır, ör. `Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00`. "Şu an açık", ücret tabloları ve "Şimdi ne gezebilirim?" bu nottan hesaplanır; yaz 1 Mayıs–1 Ekim, kış 1 Ekim–1 Nisan, nisanda "gitmeden sor".
+- **Her yıl eklenecek:** `BAYRAM` (`kaynak/plan.js`), dinî bayramların ilk ve son günü. O günlerde hiçbir yer için "açık" denmez.
+- **Durakta geçen süre** (`sure`, yoksa rotanın `ZIYARET` değeri) tahmindir. Değişirse rota sayfasında yazan toplam süreyle uyumuna bakılır.
+- **"Şimdi ne gezebilirim?"**: yalnızca o saatte açık olduğu bilinen duraklardan, hazır rotanın sırasını bozmadan kısa rota önerir. "Bana yakın" konumu tarayıcıda kullanır, hiçbir yere göndermez.
+- **Az yürüyüşlü hâl** (`kisaHal`, `site/ekler.js`): rotanın art arda gelen dört durağından (olmazsa üç) en az yürütenleri; 1,4 kilometreyi aşarsa kutu çıkmaz.
+- **Öğretmen sayfası** (`/guzergahlar/<rota>/ogretmen/`): çocuk sorusu olan rotada üretilir, tek A4'e sığar. Soruların cevabı sitenin kendi durak metninde geçmelidir.
+- **Gruba mesaj:** gün, saat ve not yalnızca mesajı kurar; saklanmaz, gönderilmez.
+- **Kolaylık kayıtları:** `python3 kaynak/olanak.py` ile yenilenir (OpenStreetMap, ODbL). Uzaklıklar kuş uçuşu uzaklıktan tahmindir.
