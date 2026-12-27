@@ -658,6 +658,8 @@
   /* Süreli uyarı ("30 Aralık'a kadar kapalı") günü geçince kendiliğinden kalkar. */
   const simdi = istanbul();
   $$("[data-son]").forEach((el) => { if (el.dataset.son && el.dataset.son < simdi.gun) el.hidden = true; });
+  // Süreli duyuru ve bağlantı (Ramazan) yalnızca kendi günlerinde görünür.
+  $$("[data-bas]").forEach((el) => { el.hidden = simdi.gun < el.dataset.bas || simdi.gun > el.dataset.son; });
 
   /* ——— Durak sayfası: harita, "şu an açık mı" ve paylaşma ——— */
   function durakSayfasi() {
@@ -1369,6 +1371,6 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
 
   if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
-  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
+  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, ramazan: () => ZR_RAMAZAN({ $, $$, veri, istanbul, haritaKur, buyutKur, imk, esc }), hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

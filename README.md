@@ -27,7 +27,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 Üretilen dosyalar elle düzenlenmez; kaynak değişir, sonra iki komut çalışır: `node kaynak/build.js && node site/build.js`.
 
 - `index.html`, `404.html`, `sitemap.xml`, `robots.txt` ve `a/`, `rota-olustur/`, `guzergahlar/`, `ulasim/`, `ucretler-ve-saatler/`,
-  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
+  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/`, `ramazan/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
   (`KLASOR` listesi) silip baştan yazar.
 - `harita/index.html`: harita uygulaması; betiği `harita/app.js`, stili `harita/app.css` dosyasındadır (tarayıcı saklasın diye ayrı). Üçünü `node kaynak/build.js` üretir. Leaflet ortak `/a/` dosyasından gelir. Site sayfalarına `?gomulu=1` ile gömülür.
 - `404.html`: olmayan adreslerde çıkar. Eski önizleme adreslerini (`/yeni/…`) ve eski "Hakkında" sayfasını yeni yerlerine yönlendirir.
@@ -42,6 +42,8 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/durak-ek.json`: durağın kaynağı, son kontrol günü, saat kuralı, kolaylıkları ve sayfa adresi; `site/durak.js` durak sayfalarını üretir.
 - `site/ekler.js`: ücret ve saat tabloları, "Bu rotayı kolaylaştır" bölümü, öğretmen sayfası, "Şimdi ne gezebilirim?" ve Hakkımızda sayfası.
 - `site/simdi.js`: "Şimdi ne gezebilirim?" hesabı. `kaynak/plan.js`: saat notunu çözen ve "şu an açık mı" sorusunu cevaplayan ortak dosya.
+- `site/ramazan.json`, `site/ramazan.js`, `site/ramazan-sayfa.js`: Ramazan sayfası (bilgi, sayfa, tarayıcıdaki gün seçimi).
+- `site/yuruyus.json`: hazır rotaların ve Ramazan akşamı rotasının önceden hesaplanmış yürüyüş yolu; `kaynak/yuru-yol.py` üretir.
 - `site/olanak.json`: yakındaki tuvalet, çeşme ve banklar (OpenStreetMap); `kaynak/olanak.py` üretir.
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
 - `site/ara.js`: arama motoru. Sitenin arama penceresi ve haritadaki durak araması aynı dosyayı kullanır.
@@ -424,3 +426,22 @@ Kod `kaynak/bogaz/k/22zb-ilk.js`, düğmeler `arayuz/govde.html` (`#gIki`, `#der
   Bir hat değişirse betikteki `HAT` listesi düzeltilip yeniden çalıştırılır. Kuş uçuşu yakın ama suyun öbür yanında kalan duraklar `SU` çizgileriyle elenir.
 - **Hazır rotalar (`/harita/`):** rotaya dokununca önce önizleme açılır (`onizle`, `kaynak/app.js`); Rotam ancak "Rotama ekle" denince değişir. Rotam doluysa
   "Sonuna ekle" ya da "Yerine aç" sorulur. Sitedeki `#rota=r3` bağlantıları da önizlemeyi açar.
+
+## Ramazan (27 Aralık 2026)
+
+`/ramazan/` sayfası: gün seçince saatleri değişen akşam rotası, camilerde Ramazan tablosu, Hırka-i Şerif ziyareti ve İstanbul imsakiyesi. Bilgi yalnızca
+`site/ramazan.json`'dadır; sayfayı `site/ramazan.js` üretir, gün seçimi ve harita `site/ramazan-sayfa.js`'tedir.
+
+- **Saatler:** `vakit` satırları Diyanet verisini yayımlayan iki ayrı imsakiyeden alındı ve 29 gün boyunca birbirini tuttu. Ramazan ve bayram günleri Diyanet'in dinî
+  günler listesindendir. Diyanet'in kendi vakit sayfası bulut ortamından açılmıyor; Ramazan'a yakın bir kez daha karşılaştırılır.
+- **Kural:** geçen yılın bilgisi "geçen yıl" diye yazılır, açıklanmayan saat "daha açıklanmadı" diye kalır. Dinî açıklama (Enderun usulü nedir, hırkanın kime ait
+  olduğu, teravih âdâbı) sahibinin kontrolünden geçmeden sayfaya eklenmez. Mahya ve cami bilgisinin kaynağı TDV İslâm Ansiklopedisi'dir.
+- **Rota:** `rota.adim` satırları iftara (`"b": "iftar"`) ya da yatsıya (`"yatsi"`) göre dakika farkıyla (`f`) yazılır; bu yüzden her gün kendi saatini gösterir.
+  Hırka-i Şerif Camii rehberde durak değildir, yalnızca bu sayfadadır. Yürüyüş çizgisi `site/yuruyus.json`'dan gelir, sunucuya sorulmaz.
+- **Duyuru:** ana sayfadaki satır ve alt bilgideki bağlantı `duyuru` alanındaki iki gün arasında görünür (`data-bas`, `data-son`; gün İstanbul'a göre). Sayfanın kendisi
+  her zaman açıktır ve aramada çıkar.
+- **Seyr-i İstanbul:** "Mahyalı akşama havadan bak" düğmesi `?ozel=ramazan&bak=…` ile Süleymaniye'deki mahyanın karşısında açılır; kuş on beş saniye havada bekler.
+- **Her yıl:** `yil`, `bas`, `son`, `bayram`, `kadir`, `duyuru`, `kontrol` ve `vakit` yenilenir; `cami` tablosu ile Hırka-i Şerif saatleri, listeler yayımlanınca
+  (Ramazan'a birkaç gün kala) güncellenir. Ay çiziminin yaşı `ay(i + 2)` satırındadır: Ramazan'ın birinci akşamında ay iki günlüktür. Seyr-i'deki `RAMAZAN` listesi
+  (`k/22i-gelenek.js`) ayrıca yazılır.
+- `#gun=2027-02-20` bağlantısı o günü açar.

@@ -29,7 +29,7 @@ function sinifTus(e) {
 // ── "Buradan bak" ── bulunulan yer, yön ve ışık tek bağlantıya sığar: /bogaz/?bak=enlem,boylam,yükseklik,yön,saat. Gerçekçi görünüm, açık hava ve şimdiki mevsim yazılmaz; değiştirilmişse eklenir
 const BAK = (() => {
   const L = (QS.get('bak') || '').split(',').map(q => q.trim() === '' ? NaN : +q); if (L.length !== 5 || L.some(q => !Number.isFinite(q))) return null; const [la, lo, y, yn, st] = L;
-  if (la < 40.75 || la > 41.65 || lo < 27.9 || lo > 30) return null; const [x, z] = LL(la, lo); return { bak: true, ad: 'Size gönderilen bakış', soz: '', x, z, y: 0, h: 10, yu: clamp(y, 2, 26000), yaw: -(((yn % 360) + 360) % 360) * RAD, saat: ((st % 24) + 24) % 24 };
+  if (la < 40.75 || la > 41.65 || lo < 27.9 || lo > 30) return null; const [x, z] = LL(la, lo); return { bak: true, ad: QS.get('ozel') === 'ramazan' ? 'Ramazan akşamı' : 'Size gönderilen bakış', soz: '', x, z, y: 0, h: 10, yu: clamp(y, 2, 26000), yaw: -(((yn % 360) + 360) % 360) * RAD, saat: ((st % 24) + 24) % 24 };
 })();
 if (BAK) { O.saat = O.saatH = BAK.saat; O.akan = false; }
 const yakinYer = (x, z) => { let b = null, u = 1e9; for (const m of MEKAN) { const d = Math.hypot(m.x - x, m.z - z); if (d < u) { u = d; b = m; } } if (u > 560) { let v = 1e9; for (const m of SEMT) { const d = Math.hypot(m.x - x, m.z - z); if (d < v) { v = d; if (d < 1900) b = m; } } if (v > 1900 && u > 1500) b = null; } return b ? b.ad + ' yakını' : 'İstanbul'; };
@@ -48,7 +48,7 @@ async function bakPaylas() {
 // Aracı gönderilen yere koyar. Kuş, ziyaretçi dokunana kadar birkaç saniye havada bekler ki aynı bakış görülsün; uzak ilçede karo kurulunca yeniden konur
 function bakKoy(m, yine) {
   if (D.harita) return D.koy(m.x, m.z, clamp(m.yu, 60, 26000), m.yaw, .72); if (D.gemi) { GEMI.koy(m.x, m.z, m.yaw, 4); gemiYerles(); MARTI.koy(GEMI.p.x + 30, 24, GEMI.p.z + 40, GEMI.yaw); kademe(0); return; }
-  MARTI.koy(m.x, Math.max(m.yu, engel(m.x, m.z) + 3, 3), m.z, m.yaw); MARTI.hiz = 12; O.asili = O.t + 9; if (!yine && !icG(m.x, m.z)) IL.varis = { m, d: 0, y: 0, t: O.t + 5 };
+  MARTI.koy(m.x, Math.max(m.yu, engel(m.x, m.z) + 3, 3), m.z, m.yaw); MARTI.hiz = 12; O.asili = O.t + (GEL.sec === 'ramazan' ? 15 : 9); if (!yine && !icG(m.x, m.z)) IL.varis = { m, d: 0, y: 0, t: O.t + 5 };
 }
 // Gönderilen bakış başlangıç ekranında da görünür: göz, kuşun hemen ardında durur
 function bakKamera(c) {
