@@ -1638,7 +1638,7 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .ek-grup textarea { min-height: 84px; }
 
 /* ——— Öğretmen sayfası: ekranda kâğıt gibi, yazıcıda tek A4 ——— */
-.og-ust { display: flex; justify-content: space-between; gap: 10px; max-width: 820px; margin: 12px auto 16px; }
+.og-ust { display: flex; flex-wrap: wrap; gap: 10px; max-width: 820px; margin: 12px auto 16px; } .og-ust > :first-child { margin-right: auto; }
 .og-kagit { max-width: 820px; margin: 0 auto; padding: clamp(18px, 4vw, 44px); background: #fff; border: 1px solid var(--cizgi2); border-radius: 6px; box-shadow: var(--golge); color: #14233B; }
 .og-kagit header { border-bottom: 1px solid var(--cizgi2); padding-bottom: 12px; }
 .og-kagit h1 { font-size: 1.6rem; font-weight: 800; }
@@ -1653,7 +1653,7 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .og-s { padding-left: 20px; margin: 0; } .og-s li { margin-bottom: 8px; } .og-s i { display: block; height: 24px; border-bottom: 1px dotted #8A97AB; }
 .og-u { margin: 0; padding-left: 18px; font-size: .9rem; } .og-u li { margin-bottom: 3px; }
 .og-c { margin: 18px 0 0; padding-top: 10px; border-top: 1px dashed var(--cizgi2); font-size: .78rem; line-height: 1.5; color: var(--soluk); }
-@media (max-width: 640px) { .og-t th:nth-child(3), .og-t td:nth-child(3) { display: none; } .og-bos tr { display: grid; grid-template-columns: 7.5em 1fr; } .og-bos th, .og-bos td { width: auto; } }
+@media (max-width: 640px) { .og-t th:nth-child(3), .og-t td:nth-child(3) { display: none; } .og-bos tr { display: grid; grid-template-columns: 7.5em 1fr; } .og-bos th, .og-bos td { width: auto; } .og-bos td { height: auto; min-height: 34px; } }
 @media print {
   @page { size: A4 portrait; margin: 11mm; }
   body:has(.og-kagit) { background: #fff; padding: 0; }

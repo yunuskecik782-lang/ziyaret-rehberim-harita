@@ -12,7 +12,7 @@ const GORUS = [
 const RUZGAR = [{ ad: 'Kapalı', k: 0, bul: 0 }, { ad: 'Az', k: .5, bul: .35 }, { ad: 'Tam', k: 1, bul: .55 }];
 const GOSTERGE = ['Kendiliğinden', 'Hep açık', 'Kapalı'];
 const HIS = { gorus: secenek('gorus', 4, 1), ruzgar: secenek('ruzgar', 3, AZ < 1 ? 0 : 2), iz: null };
-const gorus = () => GORUS[HIS.gorus].a, ruz = () => RUZGAR[HIS.ruzgar].k;
+const gorus = () => GORUS[HIS.gorus].a, ruz = () => SKN.ac ? 0 : RUZGAR[HIS.ruzgar].k;
 const gosterge = () => ({ 1: 2, 2: 1 })[kayit.al('sade')] || 0; // kayıtta '1' kapalı, '2' hep açık
 function dilimKur(id, L, al, sec) { const S = $(id), y = () => [...S.children].forEach((b, i) => b.setAttribute('aria-pressed', i === al())); L.forEach((q, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q.ad || q; b.onclick = () => { sec(i); y(); if (O.dur) ciz(0, odakYer()); }; S.append(b); }); y(); return y; }
 function gorusSec(n) { HIS.gorus = (n + GORUS.length) % GORUS.length; kayit.yaz('gorus', HIS.gorus); O.kam.anlik = O.dur; if (O.dur) kamera(0); HIS.gy?.(); }
@@ -23,7 +23,7 @@ function gostergeSec(n) { if (document.documentElement.hasAttribute('data-gsyok'
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
 function sakinAdim() {
-  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('marP').hidden || !$('hfK').hidden || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
+  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('marP').hidden || !$('hfK').hidden || DERS.ac || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──
@@ -65,7 +65,7 @@ class KanatIzi {
   }
 }
 function ruzgarAdim(dt, uc) {
-  SON.mbM.uniforms.uGuc2.value = RUZGAR[HIS.ruzgar].bul;
+  SON.mbM.uniforms.uGuc2.value = SKN.ac ? 0 : RUZGAR[HIS.ruzgar].bul;
   const K = uc && !D.gemi && !D.harita && !O.tarih ? ruz() : 0; HIS.k = K; if (!K) { if (HIS.iz) HIS.iz.mesh.visible = false; return; }
   const rn = Math.random, u = D, n = sat((u.hiz - 34) / 74), dal = u.fold, yat = Math.abs(u.roll);
   // akıp geçen hava çizgileri: hızla sıklaşır, uzar

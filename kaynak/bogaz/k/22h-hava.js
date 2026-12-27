@@ -23,7 +23,7 @@ function mevsimSec(k, sessiz, gecici) { if (!Object.hasOwn(MEVSIMLER, k)) return
 function havaYaz() { for (const [s, k] of [['.hvS', HAVA.sec], ['.mvS', HAVA.mev]]) for (const e of $$(s + ' button')) e.setAttribute('aria-pressed', e.dataset.k === k); for (const e of $$('.mvS button[data-k=oto]')) e.title = 'Bugünün mevsimi: ' + MEVSIMLER[bugunMevsim(GELENEK_GUN())].ad; }
 function havaKur() {
   for (const [s, L, f] of [['.hvS', HAVALAR, havaSec], ['.mvS', MEVSIMLER, mevsimSec]]) for (const S of $$(s)) for (const k in L) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = L[k].ad; b.onclick = () => { if (O.stil) stilSec(0, true); f(k); if (O.dur) ciz(0, odakYer()); }; S.append(b); }
-  const h = QS.get('hava') ?? kayit.al('hava'), m = QS.get('mevsim') ?? kayit.al('mevsim'); if (Object.hasOwn(HAVALAR, h || '')) HAVA.sec = h; if (Object.hasOwn(MEVSIMLER, m || '')) HAVA.mev = m; havaYaz(); havaAdim(60); $('hvX').onclick = () => havaPanel(false);
+  const kendi = k => QS.get(k) ?? (BAK ? null : kayit.al(k)), h = kendi('hava'), m = kendi('mevsim'); /* gönderilen bakışta yazmayan ayar olağandır, alıcınınki karışmaz */ if (Object.hasOwn(HAVALAR, h || '')) HAVA.sec = h; if (Object.hasOwn(MEVSIMLER, m || '')) HAVA.mev = m; havaYaz(); havaAdim(60); $('hvX').onclick = () => havaPanel(false);
 }
 function havaPanel(a = $('hvP').hidden) { if (a && (O.durum !== 'uc' || O.dur || O.foto || O.tarih || O.seyir)) return; if (a) { kilitBirak(); kesfetPanel(false); } $('hvP').hidden = !a; document.body.classList.toggle('hvA', a); $('a_saat')?.setAttribute('aria-expanded', a); uyan(); if (a) { saatYaz(); havaYaz(); } }
 // Her karede: seçilen havaya yumuşak geçiş. Örtü ve ıslaklık yağıştan yavaş gelir, yavaş gider

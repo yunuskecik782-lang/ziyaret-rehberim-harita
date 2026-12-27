@@ -70,7 +70,7 @@ function mahyaGit() {
 // Yazı okunurken kuş havada asılı bekler; ziyaretçi komut verince ya da süre dolunca uçuş sürer
 function asiliGudum(g) { if (!(O.asili > O.t)) return g; if (Math.abs(g.x) + Math.abs(g.y) > .05 || g.kanat || g.dal || g.fren) { O.asili = 0; return g; } return { x: 0, y: 0, kanat: false, dal: false, fren: true }; }
 // Bugün Ramazan'sa kendiliğinden açılır; minarelerin hepsi kurulduktan sonra çağrılır
-function gelenekAc() { const q = bugunOzel(); GEL.oto = q; if (q !== 'yok') gunSec(q, { oto: 1, sessiz: 1 }); }
+function gelenekAc() { if (QS.get('ozel') === 'ramazan') { gunSec('ramazan', { sessiz: 1 }); if (BAK) O.saat = O.saatH = BAK.saat; return; } const q = bugunOzel(); GEL.oto = q; if (q !== 'yok') gunSec(q, { oto: 1, sessiz: 1 }); }
 function gelenekAdim(dt) {
   const k = GEL.sec, gece = U.uGece.value; if (k === 'ramazan' && gece > .12) { GEL.t = Math.max(GEL.t + dt, GEL.once); GEL.once = 0; } else if (gece < .05 && GEL.t < 900) GEL.t = 0; GEL.sira.value = k === 'ramazan' ? GEL.t : 1e9;
   if (k === 'ramazan') { const s = GEL.sofra, p = KAM.position; for (const m of GEL.mah) { const o = (p.x - m.a.x) * m.n.x + (p.z - m.a.z) * m.n.z > 0; m.y[0].visible = !o; m.y[1].visible = o; } s.visible = ISIK.el < 0 && (O.saatH > 17 || O.saatH < 1) && Math.hypot(p.x - s.orta[0], p.z - s.orta[1]) < 480; }

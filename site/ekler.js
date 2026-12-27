@@ -3,7 +3,7 @@
    Tablolardaki saat ve ücret durağın kendi saat notundan okunur (kaynak/data.js): aynı bilgi iki yerde yazılmaz, biri düzelince öteki eski kalmaz.
    Bu dosya yönetici panelinde tarayıcıda da çalışır: Node'a özgü hiçbir şey kullanılmaz. */
 module.exports = function (S) {
-  const { ROTALAR, yol, KOK, esc, ic, olc, sayfa, BILDIR, EK, PLAN, IC, DURAK, TOPLAM, grupBul } = S;
+  const { ROTALAR, yol, KOK, esc, ic, olc, sayfa, BILDIR, EK, PLAN, IC, DURAK, TOPLAM, grupBul, sinifta } = S;
   const buyuk = (t) => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1), hepsi = ROTALAR.flatMap((r) => r.duraklar), bul = new Map(hepsi.map((d) => [d.k, d]));
   const mt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const ara = (a, b) => olc([a.lat, a.lng], [b.lat, b.lng]) * 1.3; // sokak payıyla yürüyüş
@@ -58,6 +58,7 @@ module.exports = function (S) {
       `<p><strong>Buluşma noktası.</strong> ${esc(yer)}</p>
 <p><strong>Oraya ulaşım.</strong> ${r.m.how.start}</p>
 <p><strong>Otobüsle gelen grup.</strong> ${esc(tarihiYarimada(r) ? O.yarimada : O.genel)}${tarihiYarimada(r) ? ` <a href="${esc(O.kaynak[1])}" target="_blank" rel="noopener nofollow">${esc(O.kaynak[0])}</a>` : ` <a href="${BILDIR(`Rota ${r.no}: otobüs iniş yeri`)}">Biliyorsan yaz</a>.`}</p>
+<p><strong>Gitmeden önce birlikte bakın.</strong> Rota büyük ekranda havadan gezilir: yazılar büyüktür, gezi her durakta bekler, Boşluk tuşuyla sıradakine geçilir. <a href="${sinifta(r)}">Büyük ekranda aç</a></p>
 <form class="form ek-grup" data-grup-not="${esc(yer)}"><div class="alan-iki"><div class="alan"><label for="gn-gun">Gün</label><input id="gn-gun" type="date"></div><div class="alan"><label for="gn-saat">Saat</label><input id="gn-saat" type="time"></div></div>
 <div class="alan"><label for="gn-not">Grup notu</label><textarea id="gn-not" rows="2" maxlength="300" placeholder="ör. Avlunun kapısında buluşuyoruz, başörtüsü getirin"></textarea></div>
 <div class="dugmeler"><button class="btn kucuk koyu" type="submit">${ic("paylas")}Gruba gönder</button></div><p class="ince">Yazdıkların siteye gönderilmez ve saklanmaz; telefonunda paylaşma ekranı, bilgisayarda kopyalama açılır.</p></form>`));
@@ -69,7 +70,7 @@ module.exports = function (S) {
     const k = kisaHal(r), kisa = new Set(k ? k.l.map((d) => d.k) : []), soru = r.m.cocuk || [];
     return sayfa({ dosya: r.yol.slice(KOK.length) + "ogretmen/index.html", s: "guz", id: "ogretmen", grup: grupBul(r).id, ust2: [r.name, r.yol], gorsel: `rota-${r.id}.jpg`, sinif: "ogretmen", baslik: `Öğretmen sayfası: ${r.name}`,
       ozet: `${r.name} rotasını sınıfıyla gezecek öğretmen için tek sayfa: duraklar, saatler, üç soru ve cevapları. Yazıcıdan çıkar.`,
-      govde: `<div class="kap"><div class="og-ust"><a class="btn kucuk" href="${r.yol}">${ic("once")}Rotaya dön</a><button class="btn kucuk koyu" type="button" data-yazdir>${ic("indir")}Yazdır</button></div>
+      govde: `<div class="kap"><div class="og-ust"><a class="btn kucuk" href="${r.yol}">${ic("once")}Rotaya dön</a><a class="btn kucuk" href="${sinifta(r)}">${ic("oynat")}Sınıfta havadan gez</a><button class="btn kucuk koyu" type="button" data-yazdir>${ic("indir")}Yazdır</button></div>
 <article class="og-kagit"><header><h1>${esc(r.name)}</h1><p>Öğretmen sayfası · ${r.duraklar.length} durak · ${esc(r.km)} · ${esc(r.sure)} · ziyaretrehberim.com</p></header>
 <table class="og-bos"><tbody><tr><th>Gün ve saat</th><td></td><th>Sınıf</th><td></td></tr><tr><th>Buluşma</th><td>${esc(r.duraklar[0].ad)}, ${esc(r.duraklar[0].yer.split(" · ")[0])}</td><th>Görevliler</th><td></td></tr></tbody></table>
 <h2>Duraklar${k ? ` <small>● işaretliler sınıf için kısa hâli: ${k.l.length} durak, yaklaşık ${mt(k.m)} yürüyüş</small>` : ""}</h2>

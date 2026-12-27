@@ -296,7 +296,7 @@ const AS = JSON.parse(oku("site/asistan-ayar.json")), AS_ACIK = !!(AS.projectId 
 const SAYAC = JSON.parse(oku("site/sayac-ayar.json")).sayac || "", SAYAC_ACIK = /^[a-z0-9-]{2,60}$/.test(SAYAC);
 const BILDIR = (yer) => `${yol.iletisim}#konu=hata&amp;yer=${encodeURIComponent(yer)}`; // "Bu bilgi yanlış mı?": form, yeri hazır yazılı açılır
 /* Ek bölümler (site/ekler.js). Ücretler sayfasındaki iki tablo duraklardan hesaplanır; IC.ucret'e eklenince sayfa, arama ve asistan aynı tabloyu kullanır. */
-const EKLER = io.modul("site/ekler.js")({ ROTALAR, yol, KOK, esc, ic, olc, sayfa, BILDIR, EK, PLAN, IC, DURAK, TOPLAM, grupBul });
+const EKLER = io.modul("site/ekler.js")({ ROTALAR, yol, KOK, esc, ic, olc, sayfa, BILDIR, EK, PLAN, IC, DURAK, TOPLAM, grupBul, sinifta: (r) => `${GEZI}&amp;gezi=${r.id}&amp;sinif=1` });
 { const t = EKLER.ucretTablo(IC.ucret); IC.ucret.turbe = t.turbe; IC.ucret.muze = t.muze; IC.ucret.dip = IC.ucret.dip.replace("{kontrol}", DURAK.tarihYaz(EK.kontrol)); }
 const asistanAc = () => (AS_ACIK ? `<button class="as-ac" type="button" aria-haspopup="dialog" aria-expanded="false" hidden>${ic("spark")}<span>Rehbere sor</span></button>\n` : "");
 
@@ -426,12 +426,13 @@ const seyirGor = (boyut, ek) => `<div class="seyir-gor" data-fragman="${esc(JSON
 HARITA_SAYFALARI.push(TAM + yol.bogaz); ARA_S.push(["Boğaz gezisi (3B)", "Martı ol, tekneyi sür ya da şehre haritadan bak; İstanbul’u üç boyutlu gez.", yol.bogaz]);
 // Adresteki sürüm, tarayıcının sakladığı eski gezi sayfasının yeni kodla buluşmasını önler
 // Gezideki bilgi kartının verisi: mekân adı → durağın anahtarı, saati ve konumu; en yakın durak için raylı hat durakları. Panelden yayın yapılınca da yenilenir
-const SEYIR_DURAK = { "Eyüp Sultan Camii": "r4-1", "Edirnekapı Mihrimah Camii": "r4-2", "Yavuz Selim Camii": "r4-3", "Fatih Camii": "r4-4", "Şehzade Camii": "r4-5", "Süleymaniye Camii": "r4-6", "Rüstem Paşa Camii": "r4-7", "Yeni Cami": "r4-8", "Nuruosmaniye Camii": "r4-9", "Beyazıt Camii": "r4-10", "Sultanahmet Camii": "r4-11", "Sokullu Mehmet Paşa Camii": "r4-12", "Küçük Ayasofya Camii": "r4-13", "Topkapı Sarayı": "r5-1", "İstanbul Arkeoloji Müzesi": "r5-2", "Ayasofya": "r5-4", "At Meydanı": "r5-6", "Çemberlitaş": "r5-8", "Kapalıçarşı": "r5-9", "Mısır Çarşısı": "r5-10", "Galata Kulesi": "r5-11", "Dolmabahçe Sarayı": "r5-13", "Yedikule Hisarı": "r6-1", "Silivrikapı": "r6-2", "Mevlanakapı": "r6-3", "Topkapı Surları": "r6-4", "Edirnekapı": "r6-5", "Kariye Camii": "r6-6", "Tekfur Sarayı": "r6-7" };
+const SEYIR_DURAK = { "Eyüp Sultan Camii": "r4-1", "Edirnekapı Mihrimah Camii": "r4-2", "Yavuz Selim Camii": "r4-3", "Fatih Camii": "r4-4", "Şehzade Camii": "r4-5", "Süleymaniye Camii": "r4-6", "Rüstem Paşa Camii": "r4-7", "Yeni Cami": "r4-8", "Nuruosmaniye Camii": "r4-9", "Beyazıt Camii": "r4-10", "Sultanahmet Camii": "r4-11", "Sokullu Mehmet Paşa Camii": "r4-12", "Küçük Ayasofya Camii": "r4-13", "Topkapı Sarayı": "r5-1", "İstanbul Arkeoloji Müzesi": "r5-2", "Ayasofya": "r5-4", "At Meydanı": "r5-6", "Çemberlitaş": "r5-8", "Kapalıçarşı": "r5-9", "Mısır Çarşısı": "r5-10", "Galata Kulesi": "r5-11", "Dolmabahçe Sarayı": "r5-13", "Yedikule Hisarı": "r6-1", "Silivrikapı": "r6-2", "Mevlanakapı": "r6-3", "Topkapı Surları": "r6-4", "Edirnekapı": "r6-5", "Kariye Camii": "r6-6", "Tekfur Sarayı": "r6-7",
+  "Bozdoğan Kemeri": "r5-16", "Sirkeci Garı": "r5-18", "Kılıç Ali Paşa Camii": "r7-3", "Nusretiye Camii": "r7-4", "Yıldız Hamidiye Camii": "r7-8", "Ortaköy Camii": "r7-9", "Mihrimah Sultan Camii": "r8-1", "Yeni Valide Camii": "r8-2", "Şemsi Paşa Camii": "r8-3", "Büyük Selimiye Camii": "r8-6", "Büyük Çamlıca Camii": "r8-10", "Rumeli Hisarı": "r9-3", "Beylerbeyi Sarayı": "r9-4", "Kız Kulesi": "r9-5" };
 { const ag = IC.ulasim.ag, hat = {}; for (const [k, h] of Object.entries(ag.hat)) for (const ad of h.sira) if (typeof ad === "string") (hat[ad] = hat[ad] || []).push(k);
   // Seyr-i İstanbul durağı kalıcı anahtarıyla bulur: anahtar onuncu alandadır (kaynak/bogaz/k/22r-rota.js).
   const SEYIR_KALICI = true, sirali = (q) => `${D.ROUTES[q[0]].id}-${D.RAW.filter((x) => x[0] === q[0] && x[1] <= q[1]).length}`;
   const yer = {}; for (const [ad, dk] of Object.entries(SEYIR_DURAK)) { const r = D.RAW.find((q) => q[11] === dk); if (r) yer[ad] = { dk: SEYIR_KALICI ? dk : sirali(r), saat: r[7] || undefined, la: r[9], lo: r[10] }; }
-  io.yaz("bogaz/yerler.json", JSON.stringify({ durak: Object.entries(ag.durak).filter(([ad]) => hat[ad]).map(([ad, k]) => [ad.replace(/ \(.*/, ""), hat[ad].join(", "), k[0], k[1]]), yer,
+  io.yaz("bogaz/yerler.json", JSON.stringify({ sayac: SAYAC_ACIK ? SAYAC : undefined, durak: Object.entries(ag.durak).filter(([ad]) => hat[ad]).map(([ad, k]) => [ad.replace(/ \(.*/, ""), hat[ad].join(", "), k[0], k[1]]), yer,
     // Gezinin içindeki güzergâhlar: durakların sırası data.js'teki sıradır; her satırın onuncu alanı durağın kalıcı anahtarıdır
     rota: D.ROUTES.map((r, i) => (r.bekle ? null : { id: r.id, no: r.no, ad: r.name, km: r.km, tasit: HEPSI[i].tasit.length || undefined, sure: r.sure, soz: r.lede, url: r.url, d: D.RAW.filter((q) => q[0] === i).sort((a, b) => a[1] - b[1]).map((q) => q.slice(2, SEYIR_KALICI ? 12 : 11)) })).filter(Boolean).sort((a, b) => a.no - b.no) }) + "\n"); }
 const GEZI = yol.bogaz + "?s=" + JSON.parse(oku("kaynak/bogaz/surum.json")).surum;
@@ -729,7 +730,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>“Ziyaret ettim” diye işaretlediğin duraklar ve işaretlediğin gün.</li>
 <li>Bu cihazda açtığın hesap: kullanıcı adın ve şifrenin geri çevrilemeyen özeti. Şifrenin kendisi saklanmaz.</li>
 <li>Görünüm ayarların, harita ve yol tarifi ayarların (katman, harita yönü, sesli yönlendirme), yazı boyutu ve kontrast seçimin, sol menünün açık ya da kapalı olması.</li>
-<li>Boğaz gezisinde seçtiğin görüntü, kumanda ve ekrandaki araç tercihlerin (kuş ve gemi seçimi, ayrıntı düzeyi, 4K, 2K ya da Akıcı, görünüm, kumanda hassasiyeti, fare kilidi, mekân adları, göstergeler, görüş açısı, rüzgâr hissi, kare sayacı, hava, mevsim, çocuk modu).</li>
+<li>Boğaz gezisinde seçtiğin görüntü, kumanda ve ekrandaki araç tercihlerin (kuş ve gemi seçimi, ayrıntı düzeyi, 4K, 2K ya da Akıcı, görünüm, kumanda hassasiyeti, fare kilidi, mekân adları, göstergeler, görüş açısı, rüzgâr hissi, kare sayacı, hava, mevsim, çocuk modu, sınıf düzeni, sakin hareket) ve ilk uçuş adımlarını görüp görmediğin.</li>
 <li>Boğaz gezisindeki keşif defterin (gördüğün yerler, fotoğraf görevlerinin küçük resimleri) ve çocuk modunda toplanan yıldızlar. Çocuk modu ad ya da yaş sormaz.</li>
 <li>Daha önce çizilen yürüyüş yolları (30 gün); rota sayfaları böylece daha hızlı açılır.</li>
 </ul>
@@ -763,6 +764,7 @@ ${AS.arama === "vikipedi" ? "<li>Tarih ve mimari sorularında yapay zekâ, sorun
 </ul>`],
     ...(SAYAC_ACIK ? [["sayac", "Adsız sayaç", `<ul class="yalin-liste">
 <li>Üç şey sayılır: açtığın sayfanın adresi, sonuç çıkmayan arama sözcüğü (yalnızca harf, en çok 40) ve haritada bitirdiğin rota ile “Bu rota nasıldı?” seçimin.</li>
+<li>Seyr-i İstanbul’daki Akıcılık testinin sonucu yalnızca “Sonucu gönder” düğmesine basarsan gider: telefon mu bilgisayar mı olduğu, saniyedeki kare aralığı ve ayrıntı düzeyi.</li>
 <li>Çerez konmaz. Adın, hesabın, konumun, kaydettiğin rotalar ve geldiğin site gönderilmez; iki ziyaretin aynı kişiye ait olduğu bilinmez.</li>
 <li>Sayım GoatCounter hizmetinde (${SAYAC}.goatcounter.com) tutulur. Tarayıcın bu hizmete bağlanırken IP adresin ona görünür, kayda yazılmaz.</li>
 <li>İstemezsen <a href="${yol.haklar}#izinler">buradan kapatabilirsin</a>. Tarayıcın izlenmek istemediğini bildiriyorsa zaten sayılmazsın.</li>

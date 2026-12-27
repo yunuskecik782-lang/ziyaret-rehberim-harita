@@ -399,6 +399,18 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **Gruba mesaj:** gün, saat ve not yalnızca mesajı kurar; saklanmaz, gönderilmez.
 - **Kolaylık kayıtları:** `python3 kaynak/olanak.py` ile yenilenir (OpenStreetMap, ODbL). Uzaklıklar kuş uçuşu uzaklıktan tahmindir.
 
+## Seyr-i İstanbul'da ilk dakika (27 Aralık 2026)
+
+Kod `kaynak/bogaz/k/22zb-ilk.js`, düğmeler `arayuz/govde.html` (`#gIki`, `#ders`), görünüm `stil.css` içinde "İlk dakika" bölümü.
+
+- **Üç başlangıç:** "Serbest uç", "5 dakikada Suriçi" (`geziAc('surici')`, ölçülen süre 4 dakika 47 saniye) ve "Bir rotayı havadan gez" (rota listesini açar). Bağlantı bir yer ya da araç söylüyorsa yalnızca büyük düğme görünür.
+- **İlk uçuş (`DERS`):** sağa dön, alçal, Kız Kulesi'ne kon. Adım yapılınca sıradaki gelir; "Geç" hep durur. İlk "Serbest uç"ta bir kez açılır (`zr.bogaz.ders`), "Diğer" ve duraklatma penceresindeki "İlk adımlar" yeniden açar. Çocuk ve sınıf düzeninde, seçilmiş bir yerle başlayınca açılmaz.
+  Kuş rıhtımdaki dört boş yerden (`DERS_YER`) yaklaşılan yana en yakın olanına iner; Kız Kulesi'nin modeli değişirse bu yerler yeniden bakılır.
+- **"Buradan bak":** `/bogaz/?bak=enlem,boylam,yükseklik,yön,saat`. Araç, hava, mevsim ve Ramazan akşamı yalnızca değiştirilmişse eklenir. Bağlantı o anki yeri taşır, kimin gönderdiğini taşımaz.
+- **Sınıf ve grup düzeni:** `/bogaz/?sinif=1` (rotayla birlikte `&gezi=r1`). Yazı büyür, çubukta yalnızca Keşfet ve Harita kalır, gezi her durakta bekler. Boşluk, sağ ok ve Page Down sonraki durağa, sol ok ve Page Up öncekine geçirir. Öğretmen sayfası ve rota sayfasındaki "Grupla" kutusu buraya bağlanır.
+- **Sakin hareket (`SKN`):** kamera sallanmaz, yana yatmaz, dönüşler yumuşar. Cihaz "hareketi azalt" diyorsa açık başlar.
+- **Akıcılık testinin sonucu** yalnızca ziyaretçi "Sonucu gönder"e basarsa adsız sayaca gider (araç türü, kare aralığı, ayrıntı düzeyi). Sayaç kapalıyken düğme hiç çıkmaz; kod `bogaz/yerler.json` ile taşınır. Gerçek telefonlarda kare hızı görülene kadar yeni bina ve doku eklenmez.
+
 ## Ulaşım sayfası ve hazır rota önizlemesi (27 Aralık 2026)
 
 - **Ulaşım:** ziyaretçi "Neredesin?" ve "Nereye gideceksin?" sorularını yanıtlar; sayfa tek cümlelik cevap verir ("Taksim Tünel durağından 55T otobüsüne bin,
