@@ -25,16 +25,17 @@ function svg(o, ad = "") {
   return { say, ucgen: r.ucgen, metin, kucuk };
 }
 const KIZ = 6;
-/* gökte güneş; gece hilal ve yıldızlar */
+/* gökte güneş (gunes: [x, y] başka yer, 0 yok); gece hilal ve yıldızlar */
+const gunesYeri = (o) => (Array.isArray(o.gunes) ? o.gunes : [88, -112]);
 function gok(o) {
-  if (o.gunes === 0) return ""; if (!o.gece) return '<path class="gn" d="M78 -112a10 10 0 1 1 20 0a10 10 0 1 1 -20 0"/>';
+  if (o.gunes === 0) return ""; if (!o.gece) { const [x, y] = gunesYeri(o); return `<path class="gn" d="M${x - 10} ${y}a10 10 0 1 1 20 0a10 10 0 1 1 -20 0"/>`; }
   const r = rast(12); let d = ""; for (let i = 0; i < 30; i++) { const x = -104 + r() * 208, y = -129 + r() * 62, b = .7 + r() * r() * 2.1; if (Math.hypot(x - 84, y + 110) < 17) continue; d += b > 1.5 ? `M${y1(x)} ${y1(y - b)}V${y1(y + b)}M${y1(x - b)} ${y1(y)}H${y1(x + b)}M${y1(x - b * .4)} ${y1(y - b * .4)}L${y1(x + b * .4)} ${y1(y + b * .4)}M${y1(x + b * .4)} ${y1(y - b * .4)}L${y1(x - b * .4)} ${y1(y + b * .4)}` : `M${y1(x)} ${y1(y)}h.1`; }
   return `<path class="gn" d="M87.3 -120.3A10.4 10.4 0 1 0 95.2 -105.1A8.6 8.6 0 1 1 87.3 -120.3z"/><path class="yl" d="${d}"/>`;
 }
 /* martılar: göğün boş yerinde, yapıya değmeden (kus: başka bir yer dizilişi seçtiren sayı) */
 function kuslar(o, r, ad) {
-  if (o.ic || o.gece) return ""; const N = []; for (const z of r.Z) if (z.k < 3 || z.k === 6) for (const p of z.P) N.push([p[0] / R - KEN, p[1] / R - UST]); let t = 7 + (o.kus ?? 0); for (const c of ad) t = (t * 31 + c.charCodeAt(0)) | 0; const f = rast(t), K = [];
-  for (let i = 0; i < 400 && K.length < 3; i++) { const x = K.length ? K[0][0] + (f() - .5) * 46 : -88 + f() * 130, y = K.length ? K[0][1] + (f() - .5) * 24 : -120 + f() * 42; if (Math.abs(x) > 100 || y < -126 || y > -58 || Math.hypot(x - 88, y + 112) < 26 || K.some((k) => Math.hypot(k[0] - x, k[1] - y) < 11) || N.some((p) => Math.hypot(p[0] - x, p[1] - y) < 13)) continue; K.push([x, y, K.length ? .55 + f() * .3 : 1, f()]); }
+  if (o.ic || o.gece) return ""; const [gx, gy] = gunesYeri(o), N = []; for (const z of r.Z) if (z.k < 3 || z.k === 6) for (const p of z.P) N.push([p[0] / R - KEN, p[1] / R - UST]); let t = 7 + (o.kus ?? 0); for (const c of ad) t = (t * 31 + c.charCodeAt(0)) | 0; const f = rast(t), K = [];
+  for (let i = 0; i < 400 && K.length < 3; i++) { const x = K.length ? K[0][0] + (f() - .5) * 46 : -88 + f() * 130, y = K.length ? K[0][1] + (f() - .5) * 24 : -120 + f() * 42; if (Math.abs(x) > 100 || y < -126 || y > -58 || Math.hypot(x - gx, y - gy) < 26 || K.some((k) => Math.hypot(k[0] - x, k[1] - y) < 11) || N.some((p) => Math.hypot(p[0] - x, p[1] - y) < 13)) continue; K.push([x, y, K.length ? .55 + f() * .3 : 1, f()]); }
   const d = K.map(([x, y, s, e]) => { const q = (a) => y1(a * s), h = e < .5 ? 1 : -1; return `M${y1(x)} ${y1(y)}m${q(-5.4)} ${q(-1 - h * .5)}c${q(1.5)} ${q(-1.7)} ${q(3.7)} ${q(-1.3 + h * .3)} ${q(5.4)} ${q(1.3 + h * .4)}c${q(1.4)} ${q(-1.8)} ${q(3.6)} ${q(-2.4)} ${q(5.6)} ${q(-1.2 + h * .5)}`; }).join(""); return d ? `<path class="ks" d="${d}"/>` : "";
 }
 /* mum ya da fener ışığı (mum: [x, y, z, yarıçap, alev]), çizginin üstüne hafifçe düşer; alev 0 ise yalnızca ışığı */
