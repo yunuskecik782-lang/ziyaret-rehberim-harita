@@ -543,5 +543,5 @@ Her ayın ilk haftası yapılır. Amaç "Gittim, kapalıydı" sözünü duymadan
    Kart bedeli bu belgede yoktur; ayrıca bakılır.
 4. **Gelen sözler:** form gönderileri, boş kalan aramalar ve rota sonu yanıtları gruplanır; öne çıkan üç iş site sahibinin seçimine sunulur. Aynı durağa iki "kapalıydı" bildirimi gelmişse o gün
    `site/durak-ek.json` içindeki `uyari` alanına son günüyle birlikte yazılır.
-5. **Yayın:** bütün kaynaklar karşılaştırıldıysa `site/durak-ek.json` başındaki `kontrol` o günün tarihi olur; yarım kalan kontrolde bu tarih değişmez, yalnızca bakılan durakların kendi `kontrol` alanı yazılır.
+5. **Yayın:** bulunan her değişiklik önce site sahibine gösterilir (eski değer, yeni değer, kaynak); onayı gelmeden yayınlanmaz. Bütün kaynaklar karşılaştırıldıysa `site/durak-ek.json` başındaki `kontrol` o günün tarihi olur; yarım kalan kontrolde bu tarih değişmez, yalnızca bakılan durakların kendi `kontrol` alanı yazılır.
    Değişen durağın İngilizcesi de yenilenir (`kaynak/en-kod.py`).
