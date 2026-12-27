@@ -179,4 +179,5 @@ Y.hamidiye = { goz: [-64, 26, 118], bak: [0, 0, 3], kur(S) {
 } };
 require("./saray.js")(Y, require("./sinan.js")(Y));
 require("./esya.js")(Y);
+require("./durak.js")(Y);
 module.exports = Y;
