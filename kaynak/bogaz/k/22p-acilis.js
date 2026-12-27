@@ -1,13 +1,13 @@
 // ─────────────────────────────────────────────────────────────
-//  AÇILIŞ: karanlıkta İstanbul silüeti martının ardından belirir; martı başlığın noktasına konar, karanlık ufuktan ikiye açılır
+//  AÇILIŞ: karanlıkta İstanbul silüeti martının ardından belirir; martı sayfanın sonuna kadar uçup çıkar, karanlık onun ardından soldan sağa açılır
 //  Yükleme ana iş parçacığını tuttuğu için bütün hareketler yalnız transform ve opacity ile, ekran kartında yürür
 // ─────────────────────────────────────────────────────────────
 function acilisYaz(t, y) { yazi('yukT', t); $('yukle').style.setProperty('--y', y); }
-async function acilisKon() {
-  const n = $('adN'), m = $('ufM'); if (AZ < 1 || !m.animate) { n.classList.add('kon'); return; }
-  const a = m.querySelector('svg').getBoundingClientRect(), b = $('adI').getBoundingClientRect(), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height * .16 - a.top - a.height / 2, t = getComputedStyle(m).transform, T = t === 'none' ? '' : t;
-  $('yukle').classList.add('son'); const u = m.animate([{ transform: `translate(0,0) ${T}`, easing: 'cubic-bezier(.45,0,.55,1)' }, { transform: `translate(${dx * .55}px,${dy * .5 + 46}px) ${T}`, offset: .5, easing: 'cubic-bezier(.3,.2,.2,1)' }, { transform: `translate(${dx}px,${dy}px) ${T}` }], { duration: 1150, fill: 'forwards' });
-  await Promise.race([u.finished, new Promise(r => setTimeout(r, 1500))]).catch(() => {}); m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); n.classList.add('kon'); await new Promise(r => setTimeout(r, 420));
+async function acilisUc() {
+  const m = $('ufM'), k = $('yukle'); if (AZ < 1 || !m.animate) return;
+  const a = m.querySelector('svg').getBoundingClientRect(), t = getComputedStyle(m).transform, T = t === 'none' ? '' : t, dx = innerWidth - a.left + 90, dy = -Math.min(innerHeight * .34, 330);
+  k.classList.add('son'); m.animate([{ transform: `translate(0,0) ${T}`, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: `translate(${dx * .3}px,${dy * .02 + 14}px) ${T} scale(1.25)`, offset: .4, easing: 'cubic-bezier(.3,.3,.6,1)' }, { transform: `translate(${dx}px,${dy}px) ${T} scale(2.1)` }], { duration: 1900, fill: 'forwards' });
+  await new Promise(r => setTimeout(r, 480));
 }
 // Karanlık açılırken başlık ortadan başlangıç ekranındaki yerine iner
 function acilisBit() {
