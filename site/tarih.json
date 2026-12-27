@@ -1,11 +1,23 @@
 {
-  "not": "Ana sayfadaki \"Bugün İstanbul'da\" bölümü ve /tarihte-bugun/ sayfası (site/bugun.js). Her satır: gün, çizim (kaynak/cizim/), durak adresi (~ yakınındaki durak, = site sayfası), cümle, kaynak. Yalnızca kaynağın günüyle verdiği olay yazılır; cümle kaynağın söylediğinden fazlasını söylemez. Resmî bayram ve günümüz kişilerinin adı konmaz.",
+  "not": "Ana sayfadaki \"Bugün İstanbul'da\" bölümü ve /tarihte-bugun/ sayfası (site/bugun.js). Her satır: gün, çizim (kaynak/cizim/), durak adresi (~ yakınındaki durak, = site sayfası), cümle, kaynak; sonuna \"yan\" yazılan olay uzun durak listesinde düğmeyle açılır. Yalnızca kaynağın günüyle verdiği olay yazılır; cümle kaynağın söylediğinden fazlasını söylemez. Resmî bayram ve günümüz kişilerinin adı konmaz. \"durak\": durağın kendi sayfasında görünen çizim; yalnızca o yerin kendisi çizilmişse yazılır.",
   "kaynak": {
     "tdv": ["TDV İslâm Ansiklopedisi", "https://islamansiklopedisi.org.tr/"],
     "iett": ["İETT", "https://iett.istanbul/icerik/Tunnel"],
     "ibb": ["İBB’nin gardaki bilgi levhası", "https://www.hmdb.org/m.asp?m=85075"],
     "livius": ["Livius (İngilizce)", "https://www.livius.org/articles/place/constantinople-istanbul/constantines-city/"],
     "milli": ["Milli Saraylar", "https://www.millisaraylar.gov.tr/tarihi-sahsiyetler/mustafa-kemal-ataturk"]
+  },
+  "durak": {
+    "ayasofya": "ayasofyaminare", "sultanahmet-camii": "sultanahmet", "suleymaniye-camii": "suleymaniye", "fatih-camii": "fatih",
+    "beyazit-camii": "beyazit", "sehzade-camii": "sehzade", "yavuz-sultan-selim-camii": "yavuzselim", "yeni-cami": "yenicami",
+    "nuruosmaniye-camii": "nuruosmaniye", "eyup-sultan-camii": "eyup", "eyup-sultan-turbesi": "eyup", "mihrimah-sultan-camii-edirnekapi": "mihrimah",
+    "rustem-pasa-camii": "rustempasa", "sokollu-mehmed-pasa-camii-kadirga": "sokollu", "kilic-ali-pasa-camii": "kilicali",
+    "nusretiye-camii": "nusretiye", "ortakoy-camii": "ortakoy", "yildiz-hamidiye-camii": "hamidiye", "semsi-pasa-camii": "semsipasa",
+    "atik-valide-camii": "atikvalide", "ayazma-camii": "ayazma", "selimiye-camii": "selimiye", "beylerbeyi-camii": "beylerbeyicami",
+    "topkapi-sarayi": "topkapi", "dolmabahce-sarayi": "dolmabahce", "beylerbeyi-sarayi": "beylerbeyisarayi",
+    "istanbul-arkeoloji-muzeleri": "arkeoloji", "deniz-muzesi": "kadirga", "rumeli-hisari": "hisar", "galata-kulesi": "galata",
+    "cemberlitas": "cemberlitas", "sultanahmet-meydani": "almancesmesi", "gulhane-parki": "gulhane", "sirkeci-gari": "sirkeci",
+    "istiklal-caddesi-ve-tunel": "tunel"
   },
   "gunler": [
     ["03.01.1852", "vapur", "=ulasim", "Boğaz’da vapur işletecek Şirket-i Hayriyye altı yıllığına iki işletmeciye verildi. İngiltere’den gelen yandan çarklı dört vapur o bahar sefere başladı.", "tdv:sirket-i-hayriyye"],
@@ -42,9 +54,9 @@
     ["28.04.1590", "sultanahmet", "sultanahmet-camii", "Sultanahmet Camii’ni yaptıran Sultan I. Ahmed Manisa’da doğdu.", "tdv:ahmed-i"],
 
     ["03.05.1481", "turbe", "fatih-sultan-mehmed-turbesi", "Fâtih Sultan Mehmed, Üsküdar ile Gebze arasında vefat etti. Türbesi, yaptırdığı caminin haziresindedir.", "tdv:mehmed-ii"],
-    ["07.05.0558", "ayasofya", "ayasofya", "Ayasofya’nın kubbesinin doğu yanı çöktü. Yerine altı metre kadar daha yüksek bir kubbe yapıldı.", "tdv:ayasofya"],
+    ["07.05.0558", "ayasofya", "ayasofya", "Ayasofya’nın kubbesinin doğu yanı çöktü. Yerine altı metre kadar daha yüksek bir kubbe yapıldı.", "tdv:ayasofya", "yan"],
     ["11.05.0330", "cemberlitas", "cemberlitas", "İmparator Konstantin’in yeniden kurduğu şehir törenle açıldı. Meydanının ortasındaki sütun bugünkü Çemberlitaş’tır.", "livius"],
-    ["13.05.0994", "ayasofya", "ayasofya", "Depremde kubbesinin bir bölümü çöken Ayasofya, onarımdan sonra yeniden açıldı.", "tdv:ayasofya"],
+    ["13.05.0994", "ayasofya", "ayasofya", "Depremde kubbesinin bir bölümü çöken Ayasofya, onarımdan sonra yeniden açıldı.", "tdv:ayasofya", "yan"],
     ["14.05.1826", "nusretiye", "nusretiye-camii", "Nusretiye Camii’nin minareleri alt şerefeye kadar yıktırılıp daha uzun yapıldı. Kubbe, mahyanın denizden görünmesini engelliyordu.", "tdv:nusretiye-camii"],
     ["19.05.1798", "eyup", "eyup-sultan-camii", "Eski Eyüp Sultan Camii, yerine yenisi yapılmak üzere yıkılmaya başlandı.", "tdv:eyup-sultan-kulliyesi"],
     ["23.05.1544", "sehzade", "sehzade-camii", "Kanûnî’nin, ölen oğlu Mehmed adına yaptırdığı Şehzade Camii’nin temeli atıldı.", "tdv:sehzade-kulliyesi"],
@@ -82,12 +94,12 @@
     ["28.09.1967", "galata", "galata-kulesi", "1964’te başlayan onarımı biten Galata Kulesi törenle açıldı.", "tdv:galata-kulesi"],
     ["30.09.1520", "topkapi", "topkapi-sarayi", "Kanûnî Sultan Süleyman, babasının tahtına geçmek üzere Üsküdar’a ulaştı. Kırk altı yıl hüküm sürecekti.", "tdv:suleyman-i"],
 
-    ["10.10.0415", "bazilika", "ayasofya", "Yeniden yapılan ikinci Ayasofya açıldı. İçi, sütun sıralarıyla beş bölüme ayrılıyordu.", "tdv:ayasofya"],
+    ["10.10.0415", "bazilika", "ayasofya", "Yeniden yapılan ikinci Ayasofya açıldı. İçi, sütun sıralarıyla beş bölüme ayrılıyordu.", "tdv:ayasofya", "yan"],
     ["12.10.1579", "sokollu", "sokollu-mehmed-pasa-camii-kadirga", "On dört yıldır sadrazam olan Sokollu Mehmed Paşa vefat etti. Türbesi Eyüp’tedir.", "tdv:sokullu-mehmed-pasa"],
     ["13.10.1505", "beyazit", "beyazit-camii", "Beyazıt Camii tamamlandı. Yapımı beş yıla yakın sürmüştü.", "tdv:beyazit-ii-camii-ve-kulliyesi--istanbul"],
     ["15.10.1557", "suleymaniye", "suleymaniye-camii", "Mimar Sinan’ın yaptığı Süleymaniye Camii ibadete açıldı.", "tdv:suleymaniye-camii-ve-kulliyesi"],
     ["25.10.1800", "eyup", "eyup-sultan-camii", "Yeniden yapılan Eyüp Sultan Camii, selamlık töreniyle açıldı.", "tdv:eyup-sultan-kulliyesi"],
-    ["26.10.0986", "ayasofya", "ayasofya", "Bir depremde Ayasofya’nın kubbesinin bir bölümü çöktü. Yeniden açılması 994 yılını buldu.", "tdv:ayasofya"],
+    ["26.10.0986", "ayasofya", "ayasofya", "Bir depremde Ayasofya’nın kubbesinin bir bölümü çöktü. Yeniden açılması 994 yılını buldu.", "tdv:ayasofya", "yan"],
     ["30.10.1665", "yenicami", "yeni-cami", "Yeni Cami ibadete açıldı. Yapımına 1598’de başlanmıştı.", "tdv:yenicami-kulliyesi"],
 
     ["01.11.1831", "gazete", "~sahaflar-carsisi", "Osmanlı Devleti’nin ilk resmî gazetesi Takvîm-i Vekāyi’nin ilk sayısı çıktı.", "tdv:takvim-i-vekayi"],
@@ -103,7 +115,7 @@
     ["07.12.1583", "atikvalide", "atik-valide-camii", "Sultan III. Murad’ın annesi Nurbânû Sultan vefat etti. Üsküdar’daki Atik Valide Külliyesi onun için yapıldı.", "tdv:nurbanu-sultan"],
     ["20.12.1881", "hamidiye", "yildiz-hamidiye-camii", "Yıldız Hamidiye Camii’nin temeli törenle atıldı. Cami 1885’te açıldı.", "tdv:yildiz-camii"],
     ["22.12.1603", "sultanahmet", "sultanahmet-camii", "Sultan I. Ahmed on dört yaşında tahta çıktı. Sultanahmet Camii’ni o yaptırdı.", "tdv:ahmed-i"],
-    ["24.12.0562", "ayasofya", "ayasofya", "Çöken kubbesi yenilenen Ayasofya yeniden açıldı. Yeni kubbe öncekinden altı metre kadar yüksekti.", "tdv:ayasofya"],
+    ["24.12.0562", "ayasofya", "ayasofya", "Çöken kubbesi yenilenen Ayasofya yeniden açıldı. Yeni kubbe öncekinden altı metre kadar yüksekti.", "tdv:ayasofya", "yan"],
     ["27.12.0537", "ayasofya", "ayasofya", "Ayasofya büyük bir törenle açıldı. O gün minaresi yoktu; minareler fetihten sonra eklendi.", "tdv:ayasofya"],
     ["28.12.1533", "kadirga", "deniz-muzesi", "Kanûnî Sultan Süleyman, yirmi gemiyle Cezayir’den gelen Barbaros Hayreddin’i huzuruna kabul etti.", "tdv:barbaros-hayreddin-pasa"],
     ["30.12.1842", "arkeoloji", "istanbul-arkeoloji-muzeleri", "Osman Hamdi Bey İstanbul’da doğdu. 1881’de, bugünkü Arkeoloji Müzeleri’nin müdürü olacaktı.", "tdv:osman-hamdi-bey"]

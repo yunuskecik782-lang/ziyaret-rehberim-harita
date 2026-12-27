@@ -59,7 +59,7 @@ function yakinlar(p, OL, olc) {
 
 /* ——— Durak sayfaları ——— S: site/build.js'in ortak parçaları */
 function sayfalar(S) {
-  const { ROTALAR, yol, GEZI, SEYIR, esc, ic, olc, sayfa, BILDIR, AG, EK, OL, KITAP } = S;
+  const { ROTALAR, yol, GEZI, SEYIR, esc, ic, olc, sayfa, BILDIR, AG, EK, OL, KITAP, BUGUN } = S;
   const hepsi = ROTALAR.flatMap((r) => r.duraklar.map((d) => ({ r, d }))), mt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km"), dk = (m) => Math.max(1, Math.round(m / 75));
   const git = (p) => `https://www.google.com/maps/dir/?api=1&amp;destination=${p[0]},${p[1]}&amp;travelmode=walking`;
   const hatlar = {}; for (const [kod, h] of Object.entries(AG.hat)) for (const ad of h.sira) if (typeof ad === "string") (hatlar[ad] = hatlar[ad] || []).push(kod);
@@ -113,16 +113,17 @@ ${rv ? `<p><strong>Farklı rivayet:</strong> ${esc(rv[0])}${rv[1] ? ` <a href="$
   const komsu = (r, d, yon) => { const k = r.duraklar[r.duraklar.indexOf(d) + yon]; return k ? `<a class="rg${yon > 0 ? " ileri" : ""}" href="${k.b.u}"><span class="no">${k.n}</span><span class="rg-y"><small>${yon > 0 ? "Sonraki durak" : "Önceki durak"}</small><b>${esc(k.ad)}</b><i>${mt(olc([d.lat, d.lng], [k.lat, k.lng]) * 1.3)}</i></span>${ic("fwd")}</a>` : "<span></span>"; };
 
   return hepsi.map((x) => {
-    const { r, d } = x, b = d.b, p = [d.lat, d.lng], ad3 = seyir[d.k];
+    const { r, d } = x, b = d.b, p = [d.lat, d.lng], ad3 = seyir[d.k], ciz = BUGUN.ciz(d); // durağın kendi çizimi varsa başlığın yanında durur
     const yakin = hepsi.filter((y) => y.d !== d).map((y) => ({ ...y, m: olc(p, [y.d.lat, y.d.lng]) })).sort((a, c) => a.m - c.m).slice(0, 4);
     const ozet = `${d.ad}${d.hon ? " " + d.hon : ""}, ${d.yer.replace(/ · /g, ", ")}. ${d.saat ? "Ziyaret: " + d.saat.split(" · ").slice(0, 2).join(", ") + ". " : ""}${d.acik}`;
     const govde = `<div class="kap durak-s-sayfa">
-<header class="rota-bas"><span class="goz">Rota ${r.no} · ${d.n}. durak</span><h1>${esc(d.ad)}${d.hon ? ` <em>${esc(d.hon)}</em>` : ""}</h1>
-<div class="durak-m">${d.tur ? `<span class="etiket">${esc(d.tur)}</span>` : ""}<span>${esc(d.yer)}</span>${d.yak ? '<span class="etiket yak">Konum yaklaşık</span>' : ""}</div><p class="ozet">${esc(d.acik)}</p>
-<div class="dugmeler"><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><button class="btn kucuk" type="button" data-durak-paylas>${ic("paylas")}Paylaş</button>${ad3 ? `<a class="btn kucuk" href="${GEZI}&amp;yer=${encodeURIComponent(ad3)}">${ic("oynat")}Üç boyutlu gör</a>` : ""}<a class="btn kucuk" href="${r.yol}#durak-${d.n}">Rotanın sayfası${ic("fwd")}</a></div></header>
+<header class="rota-bas${ciz ? " dk-res" : ""}">${ciz ? '<div class="dk-yz">' : ""}<span class="goz">Rota ${r.no} · ${d.n}. durak</span><h1>${esc(d.ad)}${d.hon ? ` <em>${esc(d.hon)}</em>` : ""}</h1>
+<div class="durak-m">${d.tur ? `<span class="etiket">${esc(d.tur)}</span>` : ""}<span>${esc(d.yer)}</span>${d.yak ? '<span class="etiket yak">Konum yaklaşık</span>' : ""}${ciz ? '<span class="dk-simdi" aria-hidden="true" hidden></span>' : ""}</div><p class="ozet">${esc(d.acik)}</p>
+<div class="dugmeler"><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><button class="btn kucuk" type="button" data-durak-paylas>${ic("paylas")}Paylaş</button>${ad3 ? `<a class="btn kucuk" href="${GEZI}&amp;yer=${encodeURIComponent(ad3)}">${ic("oynat")}Üç boyutlu gör</a>` : ""}<a class="btn kucuk" href="${r.yol}#durak-${d.n}">Rotanın sayfası${ic("fwd")}</a></div>${ciz ? "</div>" + ciz : ""}</header>
 <div class="dk-iki"><div class="dk-sol">${saatKart(x)}
 ${gidisKart(x)}
 ${kolaylikKart(x)}
+${BUGUN.olay(d)}
 ${kaynakKart(x)}</div>
 <div class="dk-sag"><div class="harita-kart" id="harita-kart"><div class="harita" id="harita" role="application" aria-label="${esc(d.ad)} haritası"></div>
 <div class="h-dugme"><button type="button" data-h="buyut" aria-pressed="false">${ic("buyut")}<span>Büyüt</span></button><button type="button" data-h="uydu" aria-pressed="false">${ic("layers")}<span>Uydu</span></button></div>

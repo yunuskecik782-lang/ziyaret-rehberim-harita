@@ -73,6 +73,7 @@ const JS_SIMGE = ["paylas", "indir", "geri2", "fwd", "down", "x", "ext", "trash"
 ICON.soru = '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.1.9-1.1 1.8M12 16.6v.01"/>';
 ICON.paylas = '<circle cx="6.5" cy="12" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7"/>';
 ICON.geri2 = '<path d="M8.5 5.5L4.5 9.5l4 4"/><path d="M4.5 9.5H14a5 5 0 0 1 0 10H9"/>';
+ICON.takvim = '<rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4M8.5 14.5h3"/>';
 ICON.check = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 ICON.ara = '<circle cx="10.7" cy="10.7" r="6.2"/><path d="M15.3 15.3L20 20"/>';
 ICON.kilit = '<rect x="5.5" y="10.5" width="13" height="9.5" rx="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.3v2"/>';
@@ -618,7 +619,7 @@ ${EKLER.rotaEkleri(r)}
 /* ——— Durak sayfaları (/durak/<ad>/): site/durak.js ——— */
 // Kitaptaki yirmi dokuz zatın durakları: sonradan panelden eklenen duraklar kitaba bağlanmaz.
 const KITAP = [...Array.from({ length: 15 }, (_, i) => "r1-" + (i + 1)), ...Array.from({ length: 14 }, (_, i) => "r2-" + (i + 1))];
-const durakSayfalari = () => DURAK.sayfalar({ ROTALAR, yol, TAM, GEZI, SEYIR: SEYIR_DURAK, esc, ic, olc, sayfa, BILDIR, AG: IC.ulasim.ag, EK, OL, KITAP, grupBul });
+const durakSayfalari = () => DURAK.sayfalar({ ROTALAR, yol, TAM, GEZI, SEYIR: SEYIR_DURAK, esc, ic, olc, sayfa, BILDIR, AG: IC.ulasim.ag, EK, OL, KITAP, grupBul, BUGUN: BUGUNDE.durak });
 
 /* ——— Ulaşım ——— */
 function ulasimSayfa() {

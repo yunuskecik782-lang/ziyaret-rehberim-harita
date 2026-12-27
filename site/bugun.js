@@ -8,11 +8,11 @@ module.exports = function (S) {
   const DURAK = new Map(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.b.s, d]))), SAYFA = { ulasim: "Ulaşım" }, iki = (n) => String(n).padStart(2, "0");
 
   /* Durağın başındaki "~": olay orada değil yakınında geçti. "=": durak yerine sitenin bir sayfası. Durak sonradan silinirse olay kalır, bağlantısı yazılmaz. */
-  const olaylar = V.gunler.map(([t, ciz, yer, m, k]) => {
+  const olaylar = V.gunler.map(([t, ciz, yer, m, k, yan]) => {
     const [g, a, y] = t.split(".").map(Number), s = yer.replace(/^[~=]/, ""), d = DURAK.get(s), [ad, ek] = k.split(":"), K = V.kaynak[ad];
-    return { g, a, y, ciz, m, tarih: `${g} ${AY[a - 1]} ${y}`, yakin: yer[0] === "~", yer: yer[0] === "=" ? [SAYFA[s], yol[s]] : d ? [d.ad, d.b.u] : ["", ""], kaynak: [K[0], K[1] + (ek || "")] };
+    return { g, a, y, ciz, m, tarih: `${g} ${AY[a - 1]} ${y}`, yakin: yer[0] === "~", yer: yer[0] === "=" ? [SAYFA[s], yol[s]] : d ? [d.ad, d.b.u] : ["", ""], yan: !!yan, kaynak: [K[0], K[1] + (ek || "")] };
   }).sort((p, q) => p.a - q.a || p.g - q.g);
-  const surum = CIZIM.surum, cizimler = [...new Set(olaylar.map((o) => o.ciz))], resim = (k) => `${KOK}a/cizim/${k}.svg?v=${surum}`; for (const k of cizimler) if (!CIZIM.adlar.includes(k)) throw new Error(`site/tarih.json: "${k}" adında bir çizim yok (kaynak/cizim/yap.js)`);
+  const surum = CIZIM.surum, cizimler = [...new Set([...olaylar.map((o) => o.ciz), ...Object.values(V.durak)])], resim = (k) => `${KOK}a/cizim/${k}.svg?v=${surum}`; for (const k of cizimler) if (!CIZIM.adlar.includes(k)) throw new Error(`site/tarih.json: "${k}" adında bir çizim yok (kaynak/cizim/yap.js)`);
 
   /* Haftalık tatiller durağın saat notundan okunur (kaynak/plan.js); 0 pazar, 1 pazartesi. İlk dörtte en çok sorulan yerler görünür. */
   const ONCE = ["dolmabahce-sarayi", "topkapi-sarayi", "kapalicarsi", "rumeli-hisari", "yildiz-sarayi", "beylerbeyi-sarayi", "kanuni-sultan-suleyman-turbesi", "sultan-birinci-ahmed-turbesi", "deniz-muzesi"], sira = (d) => (ONCE.includes(d.b.s) ? ONCE.indexOf(d.b.s) : 99);
@@ -34,15 +34,29 @@ module.exports = function (S) {
 <article class="bgn-4" id="bgn-hepsi" hidden></article>
 </div></section>`;
 
+  const ISO = (o) => `${String(o.y).padStart(4, "0")}-${iki(o.a)}-${iki(o.g)}`;
+
   /* ——— Bütün yıl: /tarihte-bugun/ ——— */
-  const satir = (o) => `<li data-g data-ag="${iki(o.a)}-${iki(o.g)}"><img src="${resim("k/" + o.ciz)}" srcset="${resim("k/" + o.ciz)} 420w, ${resim(o.ciz)} 900w" sizes="(max-width: 640px) 104px, 340px" alt="" width="224" height="150" loading="lazy" decoding="async"><div><h3><time datetime="${String(o.y).padStart(4, "0")}-${iki(o.a)}-${iki(o.g)}">${o.tarih}</time></h3><p>${esc(o.m)}</p><p class="ince">${o.yer[1] ? `<a href="${o.yer[1]}">${o.yakin ? "Yakınındaki durak: " : ""}${esc(o.yer[0])}</a>` : ""}<a href="${esc(o.kaynak[1])}" target="_blank" rel="noopener nofollow">Kaynak: ${esc(o.kaynak[0])}</a></p></div></li>`;
+  const satir = (o) => `<li data-g data-ag="${iki(o.a)}-${iki(o.g)}"><img src="${resim("k/" + o.ciz)}" srcset="${resim("k/" + o.ciz)} 420w, ${resim(o.ciz)} 900w" sizes="(max-width: 640px) 104px, 340px" alt="" width="224" height="150" loading="lazy" decoding="async"><div><h3><time datetime="${ISO(o)}">${o.tarih}</time></h3><p>${esc(o.m)}</p><p class="ince">${o.yer[1] ? `<a href="${o.yer[1]}">${o.yakin ? "Yakınındaki durak: " : ""}${esc(o.yer[0])}</a>` : ""}<a href="${esc(o.kaynak[1])}" target="_blank" rel="noopener nofollow">Kaynak: ${esc(o.kaynak[0])}</a></p></div></li>`;
   const tarihteSayfa = () => sayfa({ dosya: "tarihte-bugun/index.html", s: "", id: "tarihte-bugun", baslik: "Tarihte bugün İstanbul", ozet: `İstanbul’un camileri, türbeleri, sarayları ve müzeleriyle ilgili ${olaylar.length} olay, günü gününe ve kaynağıyla.`,
     govde: `<div class="kap"><header class="sayfa-bas"><span class="goz">${olaylar.length} olay</span><h1>Tarihte bugün İstanbul</h1><p class="ozet">İstanbul’un camilerinde, türbelerinde ve saraylarında hangi gün ne oldu? Her olayın altında kaynağı yazar.</p>
 <nav class="bgn-ay" aria-label="Aylar">${AY.map((a, i) => `<a href="#${AY_KOD[i]}">${a}</a>`).join("")}</nav></header>
 ${AY.map((a, i) => `<section class="bolum bgn-as" id="${AY_KOD[i]}"><h2>${a}</h2><ul class="bgn-ls">${olaylar.filter((o) => o.a === i + 1).map(satir).join("\n")}</ul></section>`).join("\n")}
 <section class="bolum"><div class="ipucu" data-g><span class="menu-sim">${ic("ampul")}</span><p><strong>Yalnızca günü kaynakta açıkça yazan olayları aldık.</strong> 1582’den önceki günler Jülyen takvimine göredir. Çizimler temsilîdir. Yanlış gördüğün ya da eklenmesini istediğin bir olay varsa <a href="${yol.iletisim}">bize yaz</a>.</p></div></section></div>` });
 
+  /* ——— Durak sayfası ——— Durağın kendi çizimi ve orada geçen olaylar, yıl sırasıyla. "Yakınında" geçenler alınmaz; "yan" olaylar uzun listede düğmeyle açılır (site.js durakSayfasi). */
+  const durak = {
+    ciz: (d) => (V.durak[d.b.s] ? `<div class="dk-ciz bgn-c" data-ciz="${resim(V.durak[d.b.s])}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(V.durak[d.b.s])}" alt=""></noscript></div>` : ""),
+    olay: (d) => {
+      const L = olaylar.filter((o) => !o.yakin && o.yer[1] === d.b.u).sort((p, q) => p.y - q.y || p.a - q.a || p.g - q.g);
+      if (!L.length) return "";
+      return `<section class="kart" id="tarih"><h2>${ic("takvim")}Bu durağın tarihinden</h2>
+<ol class="dk-ol">${L.map((o) => `<li data-ag="${iki(o.a)}-${iki(o.g)}"${o.yan ? ' class="dk-yan"' : ""}><time datetime="${ISO(o)}">${o.tarih}</time><p>${esc(o.m)}</p><p class="ince"><a href="${esc(o.kaynak[1])}" target="_blank" rel="noopener nofollow">Kaynak: ${esc(o.kaynak[0])}</a></p></li>`).join("")}</ol>${L.some((o) => o.yan) ? '<button class="btn kucuk yumusak" type="button" data-hepsi hidden></button>' : ""}
+<p class="ince"><a href="${yol.tarihte}">Bütün İstanbul’un ${olaylar.length} olayı</a>${V.durak[d.b.s] ? ". Sayfadaki çizim temsilîdir." : ""}</p></section>`;
+    },
+  };
+
   // Arama ve asistan için: ay ay, tek metin
   const bilgi = () => AY.map((a, i) => [`Tarihte bugün: ${a}`, `${yol.tarihte}#${AY_KOD[i]}`, olaylar.filter((o) => o.a === i + 1).map((o) => `${o.tarih}: ${o.m}`).join(" ")]);
-  return { bolum, tarihteSayfa, veri, cizimler, bilgi, sayi: olaylar.length };
+  return { bolum, tarihteSayfa, veri, cizimler, durak, bilgi, sayi: olaylar.length };
 };

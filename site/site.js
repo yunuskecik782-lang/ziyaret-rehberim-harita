@@ -518,6 +518,20 @@
     });
   }
 
+  /* ——— Yapı çizimi (kaynak/cizim/): ana sayfada ve durak sayfasında aynı ———
+     Çizim katlara ayrılır: gök ve deniz, dalgalar, martılar, yapının içi, yapının ana çizgileri. Böylece dalga kımıldarken yapı her karede yeniden boyanmaz. Kutu ekrana girince çizgiler kendini çizer. */
+  function cizimKutusu(kutu) {
+    let gorunur = !("IntersectionObserver" in window);
+    const ciz = () => { if (gorunur && kutu.firstElementChild && !kutu.classList.contains("var")) { void kutu.offsetWidth; kutu.classList.add("var"); } };
+    if (!gorunur) new IntersectionObserver((es) => { gorunur = es[es.length - 1].isIntersecting; kutu.classList.toggle("gor", gorunur); ciz(); }, { threshold: .25 }).observe(kutu);
+    return (s) => {
+      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return;
+      const kat = (ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); }, isik = $$(".hl, .al", a), ana = yp.cloneNode(false);
+      for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) kat(ad, q); }
+      ana.append(...$$(".c2, .c1", yp)); kat("k-ic", yp); kat("k-ana", ana, ...isik); ciz();
+    };
+  }
+
   /* ——— Ana sayfa: "Bugün İstanbul'da" ———
      Güneş ve hangi günde olduğumuz burada hesaplanır (ZR_PLAN.gunes, İstanbul saati). Olaylar ve haftalık tatiller a/bugun.json'dan, yapıların çizimi a/cizim/ klasöründen
      bölüm yaklaşınca gelir (site/bugun.js). Bugüne düşen olay yoksa en yakın yıl dönümü gösterilir; oklarla bütün yıl gezilir. */
@@ -526,7 +540,7 @@
     const P = ZR_PLAN, [k1, k2, k3, k4] = $$("article", kok), kutu = $(".bgn-c", k1), svg = $("svg", k2), sakin = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
     const ertesi = (g, n = 1) => new Date(Date.parse(g + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10), gunAd = (g) => P.GUN[P.gunNo(g)], S = (m) => P.saat(m);
     const uzun = (g, o) => new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric", ...o }), kalan = (m) => [m >= 60 && Math.floor(m / 60) + " saat", m % 60 && (m % 60) + " dakika", "var"].filter(Boolean).join(" ").replace(/ /g, "\u00a0");
-    let V = null, simdi = istanbul(), i = 0, yarin = simdi.dk >= 17 * 60 ? 1 : 0, gorunur = false; const C = new Map();
+    let V = null, simdi = istanbul(), i = 0, yarin = simdi.dk >= 17 * 60 ? 1 : 0; const C = new Map(), cizdir = cizimKutusu(kutu);
 
     /* Güneş: yay gün doğumundan batımına; geçen kısmı dolu çizgi. Ufkun altındayken saatin yanında durur. */
     function gunes() {
@@ -556,14 +570,6 @@
     const enYakin = () => V.o.map((o, n) => [Math.abs(uzak(o)) - (uzak(o) > 0 ? .5 : 0), n]).sort((p, q) => p[0] - q[0] || p[1] - q[1])[0][1];
     const tarih = (o) => uzun(`2000-${String(o[1]).padStart(2, "0")}-${String(o[0]).padStart(2, "0")}`, { year: undefined }) + " " + o[2];
     const cizim = (k) => { if (!C.has(k)) C.set(k, fetch(`${kok.dataset.cizim}${k}.svg?v=${V.c}`).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).catch((e) => { C.delete(k); throw e; })); return C.get(k); };
-    /* Çizim katlara ayrılır: gök ve deniz, dalgalar, martılar, yapının içi, yapının ana çizgileri. Böylece dalga kımıldarken yapı her karede yeniden boyanmaz. */
-    const kur = (s) => {
-      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return;
-      const kat = (ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); }, isik = $$(".hl, .al", a), ana = yp.cloneNode(false);
-      for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) kat(ad, q); }
-      ana.append(...$$(".c2, .c1", yp)); kat("k-ic", yp); kat("k-ana", ana, ...isik);
-    };
-    const ciz = () => { if (gorunur && kutu.firstElementChild && !kutu.classList.contains("var")) { void kutu.offsetWidth; kutu.classList.add("var"); } };
     function olay(n, once) {
       const L = V.o, o = L[(i = (n + L.length) % L.length)], f = uzak(o), yil = +simdi.gun.slice(0, 4) - o[2], yer = $(".bgn-yer", k1), kay = $(".bgn-s", k1);
       $(".bgn-e", k1).textContent = !f ? "Tarihte bugün" : f === 1 ? "Tarihte yarın" : f === -1 ? "Tarihte dün" : f > 0 ? `Yıl dönümüne ${f} gün var` : `Yıl dönümü ${-f} gün önceydi`;
@@ -571,7 +577,7 @@
       yer.hidden = !o[6]; yer.href = o[6]; yer.innerHTML = ic(/^\/durak/.test(o[6]) ? "pin" : "tram") + esc((o[7] ? "Yakınındaki durak: " : "") + o[5]); kay.hidden = false; kay.href = o[9]; kay.textContent = "Kaynak: " + o[8];
       $$(".bgn-n button", k1).forEach((b, m) => b.setAttribute("aria-label", `${m ? "Sonraki" : "Önceki"} olay: ${tarih(L[(i + (m ? 1 : -1) + L.length) % L.length])}`));
       const metin = $(".bgn-y", k1); if (!once) { metin.classList.remove("yeni"); void metin.offsetWidth; metin.classList.add("yeni"); }
-      if (kutu.dataset.k !== o[3]) { kutu.dataset.k = o[3]; cizim(o[3]).then((s) => { if (kutu.dataset.k !== o[3]) return; kur(s); ciz(); }).catch(() => { delete kutu.dataset.k; kutu.innerHTML = ""; kutu.classList.add("bos"); }); }
+      if (kutu.dataset.k !== o[3]) { kutu.dataset.k = o[3]; cizim(o[3]).then((s) => { if (kutu.dataset.k === o[3]) cizdir(s); }).catch(() => { delete kutu.dataset.k; kutu.innerHTML = ""; kutu.classList.add("bos"); }); }
       cizim(L[(i + 1) % L.length][3]).catch(() => {}); // sonraki hazır beklesin
     }
 
@@ -585,9 +591,8 @@
       else if (b.getAttribute("aria-controls")) { k4.hidden = !k4.hidden; tatil(); $(".bgn-l button", k3).focus({ preventScroll: true }); if (!k4.hidden) k4.scrollIntoView({ behavior: sakin ? "auto" : "smooth", block: "nearest" }); }
     });
     const yukle = () => fetch(kok.dataset.veri).then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); }).then((v) => { V = v; $(".bgn-n", k1).hidden = false; tatil(); olay(enYakin(), true); }).catch(() => kok.classList.add("yok"));
-    if (!("IntersectionObserver" in window)) { gorunur = true; return yukle(); }
+    if (!("IntersectionObserver" in window)) return yukle();
     acildi(() => { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); yukle(); } }, { rootMargin: "700px" }); io.observe(kok); }); // önce kapağın kendi resimleri insin
-    new IntersectionObserver((es) => { gorunur = es[es.length - 1].isIntersecting; kutu.classList.toggle("gor", gorunur); ciz(); }, { threshold: .25 }).observe(kutu);
   }
 
   /* ——— Tarihte bugün: bugünün ya da sıradaki olay işaretlenir ——— */
@@ -744,10 +749,18 @@
   // Süreli duyuru ve bağlantı (Ramazan) yalnızca kendi günlerinde görünür.
   $$("[data-bas]").forEach((el) => { el.hidden = simdi.gun < el.dataset.bas || simdi.gun > el.dataset.son; });
 
-  /* ——— Durak sayfası: harita, "şu an açık mı" ve paylaşma ——— */
+  /* ——— Durak sayfası: durağın çizimi, harita, "şu an açık mı" ve paylaşma ——— */
   function durakSayfasi() {
-    const D = veri, yer = [D.lat, D.lng], saat = $("#saat"), satir = $(".dk-simdi", saat), s = ZR_PLAN.simdi({ saat: saat.dataset.saat, kural: saat.dataset.kural }, simdi.gun, simdi.dk);
-    if (s) { satir.innerHTML = `<i></i>${esc(s.t)}`; satir.classList.add(s.tur); satir.hidden = false; }
+    const kutu = $(".dk-ciz"); // çizim inmezse başlık tek sütuna döner
+    if (kutu) { const cizdir = cizimKutusu(kutu); fetch(kutu.dataset.ciz).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then(cizdir).catch(() => { kutu.classList.add("bos"); kutu.parentElement.classList.remove("dk-res"); }); }
+    $$(".dk-ol li").forEach((x) => { if (x.dataset.ag === simdi.gun.slice(5)) { x.className = "dk-bugun"; $("time", x).insertAdjacentHTML("afterend", "<em>Bugün yıl dönümü</em>"); } });
+    const hepsi = $("[data-hepsi]"), yan = $$(".dk-ol .dk-yan"); // uzun listede (Ayasofya) yan olaylar düğmeyle açılır
+    if (hepsi && yan.length) {
+      const ol = yan[0].parentElement; ol.classList.add("kisa"); hepsi.textContent = `${yan.length} olay daha`; hepsi.hidden = false;
+      hepsi.addEventListener("click", () => { ol.classList.remove("kisa"); hepsi.hidden = true; yan[0].tabIndex = -1; yan[0].focus({ preventScroll: true }); });
+    }
+    const D = veri, yer = [D.lat, D.lng], saat = $("#saat"), s = ZR_PLAN.simdi({ saat: saat.dataset.saat, kural: saat.dataset.kural }, simdi.gun, simdi.dk);
+    if (s) $$(".dk-simdi").forEach((satir) => { satir.innerHTML = `<i></i>${esc(s.t)}`; satir.classList.add(s.tur); satir.hidden = false; }); // çizimli sayfada telefonda başlıkta da durur
     const { map } = haritaKur($("#harita"), "Haritayı kaydırmak için iki parmağını kullan ya da “Büyüt”e dokun", $('[data-h="uydu"]'), $("#h-kaynak"));
     const ortala = () => map.setView(yer, D.yak ? 16 : 17, { animate: false });
     ortala(); buyutKur($("#harita-kart"), $('[data-h="buyut"]'), map, ortala);

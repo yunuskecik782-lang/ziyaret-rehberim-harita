@@ -1567,11 +1567,27 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 @media (max-width: 960px) { .dk-iki { grid-template-columns: 1fr; } .dk-sag { position: static; } .dk-sag .harita { height: 300px; } }
 .dk-sol .dugmeler { margin-top: 12px; }
 @media (max-width: 960px) {
-  /* Telefonda sıra: saat, harita, gidiş, kolaylıklar, kaynak, yakındaki duraklar */
+  /* Telefonda sıra: saat, harita, gidiş, kolaylıklar, tarih, kaynak, yakındaki duraklar */
   .dk-sol, .dk-sag { display: contents; }
   .dk-iki > * > #harita-kart { order: 1; }
-  .dk-iki > * > #nasil { order: 2; } .dk-iki > * > #kolaylik { order: 3; } .dk-iki > * > #kaynak { order: 4; } .dk-iki > * > .dk-yakin { order: 5; }
+  .dk-iki > * > #nasil { order: 2; } .dk-iki > * > #kolaylik { order: 3; } .dk-iki > * > #tarih { order: 4; } .dk-iki > * > #kaynak { order: 5; } .dk-iki > * > .dk-yakin { order: 6; }
 }
+/* Durağın kendi çizimi (site/bugun.js durak.ciz, davranış cizimKutusu): geniş ekranda başlığın sağında, haritayla aynı hizada; telefonda başlığın altında */
+.dk-res { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(16px, 2vw, 26px); }
+.dk-yz { display: grid; align-content: center; gap: 12px; min-width: 0; }
+.dk-ciz.bgn-c { --cw: 76%; margin: 0; padding-top: 10px; border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.94); box-shadow: var(--golge); }
+.dk-ciz noscript { grid-area: 1 / 1; width: 100%; } .dk-ciz img { display: block; width: 100%; height: auto; }
+/* Durakta geçen olaylar: yıl sırasıyla, ince bir çizgi üstünde */
+.dk-ol { list-style: none; margin: 0; padding: 0; } .dk-ol li { position: relative; padding: 0 0 16px 24px; }
+.dk-ol li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 9px; height: 9px; border: 1.4px solid var(--murekkep); border-radius: 50%; background: #fff; }
+.dk-ol li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 21px; bottom: -4px; width: 1px; background: var(--cizgi2); }
+.dk-ol time { font: 750 1.02rem/1.35 var(--fd); color: var(--ink); } .dk-ol .dk-bugun::before { background: var(--murekkep); }
+.dk-ol em { display: inline-block; margin-left: 10px; padding: 4px 10px; border: 1.2px solid var(--murekkep); border-radius: 999px; color: var(--murekkep); font: 700 .78rem/1.2 var(--fd); vertical-align: 1px; }
+.dk-ol.kisa .dk-yan { display: none; } .dk-ol .dk-yan { animation: bgn-gel .5s var(--yay) both; } .dk-ol .dk-yan:focus { outline: 0; } .dk-sol [data-hepsi] { margin: 0 0 14px 24px; min-height: 44px; }
+.dk-sol .dk-ol p { margin: 2px 0 0; text-wrap: pretty; } .dk-sol .dk-ol .ince a { display: inline-block; padding: 4px 0; color: var(--soluk); }
+/* Telefonda çizim saat kartını aşağı iter; bu yüzden "şu an açık mı" satırı başlıkta da görünür */
+.durak-m .dk-simdi { display: none; }
+@media (max-width: 760px) { .dk-res { grid-template-columns: minmax(0, 1fr); gap: 16px; } .durak-m .dk-simdi:not([hidden]) { display: flex; margin: 0 0 0 4px; font-size: .95rem; } }
 
 /* ——— Ana sayfa: "Bugün İstanbul'da" (site/bugun.js, davranış bugunKur) ——— */
 .bgn-k { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 14px; }
@@ -1602,8 +1618,8 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .bgn-c > .k-ks { animation: bgn-ks 11s ease-in-out infinite alternate; } .bgn-c > .k-dl { animation: bgn-dl 6s ease-in-out infinite alternate; } .bgn-c:not(.gor) > :is(.k-ks, .k-dl) { animation-play-state: paused; }
 @keyframes bgn-ks { from { transform: translate(-4px, 3px); } to { transform: translate(26px, -8px); } }
 @keyframes bgn-dl { from { transform: translateX(-7px); } to { transform: translateX(8px); } }
-[data-hareket="az"] :is(.bgn-y > *, .bgn-c > svg, .bgn-c > svg *) { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .bgn-y > *, .bgn-c > svg, .bgn-c > svg * { animation: none !important; } }
+[data-hareket="az"] :is(.bgn-y > *, .bgn-c > svg, .bgn-c > svg *, .dk-ol .dk-yan) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .bgn-y > *, .bgn-c > svg, .bgn-c > svg *, .dk-ol .dk-yan { animation: none !important; } }
 .bgn-2 h3, .bgn-l h3 { margin: 3px 0 0; font-size: 1.4rem; font-weight: 800; }
 .bgn-2 h3 { font-variant-numeric: tabular-nums; } .bgn-2 .bgn-m, .bgn-l p { font-size: 1rem; line-height: 1.5; } .bgn-2 .ince { margin: 4px 0 0; }
 .bgn-2 svg { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
