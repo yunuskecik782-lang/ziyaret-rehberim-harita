@@ -58,6 +58,7 @@
  "sarnic": ["TDV İslâm Ansiklopedisi, “Sarnıç”","https://islamansiklopedisi.org.tr/sarnic"],
  "yere2": ["Yerebatan Sarnıcı tanıtım yazısı","https://www.radarturkiye.com/blog/yerebatan-sarnici"],
  "yere3": ["istanbul.com, “Yerebatan Sarnıcı’nın hikâyesi”","https://istanbul.com/tr/blog/fountains-cisterns/story-of-basilica-cistern"],
+ "vefaw": ["Art of Wayfaring, “Vefa Bozacısı”","https://artofwayfaring.com/destinations/the-historic-vefa-bozacisi-cafe"],
  "yerev": ["Vikipedi, “Yerebatan Sarnıcı”","https://tr.wikipedia.org/wiki/Yerebatan_Sarn%C4%B1c%C4%B1"],
  "vefav": ["Vikipedi, “Vefa Bozacısı”","https://tr.wikipedia.org/wiki/Vefa_Bozac%C4%B1s%C4%B1"],
  "atmeydani": ["TDV İslâm Ansiklopedisi, “Atmeydanı”","https://islamansiklopedisi.org.tr/atmeydani"],
@@ -1089,8 +1090,8 @@
   ],
   "bak": [
    "İskender Lahdi’nde mermerin üzerindeki solgun boya izlerini ara. Antik heykellerin çoğu bembeyaz değil, renkliydi.",
-   "Çinili Köşk’ün girişindeki derin eyvanı ve mozaik çiniyi incele; Orta Asya ve İran geleneğini hatırlatır.",
-   "Köşkün bir odasındaki tavuslu çeşme gözden kaçmasın.",
+   "Çinili Köşk’ün girişindeki derin eyvanı ve mozaik çiniyi incele; Orta Asya ve Selçuklu geleneğini hatırlatır.",
+   "Köşkün içindeki, üstünde tavus kuşu kabartması olan çeşme gözden kaçmasın.",
    "Yılanlı Sütun’un kopmuş başlarından birinin parçası da buradadır; gövdesi Sultanahmet Meydanı’ndadır.",
    "Bazı bölümler onarım için kapalı olabilir; girişte sor."
   ],
@@ -1196,7 +1197,7 @@
   "bak": [
    "Adını veren demir çemberleri say; çatlayan gövdeyi bir arada tutmak için takıldılar.",
    "Alt bölümdeki taş örgü kılıf, 1779 yangınından sonra eklendi. Sütunun kararmış yüzü de yangınların izidir.",
-   "Yanındaki hamam, III. Murad’ın annesi Nurbânû Sultan için 1584’te yapıldı ve kadın erkek bölümleriyle hâlâ çalışır. Mimar Sinan’a atfedilir, ancak bu kesin değildir.",
+   "Yanındaki hamam, III. Murad’ın annesi Nurbânû Sultan için 1584’te yapıldı ve bugün de çalışır. Mimar Sinan’a atfedilir, ancak bu kesin değildir.",
    "Durduğun Divanyolu, Bizans’ın ana caddesi Mese’nin üstünden geçer."
   ],
   "kaynak": ["cember","cemberh"]
@@ -1222,13 +1223,13 @@
  },
  "r5-15": {
   "tarih": [
-   "Osmanlı’da sahaflar uzun süre Kapalıçarşı’nın içindeydi. 1894 depreminden sonra bu avluya, o zamanki adıyla Hakkâklar Çarşısı’na taşındılar. 1950’deki yangında çarşı yandı, 1952’de bugünkü dükkânlarla yeniden açıldı."
+   "Osmanlı’da sahaflar uzun süre Kapalıçarşı’nın içindeydi. Evliya Çelebi orada elli kadar kitapçı sayar. 1894 depremi Kapalıçarşı’ya zarar verip onarım uzayınca çoğu bu avluya, o zamanki adıyla Hakkâklar Çarşısı’na yerleşti. 1950’deki yangından sonra çarşı yıkılıp yeniden yapıldı, 1952’de yalnızca kitap satılmak üzere açıldı."
   ],
   "hikaye": [
    ["Tarihten","Sahaflar bir esnaf loncasıydı ve kitabı yalnızca satmaz, okur, değer biçer, el yazmalarını kopyalatırdı. Loncanın başı “sahaflar şeyhi” diye anılırdı. İlk resmî gazeteyi çıkaran Es‘ad Efendi bu unvanı taşıyan bir babanın oğluydu."]
   ],
   "bak": [
-   "Avlunun ortasındaki büst, Osmanlı’da Türkçe kitap basan ilk matbaayı 18. yüzyılda kuran İbrahim Müteferrika’nındır.",
+   "Avlunun ortasındaki büst, ilk Türk matbaasını kuran İbrahim Müteferrika’nındır ve 1981’de kondu. Aynı çiçekliğin içinde Sahaf Kırımlı Hasan Efendi’nin mezar taşını da ara.",
    "Dükkânların önündeki eski kartpostal ve haritalara göz at; pazarlık olağandır.",
    "Çarşı küçük ama gölgelidir; kalabalık Kapalıçarşı’dan sonra dinlenmek için iyidir.",
    "Bir kapısı Kapalıçarşı’ya, öteki Beyazıt Camii’nin yanına açılır; ikisini bağlayan en güzel geçit budur."
@@ -1240,16 +1241,16 @@
    "İmparator Valens döneminde, dördüncü yüzyılda tamamlandı. Şehre uzaktan gelen suyu iki tepe arasındaki vadiden geçiriyordu. Fetihten sonra Osmanlılar da onardı ve kullandı; Süleymaniye’nin suyu da buradan geçti. II. Mustafa’nın 1697-98 onarımını anlatan bir kitabesi vardır."
   ],
   "mimari": [
-   "İki katlı kemer dizisidir. Bugün ayakta kalan bölümü bin metreye yaklaşır, en yüksek yeri yirmi sekiz, yirmi dokuz metredir. Alt kemerler büyük kesme taştan, üstler daha küçük taş ve tuğladandır."
+   "Uçta tek sıra, vadinin derin yerinde iki katlı bir kemer dizisidir. Bugün ayakta kalan bölümü bin metreye yaklaşır, en yüksek yeri yirmi sekiz, yirmi dokuz metredir. Kesme taştan yapılmıştır; bazı yerlerinde tuğla yamalar görülür."
   ],
   "hikaye": [
-   ["Tarihten","1908’deki büyük yangında çevredeki minareler yanınca müezzinlerin kemerin üstüne çıkıp ezan okuduğu aktarılır."]
+   ["Tarihten","23 Ağustos 1908 yangınında çevredeki camiler yandı. O günü yaşayanlar ezanın kemerin üstünden okunduğunu anlatır."]
   ],
   "bak": [
    "Atatürk Bulvarı’nda durup kemerlerin altından geçen trafiğe bak. On altı yüzyıllık bir yapı bugün de şehrin yoluna uyum sağlıyor.",
    "Farklı onarımları taşların renginden ve boyundan ayırt etmeye çalış; kemer 1509 depreminden sonra da onarılmıştı.",
    "Yanındaki parkta oturursan iki katı da baştan sona görürsün.",
-   "“Bozdoğan” adının nereden geldiği kesin bilinmiyor. Bir yırtıcı kuşun ve Osmanlı’da kullanılan bir gürzün adıdır."
+   "“Bozdoğan” adının nereden geldiği kesin bilinmiyor. 1607 tarihli bir haritada “Bozulgan Kemer” yazar; ad, 1509 depremindeki yıkılmadan kalmış olabilir."
   ],
   "kaynak": ["bozdogan"]
  },
@@ -1262,12 +1263,12 @@
   ],
   "bak": [
    "Bozanın içinde beklediği mermer küplere bak.",
-   "Duvardaki camlı dolapta Atatürk’ün boza içtiği bardak saklanır.",
-   "Boza burada üstüne tarçın serpilip sarı leblebiyle içilir.",
+   "Dükkânda saklanan Atatürk’ün bardağını sor.",
+   "Boza üstüne tarçın serpilip sarı leblebiyle içilir. Leblebiyi karşıdaki dükkândan alıp gelmek âdettir.",
    "Yazın boza yerine şıra gibi soğuk içecekler satılır. Bozanın asıl mevsimi kıştır.",
    "Çıkınca Vefa’nın eski sokaklarında yürü; Süleymaniye buradan on dakikadır."
   ],
-  "kaynak": ["vefa","vefav"]
+  "kaynak": ["vefa","vefav","vefaw"]
  },
  "r5-10": {
   "tarih": [
@@ -1289,19 +1290,19 @@
  },
  "r5-18": {
   "tarih": [
-   "Yapımına 11 Şubat 1888’de başlandı, 1890’da açıldı. Mimarı Alman August Jasmund’dur. Paris’ten kalkan Şark Ekspresi’nin son durağı olarak dünyada tanındı. Marmaray açılınca ana hat trenleri buradan çekildi; bugün altındaki derin istasyon kullanılır."
+   "Yapımına 11 Şubat 1888’de başlandı, 3 Kasım 1890’da açıldı. Mimarı Alman August Jasmund’dur. Paris’ten kalkan Şark Ekspresi’nin son durağı olarak dünyada tanındı. 2013’te Marmaray açılınca yüzeydeki gar bir süre sustu; 2024’te yeni bir şehir içi hatla yeniden açıldı."
   ],
   "mimari": [
-   "Avrupalı bir mimarın Doğu’yu yorumlayışıdır: Selçuklu taç kapılarını andıran girişler, sivri kemerler, tuğla şeritler ve renkli camlar bir garda buluşur. Yapıldığı yıllarda gaz lambaları ve Avusturya’dan getirilen sobalarıyla çok modern sayılırdı."
+   "Avrupalı bir mimarın Doğu’yu yorumlayışıdır: Selçuklu taç kapılarını andıran girişler, sivri kemerler, tuğla şeritler ve renkli camlar bir garda buluşur. Yapıldığı yıllarda gaz lambalarıyla aydınlanır, Avusturya’dan getirilen büyük çini sobalarla ısınırdı."
   ],
   "hikaye": [
-   ["Tarihten","Şark Ekspresi ilk seferine 1883’te çıktı. Yolcuları arasında krallar, yazarlar ve casuslar vardı; tren romanlara konu oldu."]
+   ["Tarihten","Şark Ekspresi ilk seferine 4 Ekim 1883’te Paris’ten çıktı. 3.094 kilometrelik yol seksen saat sürdü."]
   ],
   "bak": [
    "Renkli yuvarlak pencerelere gündüz içeriden bak; bekleme salonunun zeminine renk düşer.",
-   "Küçük demiryolu müzesini ara. Eski biletler, telgraf aletleri ve vagon parçaları sergilenir.",
-   "Peronun yanındaki eski gar lokantası, yolcuların buluşma yeriydi.",
-   "Denize bakan cephe zamanla yolun ve yeni yapıların gerisinde kaldı; eskiden garın önü kıyıya daha yakındı."
+   "Garın içindeki küçük demiryolu müzesini ara; 2005’te açıldı.",
+   "Eski gar lokantası 1950’lerde ve 60’larda gazetecilerin, yazarların buluşma yeriydi.",
+   "Trenler buraya Topkapı Sarayı’nın alt bahçesinin kenarından, Marmara kıyısını izleyerek gelirdi."
   ],
   "kaynak": ["sirkeci"]
  },
@@ -1701,18 +1702,18 @@
  },
  "r9-2": {
   "tarih": [
-   "III. Selim’in bu tepede yaptırdığı köşkle başladı. Asıl büyümesi II. Abdülhamid ile oldu. Padişah 1877’den sonra Dolmabahçe’yi bırakıp buraya yerleşti ve otuz yıldan uzun süre devleti buradan yönetti."
+   "III. Selim’in annesi Mihrişah Sultan için bu tepede yaptırdığı köşkle başladı. Asıl büyümesi II. Abdülhamid ile oldu. Padişah 1877’den sonra Dolmabahçe’yi bırakıp buraya yerleşti ve otuz yıldan uzun süre devleti buradan yönetti."
   ],
   "mimari": [
-   "Tek bir saray değil, yüksek duvarların ardında koru içine dağılmış köşk, atölye ve bahçelerden oluşan bir küçük şehirdir. Büyük Mâbeyin devlet işleri, Küçük Mâbeyin padişahın özel çalışmaları, Çit Kasrı elçi kabulleri içindi. Şale, konuklar için İsviçre dağ evlerinden esinlenerek yapıldı."
+   "Tek bir saray değil, yüksek duvarların ardında koru içine dağılmış köşk, atölye ve bahçelerden oluşan bir küçük şehirdir. Büyük Mâbeyin 1866’dan kalmadır; resmî toplantılar ve davetler burada olurdu. Küçük Mâbeyin padişahın 1900’de kendisi için yaptırdığı özel konuttu. Çit Kasrı’nın salonu 1877 ve 1897 savaşlarında karargâh oldu. Şale ise Alman İmparatoru II. Wilhelm’in ziyaretleri için yapılan en görkemli köşktür."
   ],
   "hikaye": [
-   ["Tarihten","II. Abdülhamid ince bir marangozdu ve sarayda kendi atölyesi vardı. Yaptığı mobilyalardan bazıları bugün de sergilenir. Sarayda bir tiyatro, fotoğraf atölyesi ve porselen fabrikası da bulunuyordu."]
+   ["Tarihten","II. Abdülhamid ince bir marangozdu ve sarayda kendi atölyesi vardı. Yaptığı mobilyalardan bazıları bugün de sergilenir. Sarayda bir tiyatro ve çini atölyesi de bulunuyordu."]
   ],
   "bak": [
-   "Şale Köşkü’nün büyük salonundaki dev Hereke halısını gör; dokunduğu salona göre tek parça yapılmıştır.",
-   "Marangozhanede padişahın aletlerini ve sedef işlerini ara.",
-   "1889’da yapılan saray tiyatrosunun yıldızlı tavanına bak.",
+   "Şale Köşkü’nün dışına bak; dağ evlerini andıran çatısı ve ahşap işçiliğiyle öteki köşklerden ayrılır.",
+   "Havuzun yanındaki uzun, tek katlı yapı sarayın marangozhanesiydi.",
+   "1889’da biten saray tiyatrosunun tavanına bak: mavi zemin üstünde altın yaldızlı yıldızlar vardır. Harem halkı oyunları kafesli galerilerden izlerdi.",
    "Aşağıdaki Yıldız Parkı sarayın dış bahçesiydi; göletleri ve köşkleriyle ayrıca gezilir.",
    "Hamidiye Camii ve saat kulesi sarayın kapısının önündedir."
   ],
@@ -1733,7 +1734,7 @@
    "Boğaz’a bakan surun önünde durup karşıya bak. Suyun en dar yeri burasıdır, yaklaşık yedi yüz metre.",
    "Avludaki tek minare kalıntısı, hisarın içindeki eski caminin yeridir.",
    "Zağanos Paşa Kulesi’ndeki kitabe 1452 yazını, yani yapım günlerini gösterir.",
-   "Bahçede eski toplar ve Haliç’i kapatan zincirden kaldığı söylenen parçalar sergilenir.",
+   "Bahçede eski toplar sergilenir.",
    "Basamaklar dik ve korkuluksuzdur; düz tabanlı ayakkabı giy, çocuğunun elini bırakma."
   ],
   "kaynak": ["rumeli"]
@@ -1743,23 +1744,23 @@
    "Sultan Abdülaziz 1861-65’te, eski bir ahşap sarayın yerine yaptırdı. Yazları geçirmek ve yabancı konukları ağırlamak için kullanıldı. Fransa İmparatoriçesi Eugénie 1869’da burada kaldı. II. Abdülhamid 1912’den vefat ettiği 10 Şubat 1918’e kadar burada yaşadı."
   ],
   "mimari": [
-   "Mimarı Sarkis Balyan’dır. Dışı beyaz taştan ve Avrupa üslubundadır, iç süslemede ise Doğu motifleri ağır basar. Ana katlarda altı salon ve yirmi beş oda bulunur."
+   "Mimarı Sarkis Balyan’dır. Dışı beyaz taştan ve Avrupa üslubundadır, iç süslemede ise Doğu motifleri ağır basar. İki ana katın her birinde altı salon ve yirmi beş oda bulunur."
   ],
   "hikaye": [
-   ["Tarihten","Abdülaziz denizi ve gemileri severdi. Tavanlardaki gemi resimlerinin bazılarının onun çizimlerinden yola çıktığı anlatılır."]
+   ["Tarihten","Abdülaziz denizi ve gemileri severdi. Sarayın birçok oda ve salonunda Türk bayraklı gemi resimleri vardır."]
   ],
   "bak": [
    "Alt kattaki havuzlu salona gir. Yazın serinlik versin diye içeriye büyük bir mermer havuz yapılmıştır.",
-   "Kıyıdaki iki küçük çadır biçimli köşkü denizden ya da bahçeden gör; biri harem, biri selamlık içindi.",
-   "Setli bahçede yukarı çıkınca büyük havuz ve eski köşkler karşına çıkar. Ahır Köşkü padişahın atları içindi.",
-   "Bahçenin altındaki eski tünel bir zamanlar kıyı yoluydu.",
+   "Kıyı duvarının iki ucundaki küçük köşkleri gör; biri harem, biri resmî bölüm içindi.",
+   "Setli bahçenin merdivenleri yukarıda Sarı Köşk ile Mermer Köşk’e çıkar.",
+   "Köprü ayağının yanındaki Ahır Köşkü padişahın atları içindi; tavanında hayvan resimleri vardır.",
    "Başını kaldırınca Boğaz Köprüsü sarayın tam üstünden geçer."
   ],
   "kaynak": ["beylersaray"]
  },
  "r9-5": {
   "tarih": [
-   "Adacıkta 1110’da İmparator Aleksios’un gemileri denetlemek için bir kule yaptırdığı bilinir. Kule ile kıyı arasına zincir de gerilmişti. Fâtih Sultan Mehmed burayı gözetleme yeri yaptı. Kule 1509 depreminde yıkıldı, 1721’de yandı ve 1763’te taştan yeniden yapıldı. 19. yüzyılda karantina yeri oldu. 1832’de II. Mahmud döneminde bugünkü biçimine kavuştu."
+   "1110’da İmparator Aleksios bu kayalığa ahşap bir kule yaptırdı. Karşı kıyıdaki bir başka kuleyle arasına demir zincir gerildi. Fâtih Sultan Mehmed burayı gözetleme yeri yaptı. Kule 1509 depreminde yıkıldı, 1721’de yandı ve 1763’te taştan yeniden yapıldı. 19. yüzyılda karantina yeri oldu. 1832’de II. Mahmud döneminde bugünkü biçimine kavuştu."
   ],
   "mimari": [
    "Küçük bir kayalığı neredeyse bütünüyle kaplayan alçak bir kale ile onun içinden yükselen kare kuleden oluşur. Balkonu, kubbesi ve uzun direği 19. yüzyıl başının zevkidir."
@@ -1771,7 +1772,6 @@
   "bak": [
    "Karşıdaki Salacak kıyısının basamakları, kuleyle birlikte gün batımını izlemenin en güzel yeridir ve ücretsizdir.",
    "İçeri girersen balkona çık: Boğaz’ın iki kıyısını denizin ortasından görürsün.",
-   "Giriş kapısının üstünde II. Mahmud’un tuğrasını taşıyan kitabeyi ara.",
    "Tekneler hava durumuna göre çalışır; rüzgârlı günde önceden sor."
   ],
   "kaynak": ["kizkulesi"]
