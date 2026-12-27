@@ -1,10 +1,10 @@
 # Ziyaret Rehberim
 
-İstanbul ziyaret ve gezi rehberi (6 rota, 75 durak): https://ziyaretrehberim.com/
+İstanbul ziyaret ve gezi rehberi (8 rota, 98 durak): https://ziyaretrehberim.com/
 
-Bu depo sitenin kendisidir: ana sayfa, altı rota sayfası, Ulaşım (konuma göre hat ve durak önerisi), Ücretler ve Saatler,
-Ziyaret Âdâbı, Hesabım, Rotalarım ve harita uygulaması. Ziyaretçi konumunu görür, bir konsept seçer (camiler, sahâbe kabirleri,
-padişah türbeleri…), kendine en yakın rotayı kurar, "Rotayı başlat" ile adım adım tarif alır, giriş yaptıysa rotayı kaydeder
+Bu depo sitenin kendisidir: ana sayfa, üç başlık ve sekiz rota sayfası, Ulaşım (konuma göre hat ve durak önerisi), Ücretler ve Saatler,
+Ziyaret Âdâbı, Hesabım, Rotalarım ve harita uygulaması. Ziyaretçi konumunu görür, bir başlık seçer (Manevi Ziyaretler, Tarihî Rotalar,
+Tarihî Camiler), kendine en yakın rotayı kurar, "Rotayı başlat" ile adım adım tarif alır, giriş yaptıysa rotayı kaydeder
 ya da Google Haritalar / Apple Haritalar'da açar.
 
 ## Yayın
@@ -44,7 +44,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   açar: filtreler ve pratik bilgi (`yanCubuk` işlevi, `site/build.js`). Sütunun başındaki koyu "Menü"
   çubuğu onu kapatır. Sütun 1480 pikselden geniş ekranda sabit durur; kapatılırsa tercih o tarayıcıda saklanır (`zr.yan`), daha dar
   ekranda sayfanın üstüne açılır. Telefonda sütun ve ince şerit yoktur, tam ekran menü vardır:
-  kutusuz ve simgesiz bir yazı listesi; Güzergâhlar başta kapalıdır, dokununca altı rota açılır.
+  kutusuz ve simgesiz bir yazı listesi; Güzergâhlar başta kapalıdır, dokununca başlıklar açılır.
   Görünüm (21 Kasım 2026'dan beri) ATLAS'ın "Kurumsal Lacivert" düzenini örnek alır: soğuk açık gri zemin, beyaz kart, hafif gölge, lacivert
   yazı ve düğme (`--ink`, `--koyu`), küçük köşeler (kart 14-16, kutu 8-10 piksel), altın yalnızca ince çizgi ve
   rakam rozetinde. Renkli zeminler ve renkli yazılar yoktur; rota renkleri (`--r1`…`--r6`) yalnızca haritada ve küçük noktalarda kullanılır.
@@ -70,7 +70,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Alt bilgi lacivert ve sütunludur (Güzergâhlar, Pratik bilgi, Site); en altta kaynaklar ve "Son güncelleme" (üretim günü, İstanbul saati).
   Gizlilik (`/gizlilik/`) ve Erişilebilirlik (`/erisilebilirlik/`) sayfaları `metinSayfa` ile üretilir; metinler sitenin gerçekte yaptığını
   anlatır. Yeni bir veri işlemi eklenirse önce bu metinler güncellenir.
-  "Güzergâhlar" açılır listesi altı rotayı gölgeli rakam rozetleriyle gösterir (`.guz-no`); liste açılınca rozetler sırayla belirir.
+  "Güzergâhlar" açılır menüsü küçük ve düz bir listedir: başlıklar ve altlarında rotalar.
   Rakam rozetleri (`.no`, `.sira.altin`, `.guz-no`): açılan soluk altın zemin, koyu rakam. Renkleri `--altin-gr`, `--altin-yazi` ve `--rozet-*`
   değişkenlerinden gelir. Altın yazı rengi olarak kullanılmaz, yalnızca zemin ve çizgidir. Harita uygulamasındaki sıra kutusu (`.bdg`) açık
   gridir; altındaki ince çizgi durağın haritadaki işaret rengidir.
@@ -90,11 +90,10 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Panelde üç sekme vardır: Hazır rotalar (her rota tek satırlık kart), Keşfet (üstte tek satırlık rota özeti ve başlangıç noktası,
   iki satıra sığan kategori düğmeleri, sonra yakından uzağa durak listesi) ve Rotam. "Rotayı başlat" çubuğu yalnızca Rotam sekmesinde
   görünür (`syncGo`); Keşfet'teki "Rotama git" oraya götürür. Rota çizgisinin üstünde gidiş yönüne doğru küçük noktalar akar (`.rt-akis`).
-  Harita işaretleri iki biçimdedir (`MK_SEKIL`, `kaynak/app.js`): Sahâbe, padişah türbeleri ve camiler konum işareti (ucu tam noktada),
-  tarihî mekânlar ve surlar yuvarlak. İkisi de üç boyutlu görünür: parlak, ortası delik konum işareti ve parlak boncuk. Resimleri `mkPin` ve
-  `mkTop` çizer (kendi çizimimiz, dışarıdan dosya yok); `mkResimler` her rota rengi için bir kez üretip CSS’e `--mk-pin` ve `--mk-top` olarak
-  verir. Rotaya giren işaretin deliğinin önünde sıra numarası durur. Sahâbe işaretlerinin ve seçili işaretin ucunda yavaş bir halka atar;
-  padişah işaretlerinin kenarı altındır; yeri yaklaşık olanların kenarı kesiklidir.
+  Keşfet'te en yakın beş durak görünür (`LISTE_KISA`), kurulan rota hemen altındadır (`rotaKisaHtml`); haritanın üstünde kategori düğmesi, sağında
+  sütun yoktur (site sahibinin isteği, 27 Aralık 2026). "Tümü" düğmesi hiçbir yerde yoktur.
+  Harita işaretleri düz ve tek renktir; içlerinde türün simgesi durur (`MK_TUR`, `MK_SIMGE`: türbe, cami, saray, çarşı, kule…). Çizimler kendimizindir.
+  Rotaya giren işarette simgenin yerine sıra numarası gelir; yeri yaklaşık olanların kenarı kesiklidir.
 - `kaynak/build.js`: harita uygulamasının parçalarını birleştirir. Sitenin bu alan adındaki yolu `SITE_YOL` sabitindedir.
 - `kaynak/yol.js`: sokakları izleyen yürüyüş yolu ve dönüş tarifi. Hesap, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda
   (FOSSGIS · routing.openstreetmap.de) yapılır; sunucuya yalnızca noktaların enlem ve boylamı gider. Ziyaretçinin kendi konumu,
@@ -181,7 +180,7 @@ renk değişkenlerini ve birkaç yüzeyi değiştirir; sayfa düzeni ve üst şe
 
 ## Yönetim paneli
 
-Adres: https://ziyaretrehberim.com/yonetim/ (sitede bağlantısı yoktur). Durakların adı, türü, yeri, açıklaması, saati ve konumu,
+Adres: https://ziyaretrehberim.com/yonetim/ (alt bilgide "Yönetim" bağlantısı). Durakların adı, türü, yeri, açıklaması, saati ve konumu,
 durak sırası, rota bilgileri ve rota sayfası metinleri buradan değiştirilir; haritaya dokunarak yeni durak eklenir, durak silinir.
 
 Nasıl çalışır: sunucu yoktur. Panel depoyu GitHub'ın arayüzünden okur, değişiklikleri `kaynak/data.js` ve `site/rota-metin.json`
@@ -189,11 +188,11 @@ dosyalarına yazar, iki üretim betiğini tarayıcıda çalıştırır ve deği�
 dallarına birlikte gönderir. Yayın bir iki dakikada siteye yansır. Her yayın depoda bir kayıttır; eski hâl kayıt geçmişinden geri alınır.
 Paneli açtıktan sonra depo başka bir yerden değiştiyse panel yayınlamaz, sayfayı yenilemeyi ister.
 
-Giriş: panel ilk açılışta her cihazda bir kez kurulur. Yönetici adı ve şifre belirlenir, GitHub'da oluşturulan anahtar yapıştırılır
-(Fine-grained token; yalnızca bu depo; izin olarak yalnızca "Contents: Read and write"). Anahtar o tarayıcıda şifreyle şifrelenip
-saklanır (AES-GCM; anahtar şifreden PBKDF2-SHA-256, 600.000 turla türetilir), açık hâli diske yazılmaz. Yazma yetkisini veren şey
-GitHub anahtarıdır; yönetici adı ve şifre o cihazdaki anahtarı korur. Şifre unutulursa giriş ekranındaki "Bu cihazdaki kaydı sil"
-ile kayıt silinip kurulum yeniden yapılır. Anahtar GitHub'dan silinirse panel hiçbir cihazda yazamaz.
+Giriş: panel anahtarsız açılır ("Paneli aç"); depo herkese açık olduğu için bilgiler okunur ve düzenlenir, ama anahtar bağlanmadan hiçbir şey
+yayınlanamaz. İlk yayında üç adımlı pencere açılır (`anahtarBagla`): GitHub'da anahtar oluştur (Fine-grained token; yalnızca bu depo; yalnızca
+"Contents: Read and write"), yapıştır (yazma izni hemen denenir), bu cihaz için ad ve şifre belirle ya da yalnızca bu sefer kullan. Saklanan anahtar
+o tarayıcıda şifreyle şifrelenir (AES-GCM; PBKDF2-SHA-256, 600.000 tur), açık hâli diske yazılmaz. Şifre unutulursa "Bu cihazdaki kaydı sil" ile
+kayıt silinip anahtar yeniden bağlanır. Anahtar GitHub'dan silinirse panel hiçbir cihazda yazamaz.
 
 Mekân rehberi ve Türkiye: `veri/rehber.json` panelin "Mekân rehberi", "Kategoriler", "Padişahlar", "Tarihî hikâyeler" ve
 "Türkiye" bölümlerinin verisidir; sitenin ziyaretçi sayfaları bu dosyayı okumaz. Her mekânın bir ili (`il`) vardır. `iller` alanı
@@ -201,7 +200,7 @@ Mekân rehberi ve Türkiye: `veri/rehber.json` panelin "Mekân rehberi", "Katego
 Sitede şimdilik yalnızca İstanbul yayındadır; diğer illerin mekânları ve rotaları yalnızca panelde hazırlanır. İl sınırları
 `veri/turkiye.json` dosyasındadır (OpenStreetMap katkıda bulunanlar, ODbL; github.com/cihadturhan/tr-geojson üzerinden alınıp sadeleştirildi).
 
-Panelde henüz olmayanlar: yeni rota açmak ya da rota silmek (altı rota renklere, konseptlere, görsellere ve metinlere bağlıdır),
+Panelde henüz olmayanlar: yeni rota açmak ya da rota silmek (rotalar renklere, konseptlere, görsellere ve metinlere bağlıdır),
 Ulaşım, Ücretler ve Saatler ve Ziyaret Âdâbı metinleri (`site/icerik.js`), görseller.
 
 ## Harita kaynakları
@@ -222,7 +221,7 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 ## Z logosu, küme, ziyaret işareti ve Haklarım (21 Aralık 2026)
 
 - **Logo:** `site/build.js` içindeki `zLogo()` (21 Aralık gecesi yenilendi: katlanan şerit gibi üç parçalı Z, alt kolda duran büyük altın iğne, iğnenin çevresinde beyaz boşluk). Üst şeritte adı altında yazar. Hareketi `site/site.css` sonundaki "Z logosu" bölümündedir: oturumun ilk sayfasında çizilir, üstüne gelince yeniden oynar, hareketi azaltan cihazda ve `data-hareket="az"` seçiliyken durağandır. Simge değişirse bağlantılardaki `?s=2` sayısı artırılır (tarayıcı eskisini tutmasın). Simge dosyaları: `onizleme/zr-z.svg` ve `zr-z-180/192/512.png`. Eski `zr-simge*` dosyaları depoda durur, kullanılmaz.
-- **Harita:** 16. yakınlığa kadar birbirine değen işaretler sayılı kümede toplanır (`kumele()`, `kaynak/app.js`); rotadaki ve seçili durak kümeye girmez. Keşfet'te durak araması, "Tümünü göster" düğmesi, silme işlerinde "Geri al" vardır. Kategoriler yalnızca haritanın üstündeki çiplerdedir ve birlikte seçilebilir.
+- **Harita:** 16. yakınlığa kadar birbirine değen işaretler sayılı kümede toplanır (`kumele()`, `kaynak/app.js`); rotadaki ve seçili durak kümeye girmez. Keşfet'te durak araması, durakları ekrana sığdırma düğmesi, silme işlerinde "Geri al" vardır. Kategoriler ana sayfadaki başlıklardan ve Keşfet'teki süzgeçten seçilir.
 - **Paylaşma:** `/rota-olustur/#durak=r1-1.r1-4` yalnızca durak anahtarlarını taşır; konum ve ad yazılmaz.
 - **Ziyaret ettim:** `zr.ziyaret.v1` (durak anahtarı ve işaretlenme anı), `ZR_HESAP.ziyaretler / ziyaretIsle / ziyaretYaz`. Hesaba bağlı değildir, cihazda durur. Toplam "Rotalarım › Ziyaret defterin" bölümündedir.
 - **`/haklarim/`:** bu tarayıcıdaki `zr.` kayıtlarını gerçek durumuyla listeler; indirme, tek tek ya da hepsini silme, izin durumu. Yeni bir `zr.` anahtarı eklenirse `site/site.js` içindeki `haklarim()` listesine ve Gizlilik metnine de eklenir. İndirilen dosyada şifre özeti ve oturum bilgisi yoktur.
@@ -265,10 +264,12 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - Sayfaya `?yer=Ayasofya` eklenirse başlangıç ekranında o mekân seçili gelir (ad, gezideki listedekiyle aynı olmalı).
 - **Ana sayfadaki tanıtım filmi** (`FILM`, `onizleme/seyir-film*`): 25,6 saniyelik tek kurgu; Haliç'te martı, Kız Kulesi, Suriçi, Ortaköy, Galata ve gün batımı. Safari 2560 piksellik HEVC, öteki tarayıcılar 1920, telefon dik kadrajlı 960 × 1200 sürümü alır; slayt açılınca iner ve oynar, veri tasarrufunda ve hareketi azaltan cihazda yalnızca ilk kare görünür. Yeniden çekim: `kaynak/bogaz/deneme/BENIOKU.md`.
 - **Seyr-i sayfasının tanıtım videoları** (`FRAGMAN`, `onizleme/seyir-<ad>.mp4`, telefon için `-k`): altı ayrı çekim sırayla oynar, her açılışta başka birinden başlar. Sayfa açıldıktan sonra, görünürken ve teker teker iner; veri tasarrufunda, 2G/3G'de ve hareketi azaltan cihazda hiç inmez. Video değişirse `site/site.js` içindeki `.mp4?v=` sayısı artırılır. Çekim betiği: `kaynak/bogaz/deneme/fragman.js`.
-- Ana sayfa kapağı sekiz slaytlıdır (`#kapak-ser`): önce site tanıtımı ve arama, sonra altı rota (`kapakRota`: harita, tanıtım, ilk dört durak, başlangıç noktası), en sonda Seyr-i İstanbul (site sahibinin isteği, 25 Aralık 2026). Geçiş 8 saniyede birdir; son slayt `data-tur="4"` ile dört geçiş boyunca kalır. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz. Altındaki sade sekme şeridi (telefonda üstte) slaytların adını gösterir; geçişin saati, seçili sekmenin ince çizgisidir. Gelen slaytın yazıları sırayla belirir, rota çizgisi haritada çizilir (`.hareketli`). Görünüm kâğıt rengi ve tek mürekkeptir; koyu zemin, büyük numara ve rota renkleri site sahibi istemediği için kaldırıldı, geri konmaz.
+- Ana sayfa kapağı beş slaytlıdır (`#kapak-ser`): önce site tanıtımı ve arama, sonra üç başlık (`KAPAK_GRUP`), en sonda Seyr-i İstanbul (site sahibinin isteği, 25 Aralık 2026). Geçiş 8 saniyede birdir; son slayt `data-tur="4"` ile dört geçiş boyunca kalır. Ziyaretçi dokununca ya da odaklanınca tamamen durur, hareketi azaltan cihazda hiç başlamaz. Altındaki sade sekme şeridi (telefonda üstte) slaytların adını gösterir; geçişin saati, seçili sekmenin ince çizgisidir. Gelen slaytın yazıları sırayla belirir, rota çizgisi haritada çizilir (`.hareketli`). Görünüm kâğıt rengi ve tek mürekkeptir; koyu zemin, büyük numara ve rota renkleri site sahibi istemediği için kaldırıldı, geri konmaz.
 - Eskiz haritalar: `node kaynak/eskiz-harita.js` çizer (`onizleme/eskiz-r*`; Playwright, numpy, scipy, Pillow). Gerçek harita siyah beyaz çizilir, deniz kıyıya paralel çizgilerle dolar. Görselde durak yoktur; `site/build.js` (`eskizYol`) durakları `kaynak/eskiz.json` içindeki köşe koordinatlarından hesaplayıp SVG olarak koyar, bu yüzden panelden değişen durak da doğru yerde çıkar. Kapak ve rota kartları bunu kullanır. `onizleme/kapak-r*` ve `rota-r*.webp` artık kullanılmaz, silinmedi; `rota-r*.jpg` paylaşım önizlemesidir.
 - "Duyurular" sayfanın en altında sade bir listedir (`DUYURU`). Yalnızca ziyaretçinin işine yarayan haber yazılır (kapanan yer, değişen saat, yeni kolaylık); kalıp tanıtım sözü yazılmaz.
-- Martı (`site.js`, `marti`): logodaki "Ziyaret Rehberim" yazısından kalkar, menüdeki "Seyr-i İstanbul"a konar, durur ve uçup gider; o dururken üç küçük martı geçer. 16 saniyede bir baştan başlar. Yol, ekrandaki yerlerden hesaplanır; telefonda açılan menüde oynar. Yalnızca `transform` ve `opacity` kullanır; hareketi azaltan cihazda martı yazının üstünde durur.
+- Martı (`site.js`, `marti`): logodan kalkar, menünün üstünden geçip sayfanın sağ ucuna kadar uçar ve çıkar; ardından iki küçük martı geçer. Hiçbir harfe konmaz (site sahibinin isteği, 27 Aralık 2026). Hareketi azaltan cihazda görünmez.
+- **Başlıklar** (`site/gruplar.json`, `GRUPLAR`): Manevi Ziyaretler (Eyüp ve Ayvansaray; Balat, Karaköy ve Fatih; Padişah Türbeleri), Tarihî Rotalar (camisiz ve türbesiz), Tarihî Camiler (Fatih ve Eyüp; Beyoğlu ve Beşiktaş; Üsküdar) ve Suriçi Ziyaretleri. Rotası `bekle:true` olan başlık "Yükleniyor" yazar; durak girilip `bekle` kaldırılınca açılır. Her başlığın sayfası vardır (`grupSayfa`). "Sahâbe-i Kirâm" başlık adı olarak kullanılmaz.
+- Harita çerçevesi (`.cer`): eski harita cetveli gibi çizgili kenar; hareketi azaltan cihazda durur.
 - Sol sütunda yalnızca "Ne görmek istersin?" ve "Pratik bilgi" vardır. Sayfaların bölüm listesi (`bolumListe`) artık yalnızca site içi arama içindir.
 - Ayarlar yalnızca giriş yapana görünür: `data-giris-gerek` taşıyan her öğeyi `site/site.js` (`hesapYaz`) açar, `data-cikis-gerek` tersidir. Ayar bölümleri aramada da girişten sonra çıkar.
 - Artık kullanılmayan görseller: `onizleme/bogaz-*`, `onizleme/yer-*`, `onizleme/seyir-kapak*`. Silinmedi, duruyor.

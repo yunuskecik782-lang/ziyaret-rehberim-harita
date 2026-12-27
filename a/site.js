@@ -80,44 +80,39 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     }
   }
 
-  /* ——— Martı: "Ziyaret Rehberim" yazısından kalkar, "Seyr-i İstanbul"un üstüne konar, biraz durur ve uçup gider; o dururken küçük martılar
-     yazının üstünden geçer. Baştan başlar. Telefonda aynısı açılan menüde oynar. Hareketi azaltan cihazda martı yazının üstünde öylece durur. ——— */
+  /* ——— Martı: "Ziyaret Rehberim" yazısından kalkar, menünün üstünden süzülür, "Seyr-i İstanbul"un üstünden geçerken yazı hafifçe esner,
+     sayfanın sağ ucuna kadar uçup gözden kaybolur; ardından iki küçük martı gelir. Hiçbir yere konmaz. Baştan başlar.
+     Telefonda aynısı açılan menüde oynar. Hareketi azaltan cihazda martı yoktur. ——— */
   const MARTI = (() => {
     const g = (sinif, ic_) => `<svg class="${sinif}" viewBox="0 0 40 32">${ic_}</svg>`, C = 'stroke="#23406E" stroke-width="1" stroke-linejoin="round"';
     const govde = `<path d="M3 21C8 20 9 15.5 17 13.8C22 12.8 26 14 28 12.4C30 10.6 33.6 10.8 34.8 13.4C35.4 17.4 30 22.6 20 22.8C13 23 8 21.6 3 21Z" fill="#fff" ${C}/><path d="M34.6 12.9L39 15L34.7 15.7Z" fill="#F29A2E"/><circle cx="32.2" cy="13.4" r="1" fill="#14284A"/>`;
     const kanat = (r) => `<path d="M26 16C24 8 17 2 6 0C8 8 11 14 17 18Z" fill="${r}" ${C}/><path d="M6 0C7 4 8 7 9.6 10L13.4 3.4C11 1.8 8.6.6 6 0Z" fill="#23406E"/>`;
-    return { ucan: g("m-kanat m-arka", kanat("#8EA5C6")) + g("m-ucan", govde) + g("m-kanat m-on", kanat("#B9CAE2")), konan: g("m-konan", `<path d="M18.5 22V27.4M22 22V27.4" stroke="#F29A2E" stroke-width="1.5" stroke-linecap="round"/>${govde}<path d="M26 16C20 13.4 10 15.6 2 21.6C11 22.6 22 21.8 26 16Z" fill="#B9CAE2" ${C}/><path d="M9 18.4C6.4 19.4 4 20.6 2 21.6C5 22 8 22 11 21.7Z" fill="#23406E"/>`) };
+    return g("m-kanat m-arka", kanat("#8EA5C6")) + g("m-ucan", govde) + g("m-kanat m-on", kanat("#B9CAE2"));
   })();
   function marti(kap, ad, bas) {
-    const kat = document.createElement("span"); kat.className = "marti-kat"; kat.setAttribute("aria-hidden", "true"); kat.innerHTML = `<span class="marti">${MARTI.ucan}${MARTI.konan}</span>`; kap.append(kat);
-    const m = kat.firstElementChild, k = kap.getBoundingClientRect(), a = ad.getBoundingClientRect(), punto = parseFloat(getComputedStyle(ad).fontSize), L = [];
-    // Konacağı yer: son harflerin tepesi. Ayaklar kutunun 27/32'sindedir.
-    const X1 = a.right - k.left - 32, Y1 = a.top + a.height / 2 - punto * .39 - k.top - 20.5, X0 = bas ? bas.right - k.left - 14 : 0, Y0 = bas ? bas.top - k.top - 20 : Y1;
-    const yer = (x, y, d = 0, s = 1) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${d.toFixed(1)}deg) scaleX(${s})`;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az") { m.classList.add("marti-dur"); m.style.transform = yer(X1, Y1); $$(".m-ucan, .m-kanat", m).forEach((x) => x.remove()); return () => kat.remove(); }
-    const T = 16000, KALK = 900, KON = 5300, GIT = 12600, SON = 15000, oynat = (el, l) => L.push(el.animate(l.map((o) => ({ ...o, offset: o.t / T, t: undefined })).map(({ t, ...o }) => o), { duration: T, iterations: Infinity }));
-    const ucus = [{ t: 0, transform: yer(X0, Y0), opacity: 0 }, { t: 350, transform: yer(X0, Y0), opacity: 1 }, { t: KALK, transform: yer(X0, Y0), opacity: 1 }], N = 28, tepe = Math.min(Y0, Y1) - 3;
-    for (let i = 1; i < N; i++) { const u = i / N, e = u * u * (3 - 2 * u) * .55 + u * .45, kal = Math.min(1, u / .16), in_ = Math.max(0, (u - .86) / .14); ucus.push({ t: KALK + (KON - KALK) * u, transform: yer(X0 + (X1 - X0) * e, Y0 + (tepe - Y0) * kal * (2 - kal) + (Y1 - tepe) * in_ * in_ + Math.sin(u * 15) * 1.6 * (1 - in_), u < .16 ? -14 * (1 - u / .16) : in_ ? -12 * in_ : Math.cos(u * 15) * -3), opacity: 1 }); }
-    const dur = (t, y = 0, s = 1) => ucus.push({ t, transform: yer(X1, Y1 + y, 0, s), opacity: 1 });
-    dur(KON); dur(7900); dur(8020, -4); dur(8140); dur(9300); dur(9301, 0, -1); dur(11200, 0, -1); dur(11201); dur(GIT);
-    for (let i = 1; i <= 12; i++) { const u = i / 12; ucus.push({ t: GIT + (SON - GIT) * u, transform: yer(X1 + 280 * u * (.4 + .6 * u), Math.max(-2, Y1 - 40 * u * (2 - u)), -16 * Math.min(1, u * 3)), opacity: u > .7 ? (1 - u) / .3 : 1 }); }
-    ucus.push({ t: T, transform: yer(X0, Y0), opacity: 0 }); oynat(m, ucus);
-    const gor = (v) => [[0, 0], [KALK, 0], [KALK + 1, 1], [KON, 1], [KON + 1, 0], [GIT, 0], [GIT + 1, 1], [T, 1]].map(([t, q]) => ({ t, opacity: q ^ v }));
-    oynat($(".m-ucan", m), gor(0)); oynat($(".m-konan", m), gor(1));
-    // Kanatlar yalnızca uçarken çırpar; yolun ortasında kısa bir süzülüş vardır
-    for (const [s, gec] of [[".m-on", 0], [".m-arka", 40]]) {
-      const l = [{ t: 0, transform: "scaleY(1)", opacity: 0 }, { t: KALK, transform: "scaleY(1)", opacity: 0 }]; let yon = 1;
-      const cirp = (b, son, suz) => { l.push({ t: b + 1, transform: "scaleY(1)", opacity: 1 }); for (let t = b + 130 + gec; t < son - 40; t += 135) { yon = -yon; l.push({ t, transform: `scaleY(${suz && t > suz[0] && t < suz[1] ? .5 : yon > 0 ? 1 : -.62})`, opacity: 1 }); } l.push({ t: son, transform: "scaleY(1)", opacity: 1 }, { t: son + 1, transform: "scaleY(1)", opacity: 0 }); };
-      cirp(KALK, KON, [2900, 3900]); l.push({ t: GIT, transform: "scaleY(1)", opacity: 0 }); cirp(GIT, SON); l.push({ t: T, transform: "scaleY(1)", opacity: 0 }); oynat($(s, m), l);
-    }
-    // Yazı, martı konunca hafifçe esner
-    oynat(ad, [[0, 0], [KON, 0], [KON + 130, 2.2], [KON + 330, -.8], [KON + 520, 0], [GIT, 0], [GIT + 120, 1.4], [GIT + 340, 0], [T, 0]].map(([t, y]) => ({ t, transform: `translateY(${y}px)` })));
-    // Üstünden geçen küçük martılar
-    [[6300, 0, 3400], [6750, 6, 3700], [7000, -3, 3300]].forEach(([t0, dy, sure]) => {
-      const q = document.createElement("span"); q.className = "marti-k"; q.innerHTML = MARTI.ucan; kat.append(q); const l = [{ t: 0, transform: yer(0, 0), opacity: 0 }], x0 = a.left - k.left - 74, x1 = a.right - k.left + 66, y0 = Math.max(4, Y1 - 6);
-      for (let i = 0; i <= 14; i++) { const u = i / 14; l.push({ t: t0 + sure * u, transform: yer(x0 + (x1 - x0) * u, y0 + dy + 5 - Math.sin(u * 5) * 4 - u * 5), opacity: Math.min(1, u / .16, (1 - u) / .16) }); } l.push({ t: T, transform: yer(0, 0), opacity: 0 }); oynat(q, l);
-      $$(".m-kanat", q).forEach((s) => { const w = [{ t: 0, transform: "scaleY(1)" }, { t: t0, transform: "scaleY(1)" }]; let yon = 1; for (let t = t0 + 150; t < t0 + sure; t += 170) { yon = -yon; w.push({ t, transform: `scaleY(${yon > 0 ? 1 : -.6})` }); } w.push({ t: T, transform: "scaleY(1)" }); oynat(s, w); });
-    });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az") return () => {};
+    const kat = document.createElement("span"); kat.className = "marti-kat"; kat.setAttribute("aria-hidden", "true"); kap.append(kat);
+    const k = kap.getBoundingClientRect(), a = ad.getBoundingClientRect(), punto = parseFloat(getComputedStyle(ad).fontSize), L = [], T = 15000;
+    const oynat = (el, l) => L.push(el.animate(l.map(({ t, ...o }) => ({ ...o, offset: t / T })), { duration: T, iterations: Infinity }));
+    // Yol: logonun sağ üstü, yazının hemen üstü, ekranın sağ ucu. Son kısımda yükselip solar; sayfa yana taşmaz.
+    const ust_ = a.top + a.height / 2 - punto * .4 - k.top - 22, X0 = bas ? bas.right - k.left - 14 : -6, Y0 = bas ? bas.top - k.top - 18 : ust_ + 8, XA = a.left + a.width / 2 - k.left - 15, X1 = (bas ? document.documentElement.clientWidth : k.right) - k.left - 40;
+    const uc = (sinif, t0, sure, dy, cirpma) => {
+      const m = document.createElement("span"); m.className = sinif; m.innerHTML = MARTI; kat.append(m);
+      const N = 40, yer = (u) => { const x = X0 + (X1 - X0) * (u * u * (3 - 2 * u) * .35 + u * .65), kal = Math.min(1, u / .14), son = Math.max(0, (u - .72) / .28); return [x, Y0 + (ust_ + dy - Y0) * kal * (2 - kal) + Math.sin(u * 17 + dy) * 2.2 - 4 * son * son]; };
+      const yol = [{ t: 0, transform: `translate3d(${X0}px,${Y0}px,0)`, opacity: 0 }];
+      for (let i = 0; i <= N; i++) { const u = i / N, [x, y] = yer(u), [x2, y2] = yer(Math.min(1, u + .01)), aci = Math.max(-16, Math.min(10, Math.atan2(y2 - y, x2 - x || 1) * 57.3)); yol.push({ t: t0 + sure * u, transform: `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${aci.toFixed(1)}deg)`, opacity: +Math.min(1, u / .04, (1 - u) / .1).toFixed(2) }); }
+      yol.push({ t: T, transform: `translate3d(${X1}px,${Y0}px,0)`, opacity: 0 }); oynat(m, yol);
+      // Kanat: kalkışta hızlı çırpar, yolda iki kez kısa süzülür
+      for (const [q, gec] of [[".m-on", 0], [".m-arka", 40]]) {
+        const l = [{ t: 0, transform: "scaleY(1)" }, { t: t0, transform: "scaleY(1)" }]; let yon = 1;
+        for (let t = t0 + cirpma + gec; t < t0 + sure; t += cirpma) { yon = -yon; const u = (t - t0) / sure, suz = (u > .36 && u < .47) || (u > .7 && u < .8); l.push({ t, transform: `scaleY(${suz ? .5 : yon > 0 ? 1 : -.62})` }); }
+        l.push({ t: T, transform: "scaleY(1)" }); oynat($(q, m), l);
+      }
+    };
+    const SURE = 7800; uc("marti", 500, SURE, 0, 140); uc("marti-k", 1500, SURE - 300, 5, 165); uc("marti-k", 2050, SURE - 500, -3, 155);
+    // Martı üstünden geçerken yazı hafifçe esner
+    const gecis = 500 + SURE * Math.max(.1, Math.min(.9, (XA - X0) / (X1 - X0 || 1)));
+    oynat(ad, [[0, 0], [gecis - 260, 0], [gecis, 2.2], [gecis + 220, -.9], [gecis + 440, 0], [T, 0]].map(([t, y]) => ({ t, transform: `translateY(${y}px)` })));
     return () => { L.forEach((x) => x.cancel()); kat.remove(); };
   }
 
@@ -855,7 +850,7 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     desen: ["Arka plan deseni", { yildiz: "Selçuklu yıldızı", semse: "Şemse (Osmanlı)", yok: "Desensiz" }],
     cizgi: ["Rota çizgisinin rengi", { varsayilan: "Varsayılan", altin: "Altın", turkuaz: "Turkuaz", gul: "Gül", yesil: "Yeşil" }],
     stil: ["Rota çizgisinin biçimi", { nokta: "Akan noktalar", kesik: "Akan çizgiler", duz: "Düz çizgi" }],
-    isaret: ["Harita işaretleri", { karisik: "Kategoriye göre", igne: "Hepsi konum işareti", daire: "Hepsi yuvarlak" }],
+    isaret: ["Harita işaretleri", { karisik: "Konum işareti", daire: "Yuvarlak" }],
     hareket: ["Hareket", { acik: "Açık", az: "Azaltılmış" }],
   };
   const G_CIZGI = { varsayilan: ["#FFE08A", "#0E1B2E", "#0E1B2E"], altin: ["#F5C451", "#0E1B2E", "#0E1B2E"], turkuaz: ["#22C3D6", "#0B2A3A", "#fff"], gul: ["#E4577F", "#fff", "#fff"], yesil: ["#2FAE72", "#fff", "#fff"] };
@@ -865,8 +860,8 @@ const ZR_IC = {"paylas":"<circle cx=\"6.5\" cy=\"12\" r=\"2.4\"/><circle cx=\"17
     if (g === "desen") return `<span class="g-on do-${v}"></span>`;
     if (g === "cizgi") { const c = G_CIZGI[v]; return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true"><path d="${G_YOL}" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round"/><path d="${G_YOL}" fill="none" stroke="${c[0]}" stroke-width="3.4" stroke-linecap="round"/><path d="${G_YOL}" fill="none" stroke="${c[2]}" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 7"/></svg></span>`; }
     if (g === "stil") { const c = G_CIZGI[sec.cizgi]; return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true"><path d="${G_YOL}" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round"/><path d="${G_YOL}" fill="none" stroke="${c[0]}" stroke-width="3.4" stroke-linecap="round"/>${v === "duz" ? "" : `<path class="g-akis" d="${G_YOL}" fill="none" stroke="${c[2]}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${v === "kesik" ? "4 6" : ".1 7"}"/>`}</svg></span>`; }
-    if (g === "isaret") { const igne = (x, r) => `<g transform="translate(${x} 13)"><path d="${G_IGNE}" fill="${r}" stroke="#fff" stroke-width="1.4"/><circle cx=".2" cy=".4" r="2.9" fill="#0B1420" fill-opacity=".62"/><ellipse cx="-3.4" cy="-4" rx="2.6" ry="1.1" transform="rotate(-40 -3.4 -4)" fill="#fff" fill-opacity=".62"/></g>`, daire = (x, r) => `<circle cx="${x}" cy="17" r="6.6" fill="${r}" stroke="#fff" stroke-width="1.4"/><ellipse cx="${x - 2.4}" cy="13.8" rx="2.8" ry="1.3" transform="rotate(-34 ${x - 2.4} 13.8)" fill="#fff" fill-opacity=".6"/>`;
-      return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true">${v === "karisik" ? igne(14, "#2E5AAC") + daire(29, "#5B6FB8") : v === "igne" ? igne(13, "#2E5AAC") + igne(29, "#B04A62") : daire(13, "#2E5AAC") + daire(29, "#B04A62")}</svg></span>`; }
+    if (g === "isaret") { const igne = (x, r) => `<g transform="translate(${x} 13)"><path d="${G_IGNE}" fill="${r}" stroke="#fff" stroke-width="1.4"/><circle cy=".4" r="2.7" fill="#fff"/></g>`, daire = (x, r) => `<circle cx="${x}" cy="17" r="6.6" fill="${r}" stroke="#fff" stroke-width="1.4"/><ellipse cx="${x - 2.4}" cy="13.8" rx="2.8" ry="1.3" transform="rotate(-34 ${x - 2.4} 13.8)" fill="#fff" fill-opacity=".6"/>`;
+      return `<span class="g-on uydu"><svg viewBox="0 0 42 34" aria-hidden="true">${v === "daire" ? daire(13, "#1F6B5A") + daire(29, "#24497F") : igne(13, "#1F6B5A") + igne(29, "#24497F")}</svg></span>`; }
     return `<span class="g-on">${ic(v === "az" ? "basla" : "spark")}</span>`;
   }
   function gorunumHtml() {

@@ -3,7 +3,8 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
    Sunucu yoktur. Panel, durak ve rota bilgilerini depodan (GitHub) okur; "Kaydet ve yayınla" denince kaynak/data.js ile site/rota-metin.json
    dosyalarını yeniden yazar, siteyi tarayıcıda yeniden üretir (kaynak/build.js ve site/build.js aynen çalışır) ve hepsini tek kayıt olarak
    depoya gönderir. Yazma yetkisi GitHub anahtarından gelir. Anahtar yalnızca bu cihazda, yönetici şifresiyle şifrelenmiş olarak durur
-   (PBKDF2-SHA-256 + AES-GCM) ve api.github.com dışında hiçbir yere gönderilmez. */
+   (PBKDF2-SHA-256 + AES-GCM) ve api.github.com dışında hiçbir yere gönderilmez. Panel anahtarsız da açılır: depo herkese açık olduğu için
+   bilgiler okunur ve düzenlenir, ama anahtar bağlanmadan hiçbir şey yayınlanamaz. Anahtar ilk yayında üç adımda bağlanır (anahtarBagla). */
 (() => {
   "use strict";
   const A = globalThis.ZR_YONETIM, VERI_YAZ = globalThis.ZR_VERI_YAZ;
@@ -41,13 +42,14 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     let r;
     try {
       r = await fetch(API + "/repos/" + A.depo + yol, { method: sec.method || "GET", cache: "no-store", body: sec.body ? JSON.stringify(sec.body) : undefined,
-        headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + (sec.jeton || JETON), ...(sec.body ? { "Content-Type": "application/json" } : {}) } });
+        headers: { Accept: "application/vnd.github+json", ...(sec.jeton || JETON ? { Authorization: "Bearer " + (sec.jeton || JETON) } : {}), ...(sec.body ? { "Content-Type": "application/json" } : {}) } });
     } catch (e) { const h = new Error("ag"); h.kod = 0; throw h; }
     if (!r.ok) { const h = new Error("GitHub " + r.status); h.kod = r.status; try { h.ileti = (await r.json()).message; } catch (e) {} throw h; }
     return r.status === 204 ? null : r.json();
   }
   const hataMetni = (e) => e.kod === 0 ? "GitHub’a ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."
     : e.kod === 401 ? "GitHub anahtarı geçersiz ya da süresi dolmuş. Yeni bir anahtar oluşturup yönetici kaydını yenilemen gerekir."
+    : e.kod === 403 && /rate limit/i.test(e.ileti || "") ? "GitHub kısa süreli okuma sınırına ulaşıldı. Bir saat sonra yeniden dene ya da anahtarını bağla."
     : e.kod === 403 || e.kod === 404 ? "Anahtarın bu depoda bu işlem için izni yok. Anahtarı oluştururken yalnızca bu depoyu seçip “Contents: Read and write” izni verdiğinden emin ol."
     : e.kod === 409 || e.kod === 422 ? "Depo bu arada değişmiş. Sayfayı yenileyip değişikliklerini yeniden yap." + (e.ileti ? " (" + e.ileti + ")" : "")
     : e.kod ? "GitHub beklenmeyen bir yanıt verdi (" + e.kod + ")." : (e.message || "Bilinmeyen hata");
@@ -81,7 +83,11 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     D.agac = new Map(t.tree.filter((x) => x.type === "blob").map((x) => [x.path, { sha: x.sha, mode: x.mode }]));
     const gerek = [...D.agac.keys()].filter((f) => (/^(site|kaynak)\//.test(f) && !/^kaynak\/(dist|vendor\/(maplibre|jspdf)|bogaz\/\w+)\//.test(f) && /\.(js|json|css|html)$/.test(f)) || f === REHBER_DOSYA);
     D.kaynak = new Map();
-    await havuz(gerek, 6, async (f) => { const b = await gh("/git/blobs/" + D.agac.get(f).sha); D.kaynak.set(f, dec.decode(unb64(b.content.replace(/\s/g, "")))); });
+    // Kaynaklar önce sitenin kendisinden okunur (GitHub anahtarsız okumayı saatte 60 istekle sınırlar); depodakiyle birebir aynı değilse depodan alınır.
+    await havuz(gerek, 6, async (f) => {
+      try { const r = await fetch("/" + f, { cache: "no-cache" }); if (r.ok) { const t = await r.text(); if ((await blobSha(t)) === D.agac.get(f).sha) { D.kaynak.set(f, t); return; } } } catch (e) {}
+      const b = await gh("/git/blobs/" + D.agac.get(f).sha); D.kaynak.set(f, dec.decode(unb64(b.content.replace(/\s/g, ""))));
+    });
     const kap = {}; new Function("globalThis", "module", D.kaynak.get("kaynak/data.js"))(kap, undefined);
     const Z = kap.ZR_DATA;
     M.rotalar = Z.ROUTES.map((r) => { const { url, ...k } = r; return k; });
@@ -135,7 +141,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     const h = [];
     M.rotalar.forEach((r, i) => {
       if (!r.name.trim()) h.push(`${r.no} numaralı rotanın adı boş.`);
-      if (!rotaDuraklari(i).length) h.push(`${r.name}: rotada en az bir durak olmalı.`);
+      if (!r.bekle && !rotaDuraklari(i).length) h.push(`${r.name}: rotada en az bir durak olmalı.`);
       const m = M.metin[r.id];
       if (!m.h1.trim()) h.push(`${r.name}: sayfa başlığı boş.`);
       for (const t of [...m.about, m.how.start, m.how.along, m.how.back, ...m.tip]) if (ETIKET.test(t)) { h.push(`${r.name}: metinlerde yalnızca <strong>, <em>, <br> ve <a href="https://…"> kullanılabilir. “<” işaretini başka yerde kullanma.`); break; }
@@ -210,11 +216,16 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
   const kabuk = (ic) => `<main class="giris"><div class="giris-kart"><b class="marka">Ziyaret <em>Rehberim</em><span>Yönetim</span></b>${ic}</div><p class="giris-alt"><a href="/">Siteye dön</a></p></main>`;
   function girisCiz(hata) {
     const r = kayitOku();
-    if (!r) return kurCiz();
-    kok.innerHTML = kabuk(`<h1>Yönetici girişi</h1><p class="ince">Bu cihazda kayıtlı yönetici adı ve şifrenle gir.</p>
-<form id="gf" autocomplete="off"><label>Yönetici adı<input name="ad" required autocapitalize="none" spellcheck="false"></label><label>Şifre<input name="sifre" type="password" required></label>
+    kok.innerHTML = kabuk((r ? `<h1>Hoş geldin</h1><p class="ince">Şifreni yaz, panel açılsın.</p>
+<form id="gf" autocomplete="off"><label>Yönetici adı<input name="ad" required autocapitalize="none" spellcheck="false" value="${esc(r.ad)}"></label><label>Şifre<input name="sifre" type="password" required autofocus></label>
 <p class="hata" role="alert"${hata ? "" : " hidden"}>${esc(hata || "")}</p><button class="btn koyu genis" type="submit">Giriş yap</button></form>
-<details class="yardim"><summary>Şifremi unuttum</summary><p>Şifre hiçbir yerde saklanmaz, bu yüzden sıfırlanamaz. Bu cihazdaki yönetici kaydını silip yeni bir ad, şifre ve GitHub anahtarıyla yeniden kurabilirsin. Sitedeki bilgiler silinmez.</p><button class="btn kucuk tehlike" type="button" id="kayit-sil">Bu cihazdaki kaydı sil</button></details>`);
+<div class="ya-da">ya da</div><button class="btn genis" type="button" id="bak">Şifresiz aç, yayınlarken sor</button>
+<details class="yardim"><summary>Şifremi unuttum</summary><p>Şifre hiçbir yerde saklanmaz, bu yüzden sıfırlanamaz. Bu cihazdaki kaydı silip anahtarını yeniden bağlayabilirsin. Sitedeki bilgiler silinmez.</p><button class="btn kucuk tehlike" type="button" id="kayit-sil">Bu cihazdaki kaydı sil</button></details>`
+      : `<h1>Siteyi düzenle</h1><p class="ince">Durakları, açıklamaları, saatleri ve rota metinlerini buradan değiştirirsin.</p>
+<p class="hata" role="alert"${hata ? "" : " hidden"}>${esc(hata || "")}</p><button class="btn koyu genis buyuk" type="button" id="bak">Paneli aç</button>
+<ul class="aciklik"><li>Açmak için ad ya da şifre gerekmez.</li><li>Yaptığın değişiklik, sen “Yayınla” demeden siteye gitmez.</li><li>İlk yayında GitHub anahtarını bir kez bağlarsın; ekran seni adım adım götürür.</li></ul>`));
+    $("#bak").addEventListener("click", () => { JETON = null; panelAc(); });
+    if (!r) return;
     $("#gf").addEventListener("submit", async (e) => {
       e.preventDefault(); const f = new FormData(e.target), dg = $("#gf button"), ht = $("#gf .hata");
       if (Date.now() < kilit) { ht.hidden = false; ht.textContent = `Çok fazla yanlış deneme. ${Math.ceil((kilit - Date.now()) / 1000)} saniye sonra yeniden dene.`; return; }
@@ -225,49 +236,66 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     });
     $("#kayit-sil").addEventListener("click", (e) => {
       const b = e.currentTarget;
-      if (b.dataset.emin) { localStorage.removeItem(KAYIT); return kurCiz(); }
+      if (b.dataset.emin) { localStorage.removeItem(KAYIT); return girisCiz(); }
       b.dataset.emin = "1"; b.textContent = "Emin misin? Silmek için yeniden dokun";
     });
   }
-  function kurCiz(hata, on = {}) {
-    kok.innerHTML = kabuk(`<h1>İlk kurulum</h1><p class="ince">Bu cihaz için bir yönetici adı ve şifre belirle, sonra GitHub anahtarını bir kez yapıştır. Anahtar bu cihazda şifrenle şifrelenip saklanır; başka cihazda aynı kurulumu bir kez daha yaparsın.</p>
-<form id="kf" autocomplete="off"><label>Yönetici adı<input name="ad" required minlength="3" autocapitalize="none" spellcheck="false" value="${esc(on.ad || "")}"></label>
-<label>Şifre <small>en az 10 karakter</small><input name="sifre" type="password" required minlength="10" autocomplete="new-password"></label><label>Şifre (tekrar)<input name="sifre2" type="password" required minlength="10" autocomplete="new-password"></label>
-<label>GitHub anahtarı<input name="jeton" type="password" required spellcheck="false" autocomplete="off" placeholder="github_pat_…"></label>
-<p class="hata" role="alert"${hata ? "" : " hidden"}>${esc(hata || "")}</p><button class="btn koyu genis" type="submit">Kur ve giriş yap</button></form>
-<details class="yardim" open><summary>Anahtar nasıl oluşturulur?</summary><ol><li>Sitenin deposunun sahibi olan GitHub hesabında oturum aç.</li><li><a href="https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: "Ziyaret Rehberim yonetim", target_name: A.depo.split("/")[0], expires_in: "365", contents: "write" })}" target="_blank" rel="noopener"><b>Hazır doldurulmuş anahtar sayfasını aç</b></a>. Ad, süre (bir yıl) ve “Contents: Read and write” izni dolu gelir; gelmezse kendin seç.</li><li><b>Repository access</b> bölümünde “Only select repositories” seç, listeden <b>${esc(A.depo.split("/")[1])}</b> deposunu işaretle. Bu adımı GitHub kendiliğinden doldurmaz.</li><li>En altta “Generate token”a bas, çıkan anahtarı kopyalayıp yukarıya yapıştır. GitHub anahtarı yalnızca bir kez gösterir.</li></ol><p>Bu anahtar yalnızca bu deponun dosyalarını değiştirebilir. Kimseyle paylaşma; istediğin an GitHub’da aynı yerden silebilirsin.</p></details>`);
-    $("#kf").addEventListener("submit", async (e) => {
-      e.preventDefault(); const f = new FormData(e.target), ad = String(f.get("ad")).trim(), jeton = String(f.get("jeton")).trim(), dg = $("#kf button[type=submit]");
-      if (f.get("sifre") !== f.get("sifre2")) return kurCiz("Şifreler aynı değil.", { ad });
-      dg.disabled = true; dg.textContent = "Anahtar deneniyor…";
-      try {
-        const d = await gh("", { jeton });
-        if (d.permissions && d.permissions.push === false) return kurCiz("Bu anahtar depoyu okuyabiliyor ama yazamıyor. “Contents: Read and write” izni ver.", { ad });
-        await kasaYaz(ad, String(f.get("sifre")), jeton); JETON = jeton;
-      } catch (x) { return kurCiz(hataMetni(x), { ad }); }
-      panelAc();
-    });
+  /* Anahtar bağlama: üç adım. 1) GitHub'da anahtar oluştur, 2) yapıştır (hemen denenir), 3) bu cihaz için şifre belirle ya da yalnızca bu sefer kullan. */
+  const ANAHTAR_ADRES = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({ name: "Ziyaret Rehberim yonetim", target_name: A.depo.split("/")[0], expires_in: "365", contents: "write" });
+  // Yazma izni, depoda hiçbir dalı değiştirmeyen küçük bir veri parçası oluşturularak denenir; okuma izni tek başına yetmez.
+  async function anahtarDene(jeton) { await gh("", { jeton }); await gh("/git/blobs", { method: "POST", jeton, body: { content: "deneme", encoding: "utf-8" } }); }
+  function anahtarBagla(sonra) {
+    const p = $("#perde"), k = $("#kutu"), kayit = kayitOku(); let jeton = "", n = 0; p.hidden = false;
+    const bitir = () => { p.hidden = true; k.onclick = null; anahtarDurum(); bildir("Anahtar bağlandı."); if (sonra) sonra(); };
+    const bas = (i, ad) => `<ol class="adimlar" aria-hidden="true">${["Oluştur", "Yapıştır", "Sakla"].map((x, q) => `<li class="${q < i ? "bitti" : q === i ? "simdi" : ""}"><i>${q < i ? "✓" : q + 1}</i>${x}</li>`).join("")}</ol><h2>${ad}</h2>`;
+    const ciz1 = () => { n = 0; k.innerHTML = `${bas(0, "GitHub’da anahtar oluştur")}<p class="ince">Bunu bir yıl için bir kez yaparsın. Aşağıdaki düğme GitHub’ı yeni sekmede açar. <b>${esc(A.depo.split("/")[0])}</b> hesabıyla giriş yap ve açılan sayfada yalnızca şu iki şeyi yap:</p>
+<div class="ornek"><p><i>1</i><span><b>Repository access</b> başlığında <em class="o-sec">Only select repositories</em> seç, listeden <em class="o-sec">${esc(A.depo.split("/")[1])}</em> deposunu işaretle.</span></p><p><i>2</i><span>En alttaki <em class="o-dgm">Generate token</em> düğmesine bas ve çıkan uzun yazıyı kopyala.</span></p></div>
+<p class="ince">Ad, süre ve yazma izni dolu gelir. Gelmezse <b>Permissions</b> bölümünde <b>Contents: Read and write</b> seç.</p>
+<div class="dugmeler"><button class="btn" type="button" data-w="kapat">Sonra</button><button class="btn" type="button" data-w="2">Anahtarım var</button><a class="btn koyu" href="${esc(ANAHTAR_ADRES)}" target="_blank" rel="noopener" data-w="ac">GitHub’ı aç</a></div>`; };
+    const ciz2 = () => { n = 1; k.innerHTML = `${bas(1, "Anahtarı yapıştır")}<p class="ince">Kopyaladığın yazı “github_pat_” ile başlar. Yapıştırınca kendiliğinden denenir.</p>
+<label>GitHub anahtarı<input id="w-j" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><p class="w-durum" id="w-d" role="status"></p>
+<div class="dugmeler"><button class="btn" type="button" data-w="1">Geri</button><button class="btn koyu" type="button" data-w="dene">Devam</button></div>`; $("#w-j").focus(); $("#w-j").addEventListener("input", () => { if ($("#w-j").value.trim().length > 30) dene(); }); };
+    const ciz3 = () => { n = 2; k.innerHTML = `${bas(2, "Bu cihaz için şifre belirle")}<p class="ince">Anahtar bu cihazda şifrenle kilitlenip saklanır. Bir dahaki sefere yalnızca bu şifreyi yazarsın.</p>
+<form id="w-f" autocomplete="off"><label>Yönetici adı<input name="ad" required minlength="3" autocapitalize="none" spellcheck="false"></label><label>Şifre <small>en az 10 karakter</small><input name="sifre" type="password" required minlength="10" autocomplete="new-password"></label><label class="tik"><input type="checkbox" id="w-g"> Şifreyi göster</label>
+<div class="dugmeler"><button class="btn" type="button" data-w="buseferlik">Saklama, yalnızca bu sefer kullan</button><button class="btn koyu" type="submit">Kaydet</button></div></form>`;
+      $("#w-g").addEventListener("change", (e) => { $('#w-f [name="sifre"]').type = e.target.checked ? "text" : "password"; });
+      $("#w-f").addEventListener("submit", async (e) => { e.preventDefault(); const f = new FormData(e.target), b = $("#w-f [type=submit]"); b.disabled = true; b.textContent = "Kaydediliyor…"; await kasaYaz(String(f.get("ad")), String(f.get("sifre")), jeton); JETON = jeton; bitir(); }); $('#w-f [name="ad"]').focus(); };
+    let deniyor = false;
+    async function dene() {
+      const g = $("#w-j"), d = $("#w-d"); if (deniyor || !g) return; const v = g.value.trim();
+      if (!v) { d.className = "w-durum kotu"; d.textContent = "Önce anahtarı yapıştır."; return; }
+      deniyor = true; d.className = "w-durum"; d.textContent = "Anahtar deneniyor…";
+      try { await anahtarDene(v); jeton = v; if (n === 1) ciz3(); }
+      catch (x) { if (n === 1) { d.className = "w-durum kotu"; d.textContent = x.kod === 401 ? "GitHub bu anahtarı tanımadı. Baştan sona kopyaladığından emin ol." : x.kod === 403 || x.kod === 404 ? `Anahtar çalışıyor ama bu depoya yazamıyor. GitHub’da “Only select repositories” altında ${A.depo.split("/")[1]} deposunu ve “Contents: Read and write” iznini seç.` : hataMetni(x); } }
+      deniyor = false;
+    }
+    // Bu cihazda kayıtlı anahtar varsa yalnızca şifre sorulur.
+    const cizS = () => { k.innerHTML = `<h2>Şifreni yaz</h2><p class="ince">Yayınlamak için bu cihazda saklı anahtarın açılacak.</p><form id="w-s" autocomplete="off"><label>Şifre<input name="sifre" type="password" required></label><p class="w-durum" id="w-d" role="status"></p><div class="dugmeler"><button class="btn" type="button" data-w="1">Yeni anahtar bağla</button><button class="btn koyu" type="submit">Devam</button></div></form>`;
+      $("#w-s").addEventListener("submit", async (e) => { e.preventDefault(); const d = $("#w-d"); d.className = "w-durum"; d.textContent = "Kontrol ediliyor…"; try { JETON = await kasaAc(kayit.ad, new FormData(e.target).get("sifre")); bitir(); } catch (x) { d.className = "w-durum kotu"; d.textContent = "Şifre yanlış."; } }); $("#w-s input").focus(); };
+    k.onclick = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; const w = b.dataset.w; if (w === "kapat") p.hidden = true; else if (w === "1") ciz1(); else if (w === "2") ciz2(); else if (w === "ac") setTimeout(ciz2, 400); else if (w === "dene") dene(); else if (w === "buseferlik") { JETON = jeton; bitir(); } };
+    kayit ? cizS() : ciz1();
   }
+  const anahtarDurum = () => { const b = $("#anahtar"); if (b) b.hidden = !!JETON; };
 
   /* ——— Panel ——— */
-  const S = { gor: "rota", rota: 0, sec: null, form: null, ekle: false, uydu: true, hv: null, hvSec: -1, hvF: { q: "", ilce: "Fatih", tur: "", gizle: false }, hvN: 150,
+  const S = { gor: "bas", bq: "", rota: 0, sec: null, form: null, ekle: false, uydu: true, hv: null, hvSec: -1, hvF: { q: "", ilce: "Fatih", tur: "", gizle: false }, hvN: 150,
     rf: { q: "", kat: "", ilce: "", durum: "", il: "İstanbul" }, tsec: null, trota: null, tf: { q: "", durum: "" }, rsec: null, rsecim: new Set(), rN: 200, rekle: false, psec: null, hsec: null, hf: { q: "", tur: "" }, pq: "" };
   let map, katmanlar, isaretler = [], hvKatman = null;
   const bildir = (t) => { const b = $("#bildirim"); if (!b) return; b.textContent = t; b.classList.add("acik"); clearTimeout(bildir.t); bildir.t = setTimeout(() => b.classList.remove("acik"), 3200); };
   async function panelAc() {
-    kok.innerHTML = `<main class="giris"><div class="giris-kart"><b class="marka">Ziyaret <em>Rehberim</em><span>Yönetim</span></b><p class="ince" id="yuk">Bilgiler depodan okunuyor…</p></div></main>`;
+    kok.innerHTML = `<main class="giris"><div class="giris-kart"><b class="marka">Ziyaret <em>Rehberim</em><span>Yönetim</span></b><p class="ince" id="yuk">Bilgiler okunuyor…</p></div></main>`;
     try { await yukle(); } catch (e) { JETON = null; return girisCiz(hataMetni(e)); }
     kok.innerHTML = `<header class="ust"><b class="marka">Ziyaret <em>Rehberim</em><span>Yönetim</span></b>
 <nav class="sekmeler" id="sekmeler" aria-label="Bölümler"></nav><span class="durum" id="durum"></span><span class="bosluk"></span>
-<a class="btn kucuk" href="/" target="_blank" rel="noopener">Siteyi aç</a><button class="btn kucuk" type="button" id="geri-al" hidden>Değişiklikleri geri al</button><button class="btn kucuk" type="button" id="cikis">Çıkış</button><button class="btn altin" type="button" id="yayin" disabled>Kaydet ve yayınla</button></header>
+<a class="btn kucuk" href="/" target="_blank" rel="noopener">Siteyi aç</a><button class="btn kucuk" type="button" id="geri-al" hidden>Değişiklikleri geri al</button><button class="btn kucuk" type="button" id="anahtar">Anahtarı bağla</button><button class="btn kucuk" type="button" id="cikis">Çıkış</button><button class="btn altin" type="button" id="yayin" disabled>Kaydet ve yayınla</button></header>
 ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yayınlama kapalı; önce bunun düzeltilmesi gerekir.</p>' : ""}
-<div class="govde"><aside class="yan"><div id="yan-rota"><div class="yan-baslik"><h2>Rotalar</h2><p class="ince">Sitedeki altı rota ve durakları. Bir durağa dokunup düzenle.</p></div><div class="rotalar" id="rotalar" role="tablist" aria-label="Rota"></div>
+<div class="govde" hidden><aside class="yan"><div id="yan-rota"><div class="yan-baslik"><h2>Rotalar</h2><p class="ince">Rotayı seç, sonra bir durağa dokunup düzenle.</p></div><div class="rotalar" id="rotalar" role="tablist" aria-label="Rota"></div>
 <div class="arac"><button class="btn kucuk koyu" type="button" id="ekle">+ Haritadan yeni durak</button><button class="btn kucuk" type="button" id="havuz-ac">Yer havuzundan ekle</button><button class="btn kucuk" type="button" id="rbilgi">Rota bilgileri ve metinleri</button></div>
 <ol class="liste" id="liste"></ol></div><div id="yan-rehber" hidden></div><div id="yan-turkiye" hidden></div></aside>
 <section class="orta"><div id="harita"></div><p class="ipucu" id="ipucu" hidden></p><button class="btn kucuk katman" type="button" id="katman">Sokak haritası</button><p class="kaynak" id="kaynak"></p></section>
-<aside class="form" id="form" hidden></aside></div><section class="sayfa" id="sayfa" hidden></section>
+<aside class="form" id="form" hidden></aside></div><section class="sayfa" id="sayfa"></section>
 <div class="perde" id="perde" hidden><div class="kutu" id="kutu" role="dialog" aria-modal="true"></div></div><div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>`;
-    haritaKur(); olaylar(); rehberOlaylar(); trOlaylar(); sekmeCiz(); ciz(); sigdir();
+    haritaKur(); olaylar(); rehberOlaylar(); trOlaylar(); sekmeCiz(); ciz(); sayfaCiz(); anahtarDurum();
   }
   function haritaKur() {
     map = L.map("harita", { zoomControl: true, attributionControl: false }).setView([41.02, 28.95], 13);
@@ -308,8 +336,10 @@ ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yay
     $("#durum").textContent = n ? `${n} değişiklik kaydedilmedi` : "Değişiklik yok";
     $("#durum").classList.toggle("var", !!n); $("#yayin").disabled = !n || D.ayri; $("#geri-al").hidden = !n;
   }
+  // Hazırlanan rota (bekle) panelde seçilemez; açılması renk, harita ve metin ister.
+  const rotaSira = () => M.rotalar.map((r, i) => [r, i]).filter(([r]) => !r.bekle).sort((a, b) => a[0].no - b[0].no);
   function listeCiz() {
-    $("#rotalar").innerHTML = M.rotalar.map((r, i) => `<button type="button" role="tab" data-rota="${i}" aria-selected="${i === S.rota}"><b>${esc(r.no)}</b><span>${esc(r.name)}</span><small>${rotaDuraklari(i).length}</small></button>`).join("");
+    $("#rotalar").innerHTML = rotaSira().map(([r, i]) => `<button type="button" role="tab" data-rota="${i}" aria-selected="${i === S.rota}"><b>${esc(r.no)}</b><span>${esc(r.name)}</span><small>${rotaDuraklari(i).length}</small></button>`).join("");
     const d = rotaDuraklari(S.rota);
     $("#liste").innerHTML = d.map((x, i) => `<li class="${x.k === S.sec ? "sec" : ""}"><button type="button" class="satir" data-sec="${esc(x.k)}"><i>${i + 1}</i><span><b>${esc(x.ad || "Adsız durak")}${x.hon ? ` <small>${esc(x.hon)}</small>` : ""}</b><small>${esc(x.yer)}</small></span></button>
 <span class="ok"><button type="button" data-yukari="${esc(x.k)}" aria-label="Yukarı taşı"${i ? "" : " disabled"}>↑</button><button type="button" data-asagi="${esc(x.k)}" aria-label="Aşağı taşı"${i < d.length - 1 ? "" : " disabled"}>↓</button></span></li>`).join("") || '<li class="bos">Bu rotada durak yok.</li>';
@@ -320,13 +350,13 @@ ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yay
   function durakForm() {
     const d = secili(); if (!d) return formAc(null);
     $("#form").innerHTML = `<header><h2>Durak</h2><span class="bosluk"></span>${S.hv ? '<button class="btn kucuk" type="button" data-hv-don>Yer havuzu</button>' : ""}<button class="btn kucuk" type="button" data-kapat>Kapat</button></header>
-${alan("ad", "Ad", d.ad)}<div class="iki">${alan("hon", "Kısaltma", d.hon, { not: "r.a., k.s. gibi" })}${alan("tur", "Tür", d.tur, { not: "Kabir, Türbe, Makam…" })}</div>
-${alan("yer", "Yer", d.yer, { not: "yapı, mahalle" })}${alan("acik", "Açıklama", d.acik, { cok: 5 })}${alan("saat", "Saat ve ücret", d.saat, { cok: 2 })}
-<label>Rota<select data-alan="r">${M.rotalar.map((r, i) => `<option value="${i}"${i === d.r ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select></label>
+${alan("ad", "Ad", d.ad)}${alan("acik", "Açıklama", d.acik, { cok: 5 })}${alan("saat", "Saat ve ücret", d.saat, { cok: 2 })}${alan("yer", "Yer", d.yer, { not: "yapı, mahalle" })}
+<p class="ince">Konumu değiştirmek için haritadaki sarı işareti sürükle.</p>
+<details class="ayrinti"${S.ayrinti ? " open" : ""}><summary>Daha fazla ayar</summary><div class="iki">${alan("hon", "Kısaltma", d.hon, { not: "r.a., k.s. gibi" })}${alan("tur", "Tür", d.tur, { not: "Kabir, Türbe, Makam…" })}</div>
+<label>Rota<select data-alan="r">${rotaSira().map(([r, i]) => `<option value="${i}"${i === d.r ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select></label>
 <div class="iki">${alan("lat", "Enlem", d.lat, { tip: "number" })}${alan("lng", "Boylam", d.lng, { tip: "number" })}</div>
-<p class="ince">Konumu değiştirmek için haritadaki sarı işareti sürükle ya da sayıları yaz.</p>
 <label class="tik"><input type="checkbox" data-alan="yak"${d.yak ? " checked" : ""}> Konum yaklaşık (tam yeri doğrulanmadı)</label>
-<div class="form-alt"><button class="btn kucuk tehlike" type="button" data-sil>Durağı sil</button></div>`;
+<button class="btn kucuk tehlike" type="button" data-sil>Durağı sil</button></details>`;
   }
   const blok = (a) => a.join("\n\n"), bolBlok = (s) => s.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), bolSatir = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   function rotaForm() {
@@ -436,7 +466,8 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     $("#katman").addEventListener("click", () => { S.uydu = !S.uydu; katmanAyarla(); });
     $("#cikis").addEventListener("click", () => { if (degisti() && !$("#cikis").dataset.emin) { $("#cikis").dataset.emin = "1"; $("#cikis").textContent = "Kaydedilmedi. Yine de çık"; return; } JETON = null; girisCiz(); });
     $("#geri-al").addEventListener("click", (e) => { const b = e.currentTarget; if (!b.dataset.emin) { b.dataset.emin = "1"; b.textContent = "Emin misin? Hepsi geri alınır"; return; } delete b.dataset.emin; b.textContent = "Değişiklikleri geri al"; const v = JSON.parse(ILK); M.rotalar = v.rotalar; M.durak = v.durak; M.metin = v.metin; M.rehber = v.rehber; S.sec = null; S.rsec = null; S.psec = null; S.hsec = null; S.trota = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber" && S.gor !== "turkiye") sayfaCiz(); sigdir(); });
-    $("#yayin").addEventListener("click", yayinSor);
+    $("#yayin").addEventListener("click", () => (JETON || denetle().length ? yayinSor() : anahtarBagla(yayinSor)));
+    $("#anahtar").addEventListener("click", () => anahtarBagla());
     const f = $("#form");
     f.addEventListener("input", (e) => {
       const hf = e.target.dataset.hvf; if (hf) { S.hvF[hf] = e.target.type === "checkbox" ? e.target.checked : e.target.value; S.hvN = 150; S.hvSec = -1; hvListe(); return; }
@@ -457,6 +488,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
       }
     });
     f.addEventListener("click", (e) => {
+      const ay = e.target.closest(".ayrinti > summary"); if (ay) { S.ayrinti = !ay.parentElement.open; return; }
       if (e.target.closest("[data-kapat]")) { S.sec = null; S.rsec = null; S.trota = null; formAc(null); ciz(); return; }
       if (e.target.closest("[data-hv-don]")) { S.sec = null; ciz(); formAc("havuz"); return; }
       const he = e.target.closest("[data-hv-ekle]"); if (he) { hvEkle(+he.dataset.hvEkle); return; }
@@ -473,7 +505,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     addEventListener("beforeunload", (e) => { if (JETON && degisti()) { e.preventDefault(); e.returnValue = ""; } });
   }
   /* ——— Mekân rehberi, kategoriler, padişahlar, hikâyeler ——— */
-  const SEKME = [["rota", "Rotalar ve harita"], ["turkiye", "Türkiye"], ["rehber", "Mekân rehberi"], ["kategori", "Kategoriler"], ["padisah", "Padişahlar"], ["hikaye", "Tarihî hikâyeler"]];
+  const SEKME = [["bas", "Başlangıç"], ["rota", "Rotalar ve harita"], ["turkiye", "Türkiye"], ["rehber", "Mekân rehberi"], ["kategori", "Kategoriler"], ["padisah", "Padişahlar"], ["hikaye", "Tarihî hikâyeler"]];
   const HIKAYE_TUR = { tarih: "Tarihî olay", rivayet: "Rivayet", efsane: "Efsane" };
   const TEKIL = { cami: "Cami", sahabe: "Kabir", turbe: "Türbe", saray: "Saray", muze: "Müze", konak: "Konak", kutuphane: "Kütüphane", medrese: "Medrese", tekke: "Dergâh", kilise: "İbadethane", sur: "Sur ve kule", su: "Su yapısı", hamam: "Hamam", carsi: "Çarşı", yapi: "Tarihî yapı", mezarlik: "Mezarlık", meydan: "Meydan", dogal: "Seyir yeri", semt: "Semt" };
   const HV_KAT = { cami: "cami", mescit: "cami", turbe: "turbe", mezarlik: "mezarlik", muze: "muze", saray: "saray", kilise: "kilise", sinagog: "kilise", cemevi: "tekke", medrese: "medrese", kutuphane: "kutuphane", hamam: "hamam", cesme: "su", sarnic: "su", sukemeri: "su", sur: "sur", kule: "sur", carsi: "carsi", anit: "meydan", park: "dogal", seyir: "dogal", tarihi: "yapi", gezi: "yapi" };
@@ -489,7 +521,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
 
   function sekmeCiz() {
     const n = { rehber: R().mekanlar.length, kategori: R().kategoriler.length, padisah: R().padisahlar.length, hikaye: R().hikayeler.length, rota: M.durak.length, turkiye: R().iller.filter((i) => i.durum !== "sonra").length };
-    $("#sekmeler").innerHTML = SEKME.map(([k, ad]) => `<button type="button" data-gor="${k}" aria-current="${S.gor === k ? "page" : "false"}">${esc(ad)}<small>${n[k]}</small></button>`).join("");
+    $("#sekmeler").innerHTML = SEKME.map(([k, ad]) => `<button type="button" data-gor="${k}" aria-current="${S.gor === k ? "page" : "false"}">${esc(ad)}${n[k] == null ? "" : `<small>${n[k]}</small>`}</button>`).join("");
   }
   function gorunum(g) {
     if (S.gor === g) return; S.gor = g; S.ekle = false; S.rekle = false; ekleCiz(); hvTemizle();
@@ -546,7 +578,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
   }
   function topluCiz() {
     const t = $("#toplu"); if (!t) return; const n = [...S.rsecim].filter(mekanBul).length; t.hidden = !n; if (!n) return;
-    t.innerHTML = `<b>${n} mekân seçildi</b><div class="iki"><select id="t-rota" aria-label="Rota">${M.rotalar.map((r, i) => `<option value="${i}"${i === S.rota ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-toplu="rota">Rotaya ekle</button></div>
+    t.innerHTML = `<b>${n} mekân seçildi</b><div class="iki"><select id="t-rota" aria-label="Rota">${rotaSira().map(([r, i]) => `<option value="${i}"${i === S.rota ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-toplu="rota">Rotaya ekle</button></div>
 <div class="iki"><select id="t-kat" aria-label="Kategori">${R().kategoriler.map((k) => `<option value="${esc(k.id)}">${esc(k.ad)}</option>`).join("")}</select><span class="ikili"><button class="btn kucuk" type="button" data-toplu="katekle">Kategori ekle</button><button class="btn kucuk" type="button" data-toplu="katcikar">Çıkar</button></span></div>
 <button class="btn kucuk" type="button" data-toplu="temizle">Seçimi bırak</button>`;
   }
@@ -606,7 +638,7 @@ ${mAlan("kaynak", "Kaynak", m.kaynak, { not: "bilginin nereden geldiği" })}
 <div class="iki">${mAlan("lat", "Enlem", m.lat, { tip: 1 })}${mAlan("lng", "Boylam", m.lng, { tip: 1 })}</div>
 <label class="tik"><input type="checkbox" data-m="yak"${m.yak ? " checked" : ""}> Konum yaklaşık (haritada sürükleyip düzelt)</label>
 ${m.il && m.il !== "İstanbul" ? `<div class="kutucuk"><h3>${esc(m.il)} rotaları</h3>${trRotalari(m).length ? `<p class="ince">Bu mekân şu tarihî rotalarda: ${trRotalari(m).map((r) => `<b>${esc(r.ad)}</b>`).join(", ")}.</p>` : '<p class="ince">Henüz ilin hiçbir tarihî rotasında değil.</p>'}<p class="ince">Sitedeki rotalar şimdilik yalnızca İstanbul için. Bu mekânı ilin tarihî rotalarına “Türkiye” bölümünden ekleyebilirsin.</p><button class="btn kucuk" type="button" data-m-il>${esc(m.il)} sayfasını aç</button></div>` : `<div class="kutucuk"><h3>Haritaya ekle</h3>${d ? `<p class="ince"><b>${esc(M.rotalar[d.r].no)} · ${esc(M.rotalar[d.r].name)}</b> rotasında durak olarak var: ${esc(d.ad)}.</p><button class="btn kucuk" type="button" data-m-durak="${esc(d.k)}">Durağı aç</button>`
-      : `<p class="ince">Bu mekânı bir rotaya durak olarak ekle. Ad, konum ve not durağa kopyalanır; yayınlayınca sitede görünür.</p><div class="iki"><select data-m-rota aria-label="Rota">${M.rotalar.map((r, i) => `<option value="${i}"${i === S.rota ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-m-ekle>Rotaya ekle</button></div>`}</div>`}
+      : `<p class="ince">Bu mekânı bir rotaya durak olarak ekle. Ad, konum ve not durağa kopyalanır; yayınlayınca sitede görünür.</p><div class="iki"><select data-m-rota aria-label="Rota">${rotaSira().map(([r, i]) => `<option value="${i}"${i === S.rota ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select><button class="btn kucuk koyu" type="button" data-m-ekle>Rotaya ekle</button></div>`}</div>`}
 ${pd.length || hk.length ? `<div class="kutucuk"><h3>Bağlantılar</h3>${pd.map((p) => `<button class="cip-btn" type="button" data-git-p="${esc(p.id)}">${esc(p.ad)}</button>`).join("")}${hk.map((h) => `<button class="cip-btn" type="button" data-git-h="${esc(h.id)}">${esc(h.baslik)}</button>`).join("")}</div>` : ""}
 <div class="form-alt"><button class="btn kucuk tehlike" type="button" data-sil>Mekânı rehberden sil</button></div>`;
   }
@@ -765,9 +797,19 @@ ${ek.length ? `<div class="iki"><select data-tr-sec aria-label="Eklenecek mekân
   /* Kategoriler, padişahlar ve hikâyeler: tam sayfa düzenleyiciler */
   function sayfaCiz() {
     const s = $("#sayfa");
-    if (S.gor === "kategori") s.innerHTML = kategoriSayfa();
+    if (S.gor === "bas") s.innerHTML = basSayfa();
+    else if (S.gor === "kategori") s.innerHTML = kategoriSayfa();
     else if (S.gor === "padisah") s.innerHTML = padisahSayfa();
     else if (S.gor === "hikaye") s.innerHTML = hikayeSayfa();
+  }
+  // Başlangıç: tek arama kutusu ve en çok yapılan üç iş
+  function basSayfa() {
+    const q = sade(S.bq.trim()), l = q ? M.durak.filter((d) => !M.rotalar[d.r].bekle && sade(`${d.ad} ${d.hon} ${d.yer}`).includes(q)) : [];
+    return `<div class="sayfa-ic dar bas-s"><h1>Ne yapmak istersin?</h1>
+<label class="bas-ara">Bir durağı düzelt<input data-b-ara value="${esc(S.bq)}" placeholder="Adını yaz: Fatih Camii, Topkapı, Vefa…" autocomplete="off"></label>
+${q ? `<ol class="liste bas-l">${l.slice(0, 12).map((d) => `<li><button type="button" class="satir" data-b-durak="${esc(d.k)}"><i>${rotaDuraklari(d.r).indexOf(d) + 1}</i><span><b>${esc(d.ad)}</b><small>${esc(M.rotalar[d.r].name)}${d.yer ? " · " + esc(d.yer) : ""}</small></span></button></li>`).join("") || '<li class="bos">Bu adla durak yok.</li>'}</ol>` : ""}
+<div class="bas-k"><button type="button" data-b-is="yeni"><b>Yeni yer ekle</b><span>Rotayı seç, listeden bul ya da haritada yerine dokun.</span></button><button type="button" data-b-is="rota"><b>Rota ve durak sırası</b><span>Durakları haritada gör, sırala, rota metnini değiştir.</span></button><button type="button" data-b-is="rehber"><b>Mekân rehberi</b><span>Bütün mekânların notları, kategorileri ve hikâyeleri.</span></button></div>
+<p class="ince">Değişikliklerin sağ üstteki “Kaydet ve yayınla” düğmesine basınca siteye gider. Yanlış bir şey yaparsan “Değişiklikleri geri al” hepsini eski hâline döndürür.</p></div>`;
   }
   function kategoriSayfa() {
     const say = katSay(), K = R().kategoriler;
@@ -807,7 +849,7 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
 <h3>İlgili padişahlar</h3>${bagCiz("padisahlar", h.padisahlar, (i) => (padisahBul(i) || {}).ad, "dl-padisah", "Padişah ekle…")}
 <div class="form-alt"><button class="btn kucuk tehlike" type="button" data-h-sil>Hikâyeyi sil</button></div>${mekanDl()}<datalist id="dl-padisah">${R().padisahlar.map((p) => `<option value="${esc(p.ad)}">`).join("")}</datalist>` : '<p class="bos-sag">Soldan bir hikâye seç.</p>'}</div></div>`;
   }
-  const odakKoru = (fn) => { const a = document.activeElement, sec = a && a.matches && a.matches("[data-p-ara],[data-h-ara],[data-bag]") ? (a.hasAttribute("data-p-ara") ? "[data-p-ara]" : a.hasAttribute("data-h-ara") ? "[data-h-ara]" : `[data-bag="${a.dataset.bag}"]`) : null; fn(); if (sec) { const y = $(sec); if (y) { y.focus(); if (y.value !== undefined && y.setSelectionRange) try { y.setSelectionRange(y.value.length, y.value.length); } catch (e) {} } } };
+  const odakKoru = (fn) => { const a = document.activeElement, sec = a && a.matches && a.matches("[data-b-ara],[data-p-ara],[data-h-ara],[data-bag]") ? (a.hasAttribute("data-b-ara") ? "[data-b-ara]" : a.hasAttribute("data-p-ara") ? "[data-p-ara]" : a.hasAttribute("data-h-ara") ? "[data-h-ara]" : `[data-bag="${a.dataset.bag}"]`) : null; fn(); if (sec) { const y = $(sec); if (y) { y.focus(); if (y.value !== undefined && y.setSelectionRange) try { y.setSelectionRange(y.value.length, y.value.length); } catch (e) {} } } };
   function rehberOlaylar() {
     $("#sekmeler").addEventListener("click", (e) => { const b = e.target.closest("[data-gor]"); if (b) gorunum(b.dataset.gor); });
     const yan = $("#yan-rehber");
@@ -833,6 +875,7 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
     const sf = $("#sayfa");
     sf.addEventListener("input", (e) => {
       const t = e.target, d = t.dataset;
+      if (S.gor === "bas") { S.bq = t.value; odakKoru(sayfaCiz); return; }
       if (S.gor === "kategori") { const li = t.closest("[data-kid]"); if (!li || !d.k) return; const k = katBul(li.dataset.kid); if (!k) return; k[d.k] = t.value; durumCiz(); sekmeCiz(); return; }
       if (S.gor === "padisah") {
         if (t.hasAttribute("data-p-ara")) { S.pq = t.value; odakKoru(sayfaCiz); return; }
@@ -854,6 +897,12 @@ ${hk.length ? `<h3>Geçtiği hikâyeler</h3>${hk.map((h) => `<button class="cip-
     });
     sf.addEventListener("click", (e) => {
       const t = e.target;
+      if (S.gor === "bas") {
+        const b = t.closest("[data-b-durak]"), is = t.closest("[data-b-is]");
+        if (b) { const d = M.durak.find((x) => x.k === b.dataset.bDurak); gorunum("rota"); S.rota = d.r; setTimeout(() => { sigdir(); durakSec(d.k); }, 40); }
+        else if (is) { gorunum(is.dataset.bIs === "rehber" ? "rehber" : "rota"); if (is.dataset.bIs === "yeni") setTimeout(() => formAc("havuz"), 40); }
+        return;
+      }
       if (S.gor === "kategori") {
         if (t.closest("[data-k-yeni]")) { const id = yeniKimlik("k-", R().kategoriler); R().kategoriler.push({ id, ad: "Yeni kategori", aciklama: "", renk: "#5B6FB8" }); sayfaCiz(); durumCiz(); sekmeCiz(); const a = $(`[data-kid="${id}"] [data-k="ad"]`); if (a) { a.focus(); a.select(); } return; }
         const li = t.closest("[data-kid]"); if (!li) return; const K = R().kategoriler, i = K.findIndex((k) => k.id === li.dataset.kid); if (i < 0) return;

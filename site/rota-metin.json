@@ -1,6 +1,6 @@
 {
  "r1": {
-  "h1": "Sahâbe-i Kirâm (r.anhüm) — 1",
+  "h1": "Eyüp ve Ayvansaray",
   "pills": [
    "15 durak",
    "≈ 3 saat",
@@ -24,7 +24,7 @@
   ]
  },
  "r2": {
-  "h1": "Sahâbe-i Kirâm (r.anhüm) — 2",
+  "h1": "Balat, Karaköy ve Fatih",
   "pills": [
    "14 durak",
    "≈ 4 saat",
@@ -49,7 +49,7 @@
   ]
  },
  "r3": {
-  "h1": "Padişah Ziyaretleri",
+  "h1": "Padişah Türbeleri",
   "pills": [
    "13 durak",
    "≈ 4,5 saat",
@@ -74,19 +74,19 @@
   ]
  },
  "r4": {
-  "h1": "Tarihî Camiler",
+  "h1": "Fatih ve Eyüp Camileri",
   "pills": [
-   "13 durak",
-   "≈ 7 saat",
-   "10,1 km yürüyüş",
+   "15 durak",
+   "≈ 8 saat",
+   "10,7 km yürüyüş",
    "1 taşıt geçişi"
   ],
   "about": [
-   "Eyüp Sultan’la başlayıp Edirnekapı’dan yarımadanın tepelerini izleyerek Kadırga’ya inen 13 cami. Camiler namaz vakitleri dışında ziyaret edilir; kadınlar için başörtüsü gerekir."
+   "Eyüp Sultan’la başlayıp Edirnekapı’dan yarımadanın tepelerini izleyerek Kadırga’ya inen 15 cami. Camiler namaz vakitleri dışında gezilir; kadınlar için başörtüsü gerekir. Ayasofya’da ve Kariye’de yabancı ziyaretçilerin girişi ücretlidir."
   ],
   "how": {
    "start": "T5 Eyüpsultan Teleferik; Eyüp’ten Edirnekapı’ya otobüs ya da taksi (yaklaşık 2 km).",
-   "along": "Mihrimah → Yavuz Selim → Fatih → Şehzade → Süleymaniye → Eminönü yürüyerek (çoğunlukla yokuş aşağı); Eminönü’nden Çemberlitaş’a T1 ile de çıkılabilir.",
+   "along": "Mihrimah, Kariye, Yavuz Selim, Fatih, Şehzade, Süleymaniye ve Eminönü yürüyerek; Eminönü’nden Çemberlitaş’a T1 ile de çıkılabilir.",
    "back": "Küçük Ayasofya’dan T6 Kumkapı/Cankurtaran ya da T1 Sultanahmet (11 dk)."
   },
   "tip": [
@@ -99,23 +99,22 @@
   ]
  },
  "r5": {
-  "h1": "Tarihî Mekânlar & Gezi",
+  "h1": "Topkapı’dan Vefa’ya",
   "pills": [
-   "13 durak",
+   "14 durak",
    "≈ 9 saat",
-   "6,5 km yürüyüş",
-   "1 taşıt geçişi"
+   "7,3 km yürüyüş"
   ],
   "about": [
-   "Topkapı’dan Dolmabahçe’ye 13 durak. Ayasofya 2020’den beri yeniden camidir; yabancı ziyaretçiler yalnızca üst galeriye ücretli girer. Müze saat ve ücretleri sık değişir."
+   "Topkapı Sarayı’ndan başlayıp sarnıçlar, meydan ve çarşılar üzerinden Bozdoğan Kemeri ile Vefa Bozacısı’na uzanan, Sirkeci Garı’nda biten 14 durak. İki güne bölmek rahat olur. Müze saat ve ücretleri sık değişir."
   ],
   "how": {
    "start": "T1 Gülhane (Topkapı Sarayı 7 dk; salı kapalı).",
-   "along": "Sultanahmet kümesi yaya; Kapalıçarşı’dan Mısır Çarşısı’na yokuş aşağı 12 dk; Galata Köprüsü’nden Galata Kulesi’ne 16 dk ya da T1 Karaköy + Tünel.",
-   "back": "Tünel’den F2 ile Karaköy, T1 ile Kabataş; Dolmabahçe’ye 14 dk yürüyüş. Dönüş F1 Taksim ya da vapur."
+   "along": "Sultanahmet’teki duraklar birbirine yürüme mesafesindedir. Kapalıçarşı’dan Sahaflar’a, oradan Bozdoğan Kemeri ve Vefa’ya yürünür; Vefa’dan Mısır Çarşısı’na inilir.",
+   "back": "Sirkeci Garı’ndan T1 ya da Marmaray."
   },
   "tip": [
-   "<strong>İpucu</strong> Sultanahmet kümesi yürüme mesafesindedir; T1 Gülhane ve Sultanahmet duraklarını kullanın. Galata için Karaköy + Tünel (F2) ya da M2 Şişhane; Dolmabahçe için T1 Kabataş."
+   "<strong>İpucu</strong> Bir günde bitirmek istemezsen Kapalıçarşı’da ara ver; ikinci gün T1 Beyazıt-Kapalıçarşı durağından devam edebilirsin."
   ],
   "cards": [
    "zr-about",
@@ -140,6 +139,80 @@
   },
   "tip": [
    "<strong>İpucu</strong> Başlangıç için Marmaray ya da T6 ile Kazlıçeşme/Yedikule. Topkapı’da T1 ve T4, Edirnekapı’da T4 durağı vardır; yorulursanız rotayı buralarda bölebilirsiniz. Su ve şapka alın."
+  ],
+  "cards": [
+   "zr-about",
+   "zr-howto",
+   "zr-steps"
+  ]
+ },
+ "r9": {
+  "h1": "Galata ve Boğaz",
+  "pills": [
+   "8 durak",
+   "≈ 8 saat",
+   "2,7 km yürüyüş",
+   "4 taşıt geçişi"
+  ],
+  "about": [
+   "Galata Kulesi’nden Beşiktaş’taki saraylara, Rumeli Hisarı’na ve karşı yakada Beylerbeyi Sarayı ile Kız Kulesi’ne uzanan sekiz durak. Duraklar arası uzundur; dört yerde taşıta binilir."
+  ],
+  "how": {
+   "start": "M2 Şişhane ya da T1 Karaköy.",
+   "along": "Dolmabahçe için T1 Kabataş durağından yürünür. Deniz Müzesi ve Yıldız Sarayı Beşiktaş’tadır; Rumeli Hisarı’na sahil yolundan otobüsle, karşı yakaya vapurla ya da köprüden geçilir.",
+   "back": "Üsküdar’dan Marmaray ya da vapur."
+  },
+  "tip": [
+   "<strong>İpucu</strong> Sarayların ve müzelerin kapalı günleri farklıdır; gitmeden hepsinin gününe bak. İki güne bölünürse Avrupa yakası ilk gün, Üsküdar yakası ikinci gün olur."
+  ],
+  "cards": [
+   "zr-about",
+   "zr-howto",
+   "zr-steps"
+  ]
+ },
+ "r7": {
+  "h1": "Beyoğlu ve Beşiktaş Camileri",
+  "pills": [
+   "9 durak",
+   "≈ 5 saat",
+   "8,2 km yürüyüş"
+  ],
+  "about": [
+   "Haliç kıyısındaki Azapkapı’dan Boğaz kıyısındaki Ortaköy’e dokuz cami. Camiler namaz vakitleri dışında gezilir; kadınlar için başörtüsü gerekir."
+  ],
+  "how": {
+   "start": "M2 Haliç; Azapkapı’daki cami köprünün Beyoğlu ucuna yakındır.",
+   "along": "Azapkapı’dan Tophane’ye ve kıyı boyunca Dolmabahçe’ye yürünür. Yorulursan Karaköy ile Kabataş arasında T1’e bin. Cihangir ve Yıldız yokuştur.",
+   "back": "Ortaköy’den Beşiktaş ya da Kabataş yönüne otobüs."
+  },
+  "tip": [
+   "<strong>İpucu</strong> Yokuş istemezsen Cihangir Camii’ni atla. Ortaköy’ü gün batımına bırakmak güzel olur."
+  ],
+  "cards": [
+   "zr-about",
+   "zr-howto",
+   "zr-steps"
+  ]
+ },
+ "r8": {
+  "h1": "Üsküdar Camileri",
+  "pills": [
+   "10 durak",
+   "≈ 5,5 saat",
+   "4,2 km yürüyüş",
+   "3 taşıt geçişi"
+  ],
+  "about": [
+   "Üsküdar iskelesinden Çamlıca Tepesi’ne on cami. İlk beşi birbirine yürüme mesafesindedir. Camiler namaz vakitleri dışında gezilir; kadınlar için başörtüsü gerekir."
+  ],
+  "how": {
+   "start": "Marmaray ya da vapurla Üsküdar.",
+   "along": "Kıyıdaki beş camiden sonra Selimiye’ye, Çinili’den Beylerbeyi’ne ve oradan Çamlıca’ya otobüs ya da taksiyle geçilir.",
+   "back": "Çamlıca’dan Üsküdar’a otobüs ya da taksi."
+  },
+  "tip": [
+   "<strong>İpucu</strong> Vaktin azsa yalnızca kıyıdaki beş camiyi gez; hepsi iskelenin çevresindedir."
   ],
   "cards": [
    "zr-about",

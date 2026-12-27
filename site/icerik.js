@@ -59,7 +59,7 @@ module.exports = {
       ["rh.a.", "rahmetullahi aleyh (sahâbe dışındaki zatlar)"],
     ],
     hakkinda: [
-      "İstanbul’un manevî ve tarihî hazineleri altı rotada: sahâbe ve padişah türbeleri, tarihî camiler, klasik gezi durakları ve kara surları. Sahâbe rotaları, Cafer E. Babadağlı’nın <em>İstanbul’da Bulunan Ashâb-ı Kirâm Kabir ve Makamları</em> eserindeki yirmi dokuz zatı kapsar.",
+      "İstanbul’un manevî ve tarihî hazineleri bir arada: kabir ve makamlar, padişah türbeleri, tarihî camiler ve tarihî yerler. Sahâbe kabirlerinin durakları, Cafer E. Babadağlı’nın <em>İstanbul’da Bulunan Ashâb-ı Kirâm Kabir ve Makamları</em> eserindeki yirmi dokuz zatı kapsar.",
     ],
     ince: "Süreler 4,5 km/sa yürüyüşle hesaplanmış yaklaşık değerlerdir; yokuşlar hesaba katılmamıştır.",
   },
@@ -136,7 +136,7 @@ module.exports = {
     ozet: "Rehberdeki rotalara tramvay, metro, Marmaray ve vapurla nasıl gidilir.",
     aktarma: "Eminönü, Sirkeci ve Karaköy birbirine yürüme mesafesindedir; T1, T5, T6, Marmaray ve vapurlar arasında aktarma burada yapılır.",
     // Her rotanın başlangıcına en uygun varış durağı (öneri hesabında kullanılır).
-    varis: { r1: "Eyüpsultan Teleferik", r2: "Vatan", r3: "Feshane", r4: "Eyüpsultan Teleferik", r5: "Gülhane", r6: "Yedikule" },
+    varis: { r1: "Eyüpsultan Teleferik", r2: "Vatan", r3: "Feshane", r4: "Eyüpsultan Teleferik", r5: "Gülhane", r7: "Haliç", r8: "Üsküdar", r9: "Şişhane" },
     hatlar: [
       { kod: "T1", ad: "Kabataş – Bağcılar Tramvayı", renk: "#2F6DB5", acik: "Tarihî yarımadanın omurgası; rehberdeki durakların yarısından fazlası bu hatta 5 dakikalık yürüme mesafesindedir. Gün boyu sık sefer.",
         duraklar: [["Kabataş", "Dolmabahçe Sarayı (14 dk) · F1 ile Taksim · vapur iskelesi"], ["Karaköy", "Yeraltı Camii (3 dk) · Tünel (F2) ile Galata · Kadıköy vapuru"], ["Eminönü", "Yeni Cami · Hatice Turhan Türbesi · Mısır Çarşısı · T5 ve vapur aktarması"], ["Sirkeci", "Marmaray ve T6 (Kazlıçeşme hattı) aktarması"], ["Gülhane", "Topkapı Sarayı (7 dk) · Arkeoloji Müzeleri · Gülhane Parkı"], ["Sultanahmet", "Ayasofya · Sultanahmet Camii · I. Ahmed Türbesi · Yerebatan · TİEM"], ["Çemberlitaş", "II. Mahmud Türbesi (2 dk) · Nuruosmaniye · Kapalıçarşı"], ["Beyazıt-Kapalıçarşı", "Beyazıt Camii ve II. Bayezid Türbesi · Süleymaniye (10 dk)"], ["Laleli-Üniversite", "M2 Vezneciler’e 300 m · Şehzade Camii"], ["Topkapı", "Kara surları · Panorama 1453 · T4 aktarması"]] },

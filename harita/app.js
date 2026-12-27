@@ -253,27 +253,27 @@ function ZR_GL(M) {
 if (globalThis.maplibregl) globalThis.L = ZR_GL(globalThis.maplibregl);
 
 ;
-/* Durak verisi: ziyaretrehberim.com'daki 6 rota sayfasından (Jetpack Map işaretleri + durak kartları) alındı. */
+/* Durak verisi: ziyaretrehberim.com'daki rota sayfalarından alındı; 27 Aralık 2026’da üç başlıkta yeniden düzenlendi. */
 globalThis.ZR_DATA = (() => {
   const BASE = "https://ziyaretrehberim.com/guzergahlar/";
   /* PANEL:BAS · Buradan PANEL:SON satırına kadar olan bölümü yönetici paneli de yazar (/yonetim/). Elle düzenlerken biçimi koru. */
   const ROUTES = [
-    {"id":"r1","no":"01","name":"Sahâbe-i Kirâm — 1","kicker":"Ashâb-ı kirâm","concept":"sahabe","slug":"sahabe-1","km":"5,3 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
-    {"id":"r2","no":"02","name":"Sahâbe-i Kirâm — 2","kicker":"Ashâb-ı kirâm","concept":"sahabe","slug":"sahabe-2","km":"2,9 km","sure":"≈ 4 saat","lede":"Surlardan Balat’a, Eminönü ve Karaköy’den Sultanahmet ile Koca Mustafa Paşa’ya."},
-    {"id":"r3","no":"03","name":"Padişah Ziyaretleri","kicker":"Türbeler","concept":"padisah","slug":"padisah-ziyaretleri","km":"6,9 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
-    {"id":"r4","no":"04","name":"Tarihî Camiler","kicker":"Selâtin camileri","concept":"cami","slug":"tarihi-camiler","km":"10,1 km","sure":"≈ 7 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
-    {"id":"r5","no":"05","name":"Tarihî Mekânlar ve Gezi","kicker":"Klasik gezi","concept":"mekan","slug":"tarihi-mekanlar-gezi","km":"6,5 km","sure":"≈ 9 saat","lede":"Saraylar, sarnıçlar, çarşılar ve kulelerle klasik İstanbul rotası."},
-    {"id":"r6","no":"06","name":"Suriçi Ziyaretleri","kicker":"Kara surları","concept":"sur","slug":"surici-ziyaretleri","km":"6,5 km","sure":"≈ 3,5 saat","lede":"Theodosius surları boyunca, Marmara’dan Haliç’e bir yürüyüş."},
+    {"id":"r1","no":"01","name":"Eyüp ve Ayvansaray","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-1","km":"5,3 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
+    {"id":"r2","no":"02","name":"Balat, Karaköy ve Fatih","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-2","km":"2,9 km","sure":"≈ 4 saat","lede":"Surlardan Balat’a, Karaköy’den Sultanahmet ile Koca Mustafa Paşa’ya."},
+    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"6,9 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
+    {"id":"r4","no":"06","name":"Fatih ve Eyüp Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"fatih-eyup-camileri","km":"10,7 km","sure":"≈ 8 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
+    {"id":"r5","no":"04","name":"Topkapı’dan Vefa’ya","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"tarihi-mekanlar-gezi","km":"7,3 km","sure":"≈ 9 saat","lede":"Saray, sarnıçlar, çarşılar ve Vefa Bozacısı ile eski İstanbul."},
+    {"id":"r6","no":"09","name":"Suriçi Ziyaretleri","kicker":"Hazırlanıyor","concept":"sur","slug":"surici-ziyaretleri","km":"6,5 km","sure":"≈ 3,5 saat","lede":"Bu bölüm hazırlanıyor.","bekle":true},
+    {"id":"r7","no":"07","name":"Beyoğlu ve Beşiktaş Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"beyoglu-besiktas-camileri","km":"8,2 km","sure":"≈ 5 saat","lede":"Azapkapı’dan Ortaköy’e, Haliç ve Boğaz kıyısındaki camiler."},
+    {"id":"r8","no":"08","name":"Üsküdar Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"uskudar-camileri","km":"4,2 km","sure":"≈ 5,5 saat","lede":"İskeleden Çamlıca Tepesi’ne, valide sultanların ve Mimar Sinan’ın Üsküdar’ı."},
+    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"2,7 km","sure":"≈ 8 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
   ];
   ROUTES.forEach((r) => (r.url = BASE + r.slug + "/"));
 
   const CONCEPTS = [
-    {"id":"sahabe","label":"Sahâbe","routes":["r1","r2"]},
-    {"id":"padisah","label":"Padişah türbeleri","routes":["r3"]},
-    {"id":"cami","label":"Camiler","routes":["r4"]},
-    {"id":"mekan","label":"Tarihî mekânlar","routes":["r5"]},
-    {"id":"sur","label":"Suriçi","routes":["r6"]},
-    {"id":"ikram","label":"Sabit ikramlar","soon":true},
+    {"id":"manevi","label":"Manevi Ziyaretler","routes":["r1","r2","r3"]},
+    {"id":"tarihi","label":"Tarihî Rotalar","routes":["r5","r9"]},
+    {"id":"cami","label":"Tarihî Camiler","routes":["r4","r7","r8"]},
   ];
 
   // [rota, sıra, ad, kısaltma, tür, yer, açıklama, saat, yaklaşık konum?, enlem, boylam, kalıcı anahtar]
@@ -323,37 +323,60 @@ globalThis.ZR_DATA = (() => {
     [2, 13, "Hatice Turhan Vâlide Sultan Türbesi", "", "", "Yeni Cami külliyesi · Eminönü", "Külliyenin bânisi. IV. Mehmed, II. Mustafa, III. Ahmed, I. Mahmud ve III. Osman da burada medfundur.", "Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–17:00", 0, 41.01609, 28.97179, "r3-13"],
     [3, 1, "Eyüp Sultan Camii", "", "", "Eyüp", "Şehrin manevî kalbi; Fatih döneminde yapılan, III. Selim döneminde yenilenen selâtin camii.", "", 0, 41.04796, 28.93378, "r4-1"],
     [3, 2, "Mihrimah Sultan Camii", "", "", "Edirnekapı", "Sinan’ın, surların yanındaki bol ışıklı ve zarif eseri; şehrin en yüksek tepesindedir.", "", 0, 41.02936, 28.9357, "r4-2"],
-    [3, 3, "Yavuz Sultan Selim Camii", "", "", "Çarşamba · Fatih", "Beşinci tepede, sade ve heybetli erken klasik cami; Haliç’e nâzırdır.", "", 0, 41.02661, 28.95129, "r4-3"],
-    [3, 4, "Fatih Camii", "", "", "Fatih", "Fetihten sonra yapılan ilk büyük külliye; 1766 depreminden sonra yeniden inşa edilmiştir.", "", 0, 41.01975, 28.94976, "r4-4"],
-    [3, 5, "Şehzade Camii", "", "", "Şehzadebaşı", "Sinan’ın “çıraklık eserim” dediği rivayet edilen, simetrik klasik cami.", "", 0, 41.01388, 28.95708, "r4-5"],
-    [3, 6, "Süleymaniye Camii", "", "", "Süleymaniye", "Sinan’ın “kalfalık eserim” dediği büyük külliye; Haliç’e bakan avlusu ve hazireleriyle.", "", 0, 41.01624, 28.96382, "r4-6"],
-    [3, 7, "Rüstem Paşa Camii", "", "", "Tahtakale · Eminönü", "İznik çinileriyle ünlü; çarşının üst katında, sakin ve küçük bir cami.", "", 0, 41.01768, 28.96872, "r4-7"],
-    [3, 8, "Yeni Cami", "", "", "Eminönü", "Eminönü’nün simgesi; Hatice Turhan Sultan’ın tamamlattığı külliye.", "", 0, 41.01695, 28.97208, "r4-8"],
-    [3, 9, "Nuruosmaniye Camii", "", "", "Çemberlitaş", "Osmanlı barokunun başyapıtlarından; Kapalıçarşı’nın kapısındadır.", "", 0, 41.01034, 28.97041, "r4-9"],
-    [3, 10, "Sultan II. Bayezid Camii", "", "", "Beyazıt Meydanı", "Erken klasik dönemin önemli selâtin camilerinden.", "", 0, 41.01028, 28.96528, "r4-10"],
-    [3, 11, "Sultanahmet Camii", "", "", "Sultanahmet", "“Mavi Cami”; altı minaresi ve İznik çinileriyle ünlü.", "Namaz vakitleri dışında ziyaret · ücretsiz", 0, 41.00541, 28.97665, "r4-11"],
-    [3, 12, "Sokollu Mehmed Paşa Camii", "", "", "Kadırga", "Sinan’ın çini ve oran şâheseri; yamaca ustalıkla yerleştirilmiş külliye.", "", 0, 41.00484, 28.97204, "r4-12"],
-    [3, 13, "Küçük Ayasofya Camii", "", "", "Küçükayasofya · Kumkapı", "6. yüzyılda Aziz Sergios ve Bakhos kilisesi olarak yapılmış, sonra camiye dönüştürülmüştür.", "", 0, 41.00274, 28.9722, "r4-13"],
+    [3, 3, "Kariye Camii (Khora)", "", "", "Edirnekapı", "Bizans’ın en güzel mozaik ve freskleri; 2024’te yeniden ibadete açılmıştır.", "09:00–18:00 · yabancı 20 €, ibadet ve T.C. vatandaşları ücretsiz · cuma turistik ziyarete kapalı", 0, 41.03121, 28.93904, "r6-6"],
+    [3, 4, "Yavuz Sultan Selim Camii", "", "", "Çarşamba · Fatih", "Beşinci tepede, sade ve heybetli erken klasik cami; Haliç’e nâzırdır.", "", 0, 41.02661, 28.95129, "r4-3"],
+    [3, 5, "Fatih Camii", "", "", "Fatih", "Fetihten sonra yapılan ilk büyük külliye; 1766 depreminden sonra yeniden inşa edilmiştir.", "", 0, 41.01975, 28.94976, "r4-4"],
+    [3, 6, "Şehzade Camii", "", "", "Şehzadebaşı", "Sinan’ın “çıraklık eserim” dediği rivayet edilen, simetrik klasik cami.", "", 0, 41.01388, 28.95708, "r4-5"],
+    [3, 7, "Süleymaniye Camii", "", "", "Süleymaniye", "Sinan’ın “kalfalık eserim” dediği büyük külliye; Haliç’e bakan avlusu ve hazireleriyle.", "", 0, 41.01624, 28.96382, "r4-6"],
+    [3, 8, "Rüstem Paşa Camii", "", "", "Tahtakale · Eminönü", "İznik çinileriyle ünlü; çarşının üst katında, sakin ve küçük bir cami.", "", 0, 41.01768, 28.96872, "r4-7"],
+    [3, 9, "Yeni Cami", "", "", "Eminönü", "Eminönü’nün simgesi; Hatice Turhan Sultan’ın tamamlattığı külliye.", "", 0, 41.01695, 28.97208, "r4-8"],
+    [3, 10, "Nuruosmaniye Camii", "", "", "Çemberlitaş", "Osmanlı barokunun başyapıtlarından; Kapalıçarşı’nın kapısındadır.", "", 0, 41.01034, 28.97041, "r4-9"],
+    [3, 11, "Sultan II. Bayezid Camii", "", "", "Beyazıt Meydanı", "Erken klasik dönemin önemli selâtin camilerinden.", "", 0, 41.01028, 28.96528, "r4-10"],
+    [3, 12, "Ayasofya", "", "", "Sultanahmet", "Bizans ve Osmanlı mimarisinin eşsiz sentezi; 2020’den beri ibadete açık bir cami.", "İbadet ücretsiz · ziyaretçi galerisi 25 €, 09:00–19:30 · cuma 12:00–14:00 galeri kapalı", 0, 41.00851, 28.98, "r5-4"],
+    [3, 13, "Sultanahmet Camii", "", "", "Sultanahmet", "“Mavi Cami”; altı minaresi ve İznik çinileriyle ünlü.", "Namaz vakitleri dışında ziyaret · ücretsiz", 0, 41.00541, 28.97665, "r4-11"],
+    [3, 14, "Sokollu Mehmed Paşa Camii", "", "", "Kadırga", "Sinan’ın çini ve oran şâheseri; yamaca ustalıkla yerleştirilmiş külliye.", "", 0, 41.00484, 28.97204, "r4-12"],
+    [3, 15, "Küçük Ayasofya Camii", "", "", "Küçükayasofya · Kumkapı", "6. yüzyılda Aziz Sergios ve Bakhos kilisesi olarak yapılmış, sonra camiye dönüştürülmüştür.", "", 0, 41.00274, 28.9722, "r4-13"],
     [4, 1, "Topkapı Sarayı", "", "", "Sultanahmet", "Yaklaşık 400 yıl imparatorluğun yönetim merkezi; Kutsal Emanetler, Harem ve Aya İrini.", "Salı kapalı · 09:00–18:00, kışın gişe 17:00 · kombine: yerli 500 TL, yabancı 2.750 TL", 0, 41.01152, 28.98338, "r5-1"],
     [4, 2, "İstanbul Arkeoloji Müzeleri", "", "", "Gülhane", "İskender Lahdi ve geniş antik eser koleksiyonu; bazı bölümler restorasyon nedeniyle kapalıdır.", "Her gün 09:00–18:30, gişe 17:30 · yerli 200 TL, yabancı 15 €", 0, 41.01169, 28.98121, "r5-2"],
     [4, 3, "Gülhane Parkı", "", "", "Sarayburnu", "Sarayın dış bahçesi niteliğindeki tarihî park; Haliç ve Boğaz manzarası.", "", 0, 41.01331, 28.98151, "r5-3"],
-    [4, 4, "Ayasofya", "", "", "Sultanahmet", "Bizans ve Osmanlı mimarisinin eşsiz sentezi; 2020’den beri ibadete açık bir cami.", "İbadet ücretsiz · ziyaretçi galerisi 25 €, 09:00–19:30 · cuma 12:00–14:00 galeri kapalı", 0, 41.00851, 28.98, "r5-4"],
-    [4, 5, "Yerebatan Sarnıcı", "", "", "Sultanahmet", "Bizans su mühendisliğinin başyapıtı; Medusa başlı sütunlarıyla. Haziran 2026’da Vakıflar Genel Müdürlüğü’ne devredilmiştir.", "Her gün · kış 09:00–18:00 · güncel ücret gişede", 0, 41.00848, 28.97838, "r5-5"],
-    [4, 6, "Sultanahmet Meydanı (Hipodrom)", "", "", "Sultanahmet", "Dikilitaş, Yılanlı Sütun ve Örme Sütun ile açık hava müzesi.", "", 0, 41.00615, 28.9756, "r5-6"],
-    [4, 7, "Türk ve İslam Eserleri Müzesi", "", "", "İbrahim Paşa Sarayı", "Halı, hat ve çini koleksiyonlarıyla Sultanahmet’in sessiz bir durağı.", "Her gün 09:00–18:30, gişe 17:30 · yerli 200 TL, yabancı 17 €", 0, 41.00628, 28.97491, "r5-7"],
+    [4, 4, "Yerebatan Sarnıcı", "", "", "Sultanahmet", "Bizans su mühendisliğinin başyapıtı; Medusa başlı sütunlarıyla. Haziran 2026’da Vakıflar Genel Müdürlüğü’ne devredilmiştir.", "Her gün · kış 09:00–18:00 · güncel ücret gişede", 0, 41.00848, 28.97838, "r5-5"],
+    [4, 5, "Sultanahmet Meydanı (Hipodrom)", "", "", "Sultanahmet", "Dikilitaş, Yılanlı Sütun ve Örme Sütun ile açık hava müzesi.", "", 0, 41.00615, 28.9756, "r5-6"],
+    [4, 6, "Türk ve İslam Eserleri Müzesi", "", "", "İbrahim Paşa Sarayı", "Halı, hat ve çini koleksiyonlarıyla Sultanahmet’in sessiz bir durağı.", "Her gün 09:00–18:30, gişe 17:30 · yerli 200 TL, yabancı 17 €", 0, 41.00628, 28.97491, "r5-7"],
+    [4, 7, "Şerefiye Sarnıcı", "", "", "Piyer Loti Cd. · Çemberlitaş", "Uzun süre bir binanın altında unutulmuş küçük sarnıç; restorasyondan sonra ışık gösterileriyle ziyarete açıldı.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.00741, 28.9724, "r5-14"],
     [4, 8, "Çemberlitaş", "", "", "Divanyolu", "Konstantin’in porfir sütunu; yanında Sinan’ın tasarladığı hamam.", "", 0, 41.00855, 28.97128, "r5-8"],
     [4, 9, "Kapalıçarşı", "", "", "Beyazıt", "1461’den beri çarşı; binlerce dükkânlık dev kapalı çarşı.", "Pzt–Cmt yaklaşık 08:30–19:00 · pazar ve dinî bayramlarda kapalı", 0, 41.01097, 28.96825, "r5-9"],
-    [4, 10, "Mısır Çarşısı", "", "", "Eminönü", "Baharat ve lezzet çarşısı; Yeni Cami külliyesinin parçası.", "Her gün yaklaşık 08:00–19:30", 0, 41.01646, 28.9711, "r5-10"],
-    [4, 11, "Galata Kulesi", "", "", "Galata", "14. yüzyılda Cenevizliler tarafından yapılan kule; şehir ve Haliç manzarası.", "Her gün · yerli 200 TL, yabancı 30 € · saatleri gitmeden doğrulayın", 0, 41.02557, 28.97413, "r5-11"],
-    [4, 12, "Tünel ve İstiklal Caddesi", "", "", "Beyoğlu", "1875’te açılan tarihî füniküler; İstiklal’in nostaljik tramvayı.", "", 0, 41.02834, 28.97399, "r5-12"],
-    [4, 13, "Dolmabahçe Sarayı", "", "", "Beşiktaş", "19. yüzyılın görkemli sarayı; Boğaz kıyısında.", "Pazartesi kapalı · 09:00–17:00 · yerli 250 TL, yabancı 2.000 TL", 0, 41.03916, 29.00046, "r5-13"],
-    [5, 1, "Yedikule Hisarı", "", "", "Yedikule", "Surların Marmara ucundaki kalesi; Altın Kapı ve burçlarıyla.", "Pazartesi kapalı · 09:00–17:00 · restorasyon sürüyor", 0, 40.99357, 28.92393, "r6-1"],
-    [5, 2, "Silivri Kapı", "", "", "Silivrikapı", "Theodosius surlarının önemli kapılarından; yanında Bizans dönemi yeraltı mezar odası.", "", 1, 41.0063, 28.922, "r6-2"],
-    [5, 3, "Mevlanakapı", "", "", "Mevlanakapı", "Kara surlarında yürüyüşün ara durağı; adını yakınındaki Yenikapı Mevlevîhânesi’nden alır.", "", 0, 41.0141, 28.92199, "r6-3"],
-    [5, 4, "Topkapı ve Panorama 1453", "", "", "Topkapı Kültür Parkı", "Kuşatmada büyük topların yerleştirildiği kapı; karşısındaki parkta fethi anlatan panoramik müze.", "", 0, 41.01828, 28.92039, "r6-4"],
-    [5, 5, "Edirnekapı", "", "", "Edirnekapı", "Fatih’in şehre girdiği kabul edilen kapı; surların en yüksek noktası.", "", 1, 41.02985, 28.9353, "r6-5"],
-    [5, 6, "Kariye Camii (Khora)", "", "", "Edirnekapı", "Bizans’ın en güzel mozaik ve freskleri; 2024’te yeniden ibadete açılmıştır.", "09:00–18:00 · yabancı 20 €, ibadet ve T.C. vatandaşları ücretsiz · cuma turistik ziyarete kapalı", 0, 41.03121, 28.93904, "r6-6"],
-    [5, 7, "Tekfur Sarayı", "", "", "Ayvansaray", "Günümüze ulaşan Bizans sivil saraylarından; bugün Çini Müzesi olarak gezilir.", "Pazartesi kapalı · 09:00–17:00 · 50 TL, yabancı 300 TL", 0, 41.03393, 28.94067, "r6-7"],
+    [4, 10, "Sahaflar Çarşısı", "", "", "Beyazıt", "Kapalıçarşı ile Beyazıt Camii arasında, eski ve ikinci el kitap satan dükkânların avlusu. İbrahim Müteferrika’nın büstü buradadır.", "", 0, 41.01038, 28.96625, "r5-15"],
+    [4, 11, "Bozdoğan Kemeri", "", "", "Saraçhane", "Şehre su taşıyan Bizans su yolunun en görkemli parçası; Atatürk Bulvarı’nın üzerinden geçer. Osmanlılar da yüzyıllarca kullandı ve onardı.", "", 0, 41.01616, 28.95517, "r5-16"],
+    [4, 12, "Vefa Bozacısı", "", "", "Vefa · Fatih", "Hacı Sadık Bey’in 1876’da kurduğu bozacı. Boza tarçın ve leblebiyle içilir; dükkân, eski İstanbul semtlerinden Vefa’ya uğramak için güzel bir sebeptir.", "", 0, 41.01532, 28.95842, "r5-17"],
+    [4, 13, "Mısır Çarşısı", "", "", "Eminönü", "Baharat ve lezzet çarşısı; Yeni Cami külliyesinin parçası.", "Her gün yaklaşık 08:00–19:30", 0, 41.01646, 28.9711, "r5-10"],
+    [4, 14, "Sirkeci Garı", "", "", "Sirkeci", "Avrupa’dan gelen trenlerin son durağı; Şark Ekspresi’nin İstanbul garı olarak ün kazandı.", "", 0, 41.01521, 28.97635, "r5-18"],
+    [6, 1, "Azapkapı Sokollu Mehmed Paşa Camii", "", "", "Azapkapı", "Haliç kıyısında, yükseltilmiş bir zemin üzerinde duran zarif Sinan camisi.", "", 0, 41.02505, 28.96781, "r7-1"],
+    [6, 2, "Arap Camii", "", "", "Karaköy", "Galata’daki Dominiken San Domenico kilisesinden dönüştürülmüş; çan kulesinden kalma minaresi dikkat çeker. İspanya’dan gelen Endülüslü Müslümanlara verildiği için Arap Camii diye anılır. Yerinde 8. yüzyılda bir cami bulunduğu da rivayet edilir.", "", 0, 41.02434, 28.97107, "r7-2"],
+    [6, 3, "Kılıç Ali Paşa Camii", "", "", "Tophane", "Sinan’ın ileri yaşında yaptığı, planı Ayasofya’yı hatırlatan külliye. Yanında aynı adla anılan hamam bulunur.", "", 0, 41.02642, 28.98095, "r7-3"],
+    [6, 4, "Nusretiye Camii", "", "", "Tophane", "Yeniçeri Ocağı’nın kaldırılmasının ardından “zafer” anlamına gelen Nusretiye adını aldı. Ampir üslubun İstanbul’daki ilk büyük örneklerindendir.", "", 0, 41.0274, 28.9831, "r7-4"],
+    [6, 5, "Cihangir Camii", "", "", "Cihangir", "Kanuni, genç yaşta ölen oğlu Şehzade Cihangir adına Sinan’a yaptırmıştı; yangınlardan sonra bugünkü hâliyle yenilendi. Boğaz’a bakan avlusuyla bilinir.", "", 0, 41.03012, 28.98715, "r7-5"],
+    [6, 6, "Dolmabahçe Camii", "", "", "Dolmabahçe", "Bezmiâlem Valide Sultan başlattı, ölümünden sonra oğlu Abdülmecid tamamladı. Deniz kıyısındaki barok-ampir karışık bir yapıdır.", "", 0, 41.03676, 28.99515, "r7-6"],
+    [6, 7, "Sinan Paşa Camii", "", "", "Beşiktaş Çarşı", "Rüstem Paşa’nın kardeşi Kaptan Sinan Paşa için yapılan cami; Barbaros Türbesi’nin yakınındadır.", "", 0, 41.04237, 29.00615, "r7-7"],
+    [6, 8, "Yıldız Hamidiye Camii", "", "", "Yıldız", "Yıldız Sarayı’nın yanında, padişahın Cuma selamlığı için yaptırdığı neogotik süslemeli cami. 1905’teki suikast girişimi bu caminin önünde oldu.", "", 0, 41.04941, 29.00998, "r7-8"],
+    [6, 9, "Ortaköy Camii", "", "", "Ortaköy", "Boğaz Köprüsü’nün dibinde, denizin hemen kıyısındaki neobarok cami. İstanbul fotoğraflarının en bilinen karelerinden biridir.", "", 0, 41.04731, 29.02679, "r7-9"],
+    [7, 1, "Mihrimah Sultan Camii (İskele)", "", "", "Üsküdar Meydanı", "Kanuni’nin kızı Mihrimah Sultan için Sinan’ın yaptığı ilk büyük külliyelerden. Önündeki geniş son cemaat yeri iskeleye bakar.", "", 0, 41.02682, 29.01597, "r8-1"],
+    [7, 2, "Yeni Valide Camii", "", "", "Üsküdar Merkez", "III. Ahmed annesi Gülnuş Emetullah Valide Sultan için yaptırdı. Valide Sultan’ın türbesi, üstü açık ve kafesli yapısıyla ilgi çeker.", "", 0, 41.02478, 29.01504, "r8-2"],
+    [7, 3, "Şemsi Paşa Camii", "", "", "Üsküdar sahili", "Denizin hemen kıyısında, medresesiyle birlikte küçük bir külliye. Halk arasında kubbesine kuş konmadığı söylenir.", "", 0, 41.02594, 29.01136, "r8-3"],
+    [7, 4, "Rum Mehmed Paşa Camii", "", "", "Üsküdar sahili", "Üsküdar’ın en eski camilerinden. Yüksek kasnaklı kubbesi Bizans yapılarının etkisini gösterir.", "", 0, 41.02464, 29.01084, "r8-4"],
+    [7, 5, "Ayazma Camii", "", "", "Ayazma", "III. Mustafa annesi Mihrişah Kadın ve kardeşi Şehzade Süleyman adına yaptırdı. Barok süslemeli, yüksek bir set üzerindedir.", "", 0, 41.0226, 29.00885, "r8-5"],
+    [7, 6, "Selimiye Camii", "", "", "Selimiye", "Nizam-ı Cedid ordusu için kurulan Selimiye Kışlası ile aynı dönemde yapıldı; padişahın kışlaya gelişlerinde kullanılan hünkâr dairesi vardır.", "", 0, 41.00966, 29.01634, "r8-6"],
+    [7, 7, "Atik Valide Camii", "", "", "Toptaşı", "III. Murad’ın annesi Nurbanu Sultan için yapılan, Üsküdar’ın en büyük külliyesi. Medrese, darüşşifa, imaret ve hamamıyla bir mahalleyi besleyecek şekilde tasarlanmıştır.", "", 0, 41.01891, 29.02363, "r8-7"],
+    [7, 8, "Çinili Camii", "", "", "Çinili", "Duvarları baştan sona İznik ve Kütahya çinileriyle kaplı küçük bir cami. Yakınında aynı bânînin çinili hamamı vardır.", "", 0, 41.0199, 29.02925, "r8-8"],
+    [7, 9, "Beylerbeyi Camii", "", "", "Beylerbeyi", "Beylerbeyi iskelesinin yanında, Boğaz kıyısındaki camilerin en eskilerinden. Çinileri başka yapılardan getirilmiştir.", "", 0, 41.04514, 29.04573, "r8-9"],
+    [7, 10, "Büyük Çamlıca Camii", "", "", "Çamlıca Tepesi", "Çamlıca Tepesi’nde, Türkiye’nin en büyük camisi olarak inşa edildi. Klasik Osmanlı planını büyük ölçekte yorumlar; altında müze ve kütüphane bulunur.", "", 0, 41.03443, 29.07031, "r8-10"],
+    [8, 1, "Galata Kulesi", "", "", "Galata", "14. yüzyılda Cenevizliler tarafından yapılan kule; şehir ve Haliç manzarası.", "Her gün · yerli 200 TL, yabancı 30 € · saatleri gitmeden doğrulayın", 0, 41.02557, 28.97413, "r5-11"],
+    [8, 2, "Tünel ve İstiklal Caddesi", "", "", "Beyoğlu", "1875’te açılan tarihî füniküler; İstiklal’in nostaljik tramvayı.", "", 0, 41.02834, 28.97399, "r5-12"],
+    [8, 3, "Dolmabahçe Sarayı", "", "", "Beşiktaş", "19. yüzyılın görkemli sarayı; Boğaz kıyısında.", "Pazartesi kapalı · 09:00–17:00 · yerli 250 TL, yabancı 2.000 TL", 0, 41.03916, 29.00046, "r5-13"],
+    [8, 4, "Deniz Müzesi", "", "", "Beşiktaş", "Osmanlı donanmasına ait eserler ve padişahların kullandığı saltanat kayıkları sergilenir.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.04107, 29.00568, "r9-1"],
+    [8, 5, "Yıldız Sarayı", "", "", "Yıldız", "II. Abdülhamid’in 33 yıl boyunca yaşadığı ve devleti yönettiği köşk ve kasırlar topluluğu. Şale Köşkü ve Yıldız Sarayı Müzesi gezilebilir.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.05071, 29.0117, "r9-2"],
+    [8, 6, "Rumeli Hisarı", "", "", "Rumelihisarı", "Fetihten bir yıl önce, Boğaz’ın en dar yerinde dört buçuk ay gibi kısa bir sürede yapıldı. “Boğazkesen” diye de anılır; bugün müze ve açık hava sahnesidir.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.08492, 29.05609, "r9-3"],
+    [8, 7, "Beylerbeyi Sarayı", "", "", "Beylerbeyi", "Boğaz’ın Anadolu yakasında, yabancı devlet konuklarının ağırlandığı yazlık saray. Son yıllarında II. Abdülhamid burada yaşadı ve vefat etti.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.04272, 29.04004, "r9-4"],
+    [8, 8, "Kız Kulesi", "", "", "Salacak açıkları", "Üsküdar açığındaki küçük adacıkta yükselen kule. Tarih boyunca gözetleme yeri, deniz feneri ve karantina yeri oldu; çevresinde pek çok efsane anlatılır.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.02109, 29.00414, "r9-5"],
   ];
   /* PANEL:SON */
 
@@ -428,7 +451,7 @@ if (typeof module !== "undefined") module.exports = globalThis.ZR_DATA;
    Saat notu olmayan ya da notu kesin bir şey söylemeyen durak için hiçbir uyarı üretilmez. */
 globalThis.ZR_PLAN = (() => {
   "use strict";
-  const ZIYARET = { r1: 8, r2: 8, r3: 12, r4: 22, r5: 35, r6: 18 };
+  const ZIYARET = { r1: 8, r2: 8, r3: 12, r4: 22, r5: 35, r7: 20, r8: 20, r9: 45 };
   const TASIT_ESIK = 1500, TASIT_HIZ = 250, TASIT_BEKLE = 10; // metre · dakikada metre (15 km/sa) · durağa yürüme ve bekleme
   const GUN = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
   const HARF = "a-zçğıöşüâîû", gunVar = (gun, t) => new RegExp("(^|[^" + HARF + "])" + gun + "(?![" + HARF + "])").test(t);
@@ -666,7 +689,7 @@ globalThis.ZR_HESAP = (() => {
   try { window.addEventListener("storage", (e) => { if (!e.key || e.key.indexOf("zr.") === 0) duyur(); }); } catch (e) {}
 
   // Görünüm seçenekleri. Her listenin ilk değeri varsayılandır.
-  const G_SEC = { rozet: ["altin", "lacivert", "zumrut", "gul", "gumus"], desen: ["yildiz", "semse", "yok"], cizgi: ["varsayilan", "altin", "turkuaz", "gul", "yesil"], stil: ["nokta", "kesik", "duz"], isaret: ["karisik", "igne", "daire"], hareket: ["acik", "az"] };
+  const G_SEC = { rozet: ["altin", "lacivert", "zumrut", "gul", "gumus"], desen: ["yildiz", "semse", "yok"], cizgi: ["varsayilan", "altin", "turkuaz", "gul", "yesil"], stil: ["nokta", "kesik", "duz"], isaret: ["karisik", "daire"], hareket: ["acik", "az"] };
   const gDuzelt = (v) => { const o = {}; for (const k in G_SEC) o[k] = v && G_SEC[k].includes(v[k]) ? v[k] : G_SEC[k][0]; return o; };
   const gorunum = () => gDuzelt(aktif() ? oku(K_G, null) : null);
   function gorunumUygula() {
@@ -940,8 +963,8 @@ globalThis.ZR_HESAP = (() => {
   const sheet = $("#sheet"), head = $("#sheet-head"), bodyEl = $("#body"), toastEl = $("#toast"), pickEl = $("#pick"), infoEl = $("#info"), scaleEl = $("#scale");
   const P = { hazir: $("#p-hazir"), kesfet: $("#p-kesfet"), detail: $("#p-detail"), rota: $("#p-rota") };
   const goEl = $("#go"), navEl = $("#nav"), sorEl = $("#sor");
-  const RM = matchMedia("(prefers-reduced-motion: reduce)"), DESK = matchMedia("(min-width: 900px)"), GENIS = matchMedia("(min-width: 1280px) and (min-height: 560px)");
-  const yanEl = $("#yan"), yanIc = $("#yan-ic"), miniEl = $("#mini"), kutuEl = $("#kutucuk"), oynatEl = $("#oynat"), PLAN = globalThis.ZR_PLAN;
+  const RM = matchMedia("(prefers-reduced-motion: reduce)"), DESK = matchMedia("(min-width: 900px)");
+  const miniEl = $("#mini"), kutuEl = $("#kutucuk"), oynatEl = $("#oynat"), PLAN = globalThis.ZR_PLAN;
   const HOSTED = !!(window.claude && typeof window.claude.use === "function");
   const REAL = typeof window.L !== "undefined", AKICI = REAL && !!window.L.gl; // Leaflet sayfaya eklendiyse gerçek harita, yoksa şematik çizim
   const capEl = $(".cap");
@@ -1017,40 +1040,17 @@ globalThis.ZR_HESAP = (() => {
   const ALAN = STOPS.reduce((a, s) => [Math.min(a[0], s.lat - 0.02), Math.min(a[1], s.lng - 0.03), Math.max(a[2], s.lat + 0.02), Math.max(a[3], s.lng + 0.03)], [40.88, 28.74, 41.2, 29.22]);
   const alanIc = (la, lo) => la >= ALAN[0] && la <= ALAN[2] && lo >= ALAN[1] && lo <= ALAN[3];
   const CONCEPT = new Map(D.CONCEPTS.map((c) => [c.id, c]));
-  /* Harita işaretleri. Kategoriler yalnızca renkle değil biçimle de ayrılır: kabir ve türbeler ile camiler konum işareti (iğne),
-     gezi durakları ve surlar yuvarlak. Sahâbe kabirlerinin ucunda yavaş bir halka atar.
-     İşaretler üç boyutlu görünür: parlak, ortası delik konum işareti ve parlak boncuk. Resimleri aşağıdaki iki işlev çizer
-     (kendi çizimimiz, dışarıdan dosya yok); her rota rengi için bir kez üretilip CSS’e --mk-pin ve --mk-top olarak verilir.
-     Hesabım › Görünüm’den "hepsi konum işareti" ya da "hepsi yuvarlak" seçilebilir (html[data-isaret]). */
+  /* Harita işaretleri: rengi başlığı (manevi yeşil, tarihî kahve, cami lacivert), içindeki beyaz simge yerin türünü söyler.
+     Düz renkli, beyaz kenarlı konum işareti; resimleri aşağıdaki iki işlev çizer (kendi çizimimiz, dışarıdan dosya yok) ve CSS’e
+     --mk-pin ve --mk-top olarak verilir. Yeri yaklaşık olanların kenarı kesiklidir.
+     Hesabım › Görünüm’den "hepsi yuvarlak" seçilebilir (html[data-isaret]). */
   const mkKar = (h, r, t) => { const n = parseInt(h.slice(1), 16); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v + (r[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
   const mkAcik = (h, t) => mkKar(h, [255, 255, 255], t), mkKoyu = (h, t) => mkKar(h, [10, 14, 26], t);
-  const mkCember = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-  const MK_GOVDE = "M30 78C29 78 28.3 77.2 27.5 75.9C19.5 62.6 3.4 48 3.4 29.6A26.6 26.6 0 0 1 56.6 29.6C56.6 48 40.5 62.6 32.5 75.9C31.7 77.2 31 78 30 78Z";
-  const MK_BULANIK = (id, sd) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${sd}"/></filter>`;
-  // Konum işareti: ışık sol üstten gelir; gövde açıktan koyuya döner, deliğin iç duvarı görünür, üstte parlama vardır.
-  function mkPin(c, kenar, kesik) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80"><defs>` +
-      `<radialGradient id="a" cx="19" cy="13" r="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mkAcik(c, .42)}"/><stop offset=".3" stop-color="${mkAcik(c, .08)}"/><stop offset=".62" stop-color="${mkKoyu(c, .2)}"/><stop offset="1" stop-color="${mkKoyu(c, .52)}"/></radialGradient>` +
-      `<linearGradient id="w" x1="20" y1="18" x2="41" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mkKoyu(c, .64)}"/><stop offset=".55" stop-color="${mkKoyu(c, .34)}"/><stop offset="1" stop-color="${mkAcik(c, .5)}"/></linearGradient>` +
-      MK_BULANIK("f", 1.7) + MK_BULANIK("g", 2.6) + `<clipPath id="k"><path d="${MK_GOVDE}"/></clipPath></defs>` +
-      `<path fill-rule="evenodd" fill="url(#a)" d="${MK_GOVDE}${mkCember(30, 29.2, 13.4)}"/>` +
-      `<g clip-path="url(#k)"><path d="M9 50C16 62 24 70 30 80L44 66C52 54 58 42 58 28" fill="none" stroke="${mkKoyu(c, .7)}" stroke-width="7" opacity=".34" filter="url(#g)"/>` +
-      `<ellipse cx="17" cy="12.6" rx="10.5" ry="4.2" transform="rotate(-40 17 12.6)" fill="#fff" opacity=".74" filter="url(#f)"/>` +
-      `<path d="M52 21C55.2 31 53.2 43 46.6 53" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".36" filter="url(#f)"/></g>` +
-      `<path fill-rule="evenodd" fill="url(#w)" d="${mkCember(30, 29.2, 13.4)}${mkCember(31.2, 30.8, 10.4)}"/>` +
-      `<path d="M40.2 38A13.4 13.4 0 0 1 21.4 39.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>` +
-      `<path d="${MK_GOVDE}" fill="none" stroke="${kenar}" stroke-width="${kesik ? 2 : 1.7}"${kesik ? ' stroke-dasharray="4.6 3.4"' : ""}/></svg>`;
-  }
-  // Yuvarlak işaret: parlak bir boncuk.
-  function mkTop(c, kenar, kesik) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><defs>` +
-      `<radialGradient id="a" cx="21" cy="17" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mkAcik(c, .5)}"/><stop offset=".34" stop-color="${mkAcik(c, .06)}"/><stop offset=".72" stop-color="${mkKoyu(c, .26)}"/><stop offset="1" stop-color="${mkKoyu(c, .56)}"/></radialGradient>` +
-      MK_BULANIK("f", 2) + `<clipPath id="k"><circle cx="30" cy="30" r="27"/></clipPath></defs>` +
-      `<circle cx="30" cy="30" r="27" fill="url(#a)"/>` +
-      `<g clip-path="url(#k)"><ellipse cx="20" cy="15" rx="12" ry="5.6" transform="rotate(-34 20 15)" fill="#fff" opacity=".7" filter="url(#f)"/>` +
-      `<path d="M49 40C44 49 36 54 26 54" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".3" filter="url(#f)"/></g>` +
-      `<circle cx="30" cy="30" r="27" fill="none" stroke="${kenar}" stroke-width="${kesik ? 2.6 : 2.2}"${kesik ? ' stroke-dasharray="5 3.6"' : ""}/></svg>`;
-  }
+  const MK_GOVDE = "M30 77.500C29 77.5 28.2 76.9 27.4 75.700C19.5 63.5 4 48.5 4 30A26 26 0 0 1 56 30C56 48.5 40.5 63.5 32.6 75.700C31.8 76.9 31 77.5 30 77.500Z";
+  const mkRenk = (c) => `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mkAcik(c, .1)}"/><stop offset="1" stop-color="${mkKoyu(c, .14)}"/></linearGradient></defs>`;
+  const mkKenar = (kesik) => `stroke="#fff" stroke-width="4.4"${kesik ? ' stroke-dasharray="8 4.5"' : ""}`;
+  const mkPin = (c, kesik) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">${mkRenk(c)}<path d="${MK_GOVDE}" fill="url(#a)" ${mkKenar(kesik)}/></svg>`;
+  const mkTop = (c, kesik) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">${mkRenk(c)}<circle cx="30" cy="30" r="26.5" fill="url(#a)" ${mkKenar(kesik)}/></svg>`;
   const mkUrl = (svg) => `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[%#<>]/g, encodeURIComponent)}")`;
   function mkResimler() {
     let css = "";
@@ -1060,21 +1060,29 @@ globalThis.ZR_HESAP = (() => {
     for (const [ri, r] of D.ROUTES.entries()) {
       let c = renk[ri];
       if (!/^#[0-9a-f]{6}$/i.test(c)) c = "#2E5AAC";
-      const kenar = r.concept === "padisah" ? "#F6D88F" : "rgba(255,255,255,.9)";   // padişah türbelerinin kenarı altın
-      css += `.mk.c-${r.id}{--mk-pin:${mkUrl(mkPin(c, kenar))};--mk-top:${mkUrl(mkTop(c, kenar))}}` +
-        `.mk.c-${r.id}.approx{--mk-pin:${mkUrl(mkPin(c, kenar, 1))};--mk-top:${mkUrl(mkTop(c, kenar, 1))}}`;   // yeri yaklaşık olanların kenarı kesikli
+      css += `.mk.c-${r.id}{--mk-pin:${mkUrl(mkPin(c))};--mk-top:${mkUrl(mkTop(c))}}.mk.c-${r.id}.approx{--mk-pin:${mkUrl(mkPin(c, 1))};--mk-top:${mkUrl(mkTop(c, 1))}}`;
     }
     const st = document.createElement("style"); st.textContent = css; document.head.append(st);
   }
-  const MK_SEKIL = { sahabe: "igne", padisah: "igne", cami: "igne", mekan: "daire", sur: "daire" };
+  // Yerin türü adından anlaşılır; panelden eklenen yeni durak da kendiliğinden doğru simgeyi alır. Hiçbirine uymayan, başlığının simgesini taşır.
+  const MK_TUR = [["saray", /saray|köşk|kasr/i], ["muze", /müze/i], ["kemer", /sarnı|kemer/i], ["hisar", /hisar|\bsur|burç/i], ["kule", /kule/i], ["fincan", /boza|kahve|lokanta/i], ["carsi", /çarşı|bedesten|han\b/i], ["tren", /\bgar/i], ["agac", /park|koru|bahçe/i], ["sutun", /meydan|taş\b|sütun/i]];
+  const mkTur = (s) => { const k = s.r.concept; return k === "manevi" ? (/türbe/i.test(s.name) ? "turbe" : "tas") : k === "cami" ? "cami" : (MK_TUR.find(([, d]) => d.test(s.name)) || ["kule"])[0]; };
   const MK_SIMGE = {
-    sahabe: '<path d="M14.5 3.2a8.9 8.9 0 1 0 6.9 14.1A7.2 7.2 0 0 1 14.5 3.2z"/>',
-    padisah: '<path d="M11.2 2h1.6v3.3h-1.6zM5 12.8c0-4.3 3-7.5 7-8 4 .5 7 3.7 7 8zM3.8 13.6h16.4v2.6H3.8zM5.8 16.2h12.4V22H5.8z"/>',
-    cami: '<path d="M2.8 22V9.5L4.3 4l1.5 5.5V22zM13.2 6.2h1.6v3h-1.6zM8 22v-6.2c0-3.6 2.6-6.3 6-6.8 3.4.5 6 3.2 6 6.8V22z"/>',
-    mekan: '<path d="M11.3 1.5h1.4v3h-1.4zM7.3 10.5 12 3.5l4.7 7zM8.5 11.5h7V22h-7z"/>',
-    sur: '<path fill-rule="evenodd" d="M3 22V7.5h3.6V10h2.8V7.5h5.2V10h2.8V7.5H21V22zM10 22v-4.5a2 2 0 0 1 4 0V22z"/>',
+    tas: '<path d="M12 2.200c2.3 0 4.2 1.5 4.2 3.6 0 1.5-.9 2.6-2.2 3.200v1.200h2.600c.8 0 1.4.6 1.4 1.400V20.400H6v-8.800c0-.8.6-1.4 1.4-1.400H10V9c-1.3-.6-2.2-1.7-2.2-3.2 0-2.1 1.9-3.6 4.2-3.600zM4.6 20.400h14.800V22H4.600z"/>',
+    turbe: '<path d="M11.3 1.600h1.400v2.200c3.5.4 6 3 6.3 6.400H5c.3-3.4 2.8-6 6.3-6.400zM4 11h16v1.800H4zM5.2 13.600h13.600v6.800h-4.400v-2.600a2.4 2.4 0 0 0-4.8 0v2.600H5.200zM3.8 20.800h16.400v1.400H3.800z"/>',
+    cami: '<path d="M11.4 2.600h1.200v2.600c3 .5 5 2.7 5.2 5.700H6.200c.2-3 2.2-5.2 5.2-5.700zM6.2 11.800h11.600V22h-3.600v-2.800a2.2 2.2 0 0 0-4.4 0V22H6.200zM3.2 4l1.3 4.200V22H1.900V8.200zM20.8 4l1.3 4.200V22h-2.600V8.200z"/>',
+    saray: '<path d="M12 2.2 21.4 7.600v1.800H2.600V7.600zM4 10.400h2.400v8H4zM8.5 10.400h2.400v8H8.500zM13.1 10.400h2.400v8h-2.400zM17.6 10.400H20v8h-2.400zM2.6 19.400h18.800V22H2.600z"/>',
+    muze: '<path d="M8.2 2.600h7.600v1.700h-1.500v1.500c2.3.9 3.9 3 3.9 5.8 0 3.3-2 5.7-4.1 7.300v1.300h1.700V22H8.200v-1.800h1.700v-1.300c-2.1-1.6-4.1-4-4.1-7.3 0-2.8 1.6-4.9 3.9-5.800V4.300H8.200z"/>',
+    kemer: '<path fill-rule="evenodd" d="M2 4h20v3H2zM2.6 8h18.800v13H18v-6.200a2.3 2.3 0 0 0-4.6 0V21h-2.800v-6.200a2.3 2.3 0 0 0-4.6 0V21H2.600z"/>',
+    hisar: '<path fill-rule="evenodd" d="M3 3.500h2.600v2.300h2.200V3.500h2.600v4.700h3.200V3.500h2.600v2.300h2.200V3.500H21V22h-6.400v-4.400a2.6 2.6 0 0 0-5.2 0V22H3z"/>',
+    kule: '<path d="M11.4 1h1.200v2.200l4 6.200H7.400l4-6.200zM7 10.200h10v2H7zM8 13h8v2.200H8zM7.8 16h8.400l.6 6h-3.300v-2.300a1.5 1.5 0 0 0-3 0V22H7.200z"/>',
+    fincan: '<path fill-rule="evenodd" d="M4 8h13v1.500h1.400a3.3 3.3 0 0 1 0 6.600h-1.700C15.8 18.5 13.7 20 10.5 20S4 17.5 4 13.500zM17 11.500v2.600h1.400a1.3 1.3 0 0 0 0-2.600zM7.2 2.500h1.600V6H7.200zM11.8 2.500h1.600V6h-1.600z"/>',
+    carsi: '<path d="M4.5 3h15L22 8.600c0 1.5-1.2 2.7-2.6 2.7-1.3 0-2.2-.8-2.5-1.8-.4 1-1.3 1.8-2.5 1.800s-2-.8-2.4-1.800c-.4 1-1.3 1.8-2.4 1.800S7.5 10.5 7.1 9.500c-.3 1-1.2 1.8-2.5 1.800C3.2 11.3 2 10.1 2 8.600zM4 12.800h16V21h-5.400v-5.200H9.400V21H4z"/>',
+    tren: '<path fill-rule="evenodd" d="M8 2.500h8c2 0 3.4 1.4 3.4 3.400v8.700c0 1.7-1.2 3-2.8 3.300l2.4 3.600h-2.600l-2.2-3.400H9.800l-2.2 3.400H5l2.4-3.600c-1.6-.3-2.8-1.6-2.8-3.300V5.900c0-2 1.4-3.4 3.4-3.400zM7 5.500v5h4.200v-5zM12.8 5.500v5H17v-5zM8.4 13a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.600zM15.6 13a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.600z"/>',
+    agac: '<path d="M12 2c3 0 5.3 2.1 5.5 4.8 1.8.7 3 2.3 3 4.3 0 2.7-2.2 4.7-5 4.700h-2.300V22h-2.400v-6.200H8.500c-2.8 0-5-2-5-4.7 0-2 1.2-3.6 3-4.300C6.7 4.1 9 2 12 2z"/>',
+    sutun: '<path d="M12 1.5 14 5v11.500h-4V5zM8.5 17.500h7v2h-7zM6 20.300h12V22H6z"/>',
   };
-  const mkSekil = (s) => { const g = document.documentElement.dataset.isaret; return g === "igne" || g === "daire" ? g : MK_SEKIL[s.r.concept] || "daire"; };
+  const mkSekil = () => (document.documentElement.dataset.isaret === "daire" ? "daire" : "igne");
   // Aynı noktadaki duraklar (ör. aynı yapıdaki kabirler) haritada küçük bir yelpaze hâlinde açılır.
   (() => {
     const seen = new Set();
@@ -1259,7 +1267,7 @@ globalThis.ZR_HESAP = (() => {
   let akisT = 0;
   function akisOynat() { if (OY.mk) return; clearTimeout(akisT); mapEl.classList.add("akar"); akisT = setTimeout(akisDur, 20000); }
   function akisDur() { clearTimeout(akisT); mapEl.classList.remove("akar"); }
-  for (const k of [bodyEl, yanIc]) k.addEventListener("scroll", () => { if (mapEl.classList.contains("akar")) akisDur(); }, { passive: true }); // liste kayarken noktalar durur
+  bodyEl.addEventListener("scroll", () => { if (mapEl.classList.contains("akar")) akisDur(); }, { passive: true }); // liste kayarken noktalar durur
   function zoomState() {
     const k = kReal(), zc = k < 0.045 ? "z-lo" : k > 0.14 ? "z-hi" : "z-mid";
     if (zc !== zcls) { if (zcls) mapEl.classList.remove(zcls); mapEl.classList.add(zc); zcls = zc; }
@@ -1368,8 +1376,8 @@ globalThis.ZR_HESAP = (() => {
   // Panelin ve üst şeridin kapatmadığı harita alanı.
   function pad() {
     const e = EMBED ? 52 : 0;
-    if (DESK.matches) return { l: 440, t: 124 - e, r: GENIS.matches ? 476 : 84, b: 40 };
-    return { l: 26, t: 140 - e, r: 74, b: (S.sheet === "peek" ? 132 + goH() : Math.round(V.h * 0.46)) + 26 };
+    if (DESK.matches) return { l: 440, t: 92 - e, r: 84, b: 40 };
+    return { l: 26, t: 92 - e, r: 74, b: (S.sheet === "peek" ? 132 + goH() : Math.round(V.h * 0.46)) + 26 };
   }
   function fit(pts, ms = 900, maxK = 0.22) {
     if (REAL) {
@@ -1447,7 +1455,7 @@ globalThis.ZR_HESAP = (() => {
     if (q.x < p.l || q.x > V.w - p.r || q.y < p.t || q.y > V.h - p.b) focus(s, REAL ? 0.02 : V.k, 450);
   });
   $("#tumu").addEventListener("click", () => fit(S.route.length && rotaAcik() ? [S.me, ...S.route.map((id) => STOPS[id])] : active(), 800, 0.2));
-  const unscroll = (e) => { const t = e.target === document ? document.scrollingElement : e.target; if (t && t !== bodyEl && !bodyEl.contains(t) && !yanEl.contains(t) && t.id !== "chips" && (t.scrollLeft || t.scrollTop)) { t.scrollLeft = 0; t.scrollTop = 0; } };
+  const unscroll = (e) => { const t = e.target === document ? document.scrollingElement : e.target; if (t && t !== bodyEl && !bodyEl.contains(t) && (t.scrollLeft || t.scrollTop)) { t.scrollLeft = 0; t.scrollTop = 0; } };
   document.addEventListener("scroll", unscroll, true);
   $("#zin").addEventListener("click", () => (REAL ? map.zoomIn(1) : zoomAt(V.w / 2, V.h / 2, 1.7, 380)));
   $("#zout").addEventListener("click", () => (REAL ? map.zoomOut(1) : zoomAt(V.w / 2, V.h / 2, 1 / 1.7, 380)));
@@ -1498,7 +1506,7 @@ globalThis.ZR_HESAP = (() => {
 
   function show(name, dir = 1) {
     if (curPanel === name) { bodyEl.scrollTop = 0; return; }
-    for (const k in P) if (k !== name && !(k === "rota" && GENIS.matches)) { P[k].classList.remove("is-on"); P[k].hidden = true; }
+    for (const k in P) if (k !== name) { P[k].classList.remove("is-on"); P[k].hidden = true; }
     const el = P[name], ilk = !curPanel; el.hidden = false; el.style.setProperty("--dir", dir); if (!ilk) void el.offsetWidth; el.classList.add("is-on");
     curPanel = name; bodyEl.scrollTop = 0; syncGo();
   }
@@ -1506,10 +1514,6 @@ globalThis.ZR_HESAP = (() => {
   const sekmeIsaret = (tab) => { app.dataset.tab = tab; for (const k of SEKME) $("#tab-" + k).setAttribute("aria-selected", tab === k); };
   function setTab(tab) {
     if (!miniEl.hidden) { miniKapat(); S.sel = null; syncMarkers(); }
-    if (tab === "rota" && GENIS.matches) { // geniş ekranda Rotam zaten sağda açık: soldaki panel yerinde kalır
-      renderRota(); syncGo(); if (S.tab !== "hazir" || curPanel !== "hazir") { S.tab = "kesfet"; sekmeIsaret("kesfet"); if (S.sel == null) { renderKesfet(); show("kesfet", 1); } }
-      yanEl.classList.remove("parla"); void yanEl.offsetWidth; yanEl.classList.add("parla"); return;
-    }
     if (tab === "kesfet" && S.tab === "kesfet" && S.sel != null) { closeDetail(); return; }
     const once = SEKME.indexOf(S.tab), dir = SEKME.indexOf(tab) >= (once < 0 ? 1 : once) ? 1 : -1;
     S.tab = tab; sekmeIsaret(tab);
@@ -1535,26 +1539,10 @@ globalThis.ZR_HESAP = (() => {
     GERI.push(f); if (GERI.length > 30) GERI.shift(); return ids.length ? f : null;
   };
 
-  /* ——— Konsept çipleri ——— */
-  function renderChips() {
-    const n = (c) => STOPS.filter((s) => s.r.concept === c.id).length;
-    $("#chips").innerHTML = `<button class="chip" type="button" data-c="" aria-pressed="${!S.concepts.size}" style="--i:0">Tümü <b>${STOPS.length}</b></button>` +
-      D.CONCEPTS.map((c, i) => c.soon
-        ? `<button class="chip soon" type="button" data-soon="1" style="--i:${i + 1}"><span class="dot"></span>${esc(c.label)} <em>yakında</em></button>`
-        : `<button class="chip c-${c.routes[0]}" type="button" data-c="${c.id}" aria-pressed="${S.concepts.has(c.id)}" style="--i:${i + 1}"><span class="dot${c.routes.length > 1 ? " two" : ""}"></span>${esc(c.label)} <b>${n(c)}</b></button>`).join("");
-  }
-  $("#chips").addEventListener("click", (e) => {
-    const b = e.target.closest(".chip"); if (!b) return;
-    if (b.dataset.soon) { toast("Sabit ikram noktaları henüz eklenmedi. Liste gelince bu konsept açılacak."); return; }
-    const id = b.dataset.c;
-    // Birden çok kategori birlikte seçilebilir; seçili olana yeniden dokununca çıkar.
-    if (!id) S.concepts.clear(); else if (S.concepts.has(id)) S.concepts.delete(id); else S.concepts.add(id);
-    S.q = ""; applyConcepts();
-  });
+  /* ——— Başlık süzgeci: site sayfasındaki kutulardan ya da (telefonda) paneldeki düğmelerden seçilir ——— */
   function applyConcepts(ms = 950) {
-    for (const c of $("#chips").querySelectorAll("[data-c]")) c.setAttribute("aria-pressed", c.dataset.c ? S.concepts.has(c.dataset.c) : !S.concepts.size);
+    if (S.concepts.size === D.CONCEPTS.length) S.concepts.clear();
     if (S.sel != null && !active().includes(STOPS[S.sel])) S.sel = null;
-    if (S.concepts.size === D.CONCEPTS.filter((c) => !c.soon).length) { S.concepts.clear(); return applyConcepts(ms); }
     syncMarkers(); renderKesfet();
     if (rotaAcik()) renderRota(true); if (S.tab === "kesfet" && S.sel == null) show("kesfet", -1);
     fit(S.concepts.size ? [...active(), S.me] : STOPS, ms, 0.2);
@@ -1566,10 +1554,10 @@ globalThis.ZR_HESAP = (() => {
     const f = document.createDocumentFragment();
     for (const s of STOPS) {
       const b = document.createElement("button");
-      b.type = "button"; b.className = `mk c-${s.r.id} k-${s.r.concept} s-${mkSekil(s)}${s.approx ? " approx" : ""}`; b.dataset.stop = s.id;
+      b.type = "button"; b.className = `mk c-${s.r.id} s-${mkSekil(s)}${s.approx ? " approx" : ""}`; b.dataset.stop = s.id;
       b.setAttribute("aria-label", `${s.name}${s.hon ? " " + s.hon : ""}, ${s.r.name}`);
-      // i: işaretin gövdesi (resmi CSS verir) · mk-s: kategori simgesi (yuvarlak işarette) · b: rotadaki sıra numarası
-      b.innerHTML = `<i><svg class="mk-s" viewBox="0 0 24 24" aria-hidden="true">${MK_SIMGE[s.r.concept] || ""}</svg><b></b></i>`;
+      // i: işaretin gövdesi (resmi CSS verir) · mk-s: yerin türünü gösteren simge · b: rotadaki sıra numarası
+      b.innerHTML = `<i><svg class="mk-s" viewBox="0 0 24 24" aria-hidden="true">${MK_SIMGE[mkTur(s)]}</svg><b></b></i>`;
       s.el = b; s.dot = b.querySelector("b");
       if (!REAL) { f.append(b); continue; }
       b.style.setProperty("--fx", s.fx.toFixed(3)); b.style.setProperty("--fy", s.fy.toFixed(3));
@@ -1999,7 +1987,7 @@ globalThis.ZR_HESAP = (() => {
     const L = routeLen(), not = YOL && REAL && W.durum === "bekle" ? " · yol hesaplanıyor…" : RT.duz ? " · tahmini" : "";
     return `<span class="oz-ic">${ic("rota")}</span><span class="oz-tx"><b>${esc(S.name || "Rotam")}</b><small>${ids.length} durak · ${fmtD(L)} · ≈ ${fmtDk(Math.round(plan().dk / 5) * 5 || 5)}${not}</small></span><button class="btn sm dark" type="button" data-act="rotam">Rotama git${ic("fwd")}</button>`;
   }
-  function syncOzet() { const el = $("#k-ozet"); if (el) { el.classList.toggle("bos", !S.route.length); el.innerHTML = ozetHtml(); } }
+  function syncOzet() { const kr = $("#k-rota"); if (kr) kr.innerHTML = rotaKisaHtml(); const el = $("#k-ozet"); if (el) { el.classList.toggle("bos", !S.route.length); el.innerHTML = ozetHtml(); } }
   // Durak araması: Türkçe harfler ve şapkalar eşit sayılır ("eyup" yazan "Eyüp"ü bulur). Yazılan bu tarayıcıdan çıkmaz.
   const katla = (t) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[’'`.,·:;()]/g, " ").replace(/\s+/g, " ").trim();
   for (const t of STOPS) t.ara = katla([t.name, t.hon, t.tag, t.addr, t.r.name].join(" "));
@@ -2007,19 +1995,27 @@ globalThis.ZR_HESAP = (() => {
     const kel = katla(S.q).split(" ").filter(Boolean), me = S.me;
     return (kel.length ? STOPS.filter((t) => kel.every((k) => t.ara.includes(k))) : active().slice()).sort((a, b) => dist(me, a) - dist(me, b));
   }
+  const LISTE_KISA = 5; // liste kısa açılır; altında oluşturulan rota durur
+  // Oluşturulan rota, en yakın durakların altında: sıra, ad ve çıkarma düğmesi. Ayrıntılı düzenleme “Rotam” sekmesindedir.
+  function rotaKisaHtml() {
+    const l = S.route.map((id) => STOPS[id]);
+    return `<div class="sec-head"><h2 class="h2">Oluşturduğun rota</h2><small>${l.length ? `${l.length} durak · ${fmtD(routeLen())}` : ""}</small></div>` + (l.length
+      ? `<ol class="kr">${l.map((t, i) => `<li class="c-${t.r.id}"><button type="button" data-stop="${t.id}"><span>${i + 1}</span><b>${esc(t.name)}</b></button><button class="kr-x" type="button" data-rm="${t.id}" aria-label="${esc(t.name)} durağını rotadan çıkar">${ic("x")}</button></li>`).join("")}</ol><button class="btn dark kr-ac" type="button" data-act="rotam">Rotayı aç ve başlat${ic("fwd")}</button>`
+      : `<p class="kr-bos">Durakların yanındaki ${ic("plus")} ile ekledikçe rotan burada sıralanır.</p>`);
+  }
   function listeHtml() {
     const me = S.me, list = bulunan(), ara = !!katla(S.q), z = HESAP ? HESAP.ziyaretler() : {};
     if (!list.length) return `<div class="empty" role="status"><b>“${esc(S.q.trim())}” bulunamadı</b><span>Yazımı kontrol et ya da yalnızca semt adını yaz.</span><button class="btn sm" type="button" data-act="ara-sil">Aramayı temizle</button></div>`;
-    return `<div class="sec-head"><h2 class="h2">${ara ? "Arama sonuçları" : "En yakın duraklar"}</h2><small>${list.length} durak · yakından uzağa</small></div>
-      <ul class="list">${list.map((t, i) => { const d = dist(me, t) * WALK, on = S.route.includes(t.id); return `
-        <li class="it c-${t.r.id}"${GENIS.matches ? ' draggable="true"' : ""} style="--i:${Math.min(i, 14)}">
+    return `<div class="sec-head"><h2 class="h2">${ara ? "Arama sonuçları" : "En yakın duraklar"}</h2>${!ara && S.concepts.size ? `<button class="pill suzgec" type="button" data-act="suz-sil" title="Bütün durakları göster">${esc(conceptLabel())}${ic("x")}</button>` : `<small>${list.length} durak</small>`}</div>
+      <ul class="list">${list.slice(0, S.uzun ? 999 : LISTE_KISA).map((t, i) => { const d = dist(me, t) * WALK, on = S.route.includes(t.id); return `
+        <li class="it c-${t.r.id}" style="--i:${Math.min(i, 14)}">
           <button class="it-main" type="button" data-stop="${t.id}">
             <span class="bdg${z[t.key] ? " gidildi" : ""}">${t.n}</span>
             <span class="it-tx"><b>${nameHtml(t)}</b><small>${z[t.key] ? "Ziyaret edildi · " : ""}${t.tag ? esc(t.tag) + " · " : ""}${esc(t.addr)}</small></span>
             <span class="it-d">${fmtD(d)}<small>${fmtT(d)}</small></span>
           </button>
           <button class="add" type="button" data-add="${t.id}" aria-pressed="${on}" aria-label="${on ? "Rotadan çıkar" : "Rotaya ekle"}">${ic(on ? "check" : "plus")}</button>
-        </li>`; }).join("")}</ul>`;
+        </li>`; }).join("")}</ul>${list.length > LISTE_KISA ? `<button class="pill liste-ac" type="button" data-act="liste-ac" aria-expanded="${!!S.uzun}">${S.uzun ? "Listeyi kısalt" : `${list.length - LISTE_KISA} durak daha`}</button>` : ""}`;
   }
   let araRaf = 0;
   P.kesfet.addEventListener("input", (e) => { if (e.target.id !== "k-ara") return;
@@ -2056,14 +2052,16 @@ globalThis.ZR_HESAP = (() => {
       </div>
       </div>
       <div class="k-ara">${ic("ara")}<input id="k-ara" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Haritada durak ara" placeholder="Durak ya da semt ara" value="${esc(S.q)}"></div>
+      <div class="k-suz" role="group" aria-label="Ne görmek istersin?">${D.CONCEPTS.map((c) => `<button class="pill" type="button" data-suz="${c.id}" aria-pressed="${S.concepts.has(c.id)}">${esc(c.label)}</button>`).join("")}</div>
       <div id="k-liste">${listeHtml()}</div>
+      <section class="k-rota" id="k-rota" aria-label="Oluşturduğun rota">${rotaKisaHtml()}</section>
       <p class="fine">${YOL && REAL ? "Bu listedeki mesafeler kuş uçuşu ölçümden tahmin edilir. Rotana eklediğin duraklar için yol sokak sokak çizilir; “Rotayı başlat” adım adım ve sesli tarif verir, varış saatini gösterir." : "Mesafe ve süreler kuş uçuşu ölçümden tahmin edilir; sokak sokak yol tarifi için durağı Google ya da Apple Haritalar’da aç."}</p>`;
     if (yaziyor >= 0) { const g = $("#k-ara"); g.focus({ preventScroll: true }); try { g.setSelectionRange(yaziyor, yaziyor); } catch (e) {} }
   }
 
-  /* ——— Hazır rotalar: sitedeki altı rota, başlangıç noktasına yakından uzağa ——— */
+  /* ——— Hazır rotalar: sitedeki rotalar, başlangıç noktasına yakından uzağa ——— */
   function renderHazir() {
-    const me = S.me, near = D.ROUTES.map((r) => ({ r, d: Math.min(...STOPS.filter((t) => t.r === r).map((t) => dist(me, t))) })).sort((a, b) => a.d - b.d);
+    const me = S.me, near = D.ROUTES.filter((r) => !r.bekle).map((r) => ({ r, d: Math.min(...STOPS.filter((t) => t.r === r).map((t) => dist(me, t))) })).sort((a, b) => a.d - b.d);
     P.hazir.innerHTML = `
       <div class="sec-head"><h2 class="h2">Hazır rotalar</h2><small>yakından uzağa · dokun, aç</small></div>
       <div class="hz-liste">${near.map(({ r, d }, i) => `
@@ -2121,12 +2119,11 @@ globalThis.ZR_HESAP = (() => {
   function closeDetail() {
     if (!miniEl.hidden) return miniKapat(true);
     S.sel = null; syncMarkers();
-    if (S.from === "rota" && !GENIS.matches) { S.tab = ""; setTab("rota"); } else { S.tab = "kesfet"; syncOzet(); show("kesfet", -1); }
+    if (S.from === "rota") { S.tab = ""; setTab("rota"); } else { S.tab = "kesfet"; syncOzet(); show("kesfet", -1); }
   }
 
   /* ——— Rotam ——— */
-  // Geniş ekranda Rotam sağda kendi sütununda hep açıktır; diğer ekranlarda paneldeki sekmedir.
-  const rotaAcik = () => GENIS.matches || S.tab === "rota";
+  const rotaAcik = () => S.tab === "rota";
   // Haritalara aktarılacak noktalar: aynı yerdeki ardışık duraklar tek nokta sayılır. "Başladığım yere dön" açıksa sona başlangıç eklenir.
   function xpts() {
     const out = [{ p: S.me, i: 0 }];
@@ -2285,7 +2282,7 @@ globalThis.ZR_HESAP = (() => {
         <p class="fine">${parts.length > 1 ? "Google Haritalar bir bağlantıda başlangıç, 3 ara durak ve varış açtığı için uzun rota bölümlere ayrılır. " : ""}Haritalar uygulaması yolu kendi verisine göre yeniden çizer.${sokak ? " Buradaki yürüyüş yolu: © OpenStreetMap katkıda bulunanlar · " + esc(YOL.SERVIS.ad) + "." : ""}</p>
       </details>`;
     } else {
-      cur = `<div class="empty"><b>Henüz bir rotan yok</b><span>Aşağıdan en yakın rotayı oluştur, “Hazır rotalar”dan birini aç ya da “Keşfet”te durakları ${ic("plus")} ile tek tek ekle${GENIS.matches ? "; listeden buraya da sürükleyebilirsin" : ""}.</span></div>`;
+      cur = `<div class="empty"><b>Henüz bir rotan yok</b><span>Aşağıdan en yakın rotayı oluştur, “Hazır rotalar”dan birini aç ya da “Keşfet”te durakları ${ic("plus")} ile tek tek ekle.</span></div>`;
     }
     const saved = S.saved.length ? `
       <div class="sec-head"><h2 class="h2">Kayıtlı rotalarım</h2><small>${kim ? esc(kim.ad) : "bu cihazda"}</small></div>
@@ -2378,23 +2375,9 @@ globalThis.ZR_HESAP = (() => {
     kut.hidden = false;
   }
 
-  /* ——— Geniş ekran: Rotam sağ sütunda ——— */
-  function genisKur() {
-    const g = GENIS.matches; app.classList.toggle("genis", g); yanEl.hidden = !g;
-    if (g) { yanIc.append(P.rota); P.rota.hidden = false; P.rota.classList.add("is-on"); if (curPanel === "rota") { curPanel = ""; S.tab = ""; if (S.me) setTab("kesfet"); } if (S.me) renderRota(true); }
-    else if (P.rota.parentElement !== bodyEl) { bodyEl.append(P.rota); P.rota.hidden = true; P.rota.classList.remove("is-on"); }
-    if (S.me) syncGo();
-  }
-  // Durak listeden sağdaki rotaya sürüklenip bırakılabilir; bırakılan yere girer.
-  let suruk = null;
-  P.kesfet.addEventListener("dragstart", (e) => { const it = e.target.closest && e.target.closest(".it"); if (!it || !GENIS.matches) return; suruk = +it.querySelector("[data-stop]").dataset.stop; e.dataTransfer.setData("text/plain", STOPS[suruk].name); e.dataTransfer.effectAllowed = "copy"; yanEl.classList.add("birak"); });
-  document.addEventListener("dragend", () => { suruk = null; yanEl.classList.remove("birak"); P.rota.querySelectorAll(".uste").forEach((x) => x.classList.remove("uste")); });
-  const birakYer = (y) => { const l = [...P.rota.querySelectorAll(".dr")]; let i = l.findIndex((x) => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; }); return { l, i: i < 0 ? l.length : i }; };
-  yanEl.addEventListener("dragover", (e) => { if (suruk == null) return; e.preventDefault(); const { l, i } = birakYer(e.clientY); l.forEach((x, k) => x.classList.toggle("uste", k === i)); });
-  yanEl.addEventListener("drop", (e) => { if (suruk == null) return; e.preventDefault(); const id = suruk; if (S.route.includes(id)) toast("Bu durak zaten rotada."); else ekle(id, birakYer(e.clientY).i); });
   // Listede üstüne gelinen durak haritada, haritada üstüne gelinen durak listede belirginleşir.
   if (matchMedia("(hover: hover)").matches) {
-    let uz = null; const uzer = (id) => { if (uz === id) return; for (const v of [false, true]) { if (v) uz = id; if (uz == null) continue; STOPS[uz].el.classList.toggle("uzer", v); for (const b of app.querySelectorAll(`.sheet [data-stop="${uz}"], .yan [data-stop="${uz}"]`)) (b.closest(".ri,.it") || b).classList.toggle("uzer", v); } };
+    let uz = null; const uzer = (id) => { if (uz === id) return; for (const v of [false, true]) { if (v) uz = id; if (uz == null) continue; STOPS[uz].el.classList.toggle("uzer", v); for (const b of app.querySelectorAll(`.sheet [data-stop="${uz}"]`)) (b.closest(".ri,.it") || b).classList.toggle("uzer", v); } };
     app.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse" || SR) return; const b = e.target.closest("[data-stop]"); uzer(b ? +b.dataset.stop : null); });
   }
 
@@ -2472,12 +2455,13 @@ globalThis.ZR_HESAP = (() => {
     toast(`${r.name} güzergâhı kendi sırasıyla açıldı.`, geri); return true;
   }
 
-  /* ——— Siteden gelen bağlantılar: #kategori=sahabe,cami · #rota=r3 · #rotalarim ——— */
+  /* ——— Siteden gelen bağlantılar: #kategori=manevi,cami · #rota=r3 · #rotalarim ——— */
+  const ESKI_AD = { sahabe: "manevi", padisah: "manevi", mekan: "tarihi" };
   function fromHash() {
     let h = ""; try { h = decodeURIComponent((location.hash || "").slice(1)); } catch (e) {}
     let m;
     if ((m = /^kategori=([a-z,]+)$/.exec(h))) {
-      const ids = m[1].split(",").filter((id) => D.CONCEPTS.some((c) => c.id === id && !c.soon));
+      const ids = m[1].split(",").map((id) => ESKI_AD[id] || id).filter((id) => CONCEPT.has(id)); // eski bağlantılardaki adlar da açılır
       if (!ids.length) return false;
       S.concepts = new Set(ids); if (S.tab !== "kesfet") setTab("kesfet"); applyConcepts(1200); return true;
     }
@@ -2497,12 +2481,12 @@ globalThis.ZR_HESAP = (() => {
 
   /* ——— Panel tıklamaları ——— */
   const tikla = (e) => {
-    const t = e.target.closest("[data-menu],[data-kal],[data-sona],[data-araya],[data-sok],[data-gecis],[data-vakit],[data-stop],[data-add],[data-act],[data-preset],[data-load],[data-saved],[data-del],[data-mv],[data-rm],[data-soon]");
+    const t = e.target.closest("[data-menu],[data-kal],[data-sona],[data-araya],[data-sok],[data-gecis],[data-vakit],[data-stop],[data-add],[data-act],[data-preset],[data-load],[data-saved],[data-del],[data-mv],[data-rm],[data-suz]");
     if (!t || !e.currentTarget.contains(t)) return;
     const d = t.dataset;
     if (d.stop != null) return selectStop(+d.stop, d.from || (curPanel === "detail" ? "" : "list"));
     if (d.add != null) return toggleStop(+d.add);
-    if (d.soon) return toast("Sabit ikram noktaları henüz eklenmedi. Liste gelince bu kategori açılacak.");
+    if (d.suz) { const acik = S.concepts.has(d.suz); S.concepts.clear(); if (!acik) S.concepts.add(d.suz); S.q = ""; return applyConcepts(); }
     if (d.preset != null) { const p = D.PRESETS[+d.preset]; if (S.picking) stopPick(); return setMe(p.lat, p.lng, "secim", p.label, true, true); }
     if (d.load) return loadRoute(d.load);
     if (d.saved != null) return openSaved(S.saved[+d.saved]);
@@ -2522,6 +2506,8 @@ globalThis.ZR_HESAP = (() => {
       case "back": return closeDetail();
       case "rotam": S.tab = ""; return setTab("rota");
       case "start-toggle": S.startOpen = !S.startOpen; return renderKesfet();
+      case "liste-ac": S.uzun = !S.uzun; $("#k-liste").innerHTML = listeHtml(); return;
+      case "suz-sil": S.concepts.clear(); return applyConcepts();
       case "ara-sil": S.q = ""; renderKesfet(); return $("#k-ara").focus();
       case "ziyaret": return ziyaretDegis(STOPS[S.sel]);
       case "paylas": return paylas();
@@ -2548,7 +2534,7 @@ globalThis.ZR_HESAP = (() => {
       case "yol-yeniden": computeRT(); RT.prog = 1; draw(); return renderRota(true);
     }
   };
-  bodyEl.addEventListener("click", tikla); yanEl.addEventListener("click", tikla);
+  bodyEl.addEventListener("click", tikla);
   P.rota.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!S.route.length) return;
@@ -2573,7 +2559,7 @@ globalThis.ZR_HESAP = (() => {
   /* ——— Alt çubuk: "Rotayı başlat" ve haritalara aktarma ——— */
   function syncGo() {
     // “Rotayı başlat” çubuğu yalnızca Rotam sekmesinde görünür; Keşfet ve Hazır rotalar listelerine yer kalsın.
-    const on = S.route.length > 0 && !N.on && (GENIS.matches || curPanel === "rota"), once = !goEl.hidden;
+    const on = S.route.length > 0 && !N.on && curPanel === "rota", once = !goEl.hidden;
     goEl.hidden = !on; app.classList.toggle("has-go", on);
     if (on && S.me) { const parts = gparts(), g = $("#go-g"); g.href = parts[0].url; g.dataset.cok = parts.length > 1 ? "1" : ""; $("#go-a").href = apple(xpts().map((x) => x.p)); }
     if (on !== once) setSheet(S.sheet);
@@ -3081,7 +3067,7 @@ globalThis.ZR_HESAP = (() => {
   }
   function init() {
     V.w = mapEl.clientWidth; V.h = mapEl.clientHeight;
-    loadSaved(); renderChips();
+    loadSaved();
     if (REAL) initReal();
     buildMarkers();
     const p0 = D.PRESETS[0], [x0, y0] = proj(p0.lat, p0.lng);
@@ -3094,12 +3080,11 @@ globalThis.ZR_HESAP = (() => {
     fit(STOPS, 0, 0.12);
     resize();
     new ResizeObserver(resize).observe(mapEl);
-    GENIS.addEventListener("change", () => { genisKur(); renderKesfet(); draw(); });
     DESK.addEventListener("change", () => { setSheet(S.sheet); draw(); });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
     new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    syncMarkers(); if (HESAP) ziyaretSync(); renderKesfet(); show("kesfet", 1); genisKur(); syncGo();
+    syncMarkers(); if (HESAP) ziyaretSync(); renderKesfet(); show("kesfet", 1); syncGo();
     if (!DESK.matches && !RM.matches) { sheet.classList.add("dragging"); sheet.style.setProperty("--ty", sheet.offsetHeight + "px"); void sheet.offsetWidth; sheet.classList.remove("dragging"); requestAnimationFrame(() => setSheet("half")); }
     setTimeout(() => {
       const h = fromHash(), t = h ? false : taslakAc() || cevrimdisiAc();

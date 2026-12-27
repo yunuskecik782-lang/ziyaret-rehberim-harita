@@ -14,8 +14,6 @@
     <button class="top-btn" id="info-btn" type="button" aria-expanded="false" aria-controls="info">Önizleme hakkında</button>
   </header>
 
-  <nav class="chips" id="chips" aria-label="Konsept seç"></nav>
-
   <div class="pick" id="pick" hidden>
     <span id="pick-tx">Haritada başlangıç noktana dokun</span>
     <button type="button" id="pick-x">Vazgeç</button>
@@ -26,7 +24,7 @@
     <button class="fab" id="locate" type="button" aria-label="Konumumu bul">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
-    <button class="fab" id="tumu" type="button" aria-label="Bütün durakları ekrana sığdır" title="Tümünü göster"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+    <button class="fab" id="tumu" type="button" aria-label="Durakları ekrana sığdır" title="Durakları ekrana sığdır"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><circle cx="12" cy="12" r="2.2"/></svg></button>
     <div class="zoom">
       <button type="button" id="zin" aria-label="Yakınlaştır"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button" id="zout" aria-label="Uzaklaştır"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -50,9 +48,6 @@
       <div class="panel" id="p-rota" hidden></div>
     </div>
   </section>
-
-  <!-- Geniş ekranda Rotam bu sağ sütunda durur; durak listesi solda açık kalır. -->
-  <section class="yan" id="yan" hidden aria-label="Rotam"><div class="yan-ic" id="yan-ic"></div></section>
 
   <div class="mini" id="mini" hidden></div>
 
@@ -99,7 +94,7 @@
       <li>Harita <b>şematik bir çizimdir</b>; uydu ya da sokak haritası değildir. Canlı sitede gerçek sokak haritası kullanılır.</li>
       <li>Önizleme gerçek konumunu okuyamaz. Başlangıç noktasını haritadan ya da hazır noktalardan seçersin. Canlı sitede izin verirsen kendi konumun görünür ve yalnızca tarayıcında kalır.</li>
       <li>Mesafe ve süreler kuş uçuşu ölçümden tahmin edilir (× 1,3 · dakikada 75 m); Haliç’i geçen yollar köprü üzerinden hesaplanır. Ziyaret süresi dahil değildir.</li>
-      <li>75 durağın bilgisi sitedeki rota sayfalarından alındı. “Sabit ikramlar” için henüz veri yok.</li>
+      <li>Durakların bilgisi sitedeki rota sayfalarından alındı.</li>
     </ul>
     <button class="btn sm dark" type="button" id="info-x">Anladım</button>
   </div>
