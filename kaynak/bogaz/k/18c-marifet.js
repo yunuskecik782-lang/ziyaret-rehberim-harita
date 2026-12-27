@@ -2,7 +2,7 @@
 //  KUŞUN YETENEKLERİ: sürüyü çağırma, takla, balık yakalama, simit kapma, vapura konma
 //  Balık ve simit yalnızca denizin üstünde, vapur yakındayken belirir; şehrin üstünde hiçbir şey çizilmez
 // ─────────────────────────────────────────────────────────────
-const MAR = { t: 0, n: 0, bal: null, balB: 9, simB: 4, tut: null, tutT: 0, m: {}, say: { suru: 0, takla: 0, balik: 0, simit: 0, vapur: 0 }, hdf: null, dene: '' };
+const MAR = { t: 0, n: 0, bal: null, balB: 9, simB: 4, tut: null, tutT: 0, m: {}, say: { suru: 0, takla: 0, balik: 0, simit: 0, vapur: 0, tikla: 0 }, hdf: null, dene: '' };
 const denizKusu = () => D === MARTI && D.tur === 'marti', marSerbest = () => O.durum === 'uc' && !O.dur && !O.foto && !O.tarih && !O.seyir && !O.sefer && !(O.gezi && !O.gezi.serbest) && !COCUK.s;
 function marSay(k) { MAR.say[k]++; kayit.yaz('marifet', JSON.stringify(MAR.say)); olay('m' + k); return MAR.say[k]; }
 const _mr = new V3(), _mq = new Quat(), _mM = new M4(), _mI = new M4(), _mE = new THREE.Euler(0, 0, 0, 'YXZ'), _m1 = new V3(1, 1, 1);

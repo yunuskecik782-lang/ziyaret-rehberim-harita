@@ -347,7 +347,7 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - Kalite cihaza göre seçilir: dokunmatik cihazda Düşük, bilgisayarda Orta ya da Yüksek. Adresle deneme: `?q=0` ile `?q=3`, `?mod=marti|gemi|harita`, `?stil=0..2`, `?yer=Ad`, `?tur=`, `?gezi=`.
 - Bellek: ekran kartına giden sabit diziler JavaScript tarafında bırakılır. Bu yüzden ekran kartı bağlantısı koparsa sayfa yeniden açılır ("Görüntü kesildi" kutusu).
 - `getGamepads()` izin verilmeyen çerçevelerde hata atar; korumalı okunur. İlk sürümdeki siyah ekranın nedeni buydu.
-- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar (`marifet`, `kalite`, `goruntu`, `stil`, `hassas`, `ters`, `kilit`, `adlar`, `sade`, `gorus`, `ruzgar`, `sayac`, `yardim`, `kus`, `tekne`, `olcek`, `hava`, `mevsim`, `kesif`, `cocuk`, `yildiz`); Haklarım sayfasında "Ayarların" satırında sayılır ve silinir. Yeni kayıt eklenirse Gizlilik metnine de yazılır.
+- Cihazda tuttuğu kayıtlar `zr.bogaz.` ile başlar (`marifet`, `kalite`, `goruntu`, `stil`, `hassas`, `ters`, `kilit`, `adlar`, `sade`, `gorus`, `ruzgar`, `sayac`, `yardim`, `kus`, `tekne`, `olcek`, `hava`, `mevsim`, `kesif`, `cocuk`, `yildiz`, `yol`); Haklarım sayfasında "Ayarların" satırında sayılır ve silinir. Yeni kayıt eklenirse Gizlilik metnine de yazılır.
 
 ## Rotayı belge olarak indirme (25 Aralık 2026)
 
@@ -398,6 +398,18 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **Öğretmen sayfası** (`/guzergahlar/<rota>/ogretmen/`): çocuk sorusu olan rotada üretilir, tek A4'e sığar. Soruların cevabı sitenin kendi durak metninde geçmelidir.
 - **Gruba mesaj:** gün, saat ve not yalnızca mesajı kurar; saklanmaz, gönderilmez.
 - **Kolaylık kayıtları:** `python3 kaynak/olanak.py` ile yenilenir (OpenStreetMap, ODbL). Uzaklıklar kuş uçuşu uzaklıktan tahmindir.
+
+## Seyr-i İstanbul'da beş kolaylık (27 Aralık 2026)
+
+Site sahibi istanbulsimulator.com incelemesindeki on fikirden ilk beşini seçti. Yalnızca fikir alındı; kod, model, ses, metin ve görünüş bizimdir.
+
+- **Mola menüsü (`k/22ze-mola.js`):** solda liste (`#molA`), sağda şehir. Oklar gezdirir, Enter seçer, Esc geziye döndürür. Bütün ayarlar "Ayarlar" sayfasındadır (`#molB`); orada Esc listeye döner. Tekne ve haritada olmayan satırlar gizlenir.
+- **Havadan geçiş (`k/22zc-suzul.js`, `gecisBasla`):** mekân seçilince kuş damların üstünden aşan bir eğriyle 3,4-9 saniyede oraya uçar; bir tuş ya da dokunuş hemen vardırır. Uzak ilçede, hafif ayarda, "Sakin hareket"te, çocuk modunda, derste ve "Buradan bak"ta eski kısa kararma kalır. Sınama kipinde (`?w=`) yalnızca `&gecis=1` ile çalışır, çünkü denetimler anında varışı bekler.
+- **Tıkla ve kon (aynı dosya, `tiklaKon`):** 260 milisaniyeden kısa tıklama ya da dokunuş, görünen dama, rıhtıma, suya ya da giden vapura kondurur; basılı tutmak kanat çırpar. Mezarın üstü seçilirse kuş en yakın yola iner.
+- **Sürüye katıl (`k/22zd-katil.js`):** denizde uçarken arada bir yunus sürüsü geçer; ilkbahar ve sonbaharda leylek göçü. "Katıl" (Enter) denince kuş sürüyü 48-80 saniye izler, bir uçuş tuşu bırakır.
+- **Uçulan yol (`k/22zb-yol.js`):** `zr.bogaz.yol`, metre. Mola'da ve keşif defterinde yazar. Sıralama yoktur, hiçbir yere gönderilmez. Havadan geçiş ve tekne sayılmaz.
+
+Denetim: `bes.js <adres> yol|gecis|kon|katil|mola [tel]`.
 
 ## Seyr-i İstanbul'da ilk dakika (27 Aralık 2026)
 
