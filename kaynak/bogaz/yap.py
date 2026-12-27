@@ -35,7 +35,8 @@ if not EK:
     open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
 v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'il.bin', 'cibali.json', 'karaca.json', 'donati.json', *(f'muzik-{m}.mp3' for m in MUZIK))}
 # Büyük dosyalar başka bir adresten sunulabilir (site/depo-ayar.json); boşken hepsi sitededir. Ulaşılamazsa gezi dosyayı sitenin kendisinden alır (agirAl)
-DEPO = json.load(open(os.path.join(B, '..', '..', 'site', 'depo-ayar.json'), encoding='utf-8'))['adres']; DEPO = DEPO if re.fullmatch(r'https://[a-z0-9.-]+', DEPO) else ''
+DEPO_AYAR = os.path.join(B, '..', '..', 'site', 'depo-ayar.json')  # deneme kopyasında (deneme/film-yap.py) site klasörü yoktur; o zaman boş sayılır
+DEPO = json.load(open(DEPO_AYAR, encoding='utf-8'))['adres'] if os.path.exists(DEPO_AYAR) else ''; DEPO = DEPO if re.fullmatch(r'https://[a-z0-9.-]+', DEPO) else ''
 v = {f: DEPO + u if f.endswith(('.bin', '.mp3')) else u for f, u in v.items()}
 T = 'Seyr-i İstanbul: üç boyutlu şehir gezisi'; A = 'https://ziyaretrehberim.com/bogaz/'
 O = 'Gerçek sokakların üstünde martı olup uç, radarlı teknenin dümenine geç ya da şehre haritadan bak. Saati ve görünümü kendin seç. Tarayıcıda açılır, kurulum istemez.'
