@@ -587,7 +587,7 @@
   // Haritalar sokak haritasıyla açılır. Ziyaretçi düğmeyle uydu görüntüsüne geçerse bu tercih saklanır (harita uygulamasıyla ortak anahtar).
   const KATMAN = "zr.katman.2", UYDU_K = "Uydu görüntüsü: Esri, Maxar, Earthstar Geographics", SOKAK_K = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar';
   const KARO = { maxZoom: 19, updateWhenZooming: false }; // yakınlaşma sürerken ara ölçeklerin karoları istenmez
-  function haritaKur(host, ipucuMetni, dugme, kaynak) {
+  function haritaKur(host, ipucuMetni, dugme, kaynak, ilkUydu) { // ilkUydu: ziyaretçi seçim yapmadıysa uyduyla açılır
     const map = L.map(host, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !dokunmatik, touchZoom: true, minZoom: 10, maxZoom: 19, zoomSnap: 0.5, maxBounds: [[40.85, 28.6], [41.25, 29.35]], maxBoundsViscosity: 0.6 });
     L.control.zoom({ position: "bottomright", zoomInTitle: "Yakınlaştır", zoomOutTitle: "Uzaklaştır" }).addTo(map);
     const sokak = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { ...KARO, referrerPolicy: "strict-origin-when-cross-origin" });
@@ -600,7 +600,7 @@
       if (kaynak) kaynak.innerHTML = a ? UYDU_K : SOKAK_K;
       if (sakla) try { localStorage.setItem(KATMAN, a ? "uydu" : "sokak"); } catch (e) {}
     }
-    let ilk = false; try { ilk = localStorage.getItem(KATMAN) === "uydu"; } catch (e) {}
+    let ilk = !!ilkUydu; try { const k = localStorage.getItem(KATMAN); if (k) ilk = k === "uydu"; } catch (e) {}
     katman(ilk);
     if (dugme) dugme.addEventListener("click", () => katman(!map.hasLayer(uydu), true));
     // Bilgisayarda fare tekerleği sayfayı kaydırır; haritaya bir kez tıklanınca yakınlaştırmaya geçer.
@@ -793,129 +793,172 @@
     });
   }
 
-  /* ——— Ulaşım: konuma göre hangi hat, hangi durak ——— */
+  /* ——— Ulaşım: "Neredesin, nereye gideceksin?" sorusuna tek cevap ———
+     Hesap site/ulasim.js içinde. Haritada yalnızca seçilen yol görünür: bir kez kendini çizer, taşıtın adı üstünde ilerler, sonra durur. */
   function ulasim() {
-    const AG = veri.ag, ROT = veri.rotalar, DUR = AG.durak, HAT = AG.hat;
-    const HIZ = { T1: 280, T4: 280, T5: 280, T6: 450, M1: 550, M2: 550, Marmaray: 650 }, KISA = { Marmaray: "MR" };
-    const yer = (ad) => [DUR[ad][0], DUR[ad][1]];
-    const { map } = haritaKur($("#harita"), "Haritayı kaydırmak için iki parmağını kullan", $('[data-h="uydu"]'), $("#h-kaynak"));
-    const tumu = L.latLngBounds(Object.keys(DUR).filter((d) => d !== "Üsküdar").map(yer)).pad(0.06);
-    map.fitBounds(tumu);
-    // Bütün hatlar soluk ve şematik; duraklar küçük nokta
-    const adlar = (kod) => HAT[kod].sira.filter((x) => typeof x === "string");
-    for (const kod of Object.keys(HAT)) L.polyline(adlar(kod).map(yer), { className: "yl-hat", color: HAT[kod].renk, interactive: false }).addTo(map);
-    const hatlari = {};
-    for (const kod of Object.keys(HAT)) for (const ad of adlar(kod)) (hatlari[ad] = hatlari[ad] || []).push(kod);
-    for (const ad of Object.keys(DUR)) if (hatlari[ad]) L.marker(yer(ad), { icon: imk("kucuk", "", "--rc:" + HAT[hatlari[ad][0]].renk), title: ad + " · " + hatlari[ad].join(", "), keyboard: false }).addTo(map).bindTooltip(ad + " · " + hatlari[ad].join(", "), { direction: "top", offset: [0, -6] });
-    const rotaIs = ROT.map((r) => L.marker([r.lat, r.lng], { icon: imk("", r.no, "--rc:var(--" + r.id + ")"), title: r.ad, zIndexOffset: 500 }).addTo(map).bindTooltip(r.no + " · " + r.ad + " başlangıcı", { direction: "top", offset: [0, -16] }));
+    const HAT = veri.hat, ROT = veri.rotalar, YER = veri.yerler, U = ZR_ULASIM.kur(HAT);
+    const { map } = haritaKur($("#harita"), "Haritayı kaydırmak için iki parmağını kullan", $('[data-h="uydu"]'), $("#h-kaynak"), true);
+    map.setMaxBounds([[40.7, 28.3], [41.45, 29.6]]);
+    const kat = L.layerGroup().addTo(map), sonuc = $("#o-sonuc"), devam = $("#o-devam"), perde = $("#o-perde"), tekrar = $("#o-tekrar"), ara = $("#o-ara"), oneri = $("#o-liste"), bKonum = $("#o-konum");
+    const az = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
+    let bas = { ad: YER[0][0], p: [YER[0][1], YER[0][2]] }, rota = null, yollar = [], secili = 0, kare = 0, sinir = null;
+    map.setView(bas.p, 13, { animate: false });
+    const m1 = (a) => a.kod === "M1A" && a.ortak.includes("M1B") || a.kod === "M1B" && a.ortak.includes("M1A");
+    const kodlar = (a) => (m1(a) ? ["M1"] : HAT[a.kod].tur === "vapur" ? ["Vapur"] : [a.kod, ...a.ortak]);
+    const rozet = (a) => kodlar(a).map((k) => `<span class="hatr" style="--hc:${HAT[a.kod].renk}">${esc(k)}</span>`).join(" ");
+    const binE = (a) => (m1(a) ? "M1 metrosuna" : a.ortak.length ? `${[a.kod, ...a.ortak].join(" ya da ")} ${{ otobus: "otobüsüne", metro: "metrosuna", tren: "trenine" }[HAT[a.kod].tur] || "hattına"}` : HAT[a.kod].e);
+    const yonu = (a) => (m1(a) && a.yon > 0 ? "Atatürk Havalimanı ya da Kirazlı" : a.uc);
+    // "Eminönü durağından", "Üsküdar iskelesinden", "Taksim istasyonunda"
+    const durak = (ad, a, ek) => { const v = HAT[a.kod].tur, isk = / İskelesi$/.test(ad); return `<b>${esc(ad.replace(/ İskelesi$/, ""))}</b> ` + (isk ? (ek ? "iskelesinde" : "iskelesinden") : (v === "metro" || v === "tren" || v === "funikuler") ? (ek ? "istasyonunda" : "istasyonundan") : ek ? "durağında" : "durağından"); };
+    const yurE = (ad, b) => `<b>${esc(ad.replace(/ İskelesi$/, ""))}</b> ` + (/ İskelesi$/.test(ad) ? "iskelesine" : ["metro", "tren", "funikuler"].includes(HAT[b.kod].tur) ? "istasyonuna" : "durağına");
+    const binisler = (y) => y.adim.filter((a) => a.tur === "bin");
+    const yuruTop = (y) => y.adim.reduce((n, a) => n + (a.tur === "bin" ? 0 : a.dk), 0);
 
-    // Ağ: (durak, hat) düğümleri; hat boyunca biniş, aynı durakta aktarma, yürüyerek aktarma
-    const kom = new Map(), ekle = (a, b, w, e) => { if (!kom.has(a)) kom.set(a, []); kom.get(a).push(Object.assign({ b, w }, e)); };
-    for (const kod of Object.keys(HAT)) {
-      let once = null, atla = 0;
-      for (const x of HAT[kod].sira) {
-        if (typeof x === "number") { atla = x; continue; }
-        if (once) { const w = (olc(yer(once), yer(x)) * 1.25) / HIZ[kod] + 0.7 * (1 + atla), e = { tur: "bin", kod, n: 1 + atla }; ekle(once + "|" + kod, x + "|" + kod, w, e); ekle(x + "|" + kod, once + "|" + kod, w, e); }
-        once = x; atla = 0;
-      }
+    function cumle(y) {
+      const l = binisler(y);
+      return l.map((a, i) => `<p>${l.length > 1 ? `<i>${i + 1}</i>` : ""}<span>${i ? "Sonra " : ""}${durak(a.a, a)} <strong>${esc(binE(a))}</strong> bin, ${durak(a.b, a, 1)} in.</span></p>`).join("");
     }
-    for (const ad of Object.keys(hatlari)) for (const k1 of hatlari[ad]) for (const k2 of hatlari[ad]) if (k1 !== k2) ekle(ad + "|" + k1, ad + "|" + k2, 5, { tur: "aktar" });
-    for (const [a, b, dk, not] of AG.yaya) for (const ka of hatlari[a] || []) for (const kb of hatlari[b] || []) { ekle(a + "|" + ka, b + "|" + kb, dk + 3, { tur: "yaya", dk, not }); ekle(b + "|" + kb, a + "|" + ka, dk + 3, { tur: "yaya", dk, not }); }
+    function adimlar(y) {
+      return y.adim.map((a, i) => {
+        const bas2 = a.tur === "bin"
+          ? `${rozet(a)}<span>${durak(a.a, a)} bin, ${durak(a.b, a, 1)} in.<small>${esc(yonu(a))} yönü · ${a.n} durak · yaklaşık ${a.dk} dk</small></span>`
+          : `${ic("walk")}<span>${a.tur === "son" ? `Rotanın ilk durağına yürü: <b>${esc(rota.ilk)}</b>` : `${yurE(a.ad, y.adim[i + 1])} yürü`}<small>${fmtD(a.d)} · yaklaşık ${a.dk} dk</small></span>`;
+        return `<li><button type="button" data-adim="${i}">${bas2}</button></li>`;
+      }).join("");
+    }
+    const notlar = (y) => {
+      const l = [], tur = binisler(y).map((a) => a.kod);
+      if (tur.includes("Haliç vapuru")) l.push("Haliç vapuru yaklaşık saatte bir kalkar; saatini gitmeden önce Şehir Hatları’ndan öğren.");
+      if (simdi.dk < 345) l.push("Şu an gece. Metro, tramvay ve vapurların çoğu 06.00 dolaylarında başlar.");
+      return l.map((t) => `<p class="ov-not">${ic("clock")}<span>${esc(t)}</span></p>`).join("");
+    };
+    const duzMetin = (h) => { const e = document.createElement("div"); e.innerHTML = h.replace(/<small>/g, " (").replace(/<\/small>/g, ")"); return e.textContent.replace(/\s+/g, " ").trim(); };
+    const metin = (y) => `${bas.ad} → ${rota.ad}\n` + (y.yuru ? `Yürüyerek yaklaşık ${fmtDk(y.dk)} (${fmtD(y.d)}).` : `Yaklaşık ${fmtDk(y.dk)}\n` + [...devam.querySelectorAll(".ov-adim li")].map((li, i) => `${i + 1}. ${y.adim[i].tur === "bin" ? HAT[y.adim[i].kod].ad + ": " : ""}${duzMetin(li.querySelector("span:last-child").innerHTML)}`).join("\n")) + `\n${location.origin + location.pathname}#rota=${rota.id}`;
 
-    function hesapla(bas, r) {
-      // bas: { p: [enlem, boylam] } ya da { durak: "ad" }
-      const hedef = [r.lat, r.lng], yuruDk = (m) => (m * 1.3) / 75;
-      const dogrudan = bas.p ? olc(bas.p, hedef) : olc(yer(bas.durak), hedef);
-      const giris = bas.durak ? [[bas.durak, 0]] : Object.keys(hatlari).map((ad) => [ad, olc(bas.p, yer(ad))]).filter((x) => x[1] < 2600).sort((a, b) => a[1] - b[1]).slice(0, 5);
-      const cikis = Object.keys(hatlari).map((ad) => [ad, olc(yer(ad), hedef)]).filter((x) => x[1] < 1300 || x[0] === r.varis);
-      const enYakin = bas.p ? Object.keys(hatlari).map((ad) => [ad, olc(bas.p, yer(ad))]).sort((a, b) => a[1] - b[1])[0] : null;
-      if (!giris.length) return { uzak: true, enYakin, dogrudan };
-      const mesafe = new Map(), once = new Map(), bitti = new Set();
-      for (const [ad, m] of giris) for (const k of hatlari[ad]) { mesafe.set(ad + "|" + k, yuruDk(m) + (bas.durak ? 0 : 3)); once.set(ad + "|" + k, { a: "S", tur: "ilk", m, ad }); }
-      const son = new Map(cikis.map((c) => [c[0], c[1]]));
-      let enIyi = null;
-      for (;;) {
-        let u = null, mu = Infinity;
-        for (const [k, v] of mesafe) if (!bitti.has(k) && v < mu) { mu = v; u = k; }
-        if (u == null) break; bitti.add(u);
-        const ad = u.split("|")[0];
-        if (son.has(ad)) { const g2 = mu + yuruDk(son.get(ad)), t = g2 + (ad === r.varis ? 0 : 3); if (!enIyi || t < enIyi.t) enIyi = { t, g: g2, u, m: son.get(ad) }; }
-        if (enIyi && mu > enIyi.t) break;
-        for (const e of kom.get(u) || []) { const v = mu + e.w; if (v < (mesafe.has(e.b) ? mesafe.get(e.b) : Infinity)) { mesafe.set(e.b, v); once.set(e.b, Object.assign({ a: u }, e)); } }
-      }
-      if (!enIyi) return { uzak: true, enYakin, dogrudan };
-      const zincir = []; for (let k = enIyi.u; k !== "S"; k = once.get(k).a) zincir.unshift([k, once.get(k)]);
-      const adim = []; let binis = null;
-      for (const [k, e] of zincir) {
-        const [ad, kod] = k.split("|");
-        if (e.tur === "ilk") { if (e.m > 30) adim.push({ tur: "yuru", ad, m: e.m * 1.3 }); binis = null; }
-        else if (e.tur === "bin") { if (binis && binis.kod === kod) { binis.b = ad; binis.n += e.n; } else { binis = { tur: "bin", kod, a: e.a.split("|")[0], b: ad, n: e.n }; adim.push(binis); } }
-        else if (e.tur === "aktar") { adim.push({ tur: "aktar", ad, kod }); binis = null; }
-        else { adim.push({ tur: "yaya", a: e.a.split("|")[0], b: ad, dk: e.dk, not: e.not, kod }); binis = null; }
-      }
-      // Sonda ya da başta binişe dönüşmeyen aktarmalar gereksizdir
-      while (adim.length && adim[adim.length - 1].tur !== "bin") adim.pop();
-      const ilkBin = adim.findIndex((a) => a.tur === "bin");
-      const temiz = adim.filter((a, i) => !(a.tur === "aktar" && i < ilkBin));
-      const inis = temiz.length ? temiz[temiz.length - 1].b : null;
-      if (!inis) return { yuru: true, dogrudan };
-      const sonM = olc(yer(inis), hedef) * 1.3;
-      temiz.push({ tur: "son", m: sonM });
-      const yuruTop = yuruDk(dogrudan);
-      if (bas.p && (dogrudan < 900 || yuruTop <= enIyi.g)) return { yuru: true, dogrudan };
-      return { adim: temiz, dk: Math.round(enIyi.g), aktarma: temiz.filter((a) => a.tur === "bin" || (a.tur === "yaya" && a.not)).length - 1, dogrudan };
+    function yaz() {
+      if (!rota) return;
+      const y = yollar[secili], hd = `${rota.lat},${rota.lng}`, bp = bas.p.map((x) => x.toFixed(5)).join(",");
+      const secenek = yollar.length > 1 ? `<div class="ov-sec" role="group" aria-label="Seçenekler">${yollar.map((s, i) => `<button type="button" data-yol="${i}" aria-pressed="${i === secili}"><b>${binisler(s).map((a) => kodlar(a)[0]).join(" + ")}</b><small>${fmtDk(s.dk)} · ${s.aktarma ? s.aktarma + " aktarma" : "aktarmasız"} · ${yuruTop(s)} dk yürüyüş</small></button>`).join("")}</div>` : "";
+      const govde = y.yuru
+        ? `<div class="ov-cumle"><p><span>Araca gerek yok. <b>${esc(rota.ilk)}</b> yürüyerek yaklaşık <strong>${fmtDk(y.dk)}</strong> (${fmtD(y.d)}).</span></p></div>`
+        : `<div class="ov-cumle">${cumle(y)}</div><p class="ov-ozet"><b>Yaklaşık ${fmtDk(y.dk)}</b><span>${y.aktarma ? y.aktarma + " aktarma" : "Aktarmasız"}</span><span>${yuruTop(y)} dk yürüyüş</span></p>${y.uzak ? `<p class="ov-not">${ic("bilgi")}<span>Yakınında bu ağdan bir durak yok. Önce ${esc(y.adim[0].ad || binisler(y)[0].a)} durağına ulaş.</span></p>` : ""}${notlar(y)}`;
+      sonuc.innerHTML = `<div class="ov"><p class="ov-bas">${esc(bas.ad)}<i aria-hidden="true">${ic("fwd")}</i><span class="gizli">noktasından</span>${esc(rota.ad)}</p>${govde}${secenek}</div>`;
+      devam.innerHTML = `<div class="ov">${y.yuru ? "" : `<ol class="ov-adim">${adimlar(y)}</ol>`}<div class="dugmeler ov-is"><button class="btn kucuk koyu" type="button" data-cikti="paylas">${ic("paylas")}${dokunmatik && navigator.share ? "Paylaş" : "Tarifi kopyala"}</button><button class="btn kucuk" type="button" data-cikti="yazdir">Yazdır</button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;origin=${bas.konum ? "" : bp}&amp;destination=${hd}&amp;travelmode=transit" target="_blank" rel="noopener">Google Haritalar${ic("ext")}</a><a class="btn kucuk" href="https://maps.apple.com/?${bas.konum ? "" : `saddr=${bp}&amp;`}daddr=${hd}&amp;dirflg=r" target="_blank" rel="noopener">Apple Haritalar${ic("ext")}</a><a class="btn kucuk" href="${rota.yol}">Rotanın sayfası${ic("fwd")}</a></div>
+        <p class="ince">Süre, bekleme payıyla kaba bir tahmindir. Canlı sefer bilgisi değildir; hat ve saatler değişebilir.</p></div>`;
     }
 
-    const sonuc = $("#o-sonuc"), sRota = $("#o-rota"), sDurak = $("#o-durak"), bKonum = $("#o-konum"), kat = L.layerGroup().addTo(map);
-    let bas = null;
-    const hatr = (kod) => `<span class="hatr" style="--hc:${HAT[kod].renk}">${esc(kod)}</span>`;
-    const disari = (r) => `<div class="dugmeler"><a class="btn kucuk koyu" href="https://www.google.com/maps/dir/?api=1&amp;destination=${r.lat},${r.lng}&amp;travelmode=transit" target="_blank" rel="noopener">Google Haritalar’da toplu taşıma${ic("ext")}</a><a class="btn kucuk" href="https://maps.apple.com/?daddr=${r.lat},${r.lng}&amp;dirflg=r" target="_blank" rel="noopener">Apple Haritalar${ic("ext")}</a><a class="btn kucuk yumusak" href="${r.yol}">Rotayı aç${ic("fwd")}</a></div>`;
-    function goster() {
-      const r = ROT.find((x) => x.id === sRota.value); kat.clearLayers();
-      if (!bas) { map.flyTo([r.lat, r.lng], 15, { duration: 0.7 }); return; }
-      const s = hesapla(bas, r), hedef = [r.lat, r.lng], basP = bas.p || yer(bas.durak), sinir = [basP, hedef];
-      if (bas.p) L.marker(bas.p, { icon: imk("ben", ""), interactive: false, zIndexOffset: 900 }).addTo(kat);
-      const bas2 = `<h4><span class="no">${r.no}</span>${esc(r.ad)}</h4>`;
-      let ic2;
-      if (s.uzak) {
-        const anadolu = basP[1] > 29.0;
-        ic2 = `<p>${s.enYakin ? `Yakınında bu rehberdeki raylı hatların durağı görünmüyor. En yakını <b>${esc(s.enYakin[0])}</b> (${fmtD(s.enYakin[1])}).` : "Bu duraktan uygun bir bağlantı bulunamadı."} ${anadolu ? "Anadolu yakasındaysan Üsküdar ya da Kadıköy’den vapurla Eminönü’ne, ya da Marmaray’la Sirkeci’ye geçebilirsin." : ""} Tam tarif için harita uygulamasını aç.</p>`;
-      } else if (s.yuru) {
-        L.polyline([basP, hedef], { className: "yl-kesik", interactive: false }).addTo(kat);
-        ic2 = `<p><b>Yürüyerek gidebilirsin.</b> Rotanın ilk durağı (${esc(r.ilk)}) yaklaşık ${fmtD(s.dogrudan * 1.3)} uzakta, ${fmtDk(dkYuru(s.dogrudan * 1.3))} sürer.</p>`;
-      } else {
-        let onceki = basP;
-        const li = s.adim.map((a) => {
-          if (a.tur === "yuru") { L.polyline([basP, yer(a.ad)], { className: "yl-kesik", interactive: false }).addTo(kat); onceki = yer(a.ad); return `<li>${ic("walk")}<span><b>${esc(a.ad)}</b> durağına yürü · ${fmtDk(dkYuru(a.m))} (${fmtD(a.m)})</span></li>`; }
-          if (a.tur === "bin") {
-            const ad = adlar(a.kod), i = ad.indexOf(a.a), j = ad.indexOf(a.b), dilim = (i < j ? ad.slice(i, j + 1) : ad.slice(j, i + 1).reverse()).map(yer);
-            L.polyline(dilim, { color: "#fff", weight: 10, opacity: 0.95, interactive: false }).addTo(kat); L.polyline(dilim, { color: HAT[a.kod].renk, weight: 6, opacity: 1, interactive: false }).addTo(kat);
-            for (const d of [a.a, a.b]) { L.marker(yer(d), { icon: imk("ist", KISA[a.kod] || a.kod, "--hc:" + HAT[a.kod].renk), title: d, zIndexOffset: 700 }).addTo(kat).bindTooltip(d, { direction: "top", offset: [0, -14] }); sinir.push(yer(d)); }
-            onceki = yer(a.b);
-            return `<li>${hatr(a.kod)}<span>${esc(HAT[a.kod].ad)} ile <b>${esc(a.a)}</b> → <b>${esc(a.b)}</b> · ${a.n} durak</span></li>`;
-          }
-          if (a.tur === "aktar") return `<li>${ic("fwd")}<span>Aktarma: <b>${esc(a.ad)}</b> · ${esc(HAT[a.kod].ad)} tarafına geç</span></li>`;
-          if (a.tur === "yaya") { L.polyline([yer(a.a), yer(a.b)], { className: "yl-kesik", interactive: false }).addTo(kat); return `<li>${ic(a.not ? "tram" : "walk")}<span>${a.not ? esc(a.not) + " ile" : "Yürüyerek"} <b>${esc(a.b)}</b> durağına geç · ${a.dk} dk</span></li>`; }
-          L.polyline([onceki, hedef], { className: "yl-kesik", interactive: false }).addTo(kat);
-          return `<li>${ic("pin")}<span>İndiğin duraktan rotanın ilk durağına yürü: <b>${esc(r.ilk)}</b> · ${fmtDk(dkYuru(a.m))} (${fmtD(a.m)})</span></li>`;
-        }).join("");
-        ic2 = `<p><b>Yaklaşık ${fmtDk(s.dk)}</b> · ${s.aktarma > 0 ? s.aktarma + " aktarma" : "aktarmasız"}</p><ol>${li}</ol><p class="ince">Süre, bekleme payıyla birlikte kaba bir tahmindir; sefer sıklığına göre değişir.</p>`;
-      }
-      sonuc.innerHTML = `<div class="oneri-kutu ${r.id}">${bas2}${ic2}${disari(r)}</div><p class="ince">Konumun yalnızca bu sayfada, tarayıcında kullanıldı; hiçbir yere gönderilmedi.</p>`;
-      map.flyToBounds(L.latLngBounds(sinir).pad(0.18), { duration: 0.8, maxZoom: 16 });
+    const etiket = (sinif, html, p, z) => L.marker(p, { icon: L.divIcon({ className: "ov-et " + sinif, html: `<span>${html}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: z || 600 });
+    let etiketler = [];
+    // Etiketler haritanın kenarından taşmaz; üst üste binerse aradaki aktarmanın yalnızca hat adı kalır.
+    function duzenle() {
+      const k = $("#harita").getBoundingClientRect(), kutu = [], l = etiketler.map((m) => m.getElement()).filter(Boolean).map((e) => e.firstElementChild);
+      l.forEach((e) => { e.style.setProperty("--kay", "0px"); e.classList.remove("dar"); });
+      [...new Set([l[0], l[l.length - 1], ...l])].forEach((e) => {
+        if (!e) return; let r = e.getBoundingClientRect();
+        if (kutu.some((o) => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 4 && r.bottom > o.top - 4) && e.querySelector("b")) { e.classList.add("dar"); r = e.getBoundingClientRect(); }
+        const kay = Math.max(0, k.left + 8 - r.left) + Math.min(0, k.right - 8 - r.right); if (Math.abs(kay) < r.width) e.style.setProperty("--kay", kay + "px");
+        kutu.push(e.getBoundingClientRect());
+      });
     }
-    bKonum.addEventListener("click", () => {
-      bKonum.disabled = true; sonuc.innerHTML = '<p class="tarif-durum bekle">Konumun alınıyor…</p>';
-      konumAl((p) => {
-        bKonum.disabled = false; sDurak.value = "";
-        if (olc(p, [41.02, 28.96]) > 60000) { bas = null; kat.clearLayers(); sonuc.innerHTML = `<div class="oneri-kutu"><p>Konumun İstanbul’un tarihî yarımadasından uzak görünüyor. İstanbul’a vardığında bu sayfa sana hangi hatta bineceğini gösterir; şimdilik aşağıdan bir durak seçip deneyebilirsin.</p></div>`; return; }
-        bas = { p }; goster();
-      }, (m) => { bKonum.disabled = false; sonuc.innerHTML = `<p class="hata">${esc(m)} Dilersen aşağıdan bulunduğun durağı seç.</p>`; });
+    map.on("moveend zoomend", duzenle);
+    // Yol, harita ekrana girince çizilmeye başlar (telefonda harita cevabın altındadır).
+    let gorunur = !("IntersectionObserver" in window); if (!gorunur) new IntersectionObserver((e) => { gorunur = e[e.length - 1].isIntersecting; }, { threshold: 0.35 }).observe($("#harita"));
+    function isaretle(i) { devam.querySelectorAll("[data-adim]").forEach((b) => b.classList.toggle("on", +b.dataset.adim === i)); }
+    function ciz(oynat) {
+      cancelAnimationFrame(kare); kat.clearLayers(); etiketler = []; isaretle(-1);
+      const y = yollar[secili], parca = y.yuru ? [{ tur: "son", cizgi: y.cizgi, dk: y.dk }] : y.adim, hedef = [rota.lat, rota.lng];
+      sinir = L.latLngBounds([bas.p, hedef]); for (const a of parca) a.cizgi.forEach((p) => sinir.extend(p));
+      const sigdir = (h) => { const d = map.getSize().x < 560, o = { paddingTopLeft: [d ? 34 : 70, 74], paddingBottomRight: [d ? 34 : 70, 46], maxZoom: 16 }; h ? map.flyToBounds(sinir, { ...o, duration: 0.8 }) : map.fitBounds(sinir, { ...o, animate: false }); };
+      L.marker(bas.p, { icon: imk("ben", ""), interactive: false, zIndexOffset: 500 }).addTo(kat);
+      L.marker(hedef, { icon: imk("sec", rota.no), title: rota.ilk, zIndexOffset: 700 }).addTo(kat);
+      // Her bölümün çizgisi, uzunluğu ve ekranda alacağı süre
+      const B = parca.map((a) => {
+        const bin = a.tur === "bin", renk = bin ? HAT[a.kod].renk : "#fff", l = a.cizgi, kum = [0]; for (let i = 1; i < l.length; i++) kum.push(kum[i - 1] + olc(l[i - 1], l[i]));
+        const hatlar = bin ? [L.polyline([], { className: "ov-kasa", interactive: false }), L.polyline([], { className: "ov-hat", color: renk, interactive: false })] : [L.polyline([], { className: "ov-yaya-k", interactive: false }), L.polyline([], { className: "ov-yaya", interactive: false })];
+        hatlar.forEach((h) => h.addTo(kat));
+        return { a, bin, l, kum, boy: kum[kum.length - 1], hatlar, ms: bin ? Math.min(3200, 1300 + a.dk * 55) : Math.min(1100, 450 + a.dk * 40) };
+      });
+      const kes = (b, u) => { const h = b.boy * u, o = [b.l[0]]; for (let i = 1; i < b.l.length; i++) { if (b.kum[i] <= h) { o.push(b.l[i]); continue; } const k = (h - b.kum[i - 1]) / (b.kum[i] - b.kum[i - 1] || 1); o.push([b.l[i - 1][0] + (b.l[i][0] - b.l[i - 1][0]) * k, b.l[i - 1][1] + (b.l[i][1] - b.l[i - 1][1]) * k]); break; } return o; };
+      const son = B.filter((b) => b.bin).pop();
+      const adEt = (ad) => esc(ad.replace(/ İskelesi$/, " iskelesi"));
+      // Aktarmada yalnızca yeni binilen yer yazılır; "İn" etiketi son durakta çıkar ve varış işaretinin öbür yanında durur.
+      const basla = (b) => { if (b.bin) etiketler.push(etiket("bin", `<b style="--hc:${HAT[b.a.kod].renk}">${esc(kodlar(b.a)[0])}</b><em>Bin: ${adEt(b.a.a)}</em>`, b.a.ap, 800).addTo(kat)); duzenle(); };
+      const bitir = (b) => { if (b === son) etiketler.push(etiket(hedef[0] < b.a.bp[0] ? "in ust-y" : "in", `<em>İn: ${adEt(b.a.b)}</em>`, b.a.bp, 790).addTo(kat)); duzenle(); };
+      if (!oynat || az()) { sigdir(false); B.forEach((b) => { b.hatlar.forEach((h) => h.setLatLngs(b.l)); basla(b); bitir(b); }); tekrar.hidden = az(); return; }
+      sigdir(true); tekrar.hidden = true;
+      const tasit = etiket("tasit", "", bas.p, 900); let i = 0, t0 = 0;
+      const adim = (t) => {
+        if (!t0) { if (gorunur) t0 = t + 850; kare = requestAnimationFrame(adim); return; } // önce harita yerine oturur
+        if (t < t0) { kare = requestAnimationFrame(adim); return; }
+        const b = B[i], u = Math.min(1, (t - t0) / b.ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        if (!b.on) { b.on = true; basla(b); isaretle(y.yuru ? -1 : i); tasit.addTo(kat); const el = tasit.getElement().firstElementChild; el.innerHTML = b.bin ? esc(kodlar(b.a)[0]) : ic("walk"); el.style.setProperty("--hc", b.bin ? HAT[b.a.kod].renk : "#1F3B64"); }
+        const p = kes(b, e); b.hatlar.forEach((h) => h.setLatLngs(p)); tasit.setLatLng(p[p.length - 1]);
+        if (u >= 1) { bitir(b); i++; t0 = t + 160; if (i >= B.length) { tasit.remove(); isaretle(-1); tekrar.hidden = false; return; } }
+        kare = requestAnimationFrame(adim);
+      };
+      kare = requestAnimationFrame(adim);
+    }
+
+    function goster(kaydir) {
+      if (!rota) { kat.clearLayers(); L.marker(bas.p, { icon: imk("ben", ""), interactive: false }).addTo(kat); map.setView(bas.p, 13, { animate: false }); return; }
+      yollar = U.yollar(bas.p, [rota.lat, rota.lng]); secili = 0; perde.hidden = true; yaz(); ciz(true);
+      if (kaydir && (innerWidth < 901 || $("#o-cevap").getBoundingClientRect().top > innerHeight - 520)) $("#o-cevap").scrollIntoView({ behavior: az() ? "auto" : "smooth", block: "start" });
+    }
+    function rotaSec(id, kaydir) {
+      rota = ROT.find((r) => r.id === id) || rota; if (!rota) return;
+      $$("[data-rota]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rota === rota.id)); goster(kaydir);
+    }
+    function basSec(b) {
+      bas = b; $$("[data-yer]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.yer === b.ad)); bKonum.setAttribute("aria-pressed", !!b.konum); oneriKapat();
+      $("#o-bas").textContent = b.ad; if (!$$("[data-yer]").some((x) => x.dataset.yer === b.ad)) ara.value = b.konum ? "" : b.ad; else ara.value = "";
+      goster(false);
+    }
+    $("#oneri").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-rota],[data-yer],[data-yol],[data-adim],[data-cikti]"); if (!t) return; const d = t.dataset;
+      if (d.rota) return rotaSec(d.rota, true);
+      if (d.yer) { const y = YER.find((x) => x[0] === d.yer); return basSec({ ad: y[0], p: [y[1], y[2]] }); }
+      if (d.yol) { secili = +d.yol; yaz(); return ciz(true); }
+      if (d.adim) { if (tekrar.hidden && !az()) ciz(false); isaretle(+d.adim); const a = yollar[secili].adim[+d.adim]; map.flyToBounds(L.latLngBounds(a.cizgi).pad(0.25), { duration: az() ? 0 : 0.7, maxZoom: 17 }); return; }
+      if (d.cikti === "yazdir") { document.documentElement.classList.add("ov-yazdir"); map.invalidateSize({ pan: false }); ciz(false); setTimeout(() => print(), 700); return; }
+      const m = metin(yollar[secili]);
+      if (navigator.share && dokunmatik) return navigator.share({ title: "Yol tarifi · Ziyaret Rehberim", text: m }).catch(() => {});
+      navigator.clipboard.writeText(m).then(() => bildir("Yol tarifi kopyalandı."), () => prompt("Yol tarifi:", m));
     });
-    sDurak.addEventListener("change", () => { if (sDurak.value) { bas = { durak: sDurak.value }; goster(); } });
-    sRota.addEventListener("change", goster);
-    rotaIs.forEach((m, i) => m.on("click", () => { sRota.value = ROT[i].id; goster(); }));
-    const ist = /^#rota=(r\d)$/.exec(location.hash); if (ist && ROT.some((r) => r.id === ist[1])) sRota.value = ist[1];
+    addEventListener("afterprint", () => { const k = document.documentElement.classList; if (!k.contains("ov-yazdir")) return; k.remove("ov-yazdir"); map.invalidateSize({ pan: false }); ciz(false); });
+    tekrar.addEventListener("click", () => ciz(true));
+
+    // Durak arama: yazdıkça ağdaki duraklar çıkar
+    const sade = (s) => s.toLocaleLowerCase("tr").replace(/[âîûçğıöşü]/g, (c) => "aiucgiosu"["âîûçğıöşü".indexOf(c)]), LISTE = [];
+    for (const y of YER) LISTE.push({ ad: y[0], p: [y[1], y[2]], k: [], s: sade(y[0]) });
+    for (const d of U.duraklar) { const v = LISTE.find((x) => x.ad === d.ad && olc(x.p, d.p) < 700); if (v) { if (!v.k.includes(d.kod)) v.k.push(d.kod); } else LISTE.push({ ad: d.ad, p: d.p, k: [d.kod], s: sade(d.ad) }); }
+    let bulunan = [], im = -1;
+    function oneriKapat() { oneri.hidden = true; ara.setAttribute("aria-expanded", "false"); ara.removeAttribute("aria-activedescendant"); im = -1; }
+    function oneriYaz() {
+      const q = sade(ara.value.trim()); if (!q) return oneriKapat();
+      bulunan = LISTE.filter((x) => x.s.includes(q)).sort((a, b) => a.s.indexOf(q) - b.s.indexOf(q) || a.s.length - b.s.length).slice(0, 7); im = bulunan.length ? 0 : -1;
+      oneri.innerHTML = bulunan.length ? bulunan.map((x, i) => `<li role="option" id="o-l${i}" data-i="${i}" aria-selected="${i === im}"><b>${esc(x.ad)}</b><small>${esc(x.k.slice(0, 4).join(" · "))}</small></li>`).join("") : '<li class="yok">Bu adla durak bulunamadı. Yakındaki bir semti ya da istasyonu dene.</li>';
+      oneri.hidden = false; ara.setAttribute("aria-expanded", "true"); if (im === 0) ara.setAttribute("aria-activedescendant", "o-l0");
+    }
+    const al = (i) => { const x = bulunan[i]; if (x) { basSec({ ad: x.ad, p: x.p }); ara.blur(); } };
+    ara.addEventListener("input", oneriYaz); ara.addEventListener("focus", () => ara.select());
+    ara.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") return oneriKapat(); if (e.key === "Enter") { e.preventDefault(); return al(im); }
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || oneri.hidden || !bulunan.length) return;
+      e.preventDefault(); im = (im + (e.key === "ArrowDown" ? 1 : -1) + bulunan.length) % bulunan.length; [...oneri.children].forEach((li, i) => li.setAttribute("aria-selected", i === im)); ara.setAttribute("aria-activedescendant", "o-l" + im);
+    });
+    ara.addEventListener("blur", () => setTimeout(oneriKapat, 150));
+    oneri.addEventListener("pointerdown", (e) => { const li = e.target.closest("[data-i]"); if (li) { e.preventDefault(); al(+li.dataset.i); } });
+    bKonum.addEventListener("click", () => {
+      const durum = $("#o-durum"); bKonum.disabled = true; durum.textContent = "Konumun alınıyor…";
+      konumAl((p) => {
+        bKonum.disabled = false;
+        if (olc(p, [41.02, 28.96]) > 60000) { durum.textContent = "Şu an İstanbul’dan uzaktasın. Varacağın yeri seç, oradan tarif edelim."; return; }
+        durum.textContent = ""; basSec({ ad: "Konumun", p, konum: true });
+      }, (m) => { bKonum.disabled = false; durum.textContent = m + " Bulunduğun yeri yazarak da seçebilirsin."; });
+    });
+    const karma = () => { const h = /^#rota=(r\d+)$/.exec(location.hash); if (!h || !ROT.some((r) => r.id === h[1])) return false; $("#oneri").scrollIntoView({ block: "start" }); rotaSec(h[1]); return true; };
+    addEventListener("hashchange", karma);
+    if (!karma()) goster();
   }
 
   /* ——— Kayıtlı rotalar listesi (Rotalarım ve Hesabım) ——— */

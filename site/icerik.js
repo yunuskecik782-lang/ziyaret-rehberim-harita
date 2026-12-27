@@ -136,7 +136,9 @@ module.exports = {
   ulasim: {
     ozet: "Rehberdeki rotalara tramvay, metro, Marmaray ve vapurla nasıl gidilir.",
     aktarma: "Eminönü, Sirkeci ve Karaköy birbirine yürüme mesafesindedir; T1, T5, T6, Marmaray ve vapurlar arasında aktarma burada yapılır.",
-    // Her rotanın başlangıcına en uygun varış durağı (öneri hesabında kullanılır).
+    // "Neredesin?" sorusundaki hazır yerler [ad, enlem, boylam]; ilki varsayılandır.
+    yerler: [["Taksim", 41.0370, 28.9850], ["Sultanahmet", 41.0068, 28.9757], ["Eminönü", 41.0175, 28.9722], ["Beşiktaş", 41.0425, 29.0068], ["Mecidiyeköy", 41.0672, 28.9925], ["Üsküdar", 41.0267, 29.0150], ["Kadıköy", 40.9918, 29.0232], ["Otogar", 41.0403, 28.8945], ["İstanbul Havalimanı", 41.2592, 28.7427], ["Sabiha Gökçen", 40.9066, 29.3105]],
+    // Her rotanın başlangıcına en uygun varış durağı (rota belgesi kullanır).
     varis: { r1: "Eyüpsultan Teleferik", r2: "Vatan", r3: "Feshane", r4: "Eyüpsultan Teleferik", r5: "Gülhane", r7: "Haliç", r8: "Üsküdar", r9: "Şişhane" },
     hatlar: [
       { kod: "T1", ad: "Kabataş – Bağcılar Tramvayı", renk: "#2F6DB5", acik: "Tarihî yarımadanın omurgası; rehberdeki durakların yarısından fazlası bu hatta 5 dakikalık yürüme mesafesindedir. Gün boyu sık sefer.",
@@ -154,7 +156,7 @@ module.exports = {
       { kod: "F", ad: "Füniküler ve Teleferik · F1 · F2 Tünel · TF2", renk: "#6F7682", acik: "Yokuşları aşan kısa bağlantılar: F1 Taksim–Kabataş, F2 Tünel Karaköy–Beyoğlu (1875’ten beri), TF2 Eyüp–Piyer Loti teleferiği (yaklaşık 08:00–22:00, yazın 23:00; bakım kapanışlarını kontrol edin).", duraklar: [] },
       { kod: "Vapur", ad: "Şehir Hatları Vapurları", renk: "#16243F", acik: "Eminönü–Üsküdar, Eminönü–Kadıköy ve Karaköy–Kadıköy hatları gün boyu sık çalışır. Haliç hattı Üsküdar – Karaköy – Kasımpaşa – Fener – Balat – Hasköy – Ayvansaray – Sütlüce – Eyüpsultan iskelelerine uğrar; yaklaşık saatte bir, uçtan uca 55 dk. Kış tarifesinde pazartesi–cumartesi 07:30–19:45, pazar 10:30–20:45 arası (Şehir Hatları’ndan doğrulayın).", duraklar: [] },
     ],
-    otobus: [["99 · 99A", "Eminönü – Eyüp yönü", "Haliç kıyısından Eyüp’e; T5’e alternatif."], ["44B", "Eminönü – Eyüp yönü", "Balat ve Ayvansaray üzerinden."], ["87", "Taksim – Edirnekapı", "Edirnekapı, Kariye ve Fatih çevresi."], ["28", "Edirnekapı – Beşiktaş", "Surlardan Eminönü ve Boğaz kıyısına."]],
+    otobus: [["55T", "Harbiye – Taksim – Eyüpsultan – Gaziosmanpaşa", "Taksim’den Eyüp’e aktarmasız; Cibali, Fener ve Balat’tan geçer."], ["99Y", "Eminönü – Eyüpsultan – Yeşilpınar", "Karaköy ve Haliç kıyısından; T5’e alternatif."], ["87", "Harbiye – Taksim – Edirnekapı – Topkapı", "Fatih, Yavuz Selim, Edirnekapı ve Kariye çevresi."], ["28", "Beşiktaş – Eminönü – Edirnekapı – Topkapı", "Beşiktaş’tan Kabataş, Karaköy ve Fatih’e."]],
     sefer: [["Metro ve tramvaylar", "06:00–00:00"], ["Marmaray · 15 dakikada bir", "06:00–23:00"], ["T6 Sirkeci–Kazlıçeşme", "06:00–23:00"], ["TF2 Piyer Loti teleferiği · yazın 23:00", "08:00–22:00"], ["Haliç vapuru · pazar 10:30–20:45", "07:30–19:45"]],
     seferNot: "Cuma ve cumartesi geceleri M2 dâhil bazı metro hatlarında gece seferi yapılır.",
     hava: {
@@ -162,7 +164,7 @@ module.exports = {
       tablo: [["İstanbul Hvl. → Sultanahmet", "Havaist HVL-11", "420 TL"], ["İstanbul Hvl. → Beyazıt", "Havaist HVL-12", "370 TL"], ["İstanbul Hvl. → Aksaray / Taksim", "Havaist HVL-1 / HVL-9", "470 TL"], ["Sabiha Gökçen → Sultanahmet", "Havaist HVL-13", "405 TL"], ["Sabiha Gökçen → Taksim", "SG-2 havalimanı otobüsü", "485,10 TL"]],
       not: "Uygulamalar: İstanbulkart (bakiye ve tarife); yol tarifi için harita uygulamaları; canlı sefer bilgisi için İETT, Metro İstanbul ve Şehir Hatları’nın kendi kanalları.",
     },
-    /* Konuma göre öneri için sade ağ. Konumlar OpenStreetMap haritasında tek tek kontrol edildi (Kasım 2026);
+    /* Durak sayfaları ve rota belgesi için sade ağ (Ulaşım sayfasının yol bulucusu site/ulasim-ag.json kullanır). Konumlar OpenStreetMap haritasında tek tek kontrol edildi (Kasım 2026);
        "y: 1" olanlar yaklaşık. "ara": iki durak arasında listede olmayan ara durak sayısı. */
     ag: {
       durak: {

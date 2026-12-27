@@ -196,6 +196,8 @@ function ZR_GL(M) {
       const c = k.o.className || "", cs = getComputedStyle(ust), d = (n, y) => cs.getPropertyValue(n).trim() || y, sokak = ust.classList.contains("sokak"), eski = ust.classList.contains("yol-eski") ? 0.35 : 1;
       if (k.tur === "circle") return { "circle-radius": k.yaricap(), "circle-color": "#2F6FED", "circle-opacity": 0.13 * bir(k.o.fillOpacity, 1), "circle-stroke-color": "#2F6FED", "circle-stroke-width": 1, "circle-stroke-opacity": 0.45 * bir(k.o.opacity, 1) };
       if (/rt-case/.test(c)) return { "line-color": d("--route-casing", "#FFFFFF"), "line-width": sokak ? 9 : 8, "line-opacity": 0.92 * eski };
+      if (/onz-yol/.test(c)) return { "line-color": d("--route", "#0F2A4F"), "line-width": 5, "line-opacity": 1 };
+      if (/onz-tasit/.test(c)) return { "line-color": d("--route", "#0F2A4F"), "line-width": 3, "line-opacity": 0.75, "line-dasharray": [0.1, 2.6] };
       if (/rt-main/.test(c)) return { "line-color": d("--route", "#0F2A4F"), "line-width": sokak ? 5 : 3.4, "line-opacity": eski, "line-dasharray": sokak ? [1, 0] : [2.6, 2.1] };
       if (/rt-yeni/.test(c)) return { "line-color": "#F0B429", "line-width": 6.5, "line-opacity": 1 };
       if (/rt-akis/.test(c)) {

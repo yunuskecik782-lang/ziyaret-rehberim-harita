@@ -864,3 +864,19 @@ a.btn { text-decoration: none; }
 .kr-bos { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; } .kr-bos .ic { width: 14px; height: 14px; vertical-align: -2px; }
 @media (min-width: 900px) { .gomulu .k-suz { display: none; } .oz:not(.bos) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bitti-t, .nmk-k.vardi .nmk i::after { animation: none; } .nmk-k.vardi .nmk i::after { opacity: 0; } }
+
+/* ——— Hazır rotanın önizlemesi ——— */
+.onz-bas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+.onz-bas .bdg { width: 40px; height: 40px; border-radius: 50%; font-size: 13.5px; }
+.onz-bas small { color: var(--muted); font-size: 13px; }
+.onz-is { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+.onz-l { list-style: none; margin: 0; padding: 0; display: grid; }
+.onz-l li + li { border-top: 1px solid var(--edge); }
+.onz-l button { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; width: 100%; min-height: 48px; padding: 8px 6px; text-align: left; align-items: center; border-radius: 8px; }
+.onz-l button b { font: 750 13px/1 var(--f-display); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.onz-l button span { font: 650 14px/1.3 var(--f-display); color: var(--heading); }
+.onz-l small { display: block; margin-top: 2px; font: 400 12px/1.35 var(--f-body, inherit); color: var(--muted); }
+.onz-l button.on { background: var(--seg); }
+@media (hover: hover) { .onz-l button:hover { background: var(--seg); } }
+.onz-yol { fill: none; stroke: var(--route); stroke-width: 4.2px; stroke-linecap: round; stroke-linejoin: round; }
+.onz-tasit { fill: none; stroke: var(--route); stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 1 8; stroke-opacity: .75; }

@@ -2,7 +2,7 @@
 
 İstanbul ziyaret ve gezi rehberi (8 rota, 98 durak): https://ziyaretrehberim.com/
 
-Bu depo sitenin kendisidir: ana sayfa, üç başlık ve sekiz rota sayfası, Ulaşım (konuma göre hat ve durak önerisi), Ücretler ve Saatler,
+Bu depo sitenin kendisidir: ana sayfa, üç başlık ve sekiz rota sayfası, Ulaşım (nereden binilir, nerede inilir: tek cevap ve hareketli harita), Ücretler ve Saatler,
 Ziyaret Âdâbı, Hesabım, Rotalarım ve harita uygulaması. Ziyaretçi konumunu görür, bir başlık seçer (Manevi Ziyaretler, Tarihî Rotalar,
 Tarihî Camiler), kendine en yakın rotayı kurar, "Rotayı başlat" ile adım adım tarif alır, giriş yaptıysa rotayı kaydeder
 ya da Google Haritalar / Apple Haritalar'da açar.
@@ -398,3 +398,17 @@ Yürüyüş süreleri dakikada 75 m üzerinden hesaplanır; sokak yolu alınamaz
 - **Öğretmen sayfası** (`/guzergahlar/<rota>/ogretmen/`): çocuk sorusu olan rotada üretilir, tek A4'e sığar. Soruların cevabı sitenin kendi durak metninde geçmelidir.
 - **Gruba mesaj:** gün, saat ve not yalnızca mesajı kurar; saklanmaz, gönderilmez.
 - **Kolaylık kayıtları:** `python3 kaynak/olanak.py` ile yenilenir (OpenStreetMap, ODbL). Uzaklıklar kuş uçuşu uzaklıktan tahmindir.
+
+## Ulaşım sayfası ve hazır rota önizlemesi (27 Aralık 2026)
+
+- **Ulaşım:** ziyaretçi "Neredesin?" ve "Nereye gideceksin?" sorularını yanıtlar; sayfa tek cümlelik cevap verir ("Taksim Tünel durağından 55T otobüsüne bin,
+  Eyüpsultan durağında in"), uydu haritada yalnızca o yolu bir kez çizer ve varsa ikinci bir seçenek gösterir. `/ulasim/#rota=r1` rotayı seçili açar.
+  Hazır yerler `site/icerik.js` içindeki `ulasim.yerler` listesindedir.
+- **Dosyalar:** hesap `site/ulasim.js` (yalnızca bu sayfada yüklenir), ekran `site/site.js` (`ulasim`), hatlar `site/ulasim-ag.json`.
+  `icerik.js` içindeki eski `ulasim.ag` durak sayfaları ve rota belgesi için durur.
+- **Hat verisi:** `python3 kaynak/ulasim-ag.py` üretir (yaklaşık 3 dakika). Konum ve çizgiler OpenStreetMap'ten (OpenFreeMap karoları, 20 Aralık 2026). Durak sıraları:
+  otobüsler (55T, 99Y, 87, 28) haberturk.com İETT sayfaları, metrobüs cnnturk.com (2022), Haliç vapuru e-yasamrehberi.com (2026-27 kış tarifesi),
+  Üsküdar ve Beşiktaş vapurları feribotseferleri.com.tr (Temmuz 2026). Süreler uzunluk, ortalama hız ve bekleme payından tahmindir; canlı sefer bilgisi değildir.
+  Bir hat değişirse betikteki `HAT` listesi düzeltilip yeniden çalıştırılır. Kuş uçuşu yakın ama suyun öbür yanında kalan duraklar `SU` çizgileriyle elenir.
+- **Hazır rotalar (`/harita/`):** rotaya dokununca önce önizleme açılır (`onizle`, `kaynak/app.js`); Rotam ancak "Rotama ekle" denince değişir. Rotam doluysa
+  "Sonuna ekle" ya da "Yerine aç" sorulur. Sitedeki `#rota=r3` bağlantıları da önizlemeyi açar.

@@ -244,6 +244,8 @@ function ZR_GL(M) {
       const c = k.o.className || "", cs = getComputedStyle(ust), d = (n, y) => cs.getPropertyValue(n).trim() || y, sokak = ust.classList.contains("sokak"), eski = ust.classList.contains("yol-eski") ? 0.35 : 1;
       if (k.tur === "circle") return { "circle-radius": k.yaricap(), "circle-color": "#2F6FED", "circle-opacity": 0.13 * bir(k.o.fillOpacity, 1), "circle-stroke-color": "#2F6FED", "circle-stroke-width": 1, "circle-stroke-opacity": 0.45 * bir(k.o.opacity, 1) };
       if (/rt-case/.test(c)) return { "line-color": d("--route-casing", "#FFFFFF"), "line-width": sokak ? 9 : 8, "line-opacity": 0.92 * eski };
+      if (/onz-yol/.test(c)) return { "line-color": d("--route", "#0F2A4F"), "line-width": 5, "line-opacity": 1 };
+      if (/onz-tasit/.test(c)) return { "line-color": d("--route", "#0F2A4F"), "line-width": 3, "line-opacity": 0.75, "line-dasharray": [0.1, 2.6] };
       if (/rt-main/.test(c)) return { "line-color": d("--route", "#0F2A4F"), "line-width": sokak ? 5 : 3.4, "line-opacity": eski, "line-dasharray": sokak ? [1, 0] : [2.6, 2.1] };
       if (/rt-yeni/.test(c)) return { "line-color": "#F0B429", "line-width": 6.5, "line-opacity": 1 };
       if (/rt-akis/.test(c)) {
@@ -1468,6 +1470,8 @@ globalThis.ZR_HESAP = (() => {
   const FILE = location.protocol === "file:";
   function renderReal() {
     raf = 0;
+    // Hazır rota önizlenirken Rotam'daki yol çizilmez; önizlemenin çizgisi ayrı katmandadır (onizle).
+    if (S.onz) { mapEl.classList.remove("yol-eski"); for (const p of [plCase, plMain, plAkis]) p.setLatLngs([]); return; }
     // Sokak yolu yoldayken düz (kuş uçuşu) çizgi çizilmez: önceki yol çizgisi yenisi gelene kadar yerinde kalır, ilk çizimde harita çizgisiz bekler.
     // Kuş uçuşu kesik çizgi yalnızca yol tarifi sunucusuna ulaşılamadığında görünür.
     const bekle = RT.duz && W.durum === "bekle";
@@ -1739,12 +1743,13 @@ globalThis.ZR_HESAP = (() => {
   const SEKME = ["hazir", "kesfet", "rota"];
   const sekmeIsaret = (tab) => { app.dataset.tab = tab; for (const k of SEKME) $("#tab-" + k).setAttribute("aria-selected", tab === k); };
   function setTab(tab) {
+    if (S.onz && tab !== "hazir") onzKapat();
     if (!miniEl.hidden) { miniKapat(); S.sel = null; syncMarkers(); }
     if (tab === "kesfet" && S.tab === "kesfet" && S.sel != null) { closeDetail(); return; }
     const once = SEKME.indexOf(S.tab), dir = SEKME.indexOf(tab) >= (once < 0 ? 1 : once) ? 1 : -1;
     S.tab = tab; sekmeIsaret(tab);
     if (tab === "rota") { renderRota(); show("rota", dir); }
-    else if (tab === "hazir") { renderHazir(); show("hazir", dir); }
+    else if (tab === "hazir") { if (S.onz && once === 0) onzKapat(); renderHazir(); show("hazir", dir); }
     else show(S.sel != null ? "detail" : "kesfet", dir);
     raise();
   }
@@ -1796,7 +1801,7 @@ globalThis.ZR_HESAP = (() => {
     mkEl.append(f);
   }
   function syncMarkers() {
-    const act = new Set(active()), ord = new Map(S.route.map((id, i) => [id, i + 1]));
+    const act = new Set(S.onz ? [] : active()), ord = new Map((S.onz ? onzIds() : S.route).map((id, i) => [id, i + 1]));
     for (const s of STOPS) {
       const o = ord.get(s.id), c = s.el.classList;
       c.toggle("dim", !act.has(s) && !o && S.sel !== s.id); c.toggle("inr", !!o); c.toggle("sel", S.sel === s.id);
@@ -1820,7 +1825,7 @@ globalThis.ZR_HESAP = (() => {
   function kumele() {
     if (!REAL || !STOPS[0].mk) return;
     const z = AKICI ? Math.round(map.getZoom() * 4) / 4 : map.getZoom(), uye = new Set(), kume = [];
-    if (z < KUME_Z && !N.on) {
+    if (z < KUME_Z && !N.on && !S.onz) {
       const ada = active().filter((t) => !S.route.includes(t.id) && S.sel !== t.id).map((t) => ({ t, p: map.project([t.lat, t.lng], z) }));
       for (const a of ada) {
         if (uye.has(a.t.id)) continue;
@@ -1967,6 +1972,7 @@ globalThis.ZR_HESAP = (() => {
     rtRaf = requestAnimationFrame(step);
   }
   function setRoute(ids, { name = "", animate = true, open = true, eksik = null } = {}) {
+    if (S.onz && open) onzKapat(true);
     if (!ids.length && sorCoz) sorCoz(null); // rota kalmadıysa onun için açılmış soru da kapanır
     oynatDur(); S.oneri = null; if (!ids.length) W.cift = null; else if (animate) W.cift = new Set();
     S.route = ids; S.name = name; S.eksik = eksik; computeRT(); syncMarkers(); syncAdds(); miniYaz();
@@ -2289,19 +2295,82 @@ globalThis.ZR_HESAP = (() => {
 
   /* ——— Hazır rotalar: sitedeki rotalar, başlangıç noktasına yakından uzağa ——— */
   function renderHazir() {
+    if (S.onz) return renderOnz();
     const me = S.me, near = D.ROUTES.filter((r) => !r.bekle).map((r) => ({ r, d: Math.min(...STOPS.filter((t) => t.r === r).map((t) => dist(me, t))) })).sort((a, b) => a.d - b.d);
     P.hazir.innerHTML = `
-      <div class="sec-head"><h2 class="h2">Hazır rotalar</h2><small>yakından uzağa · dokun, aç</small></div>
+      <div class="sec-head"><h2 class="h2">Hazır rotalar</h2><small>yakından uzağa · dokun, haritada gör</small></div>
       <div class="hz-liste">${near.map(({ r, d }, i) => `
       <div class="hz c-${r.id}" style="--i:${i}">
-        <button class="hz-main" type="button" data-load="${r.id}" aria-label="${esc(r.name)} rotasını aç" title="En yakın durağı ${fmtD(d * WALK)} uzakta">
+        <button class="hz-main" type="button" data-load="${r.id}" aria-label="${esc(r.name)} rotasını haritada gör" title="En yakın durağı ${fmtD(d * WALK)} uzakta">
           <span class="bdg">${r.no}</span>
           <span class="hz-tx"><b>${esc(r.name)}${i ? "" : '<span class="near">En yakın</span>'}</b><small>${STOPS.filter((t) => t.r === r).length} durak · ${r.km} · ${r.sure}</small></span>
-          <span class="hz-ac">Aç${ic("fwd")}</span>
+          <span class="hz-ac">Gör${ic("fwd")}</span>
         </button>
         <a class="hz-link" href="${r.url}" target="${EMBED ? "_top" : "_blank"}" rel="noopener" aria-label="${esc(r.name)} sayfasını oku" title="Sayfasını oku">${ic("ext")}</a>
       </div>`).join("")}</div>
-      <p class="fine">Hazır rota kendi sırasıyla “Rotam”da açılır; orada durak ekleyip çıkarabilir, sırayı değiştirebilir ve rotayı başlatabilirsin.</p>`;
+      <p class="fine">Önce rotayı haritada görürsün. “Rotama ekle” dersen “Rotam”da açılır; orada durak ekleyip çıkarabilir, sırayı değiştirebilir ve rotayı başlatabilirsin.</p>`;
+  }
+
+  /* ——— Hazır rotanın önizlemesi: rota haritada görünür ama "Rotama ekle" denene kadar Rotam değişmez (yunus'un isteği, 27 Aralık 2026) ——— */
+  const ONZ = { lyr: null, raf: 0, no: 0 };
+  const onzIds = () => STOPS.filter((s) => s.r.id === S.onz).sort((a, b) => a.n - b.n).map((s) => s.id);
+  function onizle(id) {
+    const r = D.ROUTES.find((x) => x.id === id && !x.bekle); if (!r) return false;
+    if (N.on) { toast("Önce süren tarifi bitir."); return false; }
+    oynatDur(); if (!miniEl.hidden) miniKapat(); S.sel = null; S.onz = id; S.tab = "hazir"; sekmeIsaret("hazir");
+    renderHazir(); curPanel = ""; show("hazir", 1); if (!DESK.matches && S.sheet !== "half") setSheet("half");
+    syncMarkers(); geriEsle();
+    const st = onzIds().map((i) => STOPS[i]); fit(st, 900, 0.26); onzCiz(st);
+    return true;
+  }
+  function onzCiz(st) {
+    if (!REAL) return;
+    cancelAnimationFrame(ONZ.raf); if (ONZ.lyr) ONZ.lyr.remove();
+    const no = ++ONZ.no, lyr = (ONZ.lyr = L.featureGroup().addTo(map)), pts = st.map((s) => [s.lat, s.lng]);
+    const ciz = (res) => {
+      if (no !== ONZ.no || !S.onz) return;
+      const yol = []; let bas = [];
+      for (let i = 0; i < st.length - 1; i++) {
+        const l = res && res.legs[i];
+        if (!l || tasitli(st[i], st[i + 1])) { if (bas.length) yol.push(bas); bas = []; L.polyline([pts[i], pts[i + 1]], { className: "onz-tasit", interactive: false }).addTo(lyr); } else bas = bas.concat(l.pts);
+      }
+      if (bas.length) yol.push(bas);
+      const top = yol.reduce((n, l) => n + l.length, 0), c = yol.map(() => ["rt-case", "onz-yol"].map((k) => L.polyline([], { className: k, interactive: false }).addTo(lyr)));
+      const goster = (n) => yol.forEach((l, i) => { const p = l.slice(0, Math.max(0, n)); n -= l.length; c[i].forEach((x) => x.setLatLngs(p.length > 1 ? p : [])); });
+      if (RM.matches || document.documentElement.dataset.hareket === "az") return goster(top);
+      const t0 = performance.now(), adim = (t) => { if (no !== ONZ.no) return; const u = clamp((t - t0) / 1500, 0, 1); goster(Math.ceil(top * (1 - Math.pow(1 - u, 2)))); if (u < 1) ONZ.raf = requestAnimationFrame(adim); };
+      ONZ.raf = requestAnimationFrame(adim);
+    };
+    if (!YOL) return ciz(null);
+    const h = YOL.hazir(pts); if (h) ciz(h); else YOL.yol(pts).then(ciz, () => ciz(null));
+  }
+  function onzKapat(sessiz) {
+    if (!S.onz) return;
+    S.onz = null; ONZ.no++; cancelAnimationFrame(ONZ.raf); if (ONZ.lyr) { ONZ.lyr.remove(); ONZ.lyr = null; }
+    if (sessiz) return;
+    renderHazir(); syncMarkers(); draw(); bodyEl.scrollTop = 0;
+  }
+  function onzSec(id) {
+    P.hazir.querySelectorAll("[data-odak]").forEach((b) => { const o = +b.dataset.odak === id; b.classList.toggle("on", o); if (o) b.scrollIntoView({ block: "nearest" }); });
+    focus(STOPS[id], 0.13);
+  }
+  async function onzEkle() {
+    const id = S.onz, r = D.ROUTES.find((x) => x.id === id), yeni = onzIds().filter((i) => !S.route.includes(i));
+    if (!S.route.length) return loadRoute(id);
+    if (!yeni.length) { toast("Bu rotanın bütün durakları zaten Rotam’da."); return setTab("rota"); }
+    const c = await sor(`Rotam’da ${S.route.length} durak var`, `“${r.name}” onların sonuna mı eklensin, yoksa Rotam yalnızca bu rotadan mı oluşsun?`, "Sonuna ekle", "Yerine aç");
+    if (c == null || S.onz !== id) return;
+    if (!c) return loadRoute(id);
+    const geri = rotaHatirla(); setRoute(S.route.concat(yeni), { name: S.name }); toast(`${yeni.length} durak Rotam’a eklendi.`, geri);
+  }
+  function renderOnz() {
+    const r = D.ROUTES.find((x) => x.id === S.onz), st = onzIds().map((i) => STOPS[i]);
+    P.hazir.innerHTML = `
+      <button class="pill back" type="button" data-act="onz-kapat">${ic("back")}Hazır rotalara dön</button>
+      <div class="onz-bas c-${r.id}"><span class="bdg">${r.no}</span><div><h2 class="h2">${esc(r.name)}</h2><small>${st.length} durak · ${esc(r.km)} · ${esc(r.sure)}</small></div></div>
+      <div class="onz-is"><button class="btn gold" type="button" data-act="onz-ekle">${ic("plus")}Rotama ekle</button><a class="btn" href="${r.url}" target="${EMBED ? "_top" : "_blank"}" rel="noopener">Sayfasını oku</a></div>
+      <p class="fine">Bu bir önizleme. “Rotama ekle” demeden Rotam değişmez.</p>
+      <ol class="onz-l">${st.map((s, i) => `<li><button type="button" data-odak="${s.id}"><b>${i + 1}</b><span>${nameHtml(s)}<small>${esc(s.addr)}</small></span></button></li>`).join("")}</ol>`;
   }
 
   /* ——— Durak ayrıntısı ——— */
@@ -2336,6 +2405,7 @@ globalThis.ZR_HESAP = (() => {
       <p class="d-yanlis"><a href="${SITE}iletisim/#konu=hata&yer=${encodeURIComponent(`Rota ${s.r.no}, ${s.n}. durak: ${s.name}`)}" target="_blank" rel="noopener">Bu bilgi yanlış mı?</a></p>`;
   }
   function selectStop(id, from) {
+    if (S.onz) { if (from === "map" && onzIds().includes(id)) return onzSec(id); onzKapat(); }
     if (from === "map" && !DESK.matches && miniEl) { if (S.tab === "rota") S.from = "rota"; else S.from = "kesfet"; return miniAc(id); }
     miniKapat();
     if (from === "rota") S.from = "rota"; else if (from === "list" || (from === "map" && S.tab !== "rota")) S.from = "kesfet"; else if (from === "map") S.from = "rota";
@@ -2684,7 +2754,7 @@ globalThis.ZR_HESAP = (() => {
     const r = D.ROUTES.find((x) => x.id === id); if (!r) return false;
     const geri = rotaHatirla();
     setRoute(STOPS.filter((s) => s.r === r).sort((a, b) => a.n - b.n).map((s) => s.id), { name: r.name });
-    toast(`${r.name} güzergâhı kendi sırasıyla açıldı.`, geri); return true;
+    toast(`${r.name} Rotam’a eklendi.`, geri); return true;
   }
 
   /* ——— Siteden gelen bağlantılar: #kategori=manevi,cami · #rota=r3 · #rotalarim ——— */
@@ -2697,7 +2767,7 @@ globalThis.ZR_HESAP = (() => {
       if (!ids.length) return false;
       S.concepts = new Set(ids); if (S.tab !== "kesfet") setTab("kesfet"); applyConcepts(1200); return true;
     }
-    if ((m = /^rota=(r[0-9]+)$/.exec(h))) return loadRoute(m[1]);
+    if ((m = /^rota=(r[0-9]+)$/.exec(h))) return onizle(m[1]);
     if (h === "rotalarim") { setTab("rota"); if (!DESK.matches) setSheet("full"); return true; }
     if (h === "hazir") { setTab("hazir"); return true; }
     if ((m = /^kayit=([0-9]+)$/.exec(h))) { loadSaved(); const r = S.saved[+m[1]]; if (!r) return false; openSaved(r); return true; }
@@ -2714,14 +2784,15 @@ globalThis.ZR_HESAP = (() => {
 
   /* ——— Panel tıklamaları ——— */
   const tikla = (e) => {
-    const t = e.target.closest("[data-menu],[data-kal],[data-sona],[data-araya],[data-sok],[data-gecis],[data-vakit],[data-stop],[data-add],[data-act],[data-preset],[data-load],[data-saved],[data-del],[data-mv],[data-rm],[data-suz]");
+    const t = e.target.closest("[data-menu],[data-kal],[data-sona],[data-araya],[data-sok],[data-gecis],[data-vakit],[data-stop],[data-add],[data-act],[data-preset],[data-load],[data-odak],[data-saved],[data-del],[data-mv],[data-rm],[data-suz]");
     if (!t || !e.currentTarget.contains(t)) return;
     const d = t.dataset;
     if (d.stop != null) return selectStop(+d.stop, d.from || (curPanel === "detail" ? "" : "list"));
     if (d.add != null) return toggleStop(+d.add);
     if (d.suz) { const acik = S.concepts.has(d.suz); S.concepts.clear(); if (!acik) S.concepts.add(d.suz); S.q = ""; return applyConcepts(); }
     if (d.preset != null) { const p = D.PRESETS[+d.preset]; if (S.picking) stopPick(); return setMe(p.lat, p.lng, "secim", p.label, true, true); }
-    if (d.load) return loadRoute(d.load);
+    if (d.load) return onizle(d.load);
+    if (d.odak != null) return onzSec(+d.odak);
     if (d.saved != null) return openSaved(S.saved[+d.saved]);
     if (d.del != null) { const once = S.saved.slice(); S.saved.splice(+d.del, 1); storeSaved(); renderRota(true); toast(`“${once[+d.del].name}” silindi.`, () => { S.saved = once; storeSaved(); renderRota(true); }); return; }
     if (d.menu != null) { S.menu = S.menu === +d.menu ? null : +d.menu; return renderRota(true); }
@@ -2737,6 +2808,8 @@ globalThis.ZR_HESAP = (() => {
       case "locate": return locate();
       case "pick": return S.picking ? stopPick() : startPick();
       case "back": return closeDetail();
+      case "onz-kapat": return onzKapat();
+      case "onz-ekle": return onzEkle();
       case "rotam": S.tab = ""; return setTab("rota");
       case "start-toggle": S.startOpen = !S.startOpen; return renderKesfet();
       case "liste-ac": S.uzun = !S.uzun; $("#k-liste").innerHTML = listeHtml(); return;
@@ -3247,14 +3320,14 @@ globalThis.ZR_HESAP = (() => {
   /* ——— Telefonun geri tuşu: sayfadan çıkmak yerine açık olan şeyi bir adım kapatır ———
      Bir şey açılınca geçmişe tek bir kayıt eklenir. Geri tuşu bu kaydı tüketir ve en üstteki kapanır; açık bir şey yoksa gerçekten geri gidilir. */
   const GB = { on: false, href: "" };
-  const katman = () => (globalThis.ZR_BELGE && ZR_BELGE.acikMi() ? "belge" : !kutuEl.hidden ? "kutu" : sorCoz ? "sor" : N.on ? "nav" : OY.mk ? "oynat" : !miniEl.hidden ? "mini" : S.sel != null ? "ayrinti" : !DESK.matches && S.sheet === "full" ? "tam" : "");
+  const katman = () => (globalThis.ZR_BELGE && ZR_BELGE.acikMi() ? "belge" : !kutuEl.hidden ? "kutu" : sorCoz ? "sor" : N.on ? "nav" : OY.mk ? "oynat" : !miniEl.hidden ? "mini" : S.onz ? "onizle" : S.sel != null ? "ayrinti" : !DESK.matches && S.sheet === "full" ? "tam" : "");
   function geriEsle() { if (GB.on || !katman()) return; try { history.pushState({ zr: 1 }, ""); GB.on = true; GB.href = location.href; } catch (e) {} }
   addEventListener("popstate", (e) => {
     if (e.state && e.state.zr) { GB.on = true; return; }
     if (!GB.on) return; GB.on = false;
     if (location.href !== GB.href) return; // adres değiştiyse bu bir bağlantıdır, geri tuşu değil
     const k = katman(); if (!k) return history.back();
-    ({ belge: () => ZR_BELGE.kapat(), kutu: kutuKapat, sor: () => sorCoz(null), nav: () => navStop(), oynat: oynatDur, mini: () => miniKapat(true), ayrinti: closeDetail, tam: () => setSheet("half") })[k]();
+    ({ belge: () => ZR_BELGE.kapat(), kutu: kutuKapat, sor: () => sorCoz(null), nav: () => navStop(), oynat: oynatDur, mini: () => miniKapat(true), onizle: () => onzKapat(), ayrinti: closeDetail, tam: () => setSheet("half") })[k]();
     geriEsle();
   });
 
@@ -3323,7 +3396,7 @@ globalThis.ZR_HESAP = (() => {
   infoBtn.addEventListener("click", (e) => { e.stopPropagation(); setInfo(infoEl.hidden); });
   $("#info-x").addEventListener("click", () => setInfo(false));
   document.addEventListener("click", (e) => { if (!infoEl.hidden && !infoEl.contains(e.target)) setInfo(false); });
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (SR) srIptal(); else if (!kutuEl.hidden) kutuKapat(); else if (sorCoz) sorCoz(false); else if (OY.mk) oynatDur(); else if (N.on) navStop(); else if (!infoEl.hidden) setInfo(false); else if (S.picking) stopPick(); else if (S.sel != null) closeDetail(); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (SR) srIptal(); else if (!kutuEl.hidden) kutuKapat(); else if (sorCoz) sorCoz(false); else if (OY.mk) oynatDur(); else if (N.on) navStop(); else if (S.onz) onzKapat(); else if (!infoEl.hidden) setInfo(false); else if (S.picking) stopPick(); else if (S.sel != null) closeDetail(); });
 
   /* ——— Başlangıç ——— */
   function resize() {

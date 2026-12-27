@@ -86,6 +86,7 @@ ICON.once = '<path d="M14.5 6l-6 6 6 6"/>';
 ICON.ayar = '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>';
 ICON.cikis = '<path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/>';
 ICON.palet = '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.6 1.6-1.6h2.1a4 4 0 0 0 4-4c0-3.9-3.8-7-8.5-7z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.6" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/>';
+ICON.tekrar = '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/>';
 ICON.harita = '<path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>';
 ICON.yazi = '<path d="M3.5 18.5 8 6l4.5 12.5M5.2 14h5.6"/><path d="M14.6 12.4c.6-.9 1.5-1.4 2.7-1.4 1.8 0 2.7 1 2.7 2.8v4.7M20 15.3c-2.8 0-5.6.4-5.6 2 0 .9.7 1.4 1.8 1.4 1.9 0 3.8-1.2 3.8-3.4"/>';
 ICON.veri = '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>';
@@ -311,7 +312,7 @@ const HARITA_SAYFALARI = []; // sitemap.xml için: arama motorlarına açık say
 /* http ile gelen ziyaretçi, https adresi çalışıyorsa oraya alınır (konum yalnızca https adreste sorulabilir).
    Önce https adresi denenir: güvenlik sertifikası henüz hazır değilse ziyaretçi hata sayfasına itilmez, http'de kalır. */
 const HTTPS = `(function(){var l=location;if(l.protocol==="http:"&&/(^|\\.)${ALAN.replace(/\./g, "\\.")}$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"${KOK}robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();`;
-function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, yalin, gizli, gorsel = "kapak-paylasim.jpg", onBetik = "", bolumListe, renk = "#FFFFFF", grup = "", ld2, aramaDisi }) {
+function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, ekJs, altsiz, yalin, gizli, gorsel = "kapak-paylasim.jpg", onBetik = "", bolumListe, renk = "#FFFFFF", grup = "", ld2, aramaDisi }) {
   const a = (f) => `${KOK}a/${f}?v=${/^leaflet/.test(f) ? LEAFLET : SURUM}`;
   const adres = TAM + KOK + dosya.replace(/index\.html$/, ""), kapali = ONIZLEME || gizli;
   const tamBaslik = esc(baslik) + (id === "ana" ? "" : " · Ziyaret Rehberim");
@@ -344,7 +345,7 @@ ${kapali ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld2 ? [ld, ld2] : ld).replace(/</g, "\\u003c")}</script>\n` : ""}<link rel="icon" href="${GORSEL}zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-z-180.png?s=2">
 <link rel="manifest" href="${KOK}manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 ${harita ? `<link rel="stylesheet" href="${a("leaflet.css")}">\n` : ""}<link rel="stylesheet" href="${a("site.css")}">
-${harita ? `<script defer src="${a("leaflet.js")}"></script>\n` : ""}${yolJs ? `<script defer src="${a("yol.js")}"></script>\n` : ""}<script defer src="${a("hesap.js")}"></script>
+${harita ? `<script defer src="${a("leaflet.js")}"></script>\n` : ""}${yolJs ? `<script defer src="${a("yol.js")}"></script>\n` : ""}${ekJs ? `<script defer src="${a(ekJs)}"></script>\n` : ""}<script defer src="${a("hesap.js")}"></script>
 <script defer src="${a("site.js")}"></script>
 ${ONYUKLE}
 </head>
@@ -396,7 +397,7 @@ const eskizGrup = (g, ek = "") => {
 const HARITA_ATIF = "© OpenMapTiles © OpenStreetMap";
 const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 3}"><div class="rkart-g"><img src="${GORSEL}eskiz-${r.id}-y-960.webp" srcset="${eskizSet(r.id + "-y")}" sizes="(max-width: 781px) 92vw, 640px" decoding="async" alt="${esc(r.name)} güzergâhının harita önizlemesi" width="960" height="540" loading="lazy">${eskizYol(r, "-y").replaceAll("em-" + r.id, "ek-" + r.id)}<i>${HARITA_ATIF}</i></div>
 <div class="rkart-y"><span class="kicker">Rota ${r.no} · ${esc(r.kicker)}</span><h3><a href="${r.yol}">${esc(r.name)}</a></h3><p>${esc(r.lede)}</p>${haplar(r)}${ilerleme(r)}
-<div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada başlat</a></div></div></article>`;
+<div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada gör</a></div></div></article>`;
 
 const grupSatir = (g) => `<div class="grup-r">${g.rotalar.map((r, q) => `<a href="${r.yol}"><i class="${ISARET[q]}"></i><span><b>${esc(r.name)}</b><small>${r.duraklar.length} durak · ${r.km} · ${r.sure.replace("≈ ", "")}</small></span>${ic("fwd")}</a>`).join("")}</div>`;
 const grupDugme = (g, sinif) => `<a class="btn ${sinif}" href="${g.yol}">Rotaları gör${ic("fwd")}</a><a class="btn ${sinif.replace("koyu", "yumusak")}" ${grupAc(g)}>${ic("rota")}Durakları haritada gör</a>`;
@@ -549,10 +550,10 @@ ${EKLER.rotaEkleri(r)}
 <section class="bolum bilgi" id="aciklama">
 <div class="kart" data-g><h2>Güzergâh hakkında</h2>${m.about.map((p) => `<p>${p}</p>`).join("")}</div>
 <div class="kart" id="nasil" data-g><h2>Nasıl gidilir?</h2><div class="uclu"><div class="nasil"><b>${ic("pin")}Başlangıç</b><p>${m.how.start}</p></div><div class="nasil"><b>${ic("walk")}Rota boyunca</b><p>${m.how.along}</p></div><div class="nasil"><b>${ic("tram")}Dönüş</b><p>${m.how.back}</p></div></div>
-<p class="ince" style="margin-top:14px">Bulunduğun yerden buraya nasıl gideceğini <a href="${yol.ulasim}#oneri">Ulaşım</a> sayfasındaki harita gösterir.</p></div>
+<p class="ince" style="margin-top:14px">Bulunduğun yerden buraya nasıl gideceğini <a href="${yol.ulasim}#rota=${r.id}">Ulaşım</a> sayfası gösterir.</p></div>
 <div class="kart" id="yuruyus" data-g><h2>Duraklar arası yürüyüş</h2><p class="tarif-durum bekle" id="tarif-durum">Sokak sokak yürüyüş yolu hazırlanıyor…</p><div class="tarif" id="tarif"></div>
 <p class="ince" style="margin-top:14px">Yürüyüş yolu ve dönüşler OpenStreetMap verisiyle hesaplanır; süreler dakikada 75 metre yürüyüşe göre yaklaşıktır. Sahada tabelalara ve kapalı yollara dikkat edin.</p></div>
-<div class="dugmeler" data-g><a class="btn altin" href="${yol.olustur}#rota=${r.id}">${ic("rota")}Bu rotayı haritada başlat</a><button class="btn" type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button><a class="btn" href="${GEZI}&amp;gezi=${r.id}">${ic("oynat")}Üç boyutlu gez</a><a class="btn" href="${yol.guz}">Tüm güzergâhlar</a></div>
+<div class="dugmeler" data-g><a class="btn altin" href="${yol.olustur}#rota=${r.id}">${ic("rota")}Rotayı haritada gör</a><button class="btn" type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button><a class="btn" href="${GEZI}&amp;gezi=${r.id}">${ic("oynat")}Üç boyutlu gez</a><a class="btn" href="${yol.guz}">Tüm güzergâhlar</a></div>
 <nav class="rota-gec" data-g aria-label="Diğer rotalar">${komsu(r, -1, "Önceki rota")}${komsu(r, 1, "Sonraki rota")}</nav>
 </section></div>`;
   return sayfa({ grup: grupBul(r).id, ust2: [grupBul(r).ad, grupBul(r).yol], gorsel: `rota-${r.id}.jpg`, dosya: `guzergahlar/${r.slug}/index.html`, s: "guz", id: "rota", sinif: r.id, baslik: m.h1, ozet: r.lede + " " + m.pills.join(", ") + ".", govde, harita: true, yolJs: true,
@@ -568,21 +569,25 @@ const durakSayfalari = () => DURAK.sayfalar({ ROTALAR, yol, TAM, GEZI, SEYIR: SE
 function ulasimSayfa() {
   const U = IC.ulasim;
   const hat = (h) => `<details style="--hc:${h.renk}"><summary><span class="hatr">${esc(h.kod)}</span><span>${esc(h.ad)}</span>${ic("down")}</summary><div class="ic-govde"><p>${esc(h.acik)}</p>${h.duraklar.length ? `<ul>${h.duraklar.map((d) => `<li><strong>${esc(d[0])}</strong> · ${esc(d[1])}</li>`).join("")}</ul>` : ""}</div></details>`;
-  const duraklar = Object.keys(U.ag.durak).sort((a, b) => a.localeCompare(b, "tr"));
   const govde = `<div class="kap">
 <header class="sayfa-bas"><span class="goz">Tramvay · metro · Marmaray · vapur</span><h1>Ulaşım</h1><p class="ozet">${esc(U.ozet)}</p></header>
 
 <section class="bolum" id="oneri" style="padding-top:clamp(20px,3vw,34px)"><div class="oneri" data-g="buyu">
-<div class="oneri-y"><span class="kicker">Buradan nasıl giderim?</span><h3>Konumuna göre öneri</h3>
-<div class="alan"><label for="o-rota">Hangi rotaya gideceksin?</label><select id="o-rota">${ROTALAR.map((r) => `<option value="${r.id}">${r.no} · ${esc(r.name)}</option>`).join("")}</select></div>
-<div class="dugmeler"><button class="btn altin" type="button" id="o-konum">${ic("loc")}Konumumu kullan</button></div>
-<div class="alan"><label for="o-durak">ya da bulunduğun durağı seç</label><select id="o-durak"><option value="">Durak seç…</option>${duraklar.map((d) => `<option>${esc(d)}</option>`).join("")}</select></div>
-<div class="oneri-sonuc" id="o-sonuc" aria-live="polite"><p class="ince">Konumun yalnızca bu sayfada, tarayıcında kullanılır; hiçbir yere gönderilmez ve saklanmaz. Öneri, rehberdeki raylı hatlara göre kabaca hesaplanır.</p></div></div>
-<div class="oneri-h"><div class="harita" id="harita" role="application" aria-label="Ulaşım önerisi haritası"></div><div class="h-dugme"><button type="button" data-h="uydu" aria-pressed="false">${ic("layers")}<span>Uydu</span></button></div><div class="harita-alt"><span id="h-kaynak">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar</span><span class="sag">Hat çizgileri şematiktir; duraklar arası düz çizilir</span></div></div>
+<div class="oneri-sor">
+<div class="os-k"><h2 class="os-b"><i>1</i>Neredesin? <span id="o-bas">${esc(U.yerler[0][0])}</span></h2>
+<div class="os-ara">${ic("ara")}<input id="o-ara" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="o-liste" aria-autocomplete="list" aria-label="Bulunduğun semt ya da durak" placeholder="Semt ya da durak yaz"><ul id="o-liste" role="listbox" aria-label="Duraklar" hidden></ul></div>
+<div class="os-yer" role="group" aria-label="Sık kullanılan yerler"><button type="button" id="o-konum" aria-pressed="false">${ic("loc")}Konumum</button>${U.yerler.map((y, i) => `<button type="button" data-yer="${esc(y[0])}" aria-pressed="${!i}">${esc(y[0])}</button>`).join("")}</div>
+<p class="ince" id="o-durum" role="status"></p></div>
+<div class="os-k"><h2 class="os-b"><i>2</i>Nereye gideceksin?</h2>
+<div class="os-rota" role="group" aria-label="Rotalar">${ROTALAR.map((r) => `<button type="button" data-rota="${r.id}" aria-pressed="false"><b>${r.no}</b><span>${esc(r.name)}</span></button>`).join("")}</div></div>
+</div>
+<div class="oneri-c" id="o-cevap"><div class="oneri-sonuc" id="o-sonuc" aria-live="polite"><div class="ov-bos">${ic("tram")}<b>Rotanı seç, yolunu söyleyelim</b><p>Hangi hatta, hangi duraktan bineceğin ve nerede ineceğin burada yazar.</p></div></div>
+<div class="oneri-d" id="o-devam"></div>
+<div class="oneri-h"><div class="harita" id="harita" role="application" aria-label="Seçtiğin yolun haritası"></div><p class="ov-perde" id="o-perde">Rotanı seçince yolun burada çizilir</p><div class="h-dugme"><button type="button" id="o-tekrar" hidden>${ic("tekrar")}<span>Tekrar göster</span></button><button type="button" data-h="uydu" aria-pressed="false">${ic("layers")}<span>Uydu</span></button></div><div class="harita-alt"><span id="h-kaynak"></span><span class="sag">Hat ve duraklar: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div></div></div>
 </div></section>
 
 <section class="bolum" id="nasil"><div class="bolum-bas" data-g><span class="kicker">Rota rota</span><h2>Rotalara nasıl gidilir?</h2></div>
-<div class="gidis">${ROTALAR.map((r, i) => `<article class="gidis-k ${r.id}" data-g style="--i:${i % 3}"><header><span class="no">${r.no}</span><h3>${esc(r.name)}</h3></header><dl><div><dt>Başlangıç</dt><dd>${r.m.how.start}</dd></div><div><dt>Rota boyunca</dt><dd>${r.m.how.along}</dd></div><div><dt>Dönüş</dt><dd>${r.m.how.back}</dd></div></dl><a class="btn kucuk yumusak" href="${r.yol}">Rotayı aç${ic("fwd")}</a></article>`).join("\n")}</div>
+<div class="gidis">${ROTALAR.map((r, i) => `<article class="gidis-k ${r.id}" data-g style="--i:${i % 3}"><header><span class="no">${r.no}</span><h3>${esc(r.name)}</h3></header><dl><div><dt>Başlangıç</dt><dd>${r.m.how.start}</dd></div><div><dt>Rota boyunca</dt><dd>${r.m.how.along}</dd></div><div><dt>Dönüş</dt><dd>${r.m.how.back}</dd></div></dl><div class="dugmeler"><a class="btn kucuk koyu" href="#rota=${r.id}">Yolu göster</a><a class="btn kucuk yumusak" href="${r.yol}">Rotayı aç${ic("fwd")}</a></div></article>`).join("\n")}</div>
 <div class="ipucu" data-g style="margin-top:18px"><span class="menu-sim">${ic("ampul")}</span><p><strong>En kolay aktarma</strong> ${esc(U.aktarma)}</p></div></section>
 
 <section class="bolum" id="hatlar"><div class="bolum-bas" data-g><span class="kicker">Ayrıntı</span><h2>Hatlar ve önemli duraklar</h2><p>Bir hatta dokun; rehberdeki duraklara yakın istasyonlar açılır.</p></div>
@@ -597,8 +602,8 @@ function ulasimSayfa() {
 <div class="tablo-sar" style="margin-top:14px"><table class="tablo kartla"><thead><tr><th>Nereden nereye</th><th>Hat</th><th class="sayi">Ücret</th></tr></thead><tbody>${U.hava.tablo.map((o) => `<tr><td>${esc(o[0])}</td><td data-b="Hat">${esc(o[1])}</td><td class="sayi" data-b="Ücret">${esc(o[2])}</td></tr>`).join("")}</tbody></table></div>
 <p class="ince" style="margin-top:12px">${esc(U.hava.not)}</p></div></section>
 </div>`;
-  return sayfa({ bolumListe: [["#oneri", "Buradan nasıl giderim?", "Konumuna göre öneri"], ["#nasil", "Rotalara nasıl gidilir?"], ["#hatlar", "Hatlar ve önemli duraklar"], ["#otobus", "Otobüsler ve sefer saatleri"], ["#havalimani", "Havalimanından merkeze"]], dosya: "ulasim/index.html", s: "ulasim", id: "ulasim", baslik: "Ulaşım", ozet: U.ozet + " Konumuna göre hangi hatta, hangi duraktan bineceğini haritada gör.", govde, harita: true,
-    veri: { ag: U.ag, rotalar: ROTALAR.map((r) => ({ id: r.id, no: r.no, ad: r.name, yol: r.yol, lat: r.duraklar[0].lat, lng: r.duraklar[0].lng, ilk: r.duraklar[0].ad, varis: U.varis[r.id] })) } });
+  return sayfa({ bolumListe: [["#oneri", "Buradan nasıl giderim?", "Hangi hat, hangi durak"], ["#nasil", "Rotalara nasıl gidilir?"], ["#hatlar", "Hatlar ve önemli duraklar"], ["#otobus", "Otobüsler ve sefer saatleri"], ["#havalimani", "Havalimanından merkeze"]], dosya: "ulasim/index.html", s: "ulasim", id: "ulasim", baslik: "Ulaşım", ozet: U.ozet + " Konumuna göre hangi hatta, hangi duraktan bineceğini haritada gör.", govde, harita: true, ekJs: "ulasim.js",
+    veri: { hat: JSON.parse(oku("site/ulasim-ag.json")), yerler: U.yerler, rotalar: ROTALAR.map((r) => ({ id: r.id, no: r.no, ad: r.name, yol: r.yol, lat: r.duraklar[0].lat, lng: r.duraklar[0].lng, ilk: r.duraklar[0].ad })) } });
 }
 
 /* ——— Ücretler ve Saatler ——— */
@@ -905,6 +910,7 @@ const dosyalar = {
   "site.css": oku("site/site.css") + "\n" + ZEMIN_CSS,
   "site.js": `/* Ziyaret Rehberim · sayfa betiği. kaynak/plan.js, site/simdi.js, site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_KALKAN = ${JSON.stringify(D.KALKAN)};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + `const ZR_DUY = ${JSON.stringify({ sayac: SAYAC, form: IC.iletisim })};\n` + oku("kaynak/plan.js") + "\n" + oku("site/simdi.js") + "\n" + oku("site/ara.js") + "\n" + oku("site/duy.js") + "\n" + oku("site/site.js"),
   "yol.js": oku("kaynak/yol.js"),
+  "ulasim.js": oku("site/ulasim.js"),
   "hesap.js": oku("kaynak/hesap.js"),
   // Rotayı PDF belge yapan araç; yalnızca düğmeye basılınca yüklenir. Harita biçimini gl.js'ten, karekodu qr.js'ten alır.
   "belge.js": `globalThis.ZR_BELGE_V = ${JSON.stringify(BELGE_V).replace(/</g, "\\u003c")};\n` + oku("kaynak/gl.js").replace(/^if \(globalThis\.maplibregl\).*$/m, "") + "\n" + oku("kaynak/qr.js") + "\n" + oku("kaynak/belge.js"),
