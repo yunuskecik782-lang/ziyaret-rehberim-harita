@@ -1,6 +1,46 @@
 [
- { "id": "manevi", "ad": "Manevi Ziyaretler", "rota": ["r1", "r2"], "simge": "sahabe", "soz": "Sahâbe-i Kirâm’ın İstanbul’daki kabirleri ve makamları, iki yürüyüşte." },
- { "id": "tarihi", "ad": "Tarihî Rotalar", "rota": ["r3", "r5"], "simge": "mekan", "soz": "Padişah türbeleri, saraylar, çarşılar ve kuleler, iki rotada." },
- { "id": "camiler", "ad": "Tarihî Camiler", "rota": ["r4"], "simge": "cami" },
- { "id": "surici", "ad": "Suriçi Ziyaretleri", "rota": ["r6"], "simge": "sur" }
+ {
+  "id": "manevi",
+  "ad": "Manevi Ziyaretler",
+  "slug": "manevi-ziyaretler",
+  "rota": [
+   "r1",
+   "r2",
+   "r3"
+  ],
+  "simge": "manevi",
+  "soz": "Eyüp’ten Fatih’e kabirler, makamlar ve padişah türbeleri."
+ },
+ {
+  "id": "tarihi",
+  "ad": "Tarihî Rotalar",
+  "slug": "tarihi-rotalar",
+  "rota": [
+   "r5",
+   "r9"
+  ],
+  "simge": "tarihi",
+  "soz": "Saraylar, sarnıçlar, çarşılar, kuleler ve Vefa Bozacısı gibi eski İstanbul’dan kalan yerler."
+ },
+ {
+  "id": "camiler",
+  "ad": "Tarihî Camiler",
+  "slug": "tarihi-camiler",
+  "rota": [
+   "r4",
+   "r7",
+   "r8"
+  ],
+  "simge": "cami",
+  "soz": "Fatih’te, karşı yakada Beyoğlu ile Beşiktaş’ta ve Üsküdar’da şehrin büyük camileri."
+ },
+ {
+  "id": "surici",
+  "ad": "Suriçi Ziyaretleri",
+  "rota": [
+   "r6"
+  ],
+  "simge": "sur",
+  "soz": "Bu bölüm hazırlanıyor."
+ }
 ]

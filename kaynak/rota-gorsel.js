@@ -8,7 +8,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const D = require("./data.js"), K = __dirname, CIKTI = path.join(K, "..", "onizleme"), oku = (f) => fs.readFileSync(path.join(K, f), "utf8");
 const gl = oku("gl.js"), bicim = gl.slice(gl.indexOf("  const OFM ="), gl.indexOf("  /* ——— Olaylar"));
-const RENK = { /* site.css, --r1…--r6 */ r1: "#2E5AAC", r2: "#B8862F", r3: "#B04A62", r4: "#2F8A73", r5: "#5B6FB8", r6: "#A9773A" };
+const RENK = { /* site.css, --manevi, --cami, --tarihi */ manevi: "#1F6B5A", cami: "#24497F", tarihi: "#9A6632" };
 // en, boy (CSS pikseli); kenar payı üst, sağ, alt, sol: duraklar kırpılan kenarlara ve slayt düğmelerinin altına düşmez
 const BOY = { kapak: [760, 720, [110, 70, 130, 70], [760, 1140, 1520, 2280]], rota: [800, 450, [50, 70, 50, 70], [640, 960, 1600, 2400]] };
 const sayfa = (w, h) => `<!doctype html><meta charset="utf-8"><style>${oku("vendor/maplibre/maplibre-gl.css")}
@@ -20,7 +20,7 @@ body{margin:0}#h{width:${w}px;height:${h}px}.d{display:grid;place-items:center;w
   for (const [ad, [w, h, pay]] of Object.entries(BOY)) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 3 });
     for (const [i, r] of D.ROUTES.entries()) {
-      if (secili.length && !secili.includes(r.id)) continue;
+      if (r.bekle || secili.length && !secili.includes(r.id)) continue;
       const d = D.RAW.filter((a) => a[0] === i).sort((a, c) => a[1] - c[1]).map((a) => [a[10], a[9], a[1]]);
       await p.setContent(sayfa(w, h)); await p.addScriptTag({ content: oku("vendor/maplibre/maplibre-gl.js") });
       await p.addScriptTag({ content: `function BICIM(){${bicim}\nreturn bicim()}` });
@@ -32,7 +32,7 @@ body{margin:0}#h{width:${w}px;height:${h}px}.d{display:grid;place-items:center;w
         const g = new maplibregl.Map({ container: "h", style: s, attributionControl: false, interactive: false, fadeDuration: 0, bounds: [[Math.min(...X), Math.min(...Y)], [Math.max(...X), Math.max(...Y)]], fitBoundsOptions: { padding: { top: pay[0], right: pay[1], bottom: pay[2], left: pay[3] }, maxZoom: 16 } });
         for (const x of [...d].reverse()) { const e = document.createElement("div"); e.className = "d"; e.style.background = renk; e.textContent = x[2]; new maplibregl.Marker({ element: e }).setLngLat([x[0], x[1]]).addTo(g); }
         g.on("error", (e) => hata(new Error(String(e.error && e.error.message)))); g.once("idle", () => setTimeout(coz, 60));
-      }), { d, renk: RENK[r.id], pay });
+      }), { d, renk: RENK[r.concept], pay });
       await p.screenshot({ path: path.join(gecici, `${ad}-${r.id}.png`) });
       if (ad === "rota") { await p.evaluate(() => { document.getElementById("k").hidden = false; }); await p.screenshot({ path: path.join(gecici, `paylas-${r.id}.png`) }); }
     }

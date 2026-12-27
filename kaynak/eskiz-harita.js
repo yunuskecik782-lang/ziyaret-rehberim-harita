@@ -45,7 +45,7 @@ function bicim({ kagit, murekkep, kat, noktalar }) {
   const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "eskiz-")), secili = process.argv.slice(2), yerler = fs.existsSync(JSN) ? JSON.parse(fs.readFileSync(JSN)) : {};
   const durak = (i) => D.RAW.filter((a) => a[0] === i).sort((a, c) => a[1] - c[1]).map((a) => [a[10], a[9]]), hepsi = D.ROUTES.map((r, i) => durak(i));
   const gruplar = JSON.parse(oku("../site/gruplar.json")).filter((g) => g.rota.length > 1).map((g) => [g.id, D.ROUTES.flatMap((r, i) => (g.rota.includes(r.id) ? hepsi[i] : []))]);
-  const isler = [...D.ROUTES.map((r, i) => [r.id, hepsi[i]]), ...gruplar].flatMap(([id, n]) => [["", id, n], ["-y", id + "-y", n]]).filter(([, ad]) => !secili.length || secili.includes(ad.replace("-y", "")));
+  const isler = [...D.ROUTES.map((r, i) => [r.id, hepsi[i]]), ...gruplar].flatMap(([id, n]) => [["", id, n], ["-y", id + "-y", n]]).filter(([, , n]) => n.length).filter(([, ad]) => !secili.length || secili.includes(ad.replace("-y", "")));
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   for (const [tur, ad, n] of isler) {
     const [w, h, kat, pay] = BOY[tur], X = n.map((x) => x[0]), Y = n.map((x) => x[1]);

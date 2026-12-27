@@ -3,7 +3,7 @@
    Saat notu olmayan ya da notu kesin bir şey söylemeyen durak için hiçbir uyarı üretilmez. */
 globalThis.ZR_PLAN = (() => {
   "use strict";
-  const ZIYARET = { r1: 8, r2: 8, r3: 12, r4: 22, r5: 35, r6: 18 };
+  const ZIYARET = { r1: 8, r2: 8, r3: 12, r4: 22, r5: 35, r7: 20, r8: 20, r9: 45 };
   const TASIT_ESIK = 1500, TASIT_HIZ = 250, TASIT_BEKLE = 10; // metre · dakikada metre (15 km/sa) · durağa yürüme ve bekleme
   const GUN = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
   const HARF = "a-zçğıöşüâîû", gunVar = (gun, t) => new RegExp("(^|[^" + HARF + "])" + gun + "(?![" + HARF + "])").test(t);
