@@ -10,14 +10,16 @@
   "durak": {
     "ayasofya": "ayasofyaminare", "sultanahmet-camii": "sultanahmet", "suleymaniye-camii": "suleymaniye", "fatih-camii": "fatih",
     "beyazit-camii": "beyazit", "sehzade-camii": "sehzade", "yavuz-sultan-selim-camii": "yavuzselim", "yeni-cami": "yenicami",
-    "nuruosmaniye-camii": "nuruosmaniye", "eyup-sultan-camii": "eyup", "eyup-sultan-turbesi": "eyup", "mihrimah-sultan-camii-edirnekapi": "mihrimah",
-    "rustem-pasa-camii": "rustempasa", "sokollu-mehmed-pasa-camii-kadirga": "sokollu", "kilic-ali-pasa-camii": "kilicali",
-    "nusretiye-camii": "nusretiye", "ortakoy-camii": "ortakoy", "yildiz-hamidiye-camii": "hamidiye", "semsi-pasa-camii": "semsipasa",
-    "atik-valide-camii": "atikvalide", "ayazma-camii": "ayazma", "selimiye-camii": "selimiye", "beylerbeyi-camii": "beylerbeyicami",
-    "topkapi-sarayi": "topkapi", "dolmabahce-sarayi": "dolmabahce", "beylerbeyi-sarayi": "beylerbeyisarayi",
-    "istanbul-arkeoloji-muzeleri": "arkeoloji", "deniz-muzesi": "kadirga", "rumeli-hisari": "hisar", "galata-kulesi": "galata",
-    "cemberlitas": "cemberlitas", "sultanahmet-meydani": "almancesmesi", "gulhane-parki": "gulhane", "sirkeci-gari": "sirkeci",
-    "istiklal-caddesi-ve-tunel": "tunel"
+    "nuruosmaniye-camii": "nuruosmaniye", "eyup-sultan-camii": "eyup", "eyup-sultan-turbesi": "eyup",
+    "mihrimah-sultan-camii-edirnekapi": "mihrimah", "rustem-pasa-camii": "rustempasa", "sokollu-mehmed-pasa-camii-kadirga": "sokollu",
+    "kilic-ali-pasa-camii": "kilicali", "nusretiye-camii": "nusretiye", "ortakoy-camii": "ortakoy", "yildiz-hamidiye-camii": "hamidiye",
+    "semsi-pasa-camii": "semsipasa", "atik-valide-camii": "atikvalide", "ayazma-camii": "ayazma", "selimiye-camii": "selimiye",
+    "beylerbeyi-camii": "beylerbeyicami", "topkapi-sarayi": "topkapi", "dolmabahce-sarayi": "dolmabahce",
+    "beylerbeyi-sarayi": "beylerbeyisarayi", "istanbul-arkeoloji-muzeleri": "arkeoloji", "deniz-muzesi": "kadirga",
+    "rumeli-hisari": "hisar", "galata-kulesi": "galata", "cemberlitas": "cemberlitas", "sultanahmet-meydani": "almancesmesi",
+    "gulhane-parki": "gulhane", "sirkeci-gari": "sirkeci", "istiklal-caddesi-ve-tunel": "tunel", "kiz-kulesi": "kizkulesi",
+    "yerebatan-sarnici": "yerebatan", "bozdogan-kemeri": "bozdogan", "dolmabahce-camii": "dolmabahcecamii", "kapalicarsi": "kapalicarsi",
+    "misir-carsisi": "misircarsisi", "kanuni-sultan-suleyman-turbesi": "kanuniturbesi"
   },
   "gunler": [
     ["03.01.1852", "vapur", "=ulasim", "Boğaz’da vapur işletecek Şirket-i Hayriyye altı yıllığına iki işletmeciye verildi. İngiltere’den gelen yandan çarklı dört vapur o bahar sefere başladı.", "tdv:sirket-i-hayriyye"],
@@ -87,7 +89,7 @@
     ["19.08.1630", "kitap", "~rustem-pasa-camii", "Evliya Çelebi, anlattığına göre bu gece rüyasında Ahî Çelebi Camii’nde Hz. Peygamber’i gördü. Heyecanla “şefaat” diyecekken “seyahat” dedi.", "tdv:evliya-celebi"],
     ["31.08.1876", "hamidiye", "yildiz-hamidiye-camii", "Sultan II. Abdülhamid tahta çıktı. Yıldız Hamidiye Camii’ni o yaptırdı.", "tdv:abdulhamid-ii"],
 
-    ["06.09.1566", "turbe", "kanuni-sultan-suleyman-turbesi", "Kanûnî Sultan Süleyman, Sigetvar seferinde vefat etti. Türbesi Süleymaniye Camii’nin yanındadır.", "tdv:suleyman-i"],
+    ["06.09.1566", "kanuniturbesi", "kanuni-sultan-suleyman-turbesi", "Kanûnî Sultan Süleyman, Sigetvar seferinde vefat etti. Türbesi Süleymaniye Camii’nin yanındadır.", "tdv:suleyman-i"],
     ["06.09.1817", "turbe", "naksidil-valide-sultan-turbesi", "Sultan II. Mahmud’un annesi Nakşidil Sultan, Beşiktaş’ta vefat etti.", "tdv:naksidil-sultan"],
     ["11.09.1509", "beyazit", "beyazit-camii", "Halkın “küçük kıyamet” dediği deprem başladı; kırk beş gün sürdü. Beyazıt Camii biteli daha dört yıl olmamıştı.", "tdv:bayezid-ii"],
     ["21.09.1520", "yavuzselim", "yavuz-sultan-selim-turbesi", "Yavuz Sultan Selim vefat etti. Türbesi, adını taşıyan caminin yanındadır.", "tdv:selim-i"],

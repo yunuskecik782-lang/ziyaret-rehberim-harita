@@ -1,6 +1,6 @@
 "use strict";
 /* Durak sayfaları için çizilen yerler. Düzen yapilar.js ile aynı; sayıların (kemer, pencere, minare, basamak) kaynağı her yapının üstünde yazar. */
-const P = require("./parca.js"), C = require("./cami.js"), { PI, TAU, kubbe, goz, gozler, silme, ara, taslar, kirma, mazgalli, agYuz, basamak, cinar, servi, zemin, minare, alem } = P;
+const P = require("./parca.js"), C = require("./cami.js"), { PI, TAU, kubbe, goz, gozler, silme, ara, taslar, kirma, mazgalli, agYuz, basamak, cinar, servi, zemin, minare, alem, yuzler, sutun, mezar } = P;
 module.exports = (Y, { rihtim, kara }) => {
 const daire = (n, f) => Array.from({ length: n + 1 }, (_, i) => f((i / n) * TAU));
 /* köşeleri yuvarlak dikdörtgenin çevresi: a × b yarım ölçü, us büyüdükçe köşe sertleşir */
@@ -185,5 +185,28 @@ Y.misircarsisi = { goz: [-21, 23.6, 50], bak: [4, 0, -34], boy: 108, en: 206, ta
   S.disi = 1; S.hafif(() => { uzakSuleymaniye(S, 465, 20, -435); const X = 215, Z = -97; S.blok(X, 0, Z, 26, 17, 24, { ust: "kursun" }); S.torna(X, 17, Z, [[8.6, 0], [8.6, 4]], 8, { duz: 1 }); uzakKubbe(S, X, 21, Z, 7.8, .84); uzakMinare(S, X - 16, Z + 10, 0, 46, 1); }); S.disi = 0;
   for (const [x, z, hh, t] of [[-26, -22, 11, 4], [-48, -40, 12, 7], [-22, -56, 11, 3], [-76, -58, 12, 9], [-40, -70, 10, 5], [-98, -44, 12, 2], [-70, -24, 11, 8], [44, -16, 9, 6], [52, -34, 10, 1], [46, -52, 10, 3]]) cinar(S, x, 0, z, hh, t);
 } };
-void kubbe;
+/* Kanûnî Sultan Süleyman Türbesi. Sekizgen gövde, alt kısmını saran sütunlu ve kemerli revak ile eğik çatısı, üstte üçlü pencere grupları, ağır saçak kornişi, kubbe;
+   önde sekiz sütuna oturan giriş revakı (TDV "Süleymaniye Camii ve Külliyesi"). Revakta 28 sütun (hmdb 84860): giriş yüzü dışındaki yedi yüzde dörder göz. Dış çap haritadan 16,5 m; yükseklikler temsilîdir. */
+Y.kanuniturbesi = { goz: [-21, 9.6, 43], bak: [0, 0, 1.6], boy: 124, taban: 5, cer: [[-9.6, -.9, 4], [9.6, -.9, 4], [0, -.9, 13.4], [0, 19.6, 0]], kur(S) {
+  const a0 = PI / 8, r1 = 8.25, r0 = 5.9, hp = 4.7, hb = 11.4, sk = (y, L, t) => S.torna(0, y, 0, L, 8, { duz: 1, a0, a1: a0 + TAU, ton: t }), kose = (i, q) => [Math.cos(a0 + (i * TAU) / 8) * q, Math.sin(a0 + (i * TAU) / 8) * q];
+  sk(-1, [[r1 + 1.1, 0], [r1 + 1.1, .6]]); sk(-.4, [[r1 + .6, 0], [r1 + .6, .4]]); sk(0, [[r1 + .6, 0], [2, .001]]);
+  /* gövde ve alt pencereler */
+  sk(0, [[r0, 0], [r0, hb]]); yuzler(S, 0, 0, 0, r0, hb, 8, a0, (c, i, m, en) => { if (i !== 1) for (const u of [en * .27, en * .73]) goz(S, c, u, .7, 1.05, 2.1, "dik", { kafes: [3, 4], soz: .2, alin: 1 });
+    /* üst kesim: sivri kemer içinde üçlü pencere */
+    const w = 3.7, v = 6.95, K = P.yay(w, "siv", 14); S.cizgi([[-w / 2, 0], ...K.map(([x, y]) => [x, 2 + y]), [w / 2, 0], [-w / 2, 0]].map(([x, y]) => c.p(en / 2 + x, v + y, .03)), 3, { dunya: 1 }); K.forEach(([x, y], j) => { if (!j || j === 14) return; const l = Math.hypot(x, y + .6); S.cizgi([c.p(en / 2 + x, v + 2 + y, .03), c.p(en / 2 + x + (x / l) * .34, v + 2 + y + ((y + .6) / l) * .34, .03)], 4, { dunya: 1, enaz: 0 }); }); for (const [x, h] of [[-1.1, 2.2], [0, 3], [1.1, 2.2]]) goz(S, c, en / 2 + x, v + .35, .72, h, "siv", { soz: .12, kafes: [2, 3], enaz: .8 }); });
+  /* saçak kornişi, tepelik */
+  sk(hb - .1, [[r0, 0], [r0 + .25, .15], [r0 + .3, .4], [r0 + .7, .7], [r0 + .7, 1.1], [r0 + .5, 1.15]]); sk(hb + 1.05, [[r0 + .5, 0], [r0 - .7, .3]], "kursun"); yuzler(S, 0, hb, 0, r0 + .62, 2, 8, a0, (c, i, m, en) => { const n = 12; for (let j = 0; j < n; j++) { const u = ((j + .5) * en) / n, q = (en / n) * .4; S.cizgi([[-q, 1.06], [-q * .9, 1.24], [-q * .35, 1.38], [0, 1.52], [q * .35, 1.38], [q * .9, 1.24], [q, 1.06]].map(([x, y]) => c.p(u + x, y, .02)), 4, { dunya: 1, pay: .5, enaz: 1 }); } });
+  /* kasnak ve kubbe */
+  S.torna(0, hb + 1.2, 0, [[5.25, 0], [5.25, .9], [5.55, 1.05], [5.55, 1.35], [5.2, 1.4]], 64, { kir: .9 }); kubbe(S, 0, hb + 2.5, 0, 5.2, { yk: .88, dil: 32, etek: 0, al: 2.7 });
+  /* saran revak ve kurşun çatısı */
+  const direk = (x, z, r, h, b) => S.torna(x, 0, z, [[r * 1.5, 0], [r * 1.5, .3], [r, .45], [r * .92, h - .9], [r * .98, h - .85], [b, h - .1], [b, h]], 12, { kir: .9 });
+  for (let i = 0; i < 8; i++) { if (i === 1) continue; P.kemerler(S, kose(i + 1, r1), kose(i, r1), { y: 0, n: 4, hs: 3, h: hp, kal: .5, kol: .3, tip: "siv", ayak: "sutun", sr: .16, orgu: .26, K: 10, ucsuz: 1 }); } for (let i = 0; i < 8; i++) { const [x, z] = kose(i, r1 - .27); direk(x, z, .17, 3, .29); } sk(hp - .05, [[r1, 0], [r1 + .35, .12], [r1 + .35, .4]]); sk(hp + .3, [[r1 + .8, 0], [r1 + .8, .14], [r0 - .02, 1.75]], "kursun"); { const f = P.yeniAile(); yuzler(S, 0, hp + .44, 0, 1, 1, 8, a0, (c, i, m) => { const t = [-Math.sin(m), Math.cos(m)], A = (r1 + .8) * Math.cos(PI / 8), B = r0 * Math.cos(PI / 8), wa = (r1 + .8) * Math.sin(PI / 8), wb = r0 * Math.sin(PI / 8); for (let j = 1; j < 10; j++) { const k = (j / 10) * 2 - 1, u = k * wa, q = Math.max(0, (Math.abs(u) - wb) / (wa - wb)), X = B + (A - B) * q, yy = 1.61 * (1 - q); S.cizgi([[Math.cos(m) * A + t[0] * u, hp + .47, Math.sin(m) * A + t[1] * u], [Math.cos(m) * X + t[0] * u, hp + .47 + yy, Math.sin(m) * X + t[1] * u]], 4, { aile: f + i, ara: .9, pay: .1 }); } }); }
+  /* giriş revakı: dördü önde, dördü arkada sekiz sütun */
+  { const w = 7.2, z0 = 7.3, z1 = 11.1, h = 5.9, K = { y: 0, hs: 3.5, h, kal: .55, kol: .36, tip: "siv", ayak: "sutun", sr: .2, orgu: .32, K: 12 }; P.kemerler(S, [-w / 2, z1], [w / 2, z1], { ...K, n: 3 }); P.kemerler(S, [w / 2, z1], [w / 2, z0], { ...K, n: 1, hs: 3.2, ucsuz: 1 }); P.kemerler(S, [-w / 2, z0], [-w / 2, z1], { ...K, n: 1, hs: 3.2, ucsuz: 1 }); for (const q of [-1, -1 / 3, 1 / 3, 1]) direk(q * (w / 2 - .27), z0 + .1, .2, 3.4, .3); S.blok(0, h - .1, (z0 + z1) / 2, w + .5, .5, z1 - z0 + .5, { alt: 1 }); silme(S, 0, h + .35, (z0 + z1) / 2, w + .3, z1 - z0 + .3, .4, .4); S.blok(0, h + .7, (z0 + z1) / 2, w + .3, .25, z1 - z0 + .3, { ust: "kursun" });
+    { const c = S.cephe([-w / 2 - .5, h + .7, z1 + .5], [w / 2 + .5, h + .7, z1 + .5], 1), n = 17; for (let j = 0; j < n; j++) { const u = ((j + .5) * (w + 1)) / n; S.cizgi([[-.17, 0], [-.15, .2], [0, .46], [.15, .2], [.17, 0]].map(([x, y]) => c.p(u + x, y, .02)), 4, { dunya: 1, pay: .5 }); } }
+    const c = S.cephe([-2, 0, r0 * Math.cos(PI / 8) + .02], [2, 0, r0 * Math.cos(PI / 8) + .02], 6); goz(S, c, 2, .1, 1.7, 3.2, "bas", { soz: .35 }); basamak(S, 0, -.95, z1 + .8, w + 1.4, 4, .24, .42); S.blok(0, -.95, z1 - .6, w + 1.4, .95, 3); }
+  /* hazire */
+  zemin(S, [[-60, -40], [60, -40], [60, 40], [-60, 40]], -.95); for (const [x, z, q, kv, a] of [[13, 6.6, 1.9, 1, .1], [15.8, 9, 1.6, 0, 0], [18.4, 5.6, 2, 1, .06], [14.2, 12.4, 1.7, 0, -.05], [18, 13, 1.9, 1, .04], [21.4, 9.6, 1.7, 1, 0], [-13.8, 1.6, 1.8, 1, 0], [-16.4, 3.4, 1.6, 0, .1], [-18.6, .8, 1.9, 1, -.06], [-21, 3.6, 1.8, 1, 0], [-23.6, 1.2, 1.7, 0, .05]]) S.yer(x, -.95, z, a - .2, () => S.ince(() => mezar(S, 0, 0, 0, q, kv)));
+  for (const [x, z, h, t] of [[14.6, -4, 17, 3], [18.6, 0, 12, 5], [-13.4, -8, 16, 8], [-18.6, -6, 11, 2], [24, -7, 15, 6], [-23, -8, 14, 4]]) servi(S, x, -.95, z, h, t); cinar(S, 25, -.95, -16, 13, 4); cinar(S, -30, -.95, -14, 13, 9);
+} };
 };

@@ -110,4 +110,9 @@ function ev(S, x, y, z, w, d, h, r = 0, o = {}) { S.oge(() => S.hafif(() => S.ye
 const zemin = (S, P, y = 0) => { (S.zeminler ??= []).push(...P.map(([x, z]) => S.d([x, y, z]))); return S.yuz(P.map(([x, z]) => [x, y, z]), "zemin", S.zemine ??= S.etiket({ ton: "zemin" })); };
 /* basamaklar: önü (z+) açık */
 const basamak = (S, x, y, z, w, n, bh = .3, bd = .55) => { for (let i = 0; i < n; i++) S.blok(x, y, z + (n - i) * bd / 2, w, bh * (i + 1), (n - i) * bd); };
-module.exports = { agYuz, boru, rast, ara, yay, yeniAile, alem, kubbe, goz, gozler, silme, taslar, kasnak, minare, kemerler, kirma, besik, mazgalli, cinar, servi, ev, obek, agacYuzu, zemin, basamak, PI, TAU };
+/* çok köşeli prizmanın yüzlerinin cephe düzenleri: i yüzün sırası, a yönü */
+const yuzler = (S, x, y, z, r, h, n, a0, f) => { for (let i = 0; i < n; i++) { const m = a0 + ((i + .5) * TAU) / n, en = 2 * r * Math.sin(PI / n), ap = r * Math.cos(PI / n), t = [-Math.sin(m), Math.cos(m)]; f(S.cephe([x + Math.cos(m) * ap + (t[0] * en) / 2, y, z + Math.sin(m) * ap + (t[1] * en) / 2], [x + Math.cos(m) * ap - (t[0] * en) / 2, y, z + Math.sin(m) * ap - (t[1] * en) / 2], h), i, m, en); } };
+const sutun = (S, x, y, z, r, h, o = {}) => S.torna(x, y, z, [[r * 1.45, 0], [r * 1.45, h * .04], [r * 1.05, h * .07], [r, h * .1], [r * .88, h * .86], [r * 1.0, h * .87], [r * 1.0, h * .89], [r * 1.5, h * .97], [r * 1.5, h]], 16, { kir: .9, ...o });
+/* mezar taşı: önü z+; k kavuklu */
+const mezar = (S, x, y, z, h, k) => { S.blok(x, y - .2, z, h * .4, h + .2, .16); if (k) { S.torna(x, y + h, z, [[h * .1, 0], [h * .1, h * .1], [h * .2, h * .14], [h * .22, h * .3], [h * .12, h * .42], [0, h * .44]], 12); } else S.yuz([[x - h * .2, y + h, z + .08], [x + h * .2, y + h, z + .08], [x, y + h * 1.2, z + .08]]); };
+module.exports = { yuzler, sutun, mezar, agYuz, boru, rast, ara, yay, yeniAile, alem, kubbe, goz, gozler, silme, taslar, kasnak, minare, kemerler, kirma, besik, mazgalli, cinar, servi, ev, obek, agacYuzu, zemin, basamak, PI, TAU };

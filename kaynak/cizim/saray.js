@@ -1,13 +1,7 @@
 "use strict";
 /* Saraylar, türbe, kuleler, surlar ve kamu yapıları. Düzen yapilar.js ile aynı. */
-const P = require("./parca.js"), C = require("./cami.js"), { PI, TAU, kubbe, kasnak, minare, cinar, servi, zemin, goz, gozler, silme, kemerler, ara, taslar, alem, kirma, besik, mazgalli, boru, agYuz, ev, basamak } = P;
+const P = require("./parca.js"), C = require("./cami.js"), { PI, TAU, kubbe, kasnak, minare, cinar, servi, zemin, goz, gozler, silme, kemerler, ara, taslar, alem, kirma, besik, mazgalli, boru, agYuz, ev, basamak, yuzler, sutun, mezar } = P;
 module.exports = (Y, { hucreler }) => {
-/* çok köşeli prizmanın yüzlerinin cephe düzenleri: i yüzün sırası, a yönü */
-const yuzler = (S, x, y, z, r, h, n, a0, f) => { for (let i = 0; i < n; i++) { const m = a0 + ((i + .5) * TAU) / n, en = 2 * r * Math.sin(PI / n), ap = r * Math.cos(PI / n), t = [-Math.sin(m), Math.cos(m)]; f(S.cephe([x + Math.cos(m) * ap + (t[0] * en) / 2, y, z + Math.sin(m) * ap + (t[1] * en) / 2], [x + Math.cos(m) * ap - (t[0] * en) / 2, y, z + Math.sin(m) * ap - (t[1] * en) / 2], h), i, m, en); } };
-const sutun = (S, x, y, z, r, h, o = {}) => S.torna(x, y, z, [[r * 1.45, 0], [r * 1.45, h * .04], [r * 1.05, h * .07], [r, h * .1], [r * .88, h * .86], [r * 1.0, h * .87], [r * 1.0, h * .89], [r * 1.5, h * .97], [r * 1.5, h]], 16, { kir: .9, ...o });
-/* mezar taşı: önü z+; k kavuklu */
-const mezar = (S, x, y, z, h, k) => { S.blok(x, y - .2, z, h * .4, h + .2, .16); if (k) { S.torna(x, y + h, z, [[h * .1, 0], [h * .1, h * .1], [h * .2, h * .14], [h * .22, h * .3], [h * .12, h * .42], [0, h * .44]], 12); } else S.yuz([[x - h * .2, y + h, z + .08], [x + h * .2, y + h, z + .08], [x, y + h * 1.2, z + .08]]); };
-
 Y.turbe = { goz: [32, 17, 54], bak: [0, 0, 1.6], kur(S) {
   const r = 7.2, h = 10.6, a0 = PI / 8, pr = (a, b, q, t) => S.torna(0, a, 0, [[q, 0], [q, b]], 8, { duz: 1, a0, a1: a0 + TAU, ton: t }); pr(-1, 1.5, r + .5); pr(.4, h, r); pr(h + .3, .6, r + .45); S.torna(0, h + .85, 0, [[r + .1, 0], [r - .9, .35]], 8, { duz: 1, a0, a1: a0 + TAU, ton: "kursun" });
   yuzler(S, 0, .4, 0, r, h, 8, a0, (c, i, m, en) => { goz(S, c, en / 2, 1, 1.75, 3, "dik", { alin: 1, kafes: [3, 4] }); goz(S, c, en / 2, 5.9, 1.5, 2.7, "siv", { kafes: [2, 2] }); S.cizgi([c.p(.45, .5, .03), c.p(.45, h - .7, .03), c.p(en - .45, h - .7, .03), c.p(en - .45, .5, .03)], 4, { dunya: 1 }); S.cizgi([c.p(.45, 5.1, .03), c.p(en - .45, 5.1, .03)], 4, { dunya: 1 }); for (let u = .5; u < en - .3; u += .62) S.cizgi([c.p(u - .24, h + .55, .46), c.p(u, h + 1, .46), c.p(u + .24, h + .55, .46)], 4, { dunya: 1, pay: .5 }); });
