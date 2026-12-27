@@ -91,7 +91,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     const kap = {}; new Function("globalThis", "module", D.kaynak.get("kaynak/data.js"))(kap, undefined);
     const Z = kap.ZR_DATA;
     M.rotalar = Z.ROUTES.map((r) => { const { url, ...k } = r; return k; });
-    M.kavram = Z.CONCEPTS;
+    M.kavram = Z.CONCEPTS; M.kalkan = { ...Z.KALKAN };
     M.durak = Z.RAW.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((a) => ({ k: a[11] || Z.ROUTES[a[0]].id + "-" + a[1], r: a[0], ad: a[2], hon: a[3] || "", tur: a[4] || "", yer: a[5] || "", acik: a[6] || "", saat: a[7] || "", yak: !!a[8], lat: a[9], lng: a[10] }));
     M.metin = JSON.parse(D.kaynak.get("site/rota-metin.json"));
     M.rehber = rehberHazirla(D.kaynak.has(REHBER_DOSYA) ? JSON.parse(D.kaynak.get(REHBER_DOSYA)) : null);
@@ -101,6 +101,9 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
   const degisti = () => JSON.stringify(durum()) !== ILK;
   const rotaDuraklari = (i) => M.durak.filter((d) => d.r === i);
   const ham = () => { const say = {}; return M.durak.map((d) => { say[d.r] = (say[d.r] || 0) + 1; return [d.r, say[d.r], d.ad.trim(), d.hon.trim(), d.tur.trim(), d.yer.trim(), d.acik.trim(), d.saat.trim(), d.yak ? 1 : 0, +d.lat, +d.lng, d.k]; }); };
+
+  // Silinen durağın anahtarı ve adı saklanır: eski bağlantı ya da kayıtlı rota açan ziyaretçi neyin eksildiğini görür. Yayında olmayan anahtarı veri-yaz.js ayıklar.
+  const kalkanlar = () => { const var_ = new Set(M.durak.map((d) => d.k)); return { ...M.kalkan, ...Object.fromEntries(ILKV.durak.filter((d) => !var_.has(d.k)).map((d) => [d.k, d.ad.trim()])) }; };
 
   /* ——— Değişiklik özeti ve denetim ——— */
   const ALAN = { ad: "ad", hon: "kısaltma", tur: "tür", yer: "yer", acik: "açıklama", saat: "saat ve ücret", yak: "yaklaşık konum", lat: "konum", lng: "konum" };
@@ -187,7 +190,7 @@ globalThis.ZR_YONETIM = {"depo":"yunuskecik782-lang/ziyaret-rehberim-harita","da
     adim("Site yeniden üretiliyor…");
     await new Promise((r) => setTimeout(r, 30));
     const kaynak = new Map(D.kaynak);
-    kaynak.set("kaynak/data.js", VERI_YAZ(kaynak.get("kaynak/data.js"), { ROUTES: M.rotalar, CONCEPTS: M.kavram, RAW: ham() }));
+    kaynak.set("kaynak/data.js", VERI_YAZ(kaynak.get("kaynak/data.js"), { ROUTES: M.rotalar, CONCEPTS: M.kavram, RAW: ham(), KALKAN: kalkanlar() }));
     kaynak.set("site/rota-metin.json", JSON.stringify(M.metin, null, 1) + "\n");
     const { cikti, silinen, kopya } = derle(kaynak);
     cikti.set("kaynak/data.js", kaynak.get("kaynak/data.js")); cikti.set("site/rota-metin.json", kaynak.get("site/rota-metin.json"));

@@ -123,6 +123,16 @@ globalThis.ZR_DATA = (() => {
     [8, 7, "Beylerbeyi Sarayı", "", "", "Beylerbeyi", "Boğaz’ın Anadolu yakasında, yabancı devlet konuklarının ağırlandığı yazlık saray. Son yıllarında II. Abdülhamid burada yaşadı ve vefat etti.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.04272, 29.04004, "r9-4"],
     [8, 8, "Kız Kulesi", "", "", "Salacak açıkları", "Üsküdar açığındaki küçük adacıkta yükselen kule. Tarih boyunca gözetleme yeri, deniz feneri ve karantina yeri oldu; çevresinde pek çok efsane anlatılır.", "Saat ve ücret değişebilir; gitmeden doğrulayın", 0, 41.02109, 29.00414, "r9-5"],
   ];
+
+  // Rehberden kaldırılan duraklar: kalıcı anahtar ve ad. Eski bir bağlantı ya da kayıtlı rota açılınca hangi durağın eksildiği buradan söylenir; satır silinmez.
+  const KALKAN = {
+    "r6-1": "Yedikule Hisarı",
+    "r6-2": "Silivri Kapı",
+    "r6-3": "Mevlanakapı",
+    "r6-4": "Topkapı ve Panorama 1453",
+    "r6-5": "Edirnekapı",
+    "r6-7": "Tekfur Sarayı",
+  };
   /* PANEL:SON */
 
   // Başlangıç noktası için hazır seçenekler: yaklaşık noktalardır; işaretlerle üst üste gelmemesi için en yakın durağın ~75 m yanına konuldu.
@@ -186,6 +196,6 @@ globalThis.ZR_DATA = (() => {
     ],
   };
 
-  return { ROUTES, CONCEPTS, RAW, PRESETS, GEO };
+  return { ROUTES, CONCEPTS, RAW, KALKAN, PRESETS, GEO };
 })();
 if (typeof module !== "undefined") module.exports = globalThis.ZR_DATA;

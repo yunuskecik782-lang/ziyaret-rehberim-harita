@@ -80,6 +80,16 @@
     return { id: i, key: a[11] || r.id + "-" + a[1], r, n: a[1], name: a[2], hon: a[3], tag: a[4], addr: a[5], desc: a[6], hours: a[7], approx: !!a[8], lat: a[9], lng: a[10], x, y, fx: 0, fy: 0 };
   });
   const BYKEY = new Map(STOPS.map((s) => [s.key, s]));
+  /* Saklanan ya da paylaşılan durak anahtarlarını duraklara çevirir. Rehberden kaldırılmış durak (D.KALKAN) sessizce atlanmaz: ziyaretçiye adıyla söylenir. */
+  function durakBul(keys) {
+    const ids = [], ad = []; let n = 0;
+    for (const k of new Set(keys)) { const t = BYKEY.get(k); if (t) ids.push(t.id); else { n++; if (D.KALKAN[k]) ad.push(D.KALKAN[k]); } }
+    return { ids, eksik: n ? { n, ad } : null };
+  }
+  const SAYI = ["", "Bir", "İki", "Üç", "Dört", "Beş", "Altı", "Yedi", "Sekiz", "Dokuz", "On"];
+  const sirala = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " ve " + l[l.length - 1]);
+  const eksikBas = (e) => `${SAYI[e.n] || e.n} durak artık rehberde yok`;
+  const eksikTx = (e) => (e.ad.length ? sirala(e.ad) + (e.ad.length < e.n ? " ve adı bilinmeyen " + (e.n - e.ad.length) + " durak" : "") : "Bu duraklar rehberden kaldırılmış") + ".";
   // Haritanın gezilebilen alanı: merkez İstanbul, ayrıca yönetim panelinden uzak ilçelere (Sarıyer, Şile, Silivri…) eklenen duraklar da içeride kalır.
   const ALAN = STOPS.reduce((a, s) => [Math.min(a[0], s.lat - 0.02), Math.min(a[1], s.lng - 0.03), Math.max(a[2], s.lat + 0.02), Math.max(a[3], s.lng + 0.03)], [40.88, 28.74, 41.2, 29.22]);
   const alanIc = (la, lo) => la >= ALAN[0] && la <= ALAN[2] && lo >= ALAN[1] && lo <= ALAN[3];
@@ -162,7 +172,7 @@
   }
 
   /* ——— Durum ——— */
-  const S = { concepts: new Set(), me: null, sel: null, route: [], tab: "kesfet", sheet: "half", picking: false, count: 6, saved: [], from: "kesfet", name: "", sat: false, warn: null, startOpen: false, q: "", don: false, gun: "", cikis: 600, ziy: {}, gecis: {}, menu: null, oneri: null };
+  const S = { concepts: new Set(), me: null, sel: null, route: [], tab: "kesfet", sheet: "half", picking: false, count: 6, saved: [], from: "kesfet", name: "", sat: false, warn: null, startOpen: false, q: "", don: false, gun: "", cikis: 600, ziy: {}, gecis: {}, menu: null, oneri: null, eksik: null };
   const TAM_SAYFA = (() => { try { return parent !== window && /rota-olustur/.test(parent.location.pathname); } catch (e) { return false; } })();
   const V = { cx: (BB.x0 + BB.x1) / 2, cy: (BB.y0 + BB.y1) / 2, k: 0.04, w: 0, h: 0, dpr: 1 };
   const KMIN = 0.018, KMAX = 0.8;
@@ -384,7 +394,7 @@
     const li = infoEl.querySelectorAll("li");
     li[0].innerHTML = "Duraklar <b>sokak haritası</b> (" + (AKICI ? "OpenFreeMap, OpenStreetMap verisiyle" : FILE ? "Esri" : "OpenStreetMap") + ") üzerinde açılır. Sağdaki düğmeyle gerçek uydu görüntüsüne (Esri) geçebilirsin.";
     li[1].innerHTML = "Harita açılınca tarayıcı izin verirse konumunu bulur ve durakları sana göre sıralar. Konumun <b>canlı izlenir</b>: mavi nokta yürüdükçe yer değiştirir, önündeki koni telefonun baktığı yönü gösterir; konum düğmesine dokununca harita seni takip eder. Konumun bizde saklanmaz. İzin verilmezse başlangıç noktasını haritadan ya da hazır noktalardan seçersin.";
-    if (YOL) li[2].innerHTML = "Rotalar <b>sokakları izleyen yürüyüş yoluyla</b> çizilir; “Rotayı başlat” adım adım ve sesli tarif verir, varış saatini gösterir. Yol, OpenStreetMap verisiyle " + YOL.SERVIS.adres + " sunucusunda hesaplanır: durakların konumu, sen onaylarsan kendi konumun da bu sunucuya gönderilir. Sunucuya ulaşılamazsa çizgi kuş uçuşu çizilir ve mesafe tahmin edilir (× 1,3 · dakikada 75 m).";
+    if (YOL) li[2].innerHTML = "Rotalar <b>sokakları izleyen yürüyüş yoluyla</b> çizilir; “Rotayı başlat” adım adım ve sesli tarif verir, varış saatini gösterir. Yol, OpenStreetMap verisiyle bir yol tarifi hizmetinde hesaplanır: durakların konumu, sen onaylarsan kendi konumun da oraya gönderilir (<a href=\"" + SITE + "gizlilik/#konum\" target=\"_top\">Gizlilik</a>). Hizmete ulaşılamazsa çizgi kuş uçuşu çizilir ve mesafe tahmin edilir (× 1,3 · dakikada 75 m).";
   }
 
   /* ——— Kamera ——— */
@@ -727,11 +737,13 @@
       });
     }, 160);
   }
-  // Başlangıç noktası herkese açık bir yer değilse, yolun oradan başlaması için bir kez sorulur. Yanıt bu tarayıcıda saklanır.
+  /* Başlangıç noktası herkese açık bir yer değilse, yolun oradan başlaması için bir kez sorulur; "Rotayı başlat" da aynı yanıtı kullanır.
+     Yanıt bu tarayıcıda saklanır, Ayarlar'dan değiştirilir. Hizmetin adresi Gizlilik sayfasında yazar. */
+  const izinSor = () => sor("Yol, bulunduğun yerden başlasın mı?", "Bunun için bulunduğun nokta yol tarifi hizmetine gönderilir; biz saklamayız. “Hayır” dersen yol yalnızca duraklar arasında çizilir.", "Evet", "Hayır");
   function yolIzniSor() {
     if (W.izin != null || W.soruldu || startOk() || N.on) return;
     W.soruldu = true;
-    sor("Yol, bulunduğun yerden başlasın mı?", `Bunun için başlangıç noktanın konumu yol tarifi sunucusuna (${YOL.SERVIS.adres}) gönderilir. Biz saklamıyoruz. “Hayır” dersen yol yalnızca duraklar arasında çizilir.`, "Evet, çiz", "Hayır").then((ok) => {
+    izinSor().then((ok) => {
       if (ok == null) { W.soruldu = false; return; }
       yolIzni(ok);
     });
@@ -771,10 +783,10 @@
     };
     rtRaf = requestAnimationFrame(step);
   }
-  function setRoute(ids, { name = "", animate = true, open = true } = {}) {
+  function setRoute(ids, { name = "", animate = true, open = true, eksik = null } = {}) {
     if (!ids.length && sorCoz) sorCoz(null); // rota kalmadıysa onun için açılmış soru da kapanır
     oynatDur(); S.oneri = null; if (!ids.length) W.cift = null; else if (animate) W.cift = new Set();
-    S.route = ids; S.name = name; computeRT(); syncMarkers(); syncAdds(); miniYaz();
+    S.route = ids; S.name = name; S.eksik = eksik; computeRT(); syncMarkers(); syncAdds(); miniYaz();
     if (open) { S.sel = null; syncMarkers(); S.tab = ""; setTab("rota"); } else { if (rotaAcik()) renderRota(true); if (S.tab === "hazir") renderHazir(); }
     if (ids.length && animate) {
       fit([S.me, ...ids.map((id) => STOPS[id])], 1000, 0.26); countUp();
@@ -1019,12 +1031,14 @@
     return `<span class="oz-ic">${ic("rota")}</span><span class="oz-tx"><b>${esc(S.name || "Rotam")}</b><small>${ids.length} durak · ${fmtD(L)} · ≈ ${fmtDk(Math.round(plan().dk / 5) * 5 || 5)}${not}</small></span><button class="btn sm dark" type="button" data-act="rotam">Rotama git${ic("fwd")}</button>`;
   }
   function syncOzet() { const kr = $("#k-rota"); if (kr) kr.innerHTML = rotaKisaHtml(); const el = $("#k-ozet"); if (el) { el.classList.toggle("bos", !S.route.length); el.innerHTML = ozetHtml(); } }
-  // Durak araması: Türkçe harfler ve şapkalar eşit sayılır ("eyup" yazan "Eyüp"ü bulur). Yazılan bu tarayıcıdan çıkmaz.
-  const katla = (t) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[’'`.,·:;()]/g, " ").replace(/\s+/g, " ").trim();
-  for (const t of STOPS) t.ara = katla([t.name, t.hon, t.tag, t.addr, t.r.name].join(" "));
+  // Durak araması sitedekiyle aynı motoru kullanır (site/ara.js): yazım hatası, eş anlamlı ve ekli sözcük de bulunur. Yazılan bu tarayıcıdan çıkmaz.
+  const katla = ZR_ARA.katla, durakAra = ZR_ARA.kur(STOPS.map((t) => ({ t, ad: t.name, ek: [t.hon, t.tag, t.addr, t.r.name].join(" "), metin: t.desc })), [["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"]]);
   function bulunan() {
-    const kel = katla(S.q).split(" ").filter(Boolean), me = S.me;
-    return (kel.length ? STOPS.filter((t) => kel.every((k) => t.ara.includes(k))) : active().slice()).sort((a, b) => dist(me, a) - dist(me, b));
+    const me = S.me, yakin = (l) => l.sort((a, b) => dist(me, a) - dist(me, b));
+    if (!katla(S.q)) return yakin(active().slice());
+    // Adında ya da semtinde geçenler önce ve yakından uzağa; yalnızca açıklamasında geçenler arkada.
+    const s = durakAra(S.q), l = s.tam.map((o) => o.t), on = (t) => { const k = " " + katla([t.name, t.hon, t.tag, t.addr, t.r.name].join(" ")); return s.bic.every((b) => b.some((w) => k.includes(w))); };
+    return [...yakin(l.filter(on)), ...yakin(l.filter((t) => !on(t)))];
   }
   const LISTE_KISA = 5; // liste kısa açılır; altında oluşturulan rota durur
   // Oluşturulan rota, en yakın durakların altında: sıra, ad ve çıkarma düğmesi. Ayrıntılı düzenleme “Rotam” sekmesindedir.
@@ -1235,7 +1249,7 @@
     const durum = !YOL || !REAL || !ids.length ? ""
       : W.durum === "bekle" ? `<p class="yol-durum bekle">${ic("walk")}Yürüyüş yolu hesaplanıyor…</p>`
       : W.durum === "hata" ? `<div class="card yol-kart"><b>${RT.duz ? "Sokak yolu şu an alınamadı" : "Yolun bir bölümü alınamadı"}</b><span>Yol tarifi sunucusuna ulaşılamadı. ${RT.duz ? "Çizgi kuş uçuşu çizildi; mesafeler tahmindir." : "Bu cihazda kayıtlı yollar çizildi, kalanı düz çizgi."}</span><button class="btn sm" type="button" data-act="yol-yeniden">Yeniden dene</button></div>`
-      : !startOk() ? `<div class="card yol-kart"><b>Yol, başlangıç noktandan çizilmiyor</b><span>Başlangıçtan ilk durağa da yol çizilmesi için konumun yol tarifi sunucusuna (${esc(YOL.SERVIS.adres)}) gönderilir. Biz saklamıyoruz.</span><span class="row"><button class="btn sm dark" type="button" data-act="yol-evet">Başlangıçtan da çiz</button></span></div>` : "";
+      : !startOk() ? `<div class="card yol-kart"><b>Yol, başlangıç noktandan çizilmiyor</b><span>İlk durağa da yol çizilmesi için bulunduğun nokta yol tarifi hizmetine gönderilir; biz saklamayız.</span><span class="row"><button class="btn sm dark" type="button" data-act="yol-evet">Başlangıçtan da çiz</button></span></div>` : "";
     const builder = `
       <div class="card">
         <p class="kicker">Sana göre rota</p>
@@ -1259,6 +1273,7 @@
         <div class="stat"><b data-v="${(pl.yuru / 1000).toFixed(1)}" data-d="1">${(pl.yuru / 1000).toFixed(1).replace(".", ",")}</b><span>km yürüyüş</span></div>
         <div class="stat"><b>≈ ${fmtDk(Math.round(pl.dk / 5) * 5 || pl.dk)}</b><span>toplam</span></div>
       </div>
+      ${S.eksik ? `<div class="card eksik-kart" role="status">${ic("uyari")}<span><b>${eksikBas(S.eksik)}</b><small>${esc(eksikTx(S.eksik))} Rotan kalan ${ids.length} durakla açıldı.</small></span><button class="uyari-x" type="button" data-act="eksik-x" aria-label="Bilgiyi kapat">${ic("x")}</button></div>` : ""}
       ${durum}
       ${on ? `<div class="card oneri" role="status"><b>${fmtD(on.kazanc)} kısalır</b><span>Yeni sıra: ${on.ids.map((id) => ids.indexOf(id) + 1).join(", ")}. Numaralar bugünkü sıradır.</span><span class="row"><button class="btn sm dark" type="button" data-act="opt-evet">Uygula</button><button class="btn sm" type="button" data-act="opt-hayir">Vazgeç</button></span></div>` : ""}
       <div class="row is-row">
@@ -1317,7 +1332,7 @@
     }
     const saved = S.saved.length ? `
       <div class="sec-head"><h2 class="h2">Kayıtlı rotalarım</h2><small>${kim ? esc(kim.ad) : "bu cihazda"}</small></div>
-      ${S.saved.map((r, i) => `<div class="rc c-r2" style="--i:${i}"><div class="rc-tx"><b>${esc(r.name)}</b><small>${r.keys.length} durak · başlangıç ${esc(r.start.label)}</small></div><span class="ops"><button type="button" class="btn sm" data-saved="${i}">Aç</button><button type="button" data-del="${i}" aria-label="Kaydı sil">${ic("trash")}</button></span></div>`).join("")}` : "";
+      ${S.saved.map((r, i) => { const b = durakBul(r.keys); return `<div class="rc c-r2" style="--i:${i}"><div class="rc-tx"><b>${esc(r.name)}</b><small>${b.ids.length} durak${b.eksik ? ` (${b.eksik.n} durak artık rehberde yok)` : ""} · başlangıç ${esc(r.start.label)}</small></div><span class="ops"><button type="button" class="btn sm" data-saved="${i}">Aç</button><button type="button" data-del="${i}" aria-label="Kaydı sil">${ic("trash")}</button></span></div>`; }).join("")}` : "";
     P.rota.classList.toggle("no-anim", !!quiet);
     P.rota.innerHTML = cur + builder + saved;
     if (odak) { const o = P.rota.querySelector(`[data-odak="${odak}"]:not([disabled])`); if (o) o.focus({ preventScroll: true }); }
@@ -1420,7 +1435,9 @@
   // Gün planı seçimleri rotayla birlikte saklanır: dönüş, ziyaret süreleri, taşıt seçimi (yalnızca rotadaki duraklar için). Tarih saklanmaz.
   const ekAl = () => { const sec = (o) => Object.fromEntries(S.route.map((id) => STOPS[id].key).filter((k) => o[k] != null).map((k) => [k, o[k]])); return { don: S.don, ziy: sec(S.ziy), gecis: sec(S.gecis) }; };
   const ekKoy = (v) => { S.don = !!v.don; for (const [k, m] of Object.entries(v.ziy || {})) if (BYKEY.has(k) && Number.isFinite(m)) S.ziy[k] = clamp(m, 0, 240); for (const [k, m] of Object.entries(v.gecis || {})) if (BYKEY.has(k) && (m === "tasit" || m === "yuru")) S.gecis[k] = m; };
-  const openSaved = (r) => { ekKoy(r); const ids = r.keys.map((k) => BYKEY.get(k)).filter(Boolean).map((s) => s.id); setMe(r.start.lat, r.start.lng, "secim", r.start.label, false, !!r.start.acik); setRoute(ids, { name: r.name }); };
+  const openSaved = (r) => { const b = durakBul(r.keys); if (!b.ids.length) return eksikSor(b.eksik); ekKoy(r); setMe(r.start.lat, r.start.lng, "secim", r.start.label, false, !!r.start.acik); setRoute(b.ids, { name: r.name, eksik: b.eksik }); };
+  // Bağlantıdaki ya da kayıttaki durakların hiçbiri kalmadıysa boş harita açılmaz; nedeni söylenir ve hazır rotalar önerilir.
+  const eksikSor = (e) => sor("Bu rotanın durakları artık rehberde yok", (e ? eksikTx(e) + " " : "") + "Hazır rotalardan birini açabilir ya da yakınındaki duraklarla yeni bir rota kurabilirsin.", "Hazır rotalara bak", "Kapat").then((ok) => { if (ok) setTab("hazir"); });
   const dlReady = HOSTED ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
 
   function sheetHtml() {
@@ -1500,10 +1517,10 @@
     if (h === "rotalarim") { setTab("rota"); if (!DESK.matches) setSheet("full"); return true; }
     if (h === "hazir") { setTab("hazir"); return true; }
     if ((m = /^kayit=([0-9]+)$/.exec(h))) { loadSaved(); const r = S.saved[+m[1]]; if (!r) return false; openSaved(r); return true; }
-    // Paylaşılan rota: yalnızca durak anahtarları (#durak=r1-1.r1-4). Tanınmayan anahtar atlanır, aynı durak bir kez alınır.
+    // Paylaşılan rota: yalnızca durak anahtarları (#durak=r1-1.r1-4). Aynı durak bir kez alınır; rehberden kaldırılmış durak “Rotam”da adıyla söylenir.
     if ((m = /^durak=([\w.-]{1,1600})$/.exec(h))) {
-      const ids = [...new Set(m[1].split(".").map((k) => BYKEY.get(k)).filter(Boolean).map((t) => t.id))]; if (!ids.length) { toast("Bu bağlantıdaki duraklar bulunamadı."); return false; }
-      const geri = rotaHatirla(); setRoute(ids, { name: "Paylaşılan rota" }); toast(`${ids.length} duraklı paylaşılan rota açıldı.`, geri); return true;
+      const { ids, eksik } = durakBul(m[1].split(".")); if (!ids.length) { eksikSor(eksik); return false; }
+      const geri = rotaHatirla(); setRoute(ids, { name: "Paylaşılan rota", eksik }); toast(eksik ? `Paylaşılan rota ${ids.length} durakla açıldı; ${SAYI[eksik.n] ? SAYI[eksik.n].toLocaleLowerCase("tr") : eksik.n} durak artık rehberde yok.` : `${ids.length} duraklı paylaşılan rota açıldı.`, geri); return true;
     }
     if (h === "rotam") { setTab("rota"); return true; }
     return false;
@@ -1561,6 +1578,7 @@
       case "devam-x": devamSil(); return renderKesfet();
       case "dl": return download("ziyaret-rotam.html", sheetHtml(), "text/html");
       case "gpx": return download("ziyaret-rotam.gpx", gpx(), "application/gpx+xml");
+      case "eksik-x": S.eksik = null; return renderRota(true);
       case "yol-evet": if (sorCoz) sorCoz(null); return yolIzni(true);
       case "yol-yeniden": computeRT(); RT.prog = 1; draw(); return renderRota(true);
     }
@@ -1618,11 +1636,11 @@
     try {
       const v = JSON.parse(sessionStorage.getItem(TASLAK) || "null");
       if (!v || !Array.isArray(v.k) || Date.now() - v.t > 12 * 3600e3) return false;
-      const ids = v.k.map((k) => BYKEY.get(k)).filter(Boolean).map((t) => t.id);
+      const { ids, eksik } = durakBul(v.k);
       if (!ids.length) return false;
       ekKoy(v); if (/^\d{4}-\d{2}-\d{2}$/.test(v.gun || "") && v.gun >= bugun()) { S.gun = v.gun; if (Number.isFinite(v.cikis)) S.cikis = v.cikis; }
       if (v.b) setMe(v.b.lat, v.b.lng, "secim", v.b.label, false, !!v.b.acik);
-      setRoute(ids, { name: v.n || "", animate: false, open: false });
+      setRoute(ids, { name: v.n || "", animate: false, open: false, eksik });
       fit([S.me, ...ids.map((id) => STOPS[id])], 0, 0.26);
       return v.b ? "baslangic" : true;
     } catch (e) { return false; }
@@ -1808,11 +1826,15 @@
     const nb = $(".nav-bot").offsetHeight; if (nb) navEl.style.setProperty("--nb", nb + "px");
   }
   // Bulunulan noktadan hedef durağa yol: önce düz çizgiyle yön gösterilir, sokak yolu gelince yerini alır.
+  // Ziyaretçi konumunun gönderilmesini istemediyse bulunduğu nokta sunucuya gitmez: önceki durağın yanındaysa iki durak arasındaki yol, değilse yalnızca yön gösterilir.
+  const navGizli = () => W.izin !== "evet" && (N.real || !startOk());
   function navLoadLeg() {
-    const hedef = STOPS[S.route[N.i]], p = N.pos, seq = ++N.seq, uc = [[p.lat, p.lng], [hedef.lat, hedef.lng]];
-    N.leg = navLeg({ pts: uc, adim: [] }); N.legOk = false; N.along = 0; N.offN = 0; N.tRe = Date.now(); N.busy = !!YOL;
+    const hedef = STOPS[S.route[N.i]], p = N.pos, seq = ++N.seq, gizli = navGizli(), once = gizli && N.i ? STOPS[S.route[N.i - 1]] : null, yakin = once && Math.hypot(once.x - p.x, once.y - p.y) < 120;
+    const uc = [yakin ? [once.lat, once.lng] : [p.lat, p.lng], [hedef.lat, hedef.lng]], sor_ = !!YOL && (!gizli || !!yakin);
+    N.leg = navLeg({ pts: uc, adim: [] }); N.legOk = false; N.along = 0; N.offN = 0; N.tRe = Date.now(); N.busy = sor_;
     navPaint(); navDraw();
-    if (!YOL) return;
+    if (gizli && !yakin && N.real) navMsg("Konumun gönderilmediği için durağın yalnızca yönü gösteriliyor.");
+    if (!sor_) return;
     YOL.yol(uc).then((res) => {
       if (seq !== N.seq || !N.on) return;
       N.busy = false; if (res.legs[0]) { N.leg = navLeg(res.legs[0]); N.legOk = true; N.along = 0; }
@@ -1826,7 +1848,9 @@
   }
   function navTick(jump) {
     if (!N.on) return;
-    const Lg = N.leg, p = N.pos, hedef = STOPS[S.route[N.i]], sn = navSnap(Lg, p.x, p.y);
+    const p = N.pos, hedef = STOPS[S.route[N.i]], gizli = N.real && navGizli();
+    if (gizli && !N.legOk && !N.busy) N.leg = navLeg({ pts: [[p.lat, p.lng], [hedef.lat, hedef.lng]], adim: [] }); // yön çizgisi yürüdükçe tazelenir
+    const Lg = N.leg, sn = navSnap(Lg, p.x, p.y);
     N.along = N.real ? sn.along : 0;
     const dH = Math.hypot(p.x - hedef.x, p.y - hedef.y);
     if (N.real && !N.vardi && (dH < 28 || (N.legOk && Lg.len - N.along < 12 && sn.ham < 30))) {
@@ -1834,7 +1858,7 @@
       titre(120); const h = N.hedef && N.hedef.getElement(); if (h) h.classList.add("vardi");
     }
     // Rotadan 45 metreden fazla uzaklaşılırsa yol bulunulan yerden yeniden hesaplanır (en sık 20 saniyede bir).
-    if (N.real && !N.vardi && N.legOk && sn.ham > 45 && p.acc < 70) { if (++N.offN >= 3 && !N.busy && Date.now() - N.tRe > 20000) { navMsg("Rotadan ayrıldın; yol yeniden hesaplanıyor…"); soyle("Rotadan ayrıldın. Yol yeniden hesaplanıyor."); return navLoadLeg(); } } else N.offN = 0;
+    if (N.real && !N.vardi && N.legOk && sn.ham > 45 && p.acc < 70) { if (++N.offN >= 3 && !N.busy && Date.now() - N.tRe > 20000) { if (!gizli) { navMsg("Rotadan ayrıldın; yol yeniden hesaplanıyor…"); soyle("Rotadan ayrıldın. Yol yeniden hesaplanıyor."); } return navLoadLeg(); } } else N.offN = 0;
     const a = navAt(Lg, N.along), b = navAt(Lg, N.along + 16);
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.5) N.brg = brgOf(a, b);
     if (p.head != null && sn.ham > 25) N.brg = p.head;
@@ -1896,10 +1920,10 @@
     pusulaAc();
     if (SES.acik && window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
     if (!REAL) return toast("Adım adım yol tarifi gerçek haritada çalışır.");
-    if (YOL && W.izin !== "evet") {
-      const ok = await sor("Yol tarifi için konumun kullanılsın mı?", `Adım adım tarif için bulunduğun nokta yol tarifi sunucusuna (${YOL.SERVIS.adres}) gönderilir. Biz saklamıyoruz.`, "Kabul et ve başlat", "Vazgeç");
-      if (!ok) return;
-      W.soruldu = true; yolIzni(true);
+    if (YOL && W.izin == null) {
+      const ok = await izinSor();
+      if (ok == null) return;
+      W.soruldu = true; yolIzni(ok);
     }
     Object.assign(N, { on: true, i: bi, t0: Date.now(), bas: S.me, gercek: false, vardi: false, real: false, follow: true, zoom: 0, along: 0, offN: 0, rot: null });
     N.dendi.clear(); canliDur(); if (CK.halo) haloCiz(CK.pos || { acc: 0 }); sesDugme();
@@ -2045,8 +2069,8 @@
   // İnternet yokken açılan haritada, hazırlanmış rota kendiliğinden gelir.
   function cevrimdisiAc() {
     const v = YOL && navigator.onLine === false && YOL.saklanan(), r = v && v.rota; if (!r || !Array.isArray(r.k)) return false;
-    const ids = r.k.map((k) => BYKEY.get(k)).filter(Boolean).map((s) => s.id); if (!ids.length) return false;
-    setRoute(ids, { name: r.n || "", animate: false }); toast("İnternet yok. Hazırladığın rota açıldı."); return true;
+    const { ids, eksik } = durakBul(r.k); if (!ids.length) return false;
+    setRoute(ids, { name: r.n || "", animate: false, eksik }); toast("İnternet yok. Hazırladığın rota açıldı."); return true;
   }
   if ("serviceWorker" in navigator && globalThis.ZR_SITE && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 

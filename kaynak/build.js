@@ -34,7 +34,7 @@ ${real ? "/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io
 ${real ? realBody(rd("body.html")) : rd("body.html")}
 ${real ? "<script>\n/* Leaflet 1.9.4 · BSD-2-Clause · (c) Volodymyr Agafonkin */\n" + io.oku(LF + "leaflet.js").replace(/\/\/# sourceMappingURL=.*$/m, "") + "</script>\n" : ""}<script>
 ${rd("data.js")}</script>
-${"<script>\n" + rd("plan.js") + rd("qr.js") + "</script>\n"}${real ? "<script>\n" + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
+${"<script>\n" + rd("plan.js") + rd("qr.js") + io.oku("site/ara.js") + "</script>\n"}${real ? "<script>\n" + rd("yol.js") + rd("hesap.js") + "</script>\n" : ""}<script>
 ${rd("app.js")}</script>
 `;
 const reset = ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
@@ -52,7 +52,7 @@ function y(u,ok,no){var s=d.createElement("script");s.src=u;s.onload=ok;s.onerro
 function son(){var b=function(){y("APPJS")};d.readyState==="loading"?d.addEventListener("DOMContentLoaded",b):b()}
 function eski(){var l=d.createElement("link");l.rel="stylesheet";l.href="${SITE_YOL}a/leaflet.css?v=${LEAFLET}";d.head.appendChild(l);y("${SITE_YOL}a/leaflet.js?v=${LEAFLET}",son,son)}
 g?y("${ML}.js?v=${MAPLIBRE}",son,eski):eski()})()`;
-const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("gl.js"), rd("data.js"), rd("plan.js"), rd("qr.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
+const webJs = () => 'globalThis.ZR_SITE = location.origin + "' + SITE_YOL + '";\n' + [rd("gl.js"), rd("data.js"), rd("plan.js"), rd("qr.js"), io.oku("site/ara.js"), rd("yol.js"), rd("hesap.js"), rd("app.js")].join("\n;\n");
 const webCss = () => rd("app.css");
 // Yayın sürümü (sitede /harita/). Tek başına bir araç sayfası olduğu için arama motorlarına kapalıdır (noindex); arananlar site sayfalarıdır.
 const web = () => `<!doctype html>

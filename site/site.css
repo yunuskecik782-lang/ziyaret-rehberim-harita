@@ -573,6 +573,7 @@ table.tablo { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .kayit .menu-sim { width: 52px; height: 52px; border-radius: 10px; }
 .kayit b { display: block; font: 800 1.06rem/1.25 var(--fd); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kayit small { display: block; margin-top: 3px; font-size: .84rem; color: var(--soluk); }
+.kayit .kayit-eksik { color: var(--metin); }
 .kayit .dugmeler { flex-wrap: nowrap; }
 @media (max-width: 560px) { .kayit { grid-template-columns: 44px minmax(0, 1fr); } .kayit .menu-sim { width: 44px; height: 44px; border-radius: 8px; } .kayit .dugmeler { grid-column: 1 / -1; } .kayit .dugmeler .btn { flex: 1; } }
 .bos { display: grid; justify-items: center; gap: 12px; text-align: center; padding: clamp(26px, 5vw, 54px) 20px; border-radius: 16px; background: rgba(255,255,255,.8); border: 1.5px dashed var(--cizgi2); }
@@ -815,7 +816,15 @@ html:not(.js) .ara-ac, html:not(.js) .kapak-ara { display: none; }
 .ara-y b { font: 700 1rem/1.3 var(--fd); color: var(--ink); }
 .ara-y b em { font-style: normal; font-weight: 600; color: var(--soluk); font-size: .86em; }
 .ara-y > span { font-size: .86rem; line-height: 1.4; color: var(--metin); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ara-y > span.parca { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.ara-y mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--altin, #B8954F); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ara-bos { margin: 10px 12px 12px; line-height: 1.55; }
+.ara-bos p { margin: 4px 0 0; }
+.ara-care { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ara-care .btn { text-decoration: none; }
+.ara-care .btn:not(.koyu) { color: var(--ink); }
+.ara-son { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 10px 12px 2px; padding-top: 12px; border-top: 1px solid var(--cizgi); font-size: .88rem; color: var(--soluk); }
+.ara-son .ara-care { margin: 0; }
 .ara-bos a { color: var(--koyu); font-weight: 650; }
 .ara-ipucu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 10px 4px; font-size: .88rem; color: var(--soluk); }
 .ara-ipucu button { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kagit); color: var(--ink); font: 600 .86rem/1 var(--fd); cursor: pointer; }

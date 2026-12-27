@@ -1,6 +1,6 @@
 /* kaynak/data.js içindeki PANEL:BAS … PANEL:SON bölümünü yeniden yazar.
    Yönetici paneli (tarayıcı) ve "node site/veri-yaz.js" (biçimi tazelemek için) aynı işlevi kullanır.
-   veri = { ROUTES: [...], CONCEPTS: [...], RAW: [[rota, sıra, ad, kısaltma, tür, yer, açıklama, saat, yaklaşık, enlem, boylam, anahtar], ...] } */
+   veri = { ROUTES: [...], CONCEPTS: [...], RAW: [[rota, sıra, ad, kısaltma, tür, yer, açıklama, saat, yaklaşık, enlem, boylam, anahtar], ...], KALKAN: { anahtar: ad } } */
 (function (g) {
   const BAS = "  /* PANEL:BAS", SON = "/* PANEL:SON */\n";
   const j = (v) => JSON.stringify(v);
@@ -14,6 +14,8 @@
       const anahtar = d[11] || veri.ROUTES[d[0]].id + "-" + d[1];
       return "    [" + [d[0], d[1], d[2], d[3] || "", d[4] || "", d[5] || "", d[6] || "", d[7] || "", d[8] ? 1 : 0, +(+d[9]).toFixed(5), +(+d[10]).toFixed(5), anahtar].map(j).join(", ") + "],";
     }).join("\n");
+    const duran = new Set(sira.map((d) => d[11] || veri.ROUTES[d[0]].id + "-" + d[1]));
+    const kalkan = Object.entries(veri.KALKAN || {}).filter(([k]) => !duran.has(k)).map(([k, ad]) => `    ${j(k)}: ${j(ad)},`).join("\n");
     const blok = `  /* PANEL:BAS · Buradan PANEL:SON satırına kadar olan bölümü yönetici paneli de yazar (/yonetim/). Elle düzenlerken biçimi koru. */
   const ROUTES = [
 ${rotalar}
@@ -29,6 +31,11 @@ ${kavram}
   const RAW = [
 ${duraklar}
   ];
+
+  // Rehberden kaldırılan duraklar: kalıcı anahtar ve ad. Eski bir bağlantı ya da kayıtlı rota açılınca hangi durağın eksildiği buradan söylenir; satır silinmez.
+  const KALKAN = {
+${kalkan}
+  };
   `;
     return metin.slice(0, a) + blok + metin.slice(b);
   }
