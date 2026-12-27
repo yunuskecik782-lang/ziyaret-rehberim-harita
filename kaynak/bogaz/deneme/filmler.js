@@ -27,6 +27,8 @@
   // ── on film
   const F = window.FILMLER = {}, film = (h, o, L) => L.forEach((c, i) => { F[h + (i + 1)] = { s: 4.2, ...o, ...c }; });
   const gm = (tur, la, lo, yon, hiz) => { const [x, z] = LL(la, lo); return { tur, x, z, yon, hiz }; };
+  // yapının a derece yönünde, r uzağındaki tekne
+  const gy = (tur, m, a, r, yon, hiz) => { const [ix, iz] = ileri(a); return { tur, x: m.x + ix * r, z: m.z + iz * r, yon, hiz }; };
 
   // a: Boğaz'da Bir Gün — şafaktan geceye
   film('a', { mev: 'yaz' }, [
@@ -65,25 +67,25 @@
   // e: Haliç'te Sisli Sabah — güz
   film('e', { mev: 'guz', hava: 'sis' }, [
     { saat: 7.6, kam: don(Y.eyup, [62, 84], [190, 160], [26, 38], [0, 28, 0], [40, 40]) },
-    { saat: 8.0, kam: git(ll(41.0312, 28.9522, 5), ll(41.0318, 28.9512, 16), ll(41.0290, 28.9488, 40), ll(41.0290, 28.9484, 42), [42, 42]), gemi: gm('kayik', 41.0305, 28.9510, 320, 3) },
+    { saat: 8.0, kam: git(ll(41.0321, 28.9530, 7), ll(41.0325, 28.9521, 15), ll(41.0290, 28.9488, 40), ll(41.0290, 28.9484, 42), [42, 42]), gemi: gm('kayik', 41.0313, 28.9513, 320, 4) },
     { saat: 8.3, kam: don(Y.cibali, [28, 8], [130, 112], [6, 14], [0, 14, 0], [44, 44]) },
-    { saat: 7.4, kam: git([-1800, 12, -260], [-1840, 22, -236], [-2040, 44, 80], [-2060, 50, 160], [44, 44]), gemi: gm('balikci', 41.0245, 28.9672, 300, 3), suru: suru(5, 4, { x: -1870, z: -170, y: 26, yon: 280, bas: -16 }) },
+    { saat: 7.4, kam: git([-1862, 9, -206], [-1892, 19, -184], [-2040, 44, 80], [-2060, 50, 160], [44, 44]), gemi: gm('balikci', 41.0245, 28.9672, 300, 3), suru: suru(5, 4, { x: -1870, z: -170, y: 26, yon: 280, bas: -16 }) },
     { saat: 8.8, kam: git([-1465, 5, 190], [-1500, 11, 150], [-1700, 30, 150], [-1700, 34, 180], [46, 46]), gemi: gm('balikci', 41.0192, 28.9752, 250, 2) },
   ]);
   // f: Işıklı İstanbul — gece
   film('f', { mev: 'yaz' }, [
     { saat: 19.6, kam: don(Y.galata, [150, 128], [150, 125], [92, 104], [0, 82, 0], [42, 42]) },
     { saat: 19.9, kam: don(Y.ayasofya, [36, 58], [250, 215], [74, 86], [0, 52, 0], [40, 40]) },
-    { saat: 19.75, kam: don(Y.dolmabahce, [128, 146], [215, 185], [6, 16], [0, 16, 0], [40, 40]), gemi: gm('gezinti', 41.0370, 29.0030, 225, 4) },
+    { saat: 19.68, poz: .72, kam: don(Y.dolmabahce, [122, 146], [165, 128], [7, 18], [0, 15, 0], [44, 44]), gemi: gy('gezinti', Y.dolmabahce, 122, 86, 225, 5) },
     { saat: 20.3, kam: git([-1380, 34, -40], [-1420, 52, -70], [-1680, 24, 110], [-1720, 30, 150], [46, 46]) },
     { saat: 19.8, kam: git([1160, 14, -1380], [1215, 34, -1420], [1560, 40, -1660], [1570, 46, -1700], [50, 50]), gemi: gm('vapur', 41.0432, 29.0290, 40, 8) },
   ]);
   // g: Saraylar ve Yalılar — erguvan zamanı, saltanat kayığıyla
   film('g', { mev: 'bahar' }, [
     { saat: 9.0, gemi: gm('kayik', 41.0378, 29.0022, 38, 5), kam: bagli([26, 4, 26], [16, 8, 34], [-4, 8, -30], [-6, 12, -36], [46, 46]) },
-    { saat: 10.4, kam: don(Y.ciragan, [140, 160], [165, 140], [8, 20], [0, 14, 0], [42, 42]), gemi: gm('kayik', 41.0420, 29.0175, 60, 4) },
-    { saat: 14.6, kam: don(Y.beylerbeyi, [300, 280], [170, 145], [7, 18], [10, 18, 0], [44, 44]) },
-    { saat: 16.4, kam: don(Y.kucuksu, [268, 288], [125, 105], [5, 12], [0, 12, 0], [40, 40]), gemi: gm('kayik', 41.0785, 29.0625, 15, 4) },
+    { saat: 10.4, kam: don(Y.ciragan, [132, 158], [118, 96], [7, 17], [0, 12, 0], [44, 44]), gemi: gy('kayik', Y.ciragan, 158, 66, 52, 5) },
+    { saat: 14.6, kam: don(Y.beylerbeyi, [318, 292], [108, 88], [6, 15], [0, 12, 0], [46, 46]) },
+    { saat: 16.4, kam: don(Y.kucuksu, [262, 286], [84, 64], [5, 11], [0, 10, 0], [42, 42]), gemi: gy('kayik', Y.kucuksu, 250, 46, 12, 4) },
     { saat: 18.3, kam: don(Y.topkapi, [52, 34], [330, 290], [64, 84], [0, 46, 0], [38, 38]), suru: suru(5, 6, { x: Y.topkapi.x + 170, z: Y.topkapi.z - 160, y: 66, yon: 200, bas: -18 }) },
   ]);
   // h: Kar Altında Suriçi — kış
