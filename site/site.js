@@ -730,7 +730,7 @@
         return `<details><summary>${bas2}<small>${d < 15 ? "aynı yerde" : fmtD(d) + " · " + fmtDk(dkYuru(d))}</small>${ic("down")}</summary><ol>${adim ? adim.map((s) => `<li>${ic(s.k)}<span>${esc(s.t)}</span><small>${s.d >= 10 ? fmtD(s.d) : ""}</small></li>`).join("") : `<li>${ic("walk")}<span>${d < 15 ? "Bir önceki durakla aynı yerde." : a.pts ? "Kısa bir yürüyüş; durak hemen yakında." : "Sokak tarifi alınamadı. Mesafe kuş uçuşu ölçüden tahmin edildi."}</span></li>`}</ol></details>`;
       }).join("");
     }
-    // Sokak yolu: aynı rota için 30 gün bu cihazda saklanır; yol tarifi sunucusuna her açılışta yeniden sorulmaz.
+    // Sokak yolu sitede saklıdır (kaynak/yol.js). Sitede olmayan bir bacak sunucudan alınırsa 30 gün bu cihazda tutulur; her açılışta yeniden sorulmaz.
     const ozet = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
     // Anahtardaki sayı, yol hesabının kuralı değişince artırılır (2: aynı avludaki duraklar doğrudan bağlanır); eski ve süresi dolmuş kayıtlar silinir.
     const CK = "zr.yolc.2." + R.id + ".";
@@ -739,9 +739,10 @@
     const saklaYaz = (k, l) => { try { localStorage.setItem(CK + k, JSON.stringify({ t: Date.now(), l: l.map((x) => ({ d: Math.round(x.d), pts: x.pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]), adim: x.adim })) })); } catch (e) {} };
     async function yolGetir() {
       if (!YOL || !kosular.length) { durum.hidden = true; bekle = false; ciz(); return tarifYaz(); }
+      await YOL.yukle(); // hazır rotanın yolu sitede saklı
       durum.hidden = false; durum.className = "tarif-durum bekle"; durum.textContent = "Sokak sokak yürüyüş yolu hazırlanıyor…";
       const son = await Promise.allSettled(kosular.map(async ([a, b]) => {
-        const p = pts.slice(a, b + 1), k = ozet(YOL.anahtar(p)); let l = saklaAl(k);
+        const p = pts.slice(a, b + 1), k = ozet(YOL.anahtar(p)); let l = (YOL.hazir(p) || {}).legs || saklaAl(k);
         if (!l) { l = (await YOL.yol(p)).legs; saklaYaz(k, l); }
         l.forEach((x, i) => { Object.assign(ara[a + i], { d: x.d, pts: x.pts, adim: x.adim }); });
       }));

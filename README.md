@@ -104,8 +104,9 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Harita işaretleri renksizdir (site sahibinin isteği, 27 Aralık 2026): beyaz gövde, ince mürekkep kenar, içinde yerin türünü söyleyen çizgi simge
   (`MK_TUR`, `MK_SIMGE`). Rotadaki ve seçili işaret tersine döner; seçilince çizim yeniden çizilir. Yeri yaklaşık olanların kenarı kesiklidir.
 - `kaynak/build.js`: harita uygulamasının parçalarını birleştirir. Sitenin bu alan adındaki yolu `SITE_YOL` sabitindedir.
-- `kaynak/yol.js`: sokakları izleyen yürüyüş yolu ve dönüş tarifi. Hesap, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda
-  (FOSSGIS · routing.openstreetmap.de) yapılır; sunucuya yalnızca noktaların enlem ve boylamı gider. Ziyaretçinin kendi konumu,
+- `kaynak/yol.js`: sokakları izleyen yürüyüş yolu ve dönüş tarifi. Hazır rotaların yolu sitede saklıdır (`site/yuruyus.json`, "Büyümeye hazırlık"
+  bölümü); yalnızca orada olmayan bacaklar OpenStreetMap verisiyle çalışan açık yol tarifi sunucusuna (FOSSGIS · routing.openstreetmap.de) sorulur.
+  Sunucuya yalnızca o bacakların uçlarındaki enlem ve boylam gider. Ziyaretçinin kendi konumu,
   ekranda sorulup "evet" denmedikçe gönderilmez. Sunucu yanıt vermezse çizgi kuş uçuşuna döner. Ücretsiz bir topluluk hizmetidir, garanti vermez.
 - `kaynak/hesap.js`: kullanıcı adı ve şifreyle hesap. Sunucu yoktur: hesap ve kayıtlı rotalar yalnızca o cihazda, o tarayıcıda durur;
   şifrenin kendisi saklanmaz (rastgele tuzla PBKDF2-SHA-256 özeti tutulur). Şifre sıfırlanamaz. Rota kaydetmek için giriş gerekir.
@@ -445,3 +446,19 @@ Kod `kaynak/bogaz/k/22zb-ilk.js`, düğmeler `arayuz/govde.html` (`#gIki`, `#der
   (Ramazan'a birkaç gün kala) güncellenir. Ay çiziminin yaşı `ay(i + 2)` satırındadır: Ramazan'ın birinci akşamında ay iki günlüktür. Seyr-i'deki `RAMAZAN` listesi
   (`k/22i-gelenek.js`) ayrıca yazılır.
 - `#gun=2027-02-20` bağlantısı o günü açar.
+
+## Büyümeye hazırlık (27 Aralık 2026)
+
+### Saklanan yürüyüş yolları
+
+Hazır rotaların ve Ramazan akşamı rotasının durakları arasındaki sokak yolu önceden hesaplanır (`kaynak/yuru-yol.py`) ve `site/yuruyus.json` dosyasında durur.
+Site ve harita bu dosyayı ilk gerektiğinde bir kez indirir (`YOL.yukle`); hazır rotada yol tarifi sunucusuna hiç sorulmaz.
+
+- **Anahtar:** bacak, iki durağın konumuyla bulunur (`enlem,boylam;enlem,boylam`). Panelden bir durağın yeri ya da sırası değişirse eski bacak kendiliğinden
+  kullanılmaz olur ve o ara eskisi gibi sunucudan gelir. Sonra betik yeniden çalıştırılır ve rotanın yürüyüş kilometresi (`km`, `site/rota-metin.json`) sayfadaki
+  ölçüyle eşitlenir.
+- **Özel rota:** `YOL.yol` yalnızca bilinmeyen bacakları sorar, art arda gelenleri tek istekte yollar. Ziyaretçinin konumundan başlayan rotada sunucuya bütün rota değil,
+  yalnızca ilk ara gider.
+- **Denetim:** 49 bacak, Kasım'da sunucudan okunan ölçülerle karşılaştırıldı; 43'ü 25 metreden az farklı. En büyük fark Eyüp'te (1.029 metre, sunucuda 1.526): sunucu tek yönlü
+  sokaklardaki lastik dişlerinde yürüyeni de durduruyor.
+- **Dosya inmezse** her şey eskisi gibi sunucudan gelir; sunucu da yanıt vermezse çizgi kuş uçuşuna döner.

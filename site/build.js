@@ -288,7 +288,7 @@ const alt = `<footer class="alt"><div class="kap alt-ic">
 <nav class="alt-sutun" aria-labelledby="alt-g"><h2 id="alt-g">Güzergâhlar</h2>${GRUPLAR.map((g) => `<a href="${g.yol}">${esc(g.ad)}</a>`).join("")}</nav>
 <nav class="alt-sutun" aria-labelledby="alt-p"><h2 id="alt-p">Pratik bilgi</h2><a href="${yol.seyir}">Seyr-i İstanbul</a><a href="${yol.olustur}">Rota oluştur</a><a href="${yol.ulasim}">Ulaşım</a><a href="${yol.ucret}">Ücretler ve Saatler</a><a href="${yol.adab}">Ziyaret Âdâbı</a><a href="${yol.ramazan}" ${RAM_GUN}>Ramazan’da İstanbul</a></nav>
 <nav class="alt-sutun" aria-labelledby="alt-s"><h2 id="alt-s">Kullanıcı</h2><a href="${yol.rotalarim}">Rotalarım</a><a href="${yol.hesap}">Hesabım</a><a href="${yol.haklar}">Haklarım ve verilerim</a><a href="${yol.gizlilik}">Gizlilik ve kişisel veriler</a><a href="${yol.erisim}">Erişilebilirlik</a><a href="${yol.yardim}">Yardım ve sık sorulanlar</a><a href="${yol.hakkimizda}">Hakkımızda ve kaynaklar</a><a href="${yol.iletisim}">İletişim</a><a href="${yol.yonetim}" rel="nofollow">Yönetim</a></nav>
-</div><div class="alt-taban"><div class="kap"><p>Haritalar © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> katkıda bulunanlar · Uydu görüntüsü: Esri · Yürüyüş yolu: OpenStreetMap yol tarifi (FOSSGIS)</p><p>Saatler, ücretler ve sefer bilgileri değişebilir; yola çıkmadan önce doğrulayın.</p></div></div></footer>`;
+</div><div class="alt-taban"><div class="kap"><p>Haritalar © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> katkıda bulunanlar · Uydu görüntüsü: Esri · Yürüyüş yolu: OpenStreetMap; özel rotalarda FOSSGIS yol tarifi</p><p>Saatler, ücretler ve sefer bilgileri değişebilir; yola çıkmadan önce doğrulayın.</p></div></div></footer>`;
 /* Site içi arama penceresi (site.js açar). Dizin a/ara.json dosyasındadır; aşağıda ARA_S sayfa ve bölüm adlarını toplar. */
 const ARA_KUTU = `<dialog class="ara" id="ara" aria-labelledby="ara-b"><div class="ara-ic"><form class="ara-ust" role="search"><h2 class="gizli" id="ara-b">Sitede ara</h2>${ic("ara")}<label class="gizli" for="ara-q">Durak, rota ya da sayfa ara</label><input id="ara-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Durak, semt ya da konu ara"><button class="ara-kapa" type="button" aria-label="Aramayı kapat">${ic("x")}</button></form><p class="gizli" id="ara-say" role="status" aria-live="polite"></p><div class="ara-sonuc" id="ara-sonuc"></div><p class="ara-alt"><span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></p></div></dialog>`;
 const ARA_S = [];
@@ -746,11 +746,11 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>Diğer sayfalarda konumun yalnızca “Konumumu kullan” gibi bir düğmeye bastığında alınır.</li>
 <li>Verdiğin izni istediğin zaman tarayıcından geri alabilirsin; <a href="${yol.haklar}#izinler">izin durumunu buradan gör</a>.</li>
 <li>Ulaşım sayfasındaki öneri ve ana sayfadaki “Bana yakın” seçimi konumunu yalnızca tarayıcında kullanır, hiçbir yere göndermez.</li>
-<li>Haritada yürüyüş yolunu konumundan başlatırsan, başlangıç noktasının enlem ve boylamı yol tarifi sunucusuna gider. Bunu ilk seferde ayrıca sorarız.</li>
+<li>Haritada yürüyüş yolunu konumundan başlatırsan, başlangıç noktasının ve ilk durağın enlem ve boylamı yol tarifi sunucusuna gider. Bunu ilk seferde ayrıca sorarız.</li>
 </ul>`],
     ["hizmetler", "Kullandığımız hizmetler", `<ul class="yalin-liste">
 <li><b>Harita:</b> rota oluşturma haritasının sokakları OpenFreeMap’ten (tiles.openfreemap.org), diğer sokak haritaları OpenStreetMap’ten (tile.openstreetmap.org), uydu görüntüsü Esri’den (server.arcgisonline.com) gelir. Harita açıldığında tarayıcın bu sunuculara bağlanır; IP adresin ve istediğin harita parçaları onlara görünür.</li>
-<li><b>Yürüyüş yolu:</b> FOSSGIS’in OpenStreetMap yol tarifi sunucusunda (routing.openstreetmap.de) hesaplanır. Oraya yalnızca noktaların enlem ve boylamı gider.</li>
+<li><b>Yürüyüş yolu:</b> Hazır rotaların yolu bu sitede saklıdır; onlar için başka bir yere sorulmaz. Kendi kurduğun rotada, sitede olmayan aralar FOSSGIS’in OpenStreetMap yol tarifi sunucusunda (routing.openstreetmap.de) hesaplanır. Oraya yalnızca o aradaki noktaların enlem ve boylamı gider.</li>
 <li><b>Rotayı belge olarak indirme:</b> PDF dosyası tarayıcında oluşur, bize gelmez. Harita ve uydu görüntüsü için yukarıdaki harita sunucularına bağlanılır. Konumun belgeye yazılmaz.</li>
 <li><b>Yayın:</b> site GitHub Pages üzerinde yayınlanır. GitHub, sunucu kayıtlarında IP adresini tutabilir.</li>
 <li><b>Yazı tipleri</b> sitenin kendi adresinden gelir; başka bir yazı tipi hizmeti kullanılmaz.</li>
@@ -917,7 +917,8 @@ const BELGE_V = { jspdf: "4.2.1", maplibre: "5.24.2", ag: IC.ulasim.ag, ucret: I
 const dosyalar = {
   "site.css": oku("site/site.css") + "\n" + ZEMIN_CSS,
   "site.js": `/* Ziyaret Rehberim · sayfa betiği. kaynak/plan.js, site/simdi.js, site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_KALKAN = ${JSON.stringify(D.KALKAN)};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + `const ZR_DUY = ${JSON.stringify({ sayac: SAYAC, form: IC.iletisim })};\n` + oku("kaynak/plan.js") + "\n" + oku("site/simdi.js") + "\n" + oku("site/ara.js") + "\n" + oku("site/duy.js") + "\n" + oku("site/site.js"),
-  "yol.js": oku("kaynak/yol.js"),
+  "yol.js": `globalThis.ZR_YOL_SAKLI = "${KOK}a/yuruyus.json?v=${YURU.surum}";\n` + oku("kaynak/yol.js"),
+  "yuruyus.json": oku("site/yuruyus.json"), // hazır rotaların yürüyüş yolu (kaynak/yuru-yol.py)
   "ulasim.js": oku("site/ulasim.js"),
   "ramazan-sayfa.js": oku("site/ramazan-sayfa.js"),
   "hesap.js": oku("kaynak/hesap.js"),

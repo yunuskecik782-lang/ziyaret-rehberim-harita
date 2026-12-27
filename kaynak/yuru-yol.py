@@ -11,7 +11,7 @@ Sokak dosyası verilmezse indirilir (/tmp/yuru-yol-sokak.parquet). Bir durağın
 Çıktı: {"surum", "ad": [sokak adları], "bacak": {"enlem,boylam;enlem,boylam": [metre, çizgi, [[tür, yön, ad sırası, metre, çizgideki nokta], …]]}}
 Tür ve yön kaynak/yol.js'teki adim() ile aynı sözcüklerdir; tarif metni orada yazılır. Çizgi, beş ondalıklı "encoded polyline" biçimindedir.
 """
-import heapq, json, math, os, re, subprocess, sys
+import hashlib, heapq, json, math, os, subprocess, sys
 from collections import defaultdict
 
 import pyarrow.parquet as pq
@@ -23,10 +23,11 @@ KUTU = "28.91,40.99,29.09,41.10"  # batı, güney, doğu, kuzey: rehberdeki büt
 RAD, LAT0 = math.pi / 180, 41.03
 MX, MY = 111320 * math.cos(LAT0 * RAD), 110950
 
-# Yürüyen için yolun cazibesi: 1 en iyi. Araç yoğun caddeler biraz uzun sayılır, yakında ara sokak varsa oradan gidilir.
-SINIF = {"footway": 1, "pedestrian": 1, "living_street": 1, "path": 1.05, "steps": 1.12, "residential": 1.03, "service": 1.08, "unclassified": 1.06, "unknown": 1.15,
-         "track": 1.15, "cycleway": 1.1, "tertiary": 1.08, "secondary": 1.16, "primary": 1.25, "trunk": 2.2}
-ARAC = {"primary", "secondary", "tertiary", "trunk"}
+# Yürüyen için yolun cazibesi: 1 en iyi. En kısa yol seçilir; aynı uzunlukta bir ara sokak varsa araç yoğun cadde yerine oradan gidilir.
+# Bölünmüş ana yollar ve kavşak kolları (trunk, motorway) yoktur; yanlarındaki kaldırım ayrı yol olarak çizilidir.
+SINIF = {"footway": 1, "pedestrian": 1, "living_street": 1, "residential": 1.01, "unclassified": 1.02, "path": 1.04, "service": 1.05, "cycleway": 1.05, "steps": 1.1,
+         "track": 1.12, "unknown": 1.12, "tertiary": 1.03, "secondary": 1.07, "primary": 1.1}
+ARAC = {"primary", "secondary", "tertiary"}
 
 
 def metre(p):
@@ -34,31 +35,37 @@ def metre(p):
 
 
 def yaya_mi(r):
-    """Yayaya kapalı, özel, yapımı süren ya da terk edilmiş yollar alınmaz."""
+    """Yayaya kapalı, özel, yapımı süren ya da terk edilmiş yollar alınmaz. Döner: (yürünür mü, kapalı aralıklar)
+
+    Tek yönlü sokaktaki lastik dişi (barrier=spikes) yürüyeni durdurmaz; yol tarifi sunucusu orada durduğu için Eyüp'te yarım kilometre dolaştırıyordu."""
     if r["subtype"] != "road" or r["class"] not in SINIF:
-        return False
+        return False, []
     bayrak = {v for f in r["road_flags"] or [] for v in f["values"] or []}
     if bayrak & {"is_under_construction", "is_abandoned"} or (r["class"] in ARAC and "is_tunnel" in bayrak):
-        return False
-    herkes, yaya = None, None
+        return False, []
+    herkes, yaya, kapali = None, None, []
     for k in r["access_restrictions"] or []:
         w = k.get("when") or {}
         # Tek yön, saat, araç ağırlığı ve müşteri koşulları yürüyeni ilgilendirmez
-        if k.get("between") or any(w.get(x) for x in ("heading", "during", "using", "recognized", "vehicle")):
+        if any(w.get(x) for x in ("heading", "during", "using", "recognized", "vehicle")):
             continue
         izin, mod = k["access_type"] != "denied", w.get("mode") or []
-        if not mod:
+        if k.get("between"):
+            if not izin and (not mod or "foot" in mod):
+                kapali.append(k["between"])
+        elif not mod:
             herkes = izin
         elif "foot" in mod:
             yaya = izin
-    return yaya if yaya is not None else herkes is not False
+    return (yaya if yaya is not None else herkes is not False), kapali
 
 
 def ag_kur(dosya):
     """Kavşaklar düğüm, kavşaklar arası sokak parçaları kenar olur."""
     kom, kenar = defaultdict(list), []
     for r in pq.read_table(dosya).to_pylist():
-        if not yaya_mi(r):
+        yuru, kapali = yaya_mi(r)
+        if not yuru:
             continue
         L = [metre(p) for p in wkb.loads(r["geometry"]).coords]
         boy = [0.0]
@@ -71,7 +78,7 @@ def ag_kur(dosya):
         merdiven = r["class"] == "steps"
         bag = sorted({(max(0.0, min(1.0, c["at"])) * top, c["connector_id"]) for c in r["connectors"] or []})
         for (m0, a), (m1, b) in zip(bag, bag[1:]):
-            if m1 - m0 < 0.01 and a == b:
+            if (m1 - m0 < 0.01 and a == b) or any(min(m1, k[1] * top) - max(m0, k[0] * top) > 0.5 for k in kapali):
                 continue
 
             def nokta(m):
@@ -335,8 +342,9 @@ def main():
                     adlar.append(x[2])
             cikti[k5(a) + ";" + k5(b)] = [round(sum(p[2] for p in yol)), cizgi(pts), [[t, m, sira[ad], round(d), i] for t, m, ad, d, i in adim]]
     satir = ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False, separators=(',', ':'))}" for k, v in cikti.items())
+    govde = f'"ad": {json.dumps(adlar, ensure_ascii=False)},\n"bacak": {{\n{satir}\n}}}}\n'
     with open(os.path.join(KOK, "site", "yuruyus.json"), "w", encoding="utf-8") as f:
-        f.write(f'{{"surum": "{SURUM}",\n"ad": {json.dumps(adlar, ensure_ascii=False)},\n"bacak": {{\n{satir}\n}}}}\n')
+        f.write(f'{{"surum": "{SURUM}-{hashlib.sha1(govde.encode()).hexdigest()[:8]}",\n' + govde)  # sürüm, dosyanın adresine yazılır (?v=…)
     print(len(cikti), "bacak,", len(adlar), "sokak adı,", os.path.getsize(os.path.join(KOK, "site", "yuruyus.json")) // 1024, "KB")
     if uzak:
         print("sokaktan uzak duraklar (metre):", sorted(set(uzak), reverse=True))
