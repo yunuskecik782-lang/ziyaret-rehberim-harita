@@ -518,7 +518,7 @@ globalThis.ZR_BELGE = (() => {
       const mm = (40075016.7 * Math.cos(a.orta[0] * RAD)) / a.D, boy = [50, 100, 200, 250, 500, 1000, 2000, 5000, 10000].filter((v) => v / mm <= 38).pop() || 50, g = boy / mm;
       kutu(x0 + 2.5, y0 + h - 9.5, g + 5, 7, "#FFFFFF", 1.4); yaz(boy < 1000 ? boy + " m" : boy / 1000 + " km", x0 + 5, y0 + h - 9, { s: 7, y: "k" }); cizgi(x0 + 5, y0 + h - 4.2, x0 + 5 + g, y0 + h - 4.2, MUR, 0.7);
       P.setDrawColor(CIZGI); P.setLineWidth(0.3); P.rect(x0, y0, w, h, "S");
-      const alt = y0 + h + 1.2; yaz(z.kaynak + (is.ara.some((s) => s.pts) ? " · Yürüyüş yolu: OpenStreetMap yol tarifi (FOSSGIS)" : ""), x0, alt, { s: 6.2, c: GRI });
+      const alt = y0 + h + 1.2; yaz(z.kaynak + (is.ara.some((s) => s.pts) ? " · Yürüyüş yolu: OpenStreetMap, FOSSGIS" : ""), x0, alt, { s: 6.2, c: GRI });
       P.link(x0, alt, w, 3, { url: tur === "uydu" ? "https://www.esri.com/" : "https://www.openstreetmap.org/copyright" });
       return alt + 3.4;
     }

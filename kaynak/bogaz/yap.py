@@ -34,6 +34,9 @@ if not EK:
     open(os.path.join(B, 'surum.json'), 'w').write(json.dumps({'surum': SURUM}) + '\n')  # site/build.js okur: gezi bağlantılarındaki ?s=
     open(os.path.join(D, 'oyun.js'), 'w', encoding='utf-8').write(oyun)
 v = {f: f'/bogaz/{f}?v=' + hashlib.sha256(open(os.path.join(D, f), 'rb').read()).hexdigest()[:8] for f in ('oyun.js', 'muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'il.bin', 'cibali.json', 'karaca.json', 'donati.json', *(f'muzik-{m}.mp3' for m in MUZIK))}
+# Büyük dosyalar başka bir adresten sunulabilir (site/depo-ayar.json); boşken hepsi sitededir. Ulaşılamazsa gezi dosyayı sitenin kendisinden alır (agirAl)
+DEPO = json.load(open(os.path.join(B, '..', '..', 'site', 'depo-ayar.json'), encoding='utf-8'))['adres']; DEPO = DEPO if re.fullmatch(r'https://[a-z0-9.-]+', DEPO) else ''
+v = {f: DEPO + u if f.endswith(('.bin', '.mp3')) else u for f, u in v.items()}
 T = 'Seyr-i İstanbul: üç boyutlu şehir gezisi'; A = 'https://ziyaretrehberim.com/bogaz/'
 O = 'Gerçek sokakların üstünde martı olup uç, radarlı teknenin dümenine geç ya da şehre haritadan bak. Saati ve görünümü kendin seç. Tarayıcıda açılır, kurulum istemez.'
 BAS = f'''<!doctype html>
@@ -54,7 +57,7 @@ META = f'''<meta name="description" content="{O}">
 '''
 govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + ''.join(open(f, encoding='utf-8').read() for f in ek('*.css')) + '</style>\n</head>\n<body class="yukle">\n' + GOVDE
 assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
-veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin'], 'il': v['il.bin'], 'ilK': f'/bogaz/il/@.bin?v={IL_OZET}', 'cibali': v['cibali.json'], 'karaca': v['karaca.json'], 'donati': v['donati.json'], **{m: v[f'muzik-{m}.mp3'] for m in MUZIK}})
+veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin'], 'il': v['il.bin'], 'ilK': f'{DEPO}/bogaz/il/@.bin?v={IL_OZET}', 'cibali': v['cibali.json'], 'karaca': v['karaca.json'], 'donati': v['donati.json'], **{m: v[f'muzik-{m}.mp3'] for m in MUZIK}})
 if not EK: open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
 if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
     b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()

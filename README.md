@@ -27,7 +27,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 Üretilen dosyalar elle düzenlenmez; kaynak değişir, sonra iki komut çalışır: `node kaynak/build.js && node site/build.js`.
 
 - `index.html`, `404.html`, `sitemap.xml`, `robots.txt` ve `a/`, `rota-olustur/`, `guzergahlar/`, `ulasim/`, `ucretler-ve-saatler/`,
-  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
+  `ziyaret-adabi/`, `hesabim/`, `rotalarim/`, `yonetim/`, `durak/`, `hakkimizda/`, `ramazan/` klasörleri: site sayfaları. `node site/build.js` yalnızca bunları
   (`KLASOR` listesi) silip baştan yazar.
 - `harita/index.html`: harita uygulaması; betiği `harita/app.js`, stili `harita/app.css` dosyasındadır (tarayıcı saklasın diye ayrı). Üçünü `node kaynak/build.js` üretir. Leaflet ortak `/a/` dosyasından gelir. Site sayfalarına `?gomulu=1` ile gömülür.
 - `404.html`: olmayan adreslerde çıkar. Eski önizleme adreslerini (`/yeni/…`) ve eski "Hakkında" sayfasını yeni yerlerine yönlendirir.
@@ -42,6 +42,8 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `site/durak-ek.json`: durağın kaynağı, son kontrol günü, saat kuralı, kolaylıkları ve sayfa adresi; `site/durak.js` durak sayfalarını üretir.
 - `site/ekler.js`: ücret ve saat tabloları, "Bu rotayı kolaylaştır" bölümü, öğretmen sayfası, "Şimdi ne gezebilirim?" ve Hakkımızda sayfası.
 - `site/simdi.js`: "Şimdi ne gezebilirim?" hesabı. `kaynak/plan.js`: saat notunu çözen ve "şu an açık mı" sorusunu cevaplayan ortak dosya.
+- `site/ramazan.json`, `site/ramazan.js`, `site/ramazan-sayfa.js`: Ramazan sayfası (bilgi, sayfa, tarayıcıdaki gün seçimi).
+- `site/yuruyus.json`: hazır rotaların ve Ramazan akşamı rotasının önceden hesaplanmış yürüyüş yolu; `kaynak/yuru-yol.py` üretir.
 - `site/olanak.json`: yakındaki tuvalet, çeşme ve banklar (OpenStreetMap); `kaynak/olanak.py` üretir.
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
 - `site/ara.js`: arama motoru. Sitenin arama penceresi ve haritadaki durak araması aynı dosyayı kullanır.
@@ -102,8 +104,9 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
   Harita işaretleri renksizdir (site sahibinin isteği, 27 Aralık 2026): beyaz gövde, ince mürekkep kenar, içinde yerin türünü söyleyen çizgi simge
   (`MK_TUR`, `MK_SIMGE`). Rotadaki ve seçili işaret tersine döner; seçilince çizim yeniden çizilir. Yeri yaklaşık olanların kenarı kesiklidir.
 - `kaynak/build.js`: harita uygulamasının parçalarını birleştirir. Sitenin bu alan adındaki yolu `SITE_YOL` sabitindedir.
-- `kaynak/yol.js`: sokakları izleyen yürüyüş yolu ve dönüş tarifi. Hesap, OpenStreetMap verisiyle çalışan açık yol tarifi sunucusunda
-  (FOSSGIS · routing.openstreetmap.de) yapılır; sunucuya yalnızca noktaların enlem ve boylamı gider. Ziyaretçinin kendi konumu,
+- `kaynak/yol.js`: sokakları izleyen yürüyüş yolu ve dönüş tarifi. Hazır rotaların yolu sitede saklıdır (`site/yuruyus.json`, "Büyümeye hazırlık"
+  bölümü); yalnızca orada olmayan bacaklar OpenStreetMap verisiyle çalışan açık yol tarifi sunucusuna (FOSSGIS · routing.openstreetmap.de) sorulur.
+  Sunucuya yalnızca o bacakların uçlarındaki enlem ve boylam gider. Ziyaretçinin kendi konumu,
   ekranda sorulup "evet" denmedikçe gönderilmez. Sunucu yanıt vermezse çizgi kuş uçuşuna döner. Ücretsiz bir topluluk hizmetidir, garanti vermez.
 - `kaynak/hesap.js`: kullanıcı adı ve şifreyle hesap. Sunucu yoktur: hesap ve kayıtlı rotalar yalnızca o cihazda, o tarayıcıda durur;
   şifrenin kendisi saklanmaz (rastgele tuzla PBKDF2-SHA-256 özeti tutulur). Şifre sıfırlanamaz. Rota kaydetmek için giriş gerekir.
@@ -436,3 +439,94 @@ Kod `kaynak/bogaz/k/22zb-ilk.js`, düğmeler `arayuz/govde.html` (`#gIki`, `#der
   Bir hat değişirse betikteki `HAT` listesi düzeltilip yeniden çalıştırılır. Kuş uçuşu yakın ama suyun öbür yanında kalan duraklar `SU` çizgileriyle elenir.
 - **Hazır rotalar (`/harita/`):** rotaya dokununca önce önizleme açılır (`onizle`, `kaynak/app.js`); Rotam ancak "Rotama ekle" denince değişir. Rotam doluysa
   "Sonuna ekle" ya da "Yerine aç" sorulur. Sitedeki `#rota=r3` bağlantıları da önizlemeyi açar.
+
+## Ramazan (27 Aralık 2026)
+
+`/ramazan/` sayfası: gün seçince saatleri değişen akşam rotası, camilerde Ramazan tablosu, Hırka-i Şerif ziyareti ve İstanbul imsakiyesi. Bilgi yalnızca
+`site/ramazan.json`'dadır; sayfayı `site/ramazan.js` üretir, gün seçimi ve harita `site/ramazan-sayfa.js`'tedir.
+
+- **Saatler:** `vakit` satırları Diyanet verisini yayımlayan iki ayrı imsakiyeden alındı ve 29 gün boyunca birbirini tuttu. Ramazan ve bayram günleri Diyanet'in dinî
+  günler listesindendir. Diyanet'in kendi vakit sayfası bulut ortamından açılmıyor; Ramazan'a yakın bir kez daha karşılaştırılır.
+- **Kural:** geçen yılın bilgisi "geçen yıl" diye yazılır, açıklanmayan saat "daha açıklanmadı" diye kalır. Dinî açıklama (Enderun usulü nedir, hırkanın kime ait
+  olduğu, teravih âdâbı) sahibinin kontrolünden geçmeden sayfaya eklenmez. Mahya ve cami bilgisinin kaynağı TDV İslâm Ansiklopedisi'dir.
+- **Rota:** `rota.adim` satırları iftara (`"b": "iftar"`) ya da yatsıya (`"yatsi"`) göre dakika farkıyla (`f`) yazılır; bu yüzden her gün kendi saatini gösterir.
+  Hırka-i Şerif Camii rehberde durak değildir, yalnızca bu sayfadadır. Yürüyüş çizgisi `site/yuruyus.json`'dan gelir, sunucuya sorulmaz.
+- **Duyuru:** ana sayfadaki satır ve alt bilgideki bağlantı `duyuru` alanındaki iki gün arasında görünür (`data-bas`, `data-son`; gün İstanbul'a göre). Sayfanın kendisi
+  her zaman açıktır ve aramada çıkar.
+- **Seyr-i İstanbul:** "Mahyalı akşama havadan bak" düğmesi `?ozel=ramazan&bak=…` ile Süleymaniye'deki mahyanın karşısında açılır; kuş on beş saniye havada bekler.
+- **Her yıl:** `yil`, `bas`, `son`, `bayram`, `kadir`, `duyuru`, `kontrol` ve `vakit` yenilenir; `cami` tablosu ile Hırka-i Şerif saatleri, listeler yayımlanınca
+  (Ramazan'a birkaç gün kala) güncellenir. Ay çiziminin yaşı `ay(i + 2)` satırındadır: Ramazan'ın birinci akşamında ay iki günlüktür. Seyr-i'deki `RAMAZAN` listesi
+  (`k/22i-gelenek.js`) ayrıca yazılır.
+- `#gun=2027-02-20` bağlantısı o günü açar.
+
+## Büyümeye hazırlık (27 Aralık 2026)
+
+### Saklanan yürüyüş yolları
+
+Hazır rotaların ve Ramazan akşamı rotasının durakları arasındaki sokak yolu önceden hesaplanır (`kaynak/yuru-yol.py`) ve `site/yuruyus.json` dosyasında durur.
+Site ve harita bu dosyayı ilk gerektiğinde bir kez indirir (`YOL.yukle`); hazır rotada yol tarifi sunucusuna hiç sorulmaz.
+
+- **Anahtar:** bacak, iki durağın konumuyla bulunur (`enlem,boylam;enlem,boylam`). Panelden bir durağın yeri ya da sırası değişirse eski bacak kendiliğinden
+  kullanılmaz olur ve o ara eskisi gibi sunucudan gelir. Sonra betik yeniden çalıştırılır ve rotanın yürüyüş kilometresi (`km`, `site/rota-metin.json`) sayfadaki
+  ölçüyle eşitlenir.
+- **Özel rota:** `YOL.yol` yalnızca bilinmeyen bacakları sorar, art arda gelenleri tek istekte yollar. Ziyaretçinin konumundan başlayan rotada sunucuya bütün rota değil,
+  yalnızca ilk ara gider.
+- **Denetim:** 49 bacak, Kasım'da sunucudan okunan ölçülerle karşılaştırıldı; 43'ü 25 metreden az farklı. En büyük fark Eyüp'te (1.029 metre, sunucuda 1.526): sunucu tek yönlü
+  sokaklardaki lastik dişlerinde yürüyeni de durduruyor.
+- **Dosya inmezse** her şey eskisi gibi sunucudan gelir; sunucu da yanıt vermezse çizgi kuş uçuşuna döner.
+
+### Rotaların hesaba eşitlenmesi (kapalı bekliyor)
+
+E-postayla üye olan ziyaretçinin kayıtlı rotaları Cloud Firestore'da tek belgede durur ve giriş yaptığı her cihaza gelir. Kod hazırdır (`kaynak/esitle.js`), ama
+`site/esitle-ayar.json` içinde `"acik": false` olduğu sürece siteye hiç konmaz; ekranlarda ve Gizlilik metninde de iz bırakmaz.
+
+- **Açmak için:** Firebase konsolunda (proje `ziyaret-rehberim`) Firestore Database oluşturulur (üretim kipi, bölge Avrupa), Kurallar bölümüne `kaynak/firestore.rules` yapıştırılır,
+  sonra `"acik": true` yazılıp iki üretim betiği çalıştırılır. Gizlilik, Haklarım, Ayarlar ve Yardım metinleri kendiliğinden açık hâline geçer.
+- **Neler gider:** rotanın adı, durakları, uzunluğu, kayıt günü ve ziyaret süresi seçimleri. Ziyaretçinin kendi konumundan başlayan rotada başlangıç noktası gönderilmez (`start.yok`); öteki
+  cihaz rotayı o anda seçili başlangıçla açar.
+- **Birleştirme:** rota adıyla tanınır, son değişiklik geçerlidir. Silinen rotanın adı altı ay saklanır, böylece uzun süre açılmamış bir cihaz onu geri getirmez. İki cihaz aynı anda yazarsa
+  belge zamanı tutmaz, sonradan yazan baştan okuyup birleştirir.
+- **Oturum:** yalnızca bu özellik açıkken Firebase'in yenileme jetonu bu cihazda tutulur (`zr.esit.<üye>`), çıkışta silinir. Hesap silinince önce uzaktaki belge silinir.
+- **Deneme:** sahte sunucuyla iki cihazda on altı durum denendi (aynı anda yazma, internetsiz kalma, oturumun düşmesi, hesap silme). Gerçek Firestore ile denenmedi.
+- Firestore'un ücretsiz sınırı günde 50.000 okuma ve 20.000 yazmadır; açık bir sayfa en çok beş dakikada bir okur.
+
+### İngilizce sayfalar (`/en/`)
+
+Üç rotanın İngilizcesi vardır: Topkapı'dan Vefa'ya (r5), Fatih ve Eyüp Camileri (r4), Galata ve Boğaz (r9). Sayfaları `site/en.js` kurar, metinler `site/en.json` dosyasındadır,
+harita ve "Closed today" satırı `site/en-sayfa.js` ile çalışır. Aynı `site.css` kullanılır; menü, hesap, arama ve asistan yoktur, `site.js` yüklenmez.
+
+- **Elle yazılmayanlar:** durakların sırası, saat, ücret, uyarı, yürüyüş yolu ve kapalı günler Türkçe sayfayla aynı yerden okunur. Panelde bir saat değişirse İngilizce sayfa da değişir.
+- **Saat satırı** `site/en.js` içindeki sözlükle (`SOZ`) çevrilir. Sözlükte olmayan bir söz geçerse satır çevrilmez, ziyaretçi Türkçe sayfaya yollanır ve yapım çıktısı durağı yazar.
+- **Türkçe metin değişince** çevirinin kodu tutmaz: eski çeviri kalır, altında "The Turkish page is newer than this translation" yazar, yapım çıktısı da "İngilizcesi yenilenecek" diye
+  listeler. İngilizcesi `site/en.json`'da düzeltilir, sonra `node site/build.js | python3 kaynak/en-kod.py r5-1` o kaydın kodunu yazar.
+- **Yeni rota eklemek için** `site/en.json` içine `rota` ve `durak` kayıtları yazılır; adres (`s`) sonradan değiştirilmez. Metni olmayan durak Türkçe adıyla ve Türkçe sayfasının bağlantısıyla görünür.
+- **Dinî içerik:** camide davranış maddeleri Ziyaret Âdâbı sayfasında yayımlanmış maddelerin çevirisidir; İngilizcede yeni bir dinî bilgi yazılmaz.
+- **Ziyaretçi nasıl bulur:** tarayıcısının dili Türkçe olmayana Türkçe sayfaların altında "English pages" bağlantısı görünür (`.en-ac`); kapatırsa bu cihazda bir daha çıkmaz (`zr.en`).
+  Tarayıcısı Türkçe olan bunu görmez. Üç rotanın sayfasında ve alt bilgide "English" bağlantısı herkese açıktır. Arama motorları için sayfalar `hreflang` ile birbirine bağlıdır.
+
+### Büyük dosyalar ve aylık sınır
+
+GitHub Pages ayda 100 GB'a kadar gönderir (kesin olmayan bir sınırdır; aşılınca site bir süre açılmayabilir ya da GitHub yazar). 27 Aralık 2026'da canlı sitede ölçülen ilk ziyaretler:
+
+| İlk ziyaret | İnen | 100 GB kaç ziyarete yeter |
+|---|---|---|
+| Telefon, ana sayfa (film sonuna kadar) | 6,2 MB | 16.000 |
+| Telefon, ana sayfa ve Seyr-i İstanbul | 12,6 MB | 7.900 |
+| Bilgisayar, ana sayfa (film sonuna kadar) | 13,6 MB | 7.300 |
+| Bilgisayar, ana sayfa ve Seyr-i İstanbul | 20 MB | 5.000 |
+
+En ağırı ana sayfadaki tanıtım filmidir (bilgisayarda 13,2 MB, telefonda 5,9 MB); Seyr-i'nin ilk açılışı 6,4 MB'tır. Filmi yarıda bırakan ziyaretçi daha az indirir. İkinci ziyarette dosyaların
+çoğu tarayıcıdan gelir. **Uyarı eşiği: ayda 4.000 ilk ziyaret.** Sayı adsız sayaç açılınca GoatCounter'da görünür.
+
+Eşiğe yaklaşınca büyük dosyalar (`onizleme/*.mp4`, `bogaz/*.bin`, `bogaz/il/`, `bogaz/*.mp3`) başka bir adresten sunulur; GitHub'dan ziyaret başına yaklaşık 1,2 MB iner ve sınır 80.000 ziyarete çıkar.
+Ayar `site/depo-ayar.json` dosyasındadır, boşken her şey sitenin kendisindedir.
+
+1. **Yer:** Cloudflare Pages'in ücretsiz planı yeter: durağan dosyada istek sınırı yok, dosya başına 25 MB, site başına 20.000 dosya (27 Aralık 2026'da kendi belgelerinden okundu). Hesabı yunus açar.
+   Workers & Pages > Create > Pages > Connect to Git ile bu depo seçilir: dal `main`, yapım komutu boş, çıktı klasörü `/`. Settings > Build > Build watch paths alanına
+   `bogaz/*`, `onizleme/*` ve `_headers` yazılır; böylece ayda 500 yapımlık sınır dolmaz. Kökteki `_headers` dosyası oradaki kopyayı arama motorlarına kapatır ve dosyaların siteden okunmasına izin verir.
+2. **Kontrol:** `curl -I https://<ad>.pages.dev/bogaz/istanbul.bin` 200 dönmeli ve `access-control-allow-origin: *` satırı olmalı.
+3. **Açmak:** `{"adres": "https://<ad>.pages.dev"}` yazılır (sonda eğik çizgi yok), sonra `python3 kaynak/bogaz/yap.py` ve `node site/build.js`. Gizlilik sayfasına Cloudflare satırı kendiliğinden eklenir.
+4. **Kapatmak:** adres boşaltılır, aynı iki betik çalışır.
+
+O adrese ulaşılamazsa film, tanıtım videoları ve Seyr-i dosyayı sitenin kendisinden alır (`yerelden`, `site/site.js`; `agirAl`, `kaynak/bogaz/k/23-dongu.js`). Bu yüzden dosyalar depodan silinmez.
+İki durum da (depo ayakta, depo kapalı) sahte bir adresle denendi; gerçek Cloudflare hesabıyla denenmedi.

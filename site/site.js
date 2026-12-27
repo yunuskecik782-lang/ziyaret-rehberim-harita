@@ -120,6 +120,8 @@
   const ag = navigator.connection || {}, tutumlu = ag.saveData || /2g|3g/.test(ag.effectiveType || ""), azH = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.hareket === "az";
   const masa = matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)").matches;
   const bosta = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 900)), acildi = (f) => (document.readyState === "complete" ? bosta(f) : addEventListener("load", () => bosta(f), { once: true }));
+  // Videolar ayrı depodan geliyorsa (site/depo-ayar.json) ve oraya ulaşılamıyorsa aynı dosya sitenin kendisinden alınır
+  const yerelden = (v) => { const u = new URL(v.src || location.href); if (u.origin === location.origin) return false; v.src = u.pathname + u.search; return true; };
   function fragman(kutu, { sekme = [], kare } = {}) {
     const L = JSON.parse(kutu.dataset.fragman), V = $$("video", kutu); let su = -1, on = 0, gorunur = false, bitti = false, sayac = 0;
     const kaynak = (v, i) => { const u = kutu.dataset.yol + L[i][0] + (innerWidth < 600 ? "-k" : "") + ".mp4?v=2"; if (v.dataset.u !== u) { v.dataset.u = u; v.src = u; v.style.objectPosition = (innerWidth < innerHeight ? L[i][3] : 50) + "% 50%"; } };
@@ -130,6 +132,7 @@
     V.forEach((v, n) => {
       v.addEventListener("playing", () => { if (n !== on) return; v.classList.add("oynuyor"); const o = V[n ^ 1]; setTimeout(() => { if (n === on) { o.classList.remove("oynuyor"); o.pause(); } }, 720); });
       v.addEventListener("ended", () => { if (n === on) oynat((su + 1) % L.length); });
+      v.addEventListener("error", () => { if (yerelden(v) && n === on) uygula(); });
       // sıradaki video, oynayanın sonuna yaklaşırken iner
       v.addEventListener("timeupdate", () => { if (n === on && v.duration && v.currentTime > v.duration * .55) kaynak(V[n ^ 1], (su + 1) % L.length); });
     });
@@ -141,7 +144,7 @@
   }
   // Gezinin dosyaları önceden iner: düğmenin üstüne gelince. Adresleri (?v=) gezinin kendi sayfasından okunur.
   let indi = false;
-  const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
+  const onIndir = () => { if (indi || tutumlu) return; indi = true; fetch($("[data-seyir-git]")?.getAttribute("href") || "/bogaz/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/(?:https:\/\/[\w.-]+)?\/bogaz\/(?:oyun\.js|tekne\.bin|istanbul\.bin)\?v=\w+/g) || [])) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; l.as = /js/.test(u) ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = ""; document.head.append(l); } }).catch(() => { indi = false; }); };
   /* Sayfanın arkasında Seyr-i İstanbul: gezinin beş görüntüsü çok soluk durur, 14 saniyede bir yumuşakça değişir. Arada hiçbir şey çizilmez;
      sayfa yüklendikten sonra iner, veri tasarrufunda hiç inmez, hareketi azaltan cihazda tek görüntü kalır. */
   const zs = $(".z-seyir");
@@ -156,7 +159,7 @@
     const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn); let acik = false, sayac = 0, son = -1;
     const kaynak = () => { if (v.src) return; const hevc = innerWidth > 781 && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"') === "probably"; v.src = v.dataset.yol + (innerWidth < 600 ? "-k" : hevc ? "-2k" : "") + ".mp4?v=1"; };
     v.addEventListener("playing", () => v.classList.add("oynuyor"));
-    v.addEventListener("error", () => { if (v.src.includes("-2k")) { v.src = v.dataset.yol + ".mp4?v=1"; if (acik) v.play().catch(() => {}); } });
+    v.addEventListener("error", () => { if (yerelden(v) || v.src.includes("-2k")) { v.src = v.src.replace("-2k", ""); if (acik) v.play().catch(() => {}); } });
     const ciz = () => {
       clearTimeout(sayac); if (!acik || document.hidden) return;
       const t = v.currentTime, su = Math.max(0, S.filter((x) => t >= x).length - 1), bit = S[su + 1] || v.duration || S[su] + 5;
@@ -287,6 +290,8 @@
   /* ——— Site içi arama: duraklar, rotalar ve sayfa bölümleri ———
      Dizin (a/ara.json) site/build.js ile üretilir; pencere ilk açıldığında bir kez yüklenir. Arama tamamen tarayıcıda yapılır,
      yazılan hiçbir şey bir yere gönderilmez. Yazım hatası, eş anlamlı ve sayfa metni araması site/ara.js içindedir. */
+  // Tarayıcısı Türkçe olmayan ziyaretçiye görünen "English" bağlantısı (.en-ac): kapatılırsa bu cihazda bir daha çıkmaz.
+  const enK = $(".en-ac button"); if (enK) enK.addEventListener("click", () => { document.documentElement.classList.remove("yabanci"); try { localStorage.setItem("zr.en", "0"); } catch (e) {} });
   const asD = $(".as-ac"), asistanVar = () => !!asD && !asD.hidden; let asistanSor = () => {}; // asistan bu betiğin sonunda bağlanır
   const araK = $("#ara"), araQ = $("#ara-q"), araS = $("#ara-sonuc"), araN = $("#ara-say");
   if (araK && araQ && typeof araK.showModal === "function") {
@@ -658,6 +663,8 @@
   /* Süreli uyarı ("30 Aralık'a kadar kapalı") günü geçince kendiliğinden kalkar. */
   const simdi = istanbul();
   $$("[data-son]").forEach((el) => { if (el.dataset.son && el.dataset.son < simdi.gun) el.hidden = true; });
+  // Süreli duyuru ve bağlantı (Ramazan) yalnızca kendi günlerinde görünür.
+  $$("[data-bas]").forEach((el) => { el.hidden = simdi.gun < el.dataset.bas || simdi.gun > el.dataset.son; });
 
   /* ——— Durak sayfası: harita, "şu an açık mı" ve paylaşma ——— */
   function durakSayfasi() {
@@ -728,7 +735,7 @@
         return `<details><summary>${bas2}<small>${d < 15 ? "aynı yerde" : fmtD(d) + " · " + fmtDk(dkYuru(d))}</small>${ic("down")}</summary><ol>${adim ? adim.map((s) => `<li>${ic(s.k)}<span>${esc(s.t)}</span><small>${s.d >= 10 ? fmtD(s.d) : ""}</small></li>`).join("") : `<li>${ic("walk")}<span>${d < 15 ? "Bir önceki durakla aynı yerde." : a.pts ? "Kısa bir yürüyüş; durak hemen yakında." : "Sokak tarifi alınamadı. Mesafe kuş uçuşu ölçüden tahmin edildi."}</span></li>`}</ol></details>`;
       }).join("");
     }
-    // Sokak yolu: aynı rota için 30 gün bu cihazda saklanır; yol tarifi sunucusuna her açılışta yeniden sorulmaz.
+    // Sokak yolu sitede saklıdır (kaynak/yol.js). Sitede olmayan bir bacak sunucudan alınırsa 30 gün bu cihazda tutulur; her açılışta yeniden sorulmaz.
     const ozet = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
     // Anahtardaki sayı, yol hesabının kuralı değişince artırılır (2: aynı avludaki duraklar doğrudan bağlanır); eski ve süresi dolmuş kayıtlar silinir.
     const CK = "zr.yolc.2." + R.id + ".";
@@ -737,9 +744,10 @@
     const saklaYaz = (k, l) => { try { localStorage.setItem(CK + k, JSON.stringify({ t: Date.now(), l: l.map((x) => ({ d: Math.round(x.d), pts: x.pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]), adim: x.adim })) })); } catch (e) {} };
     async function yolGetir() {
       if (!YOL || !kosular.length) { durum.hidden = true; bekle = false; ciz(); return tarifYaz(); }
+      await YOL.yukle(); // hazır rotanın yolu sitede saklı
       durum.hidden = false; durum.className = "tarif-durum bekle"; durum.textContent = "Sokak sokak yürüyüş yolu hazırlanıyor…";
       const son = await Promise.allSettled(kosular.map(async ([a, b]) => {
-        const p = pts.slice(a, b + 1), k = ozet(YOL.anahtar(p)); let l = saklaAl(k);
+        const p = pts.slice(a, b + 1), k = ozet(YOL.anahtar(p)); let l = (YOL.hazir(p) || {}).legs || saklaAl(k);
         if (!l) { l = (await YOL.yol(p)).legs; saklaYaz(k, l); }
         l.forEach((x, i) => { Object.assign(ara[a + i], { d: x.d, pts: x.pts, adim: x.adim }); });
       }));
@@ -1019,6 +1027,10 @@ ${Object.keys(G_AD).map((g) => `<fieldset class="g-grup"><legend>${G_AD[g][0]}</
   }
 
   /* ——— Hesabım ——— */
+  // Rotaların hesaba eşitlenmesi (kaynak/esitle.js) açıksa durumunu tek satırda yazar; kapalıysa hiçbir şey yazmaz.
+  const ESIT = globalThis.ZR_ESITLE || null;
+  const esitSatir = () => (ESIT ? `<p class="ince esit" data-esit role="status">${esc(ESIT.yazi())}</p>` : "");
+  if (ESIT) ESIT.dinle(() => $$("[data-esit]").forEach((e) => { const y = ESIT.yazi(); if (e.textContent !== y) e.textContent = y; }));
   function hesabim() {
     const kok = $("#hesap-kok"), pro = $("#hesap"), gYer = $("#gorunum-yer"), guvYer = $("#guvenlik-yer");
     let sek = location.hash === "#kayit" ? "kayit" : "giris", mesaj = "";
@@ -1048,7 +1060,7 @@ ${k ? '<div class="alan"><label for="f-sifre2">Şifre (tekrar)</label><input id=
 ${k ? "" : '<div class="dugmeler" data-dogrula hidden style="margin:0 0 12px"><button class="btn kucuk" type="button" data-is="fb-tekrar">Doğrulama e-postasını yeniden gönder</button></div>'}
 <button class="btn koyu" type="submit">${k ? "Üye ol" : "Giriş yap"}</button>
 ${k ? "" : '<p class="ince" style="margin:12px 0 0"><button class="baglanti" type="button" data-sek="unut">Şifremi unuttum</button></p>'}</form>
-<p class="ince" style="margin-top:14px">${k ? `Üye olunca e-postana bir doğrulama bağlantısı gelir. Bağlantıya dokunduktan sonra buradan giriş yaparsın. Hesabın Google Firebase’de tutulur; ayrıntısı <a href="${ZR_YER.kok}gizlilik/#giris">Gizlilik</a> sayfasında.` : "Kayıtlı rotaların bu cihazda durur."}</p>`;
+<p class="ince" style="margin-top:14px">${k ? `Üye olunca e-postana bir doğrulama bağlantısı gelir. Bağlantıya dokunduktan sonra buradan giriş yaparsın. Hesabın Google Firebase’de tutulur; ayrıntısı <a href="${ZR_YER.kok}gizlilik/#giris">Gizlilik</a> sayfasında.` : ESIT ? "Kayıtlı rotaların hesabında saklanır; başka cihazda giriş yapınca orada da çıkar." : "Kayıtlı rotaların bu cihazda durur."}</p>`;
       return `<div class="kart">${fbBilgi ? `<p class="tamam" role="status" style="margin-bottom:16px">${esc(fbBilgi)}</p>` : ""}${ust}
 ${WPG && !u ? `<div class="ya-da"><span>ya da</span></div>${wpDugme()}<p class="ince" style="margin-top:10px">WordPress.com hesabın varsa onunla da girebilirsin.</p>` : ""}
 ${mis ? `<p class="ince" style="margin-top:12px">Giriş yapmadan kaydedilmiş ${mis} rotan var. Giriş yapınca hesabına taşıyabilirsin.</p>` : ""}
@@ -1091,9 +1103,9 @@ ${eskiTasi}
 <details class="katla"${silOnay ? " open" : ""}><summary>${ic("fwd")}Bu cihazdaki kayıtlarımı sil</summary><div class="form"><p class="ince">Bu hesabın bu cihazda duran rotaları ve görünüm ayarları silinir. Geri alınamaz. WordPress.com hesabın silinmez.</p><div class="dugmeler"><button class="btn" type="button" data-is="wp-sil">${silOnay ? "Emin misin? Silmek için yeniden dokun" : "Bu cihazdaki kayıtlarımı sil"}</button></div></div></details>`
         : fbH ? `<details class="katla"><summary>${ic("fwd")}Şifre değiştir</summary><div class="form"><p class="ince">Şifreni e-postana gelen bağlantıyla değiştirirsin. Bağlantı ${esc(a.eposta)} adresine gider.</p><div class="dugmeler"><button class="btn" type="button" data-is="fb-yenile">Şifre yenileme bağlantısı gönder</button></div></div></details>
 ${eskiTasi}
-<details class="katla"><summary>${ic("fwd")}Hesabı sil</summary><form class="form" data-form="fb-sil" novalidate><p class="ince">Hesabın Firebase’den silinir; bu cihazdaki rotaların ve görünüm ayarların da silinir. Geri alınamaz.</p><div class="alan"><label for="x-sifre">Şifre</label><input id="x-sifre" name="sifre" type="password" autocomplete="current-password" required></div><div class="hata" role="alert" hidden></div><button class="btn" type="submit">Hesabımı sil</button></form></details>` : "";
+<details class="katla"><summary>${ic("fwd")}Hesabı sil</summary><form class="form" data-form="fb-sil" novalidate><p class="ince">Hesabın${ESIT ? " ve hesabındaki rotalar" : ""} Firebase’den silinir; bu cihazdaki rotaların ve görünüm ayarların da silinir. Geri alınamaz.</p><div class="alan"><label for="x-sifre">Şifre</label><input id="x-sifre" name="sifre" type="password" autocomplete="current-password" required></div><div class="hata" role="alert" hidden></div><button class="btn" type="submit">Hesabımı sil</button></form></details>` : "";
       pro.innerHTML = `<div class="kart">${mesaj ? `<p class="tamam" style="margin-bottom:16px">${esc(mesaj)}</p>` : ""}
-<div class="profil"><span class="harf">${esc(a.ad.charAt(0).toLocaleUpperCase("tr"))}</span><div><h2>${esc(a.ad)}</h2><p class="ince">${wpH ? "WordPress.com hesabı" + (a.kullanici ? " · @" + esc(a.kullanici) : "") + " · " : fbH ? esc(a.eposta) + " · " : "Bu cihazdaki hesap · "}${n ? n + " kayıtlı rota" : "Henüz kayıtlı rota yok"}</p></div></div>
+<div class="profil"><span class="harf">${esc(a.ad.charAt(0).toLocaleUpperCase("tr"))}</span><div><h2>${esc(a.ad)}</h2><p class="ince">${wpH ? "WordPress.com hesabı" + (a.kullanici ? " · @" + esc(a.kullanici) : "") + " · " : fbH ? esc(a.eposta) + " · " : "Bu cihazdaki hesap · "}${n ? n + " kayıtlı rota" : "Henüz kayıtlı rota yok"}</p>${fbH ? esitSatir() : ""}</div></div>
 ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan kaydettiğin ${mis} rota var.</span><button class="btn kucuk koyu" type="button" data-is="tasi">Hesabıma taşı</button></div>` : ""}
 <div class="dugmeler" style="margin-top:18px"><a class="btn altin" href="${ZR_YER.rotalarim}">${ic("mark")}Rotalarım${n ? ` <span class="sayi">${n}</span>` : ""}</a><a class="btn" href="${ZR_YER.olustur}">${ic("rota")}Rota oluştur</a><button class="btn" type="button" data-is="cikis">Çıkış yap</button></div></div>`;
       guvYer.innerHTML = `<div class="kart guvenlik">${wpH || fbH ? hesapIsleri : `<details class="katla"><summary>${ic("fwd")}Şifre değiştir</summary><form class="form" data-form="sifre" novalidate><div class="alan"><label for="s-eski">Şimdiki şifre</label><input id="s-eski" name="eski" type="password" autocomplete="current-password" required></div><div class="alan"><label for="s-yeni">Yeni şifre</label><input id="s-yeni" name="yeni" type="password" autocomplete="new-password" required><small>En az 6 karakter.</small></div><div class="hata" role="alert" hidden></div><button class="btn koyu" type="submit">Şifreyi değiştir</button></form></details>
@@ -1201,7 +1213,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       if (!r || typeof r !== "object" || typeof r.name !== "string" || !Array.isArray(r.keys) || !r.start) return null;
       const keys = r.keys.filter((k) => typeof k === "string" && /^[\w.-]{1,40}$/.test(k)).slice(0, 80), lat = +r.start.lat, lng = +r.start.lng;
       if (!keys.length || !(lat > 40.7 && lat < 41.6 && lng > 27.9 && lng < 30)) return null;
-      const o = { name: r.name.trim().slice(0, 80) || "Rotam", keys, start: { lat, lng, label: typeof r.start.label === "string" ? r.start.label.slice(0, 80) : "", acik: !!r.start.acik } };
+      const o = { name: r.name.trim().slice(0, 80) || "Rotam", keys, start: { lat, lng, label: typeof r.start.label === "string" ? r.start.label.slice(0, 80) : "", acik: !!r.start.acik, ...(r.start.yok ? { yok: 1 } : {}) } };
       if (typeof r.km === "number" && isFinite(r.km) && r.km >= 0 && r.km < 500) o.km = r.km;
       if (typeof r.sokak === "boolean") o.sokak = r.sokak;
       if (typeof r.t === "number" && isFinite(r.t)) o.t = r.t;
@@ -1239,7 +1251,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|en$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp|esit)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
       const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
@@ -1290,7 +1302,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   /* ——— Rotalarım ——— */
   function rotalarim() {
     const mis = $("#misafir");
-    const yaz = () => { const a = HESAP.aktif(), n = HESAP.rotalar().length; mis.innerHTML = a ? `<p class="ince" style="margin-bottom:14px"><b>${esc(a.ad)}</b> hesabına kayıtlı rotalar.</p>` : `<div class="uyari-serit"><span>${n ? "Bu rotalar giriş yapmadan kaydedilmiş. Giriş yapınca hesabına taşıyabilirsin." : "Henüz kayıtlı rotan yok. Kaydetmek için giriş gerekmez; giriş yaparsan rotaların hesabında toplanır."}</span><a class="btn kucuk koyu" href="${ZR_YER.hesap}">Giriş yap ya da hesap oluştur</a></div>`; };
+    const yaz = () => { const a = HESAP.aktif(), n = HESAP.rotalar().length; mis.innerHTML = a ? `<p class="ince" style="margin-bottom:14px"><b>${esc(a.ad)}</b> hesabına kayıtlı rotalar.</p>${a.tur === "fb" ? esitSatir() : ""}` : `<div class="uyari-serit"><span>${n ? "Bu rotalar giriş yapmadan kaydedilmiş. Giriş yapınca hesabına taşıyabilirsin." : "Henüz kayıtlı rotan yok. Kaydetmek için giriş gerekmez; giriş yaparsan rotaların hesabında toplanır."}</span><a class="btn kucuk koyu" href="${ZR_YER.hesap}">Giriş yap ya da hesap oluştur</a></div>`; };
     HESAP.dinle(yaz); yaz(); kayitListesi($("#kayitlar"));
   }
 
@@ -1369,6 +1381,6 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
 
   if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
-  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
+  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, ramazan: () => ZR_RAMAZAN({ $, $$, veri, istanbul, haritaKur, buyutKur, imk, esc }), hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

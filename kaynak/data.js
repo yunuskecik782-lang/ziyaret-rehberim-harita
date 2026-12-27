@@ -3,15 +3,15 @@ globalThis.ZR_DATA = (() => {
   const BASE = "https://ziyaretrehberim.com/guzergahlar/";
   /* PANEL:BAS · Buradan PANEL:SON satırına kadar olan bölümü yönetici paneli de yazar (/yonetim/). Elle düzenlerken biçimi koru. */
   const ROUTES = [
-    {"id":"r1","no":"01","name":"Eyüp ve Ayvansaray","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-1","km":"5,3 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
+    {"id":"r1","no":"01","name":"Eyüp ve Ayvansaray","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-1","km":"4,8 km","sure":"≈ 3 saat","lede":"Eyüp Sultan’dan Ayvansaray surlarına ve Eğrikapı’ya, ashâbın izinde."},
     {"id":"r2","no":"02","name":"Balat, Karaköy ve Fatih","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"sahabe-2","km":"2,9 km","sure":"≈ 4 saat","lede":"Surlardan Balat’a, Karaköy’den Sultanahmet ile Koca Mustafa Paşa’ya."},
-    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"6,9 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
-    {"id":"r4","no":"06","name":"Fatih ve Eyüp Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"fatih-eyup-camileri","km":"10,7 km","sure":"≈ 8 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
-    {"id":"r5","no":"04","name":"Topkapı’dan Vefa’ya","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"tarihi-mekanlar-gezi","km":"7,3 km","sure":"≈ 9 saat","lede":"Saray, sarnıçlar, çarşılar ve Vefa Bozacısı ile eski İstanbul."},
+    {"id":"r3","no":"03","name":"Padişah Türbeleri","kicker":"Manevi Ziyaretler","concept":"manevi","slug":"padisah-ziyaretleri","km":"7,2 km","sure":"≈ 4,5 saat","lede":"Eyüp’ten tarihî yarımadaya, Osmanlı sultanları ve hânedânının türbeleri."},
+    {"id":"r4","no":"06","name":"Fatih ve Eyüp Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"fatih-eyup-camileri","km":"11,0 km","sure":"≈ 8 saat","lede":"Mimar Sinan’dan baroka, Eyüp’ten Marmara kıyısına şâheser camiler."},
+    {"id":"r5","no":"04","name":"Topkapı’dan Vefa’ya","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"tarihi-mekanlar-gezi","km":"7,6 km","sure":"≈ 9 saat","lede":"Saray, sarnıçlar, çarşılar ve Vefa Bozacısı ile eski İstanbul."},
     {"id":"r6","no":"09","name":"Suriçi Ziyaretleri","kicker":"Hazırlanıyor","concept":"sur","slug":"surici-ziyaretleri","km":"6,5 km","sure":"≈ 3,5 saat","lede":"Bu bölüm hazırlanıyor.","bekle":true},
     {"id":"r7","no":"07","name":"Beyoğlu ve Beşiktaş Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"beyoglu-besiktas-camileri","km":"8,2 km","sure":"≈ 5 saat","lede":"Azapkapı’dan Ortaköy’e, Haliç ve Boğaz kıyısındaki camiler."},
-    {"id":"r8","no":"08","name":"Üsküdar Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"uskudar-camileri","km":"4,2 km","sure":"≈ 5,5 saat","lede":"İskeleden Çamlıca Tepesi’ne, valide sultanların ve Mimar Sinan’ın Üsküdar’ı."},
-    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"2,7 km","sure":"≈ 9 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
+    {"id":"r8","no":"08","name":"Üsküdar Camileri","kicker":"Tarihî Camiler","concept":"cami","slug":"uskudar-camileri","km":"4,3 km","sure":"≈ 5,5 saat","lede":"İskeleden Çamlıca Tepesi’ne, valide sultanların ve Mimar Sinan’ın Üsküdar’ı."},
+    {"id":"r9","no":"05","name":"Galata ve Boğaz","kicker":"Tarihî Rotalar","concept":"tarihi","slug":"galata-ve-bogaz","km":"3,0 km","sure":"≈ 9 saat","lede":"Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne."},
   ];
   ROUTES.forEach((r) => (r.url = BASE + r.slug + "/"));
 

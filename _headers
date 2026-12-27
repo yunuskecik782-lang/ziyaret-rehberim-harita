@@ -1,0 +1,10 @@
+# Bu dosyayı yalnızca büyük dosyaların ikinci adresi (Cloudflare Pages) okur; GitHub Pages kullanmaz. README, "Büyük dosyalar".
+/*
+  X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+/bogaz/*.bin
+  Cache-Control: public, max-age=31536000, immutable
+/bogaz/*.mp3
+  Cache-Control: public, max-age=31536000, immutable
+/onizleme/*.mp4
+  Cache-Control: public, max-age=604800

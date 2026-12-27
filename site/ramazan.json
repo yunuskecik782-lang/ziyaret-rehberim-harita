@@ -1,0 +1,81 @@
+{
+"yil": 2027,
+"bas": "2027-02-08",
+"son": "2027-03-08",
+"bayram": "2027-03-09",
+"kadir": "2027-03-05",
+"duyuru": ["2027-01-25", "2027-03-08"],
+"kontrol": "2026-12-27",
+"kaynak": {
+ "gun": ["Diyanet İşleri Başkanlığı, dinî günler listesi", "https://namazvakitleri.diyanet.gov.tr/en-US/dini-gunler"],
+ "vakit": ["Diyanet İşleri Başkanlığı’nın verisini yayımlayan İstanbul imsakiyesi", "https://www.milliyet.com.tr/ramazan/imsakiye/istanbul-iftar-vakti/"],
+ "vakit2": ["karşılaştırılan ikinci imsakiye", "https://www.cnnturk.com/ramazan/istanbul-iftar-sahur-vakti/"],
+ "hirka": ["Hırka-i Şerif Vakfı’nın açıklaması, 17 Şubat 2026 (haber metni)", "https://www.milliyet.com.tr/7539601"],
+ "gece": ["Ramazan 2026’da 24 saat açık camiler listesi, 17 Şubat 2026", "https://www.islamveihsan.com/istanbulda-24-saat-acik-olan-camiler.html"],
+ "enderun": ["Ramazan 2026’da Enderun usulü teravih listesi, 18 Şubat 2026", "https://www.islamveihsan.com/istanbulda-enderun-usulu-teravih-namazi-kilinacak-camiler.html"],
+ "muftuluk": ["İstanbul Müftülüğü’nün 2026 Ramazan programı (haber metni)", "https://www.dailysabah.com/turkiye/istanbul/istanbul-mosques-roll-out-extensive-ramadan-worship-programs"],
+ "mahya": ["Süleymaniye ve Yeni Cami mahyaları, 18 Şubat 2026 (haber metni)", "https://www.milliyet.com.tr/7540720"],
+ "tdv-hirka": ["TDV İslâm Ansiklopedisi, Hırka-i Şerif Camii maddesi", "https://islamansiklopedisi.org.tr/hirka-i-serif-camii"],
+ "tdv-mahya": ["TDV İslâm Ansiklopedisi, Mahya maddesi", "https://islamansiklopedisi.org.tr/mahya--ramazan"]
+},
+"vakit": [
+ "06:35 08:01 13:23 16:09 18:36 19:57",
+ "06:34 08:00 13:23 16:10 18:37 19:58",
+ "06:33 07:59 13:23 16:11 18:38 19:59",
+ "06:32 07:57 13:23 16:12 18:39 20:00",
+ "06:30 07:56 13:23 16:13 18:40 20:01",
+ "06:29 07:55 13:23 16:14 18:42 20:02",
+ "06:28 07:54 13:23 16:15 18:43 20:03",
+ "06:27 07:52 13:23 16:16 18:44 20:04",
+ "06:26 07:51 13:23 16:17 18:45 20:05",
+ "06:25 07:50 13:23 16:18 18:47 20:06",
+ "06:23 07:48 13:23 16:19 18:48 20:08",
+ "06:22 07:47 13:23 16:19 18:49 20:09",
+ "06:21 07:46 13:23 16:20 18:50 20:10",
+ "06:19 07:44 13:23 16:21 18:51 20:11",
+ "06:18 07:43 13:23 16:22 18:53 20:12",
+ "06:17 07:41 13:23 16:23 18:54 20:13",
+ "06:15 07:40 13:22 16:24 18:55 20:14",
+ "06:14 07:38 13:22 16:25 18:56 20:15",
+ "06:12 07:37 13:22 16:25 18:57 20:16",
+ "06:11 07:35 13:22 16:26 18:59 20:18",
+ "06:09 07:34 13:22 16:27 19:00 20:19",
+ "06:08 07:32 13:22 16:28 19:01 20:20",
+ "06:06 07:31 13:21 16:29 19:02 20:21",
+ "06:05 07:29 13:21 16:29 19:03 20:22",
+ "06:03 07:28 13:21 16:30 19:04 20:23",
+ "06:02 07:26 13:21 16:31 19:05 20:24",
+ "06:00 07:24 13:21 16:32 19:07 20:25",
+ "05:59 07:23 13:20 16:32 19:08 20:27",
+ "05:57 07:21 13:20 16:33 19:09 20:28"
+],
+"rota": {
+ "ad": "Hırka-i Şerif’ten Süleymaniye’ye",
+ "durak": [
+  {"ad": "Hırka-i Şerif Camii", "p": [41.02187, 28.94164]},
+  {"ad": "Fatih Sultan Mehmed Türbesi", "k": "r3-4", "p": [41.01929, 28.95028]},
+  {"ad": "Fatih Camii", "k": "r4-4", "p": [41.01975, 28.94976]},
+  {"ad": "Şehzade Camii", "k": "r4-5", "p": [41.01388, 28.95708]},
+  {"ad": "Süleymaniye Camii", "k": "r4-6", "p": [41.01624, 28.96382]}
+ ],
+ "adim": [
+  {"d": 0, "b": "iftar", "f": -180, "ad": "Hırka-i Şerif Camii", "soz": "İftardan üç saat önce", "metin": "1851’de Sultan Abdülmecid’in yaptırdığı cami. İçinde saklanan hırka Ramazan’da ziyarete açılır.", "alt": "Geçen yıl hafta içi 10:00–17:00, hafta sonu 09:00–17:30 arasında ziyaret edildi. 2027 saatleri daha açıklanmadı.", "hirka": true},
+  {"d": 1, "b": "iftar", "f": -90, "ad": "Fatih Sultan Mehmed Türbesi", "soz": "İftardan bir buçuk saat önce", "metin": "Fatih Camii’nin kıble tarafındadır.", "alt": "Kış saati {kis}.", "kis": "r3-4"},
+  {"d": 2, "b": "iftar", "f": 0, "ad": "Fatih Camii çevresinde iftar", "soz": "İftar vakti", "metin": "Yerini önceden ayırt ya da iftarlığını yanında getir.", "ana": true},
+  {"d": 2, "b": "yatsi", "f": 0, "ad": "Fatih Camii’nde teravih", "soz": "Yatsı vakti", "metin": "Teravih yatsı namazından sonra kılınır. Geçen yıl burada Ramazan boyunca Enderun usulü teravih kılındı.", "ana": true},
+  {"d": 3, "b": "yatsi", "f": 105, "ad": "Şehzade Camii", "soz": "Teravihten sonra", "metin": "Geçen yıl Ramazan boyunca gece gündüz açıktı."},
+  {"d": 4, "b": "yatsi", "f": 135, "ad": "Süleymaniye Camii", "soz": "Akşamın sonu", "metin": "Geçen yıl minareleri arasına mahya asıldı; ışıklı yazı dışarıdan okunur."}
+ ]
+},
+"cami": [
+ ["Eyüp Sultan Camii", "r4-1", 1, 1, 1],
+ ["Fatih Camii", "r4-4", 0, 1, 0],
+ ["Şehzade Camii", "r4-5", 1, 0, 0],
+ ["Süleymaniye Camii", "r4-6", 0, 0, 1],
+ ["Yeni Cami", "r4-8", 0, 1, 1],
+ ["Ayasofya", "r5-4", 0, 1, 1],
+ ["Hırka-i Şerif Camii", "", 1, 0, 0],
+ ["Yeni Valide Camii, Üsküdar", "r8-2", 0, 1, 1],
+ ["Büyük Çamlıca Camii", "r8-10", 1, 1, 1]
+]
+}
