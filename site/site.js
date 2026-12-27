@@ -12,6 +12,8 @@
   const RAD = Math.PI / 180, olc = (a, b) => { const x = (b[1] - a[1]) * RAD * Math.cos(((a[0] + b[0]) / 2) * RAD), y = (b[0] - a[0]) * RAD; return Math.hypot(x, y) * 6371000; };
   const fmtD = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km");
   const dkYuru = (m) => Math.max(1, Math.round(m / 75)); // dakikada 75 m: sitedeki sürelerle aynı ölçü
+  // İstanbul'da şu an: { gun: "2026-12-27", dk: gece yarısından dakika }. Ziyaretçi başka ülkede olsa da saatler İstanbul'a göredir.
+  const istanbul = (t = new Date()) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(t).map((x) => [x.type, x.value])); return { gun: `${p.year}-${p.month}-${p.day}`, dk: +p.hour * 60 + +p.minute }; };
   const fmtDk = (t) => (t < 60 ? t + " dk" : Math.floor(t / 60) + " sa" + (t % 60 ? " " + (t % 60) + " dk" : ""));
 
   /* ——— Bildirim ——— */
@@ -293,7 +295,7 @@
     const yukle = () => yukleniyor || (yukleniyor = fetch(ZR_YER.kok + "a/ara.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((v) => {
       const og = [];
       v.r.forEach((r) => og.push({ t: "rota", ad: r[2], ust: `Rota ${r[1]} · ${r[5]} durak`, alt: r[4], u: r[3], rid: r[0], no: r[1], metin: r[6], onde: 4 }));
-      v.d.forEach((d) => { const r = v.r[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], ust: `Rota ${r[1]} · ${r[2]}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: r[3] + "#durak-" + d[1], rid: r[0], no: d[1], metin: d[6], onde: 2 }); });
+      v.d.forEach((d) => { const r = v.r[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], ust: `Rota ${r[1]} · ${r[2]}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: ZR_YER.kok + "durak/" + d[7] + "/", rid: r[0], no: d[1], metin: d[6], onde: 2 }); });
       v.s.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: x[3] || "Sayfa", alt: x[1], u: x[2], onde: 1, giris: x[2].startsWith(ZR_YER.kok + "hesabim/#") && !x[2].endsWith("#profil") })); // ayar bölümleri aramada da girişten sonra çıkar
       const sayfaAd = new Map(v.s.filter((x) => !x[3]).map((x) => [x[2], x[0]]));
       v.p.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: sayfaAd.get(x[1].split("#")[0]) || "Sayfa", alt: "", u: x[1], metin: x[2] }));
@@ -511,6 +513,69 @@
     });
   }
 
+  /* ——— Ana sayfa: "Şimdi ne gezebilirim?" ———
+     Hesap site/simdi.js'te, duraklar a/simdi.json'da. Bölüm ekrana yaklaşınca yüklenir. Konum yalnızca "Bana yakın" düğmesiyle istenir, tarayıcıdan çıkmaz. */
+  function simdiKur() {
+    const kok = $("#simdi"); if (!kok) return;
+    const durum = $(".sm-durum", kok), kutu = $(".sm-kartlar", kok), bes = (m) => Math.round(m / 5) * 5, S = (m) => ZR_PLAN.saat(bes(m)), sec = { saat: 2, yarin: false, az: false, ben: null }; let R = null, istek = null, L = [], ilk = 0;
+    const ertesi = (g) => new Date(Date.parse(g + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+    const gunAd = (g) => new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", weekday: "long" }).toLocaleLowerCase("tr");
+    const sureYaz = (m) => { const t = bes(m), s = Math.floor(t / 60), d = t % 60; return [s ? s + " saat" : "", d ? d + " dakika" : ""].filter(Boolean).join(" "); }; // tahmin olduğu için beş dakikaya yuvarlanır
+    const kart = (o, i) => {
+      const k = o.sec.map((x) => x.d.k).join(".");
+      return `<article class="kart sm-kart" style="--i:${i}"><header><a href="${esc(o.r.yol)}">${esc(o.r.ad)}</a><h3>${o.sec.length} durak, ${sureYaz(o.sure)}</h3></header>
+<ol>${o.sec.map((x) => `<li${x.arac ? ' class="arac"' : ""}><time>${S(x.varis)}</time><span>${x.arac ? `<small>${ic("tram")}taşıtla</small>` : ""}<a href="${ZR_YER.kok}durak/${esc(x.d.s)}/">${esc(x.d.ad)}</a></span></li>`).join("")}</ol>
+<footer><p>${ic("walk")}<span>${fmtD(o.yuru)} yürüyüş, bitiş ${S(o.bitis)}${sec.ben ? `<br>İlk durak sana yaklaşık ${fmtD(o.uzak)}` : ""}</span></p><a class="btn kucuk koyu" href="${ZR_YER.olustur}#durak=${k}" data-hash="durak=${k}">Haritada aç</a></footer></article>`;
+    };
+    function ciz(sifirla = true) {
+      if (!R) return;
+      const t = istanbul(), yarin = { gun: ertesi(t.gun), dk: 600 }, hesap = (z) => ZR_SIMDI.oner(R, { ...z, saat: sec.saat, az: sec.az, ben: sec.ben });
+      if (sifirla) {
+        ilk = 0; let z = sec.yarin ? yarin : { gun: t.gun, dk: Math.min(1435, Math.ceil((t.dk + 1) / 5) * 5) }; L = hesap(z); let on = "";
+        if (!L.length && !sec.yarin) { const y = hesap(yarin); if (y.length) { L = y; z = yarin; on = "Bu saatte yeterince açık durak yok; yarın için öneriyoruz. "; } }
+        durum.textContent = L.length ? `${on}${z === yarin ? "Yarın" : "Bugün"}, ${gunAd(z.gun)} ${S(z.dk)} ile ${S(z.dk + sec.saat * 60)} arası:` : "Bu seçimle öneri çıkmadı. Süreyi uzat ya da “Az yürüyüş” seçimini kaldır.";
+      }
+      const g = L.slice(ilk, ilk + 3); kutu.innerHTML = g.map(kart).join(""); kutu.scrollLeft = 0; baska.hidden = L.length <= 3;
+    }
+    const baska = document.createElement("button"); baska.type = "button"; baska.className = "btn kucuk sm-baska"; baska.textContent = "Başka öneri"; baska.hidden = true; kutu.after(baska);
+    baska.addEventListener("click", () => { ilk = ilk + 3 >= L.length ? 0 : ilk + 3; ciz(false); });
+    const yukle = () => (istek = istek || fetch(ZR_YER.kok + "a/simdi.json", { cache: "no-cache" }).then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); }).then((v) => { R = ZR_SIMDI.hazirla(v); ciz(); })
+      .catch(() => { istek = null; durum.textContent = "Öneriler yüklenemedi. İnternetini denetleyip bir süre seç."; }));
+    const isaret = (b, a) => b.setAttribute("aria-pressed", a);
+    kok.addEventListener("click", (e) => {
+      const b = e.target.closest(".sm-sec button"); if (!b) return;
+      if (b.dataset.smSaat) { sec.saat = +b.dataset.smSaat; $$("[data-sm-saat]", kok).forEach((x) => isaret(x, x === b)); }
+      else if ("smYarin" in b.dataset) isaret(b, (sec.yarin = !sec.yarin));
+      else if ("smAz" in b.dataset) isaret(b, (sec.az = !sec.az));
+      else if (sec.ben) { sec.ben = null; isaret(b, false); }
+      else {
+        b.disabled = true;
+        konumAl((p) => {
+          b.disabled = false;
+          if (R && Math.min(...R.flatMap((r) => r.d.map((d) => olc(p, d.p)))) > 40000) return bildir("İstanbul’dan uzakta görünüyorsun; yakınlık hesaba katılmadı.");
+          sec.ben = p; isaret(b, true); ciz();
+        }, (m) => { b.disabled = false; bildir(m); });
+        return;
+      }
+      R ? ciz() : yukle();
+    });
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); yukle(); } }, { rootMargin: "300px" }); io.observe(kok); } else yukle();
+  }
+
+  /* ——— Rota sayfası, "Grupla": buluşma mesajı. Yazılanlar siteye gönderilmez; paylaşma ekranı ya da pano kullanılır. ——— */
+  function grupKur() {
+    const f = $(".ek-grup"); if (!f || !veri) return;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const g = $("#gn-gun", f).value, s = $("#gn-saat", f).value, n = $("#gn-not", f).value.trim(), d = veri.duraklar[0];
+      const gun = g ? new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", weekday: "long" }) : "";
+      const metin = [`${veri.ad}: ${veri.duraklar.length} durak, ${veri.sure}`, gun || s ? `Zaman: ${[gun, s].filter(Boolean).join(", ")}` : "", `Buluşma: ${f.dataset.grupNot}`, `https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`, n, `Rota: ${location.origin + location.pathname}`].filter(Boolean).join("\n");
+      if (navigator.share && dokunmatik) { try { await navigator.share({ text: metin }); return; } catch (h) { if (h.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(metin); bildir("Mesaj kopyalandı. Gruba yapıştırabilirsin."); } catch (h) { prompt("Gruba gönderilecek mesaj:", metin); }
+    });
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-yazdir]")) print(); });
+
   /* ——— Rota oluştur: tam sayfa harita ——— */
   function olustur() {
     const fr = $(".tam iframe"); cerceveBekle($(".tam"), fr);
@@ -549,6 +614,18 @@
     }
     return { map };
   }
+  // "Büyüt": harita kartı bütün ekranı kaplar; aynı düğme ya da Esc küçültür.
+  function buyutKur(kart, dugme, map, sigdir) {
+    const yap = (a) => {
+      kart.classList.toggle("buyuk", a); dugme.setAttribute("aria-pressed", a); dugme.innerHTML = ic(a ? "kucult" : "buyut") + `<span>${a ? "Küçült" : "Büyüt"}</span>`;
+      document.documentElement.style.overflow = a ? "hidden" : "";
+      if (dokunmatik) map.dragging[a ? "enable" : "disable"]();
+      setTimeout(() => { map.invalidateSize(); sigdir(); }, 60);
+    };
+    dugme.addEventListener("click", () => yap(!kart.classList.contains("buyuk")));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && kart.classList.contains("buyuk")) yap(false); });
+    return yap;
+  }
   const imk = (sinif, yazi, stil) => L.divIcon({ className: "imk " + sinif, html: `<span${stil ? ` style="${stil}"` : ""}>${yazi}</span>`, iconSize: [0, 0] });
   function konumAl(tamam, hata) {
     if (!navigator.geolocation) return hata("Bu tarayıcı konum özelliğini desteklemiyor.");
@@ -576,6 +653,28 @@
     kapali.forEach((no, j) => { const a = document.createElement("a"); a.href = "#durak-" + no; a.textContent = no + ". durak"; if (j) p.append(", "); p.append(a); });
     p.append(". Saatler değişebilir; gitmeden önce doğrula.");
     not.hidden = false;
+  }
+
+  /* Süreli uyarı ("30 Aralık'a kadar kapalı") günü geçince kendiliğinden kalkar. */
+  const simdi = istanbul();
+  $$("[data-son]").forEach((el) => { if (el.dataset.son && el.dataset.son < simdi.gun) el.hidden = true; });
+
+  /* ——— Durak sayfası: harita, "şu an açık mı" ve paylaşma ——— */
+  function durakSayfasi() {
+    const D = veri, yer = [D.lat, D.lng], saat = $("#saat"), satir = $(".dk-simdi", saat), s = ZR_PLAN.simdi({ saat: saat.dataset.saat, kural: saat.dataset.kural }, simdi.gun, simdi.dk);
+    if (s) { satir.innerHTML = `<i></i>${esc(s.t)}`; satir.classList.add(s.tur); satir.hidden = false; }
+    const { map } = haritaKur($("#harita"), "Haritayı kaydırmak için iki parmağını kullan ya da “Büyüt”e dokun", $('[data-h="uydu"]'), $("#h-kaynak"));
+    const ortala = () => map.setView(yer, D.yak ? 16 : 17, { animate: false });
+    ortala(); buyutKur($("#harita-kart"), $('[data-h="buyut"]'), map, ortala);
+    if (D.yak) L.circle(yer, { radius: 130, className: "dk-cevre", interactive: false }).addTo(map);
+    // Aynı yerdeki iki durağın işareti üst üste binmesin: çok yakındakiler yalnızca listede kalır.
+    D.yakin.forEach((y) => { if (olc(yer, [y.lat, y.lng]) > 12) L.marker([y.lat, y.lng], { icon: imk("kucuk", ""), title: y.ad }).addTo(map).bindTooltip(y.ad, { direction: "top", offset: [0, -6] }).on("click", () => { location.href = y.u; }); });
+    L.marker(yer, { icon: imk("sec", D.n), title: D.ad, zIndexOffset: 500 }).addTo(map);
+    $("[data-durak-paylas]").addEventListener("click", async () => {
+      const url = location.origin + location.pathname;
+      if (navigator.share && dokunmatik) { try { await navigator.share({ title: D.ad + " · Ziyaret Rehberim", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); bildir("Durağın bağlantısı kopyalandı."); } catch (e) { prompt("Durağın bağlantısı:", url); }
+    });
   }
 
   /* ——— Rota sayfası: geniş harita, numaralı duraklar, sokaklardan yürüyüş yolu ve dönüş tarifi ——— */
@@ -665,15 +764,7 @@
     });
 
     // Düğmeler: büyüt, uydu, konum
-    const bBuyut = $('[data-h="buyut"]'), bKonum = $('[data-h="konum"]');
-    function buyut(a) {
-      kart.classList.toggle("buyuk", a); bBuyut.setAttribute("aria-pressed", a); bBuyut.innerHTML = ic(a ? "kucult" : "buyut") + `<span>${a ? "Küçült" : "Büyüt"}</span>`;
-      document.documentElement.style.overflow = a ? "hidden" : "";
-      if (dokunmatik) map.dragging[a ? "enable" : "disable"]();
-      setTimeout(() => { map.invalidateSize(); map.fitBounds(sinir); }, 60);
-    }
-    bBuyut.addEventListener("click", () => buyut(!kart.classList.contains("buyuk")));
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && kart.classList.contains("buyuk")) buyut(false); });
+    const bKonum = $('[data-h="konum"]'), buyut = buyutKur(kart, $('[data-h="buyut"]'), map, () => map.fitBounds(sinir));
     let ben, benC;
     bKonum.addEventListener("click", () => {
       bKonum.disabled = true;
@@ -1235,6 +1326,6 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
 
   if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
-  const SAYFA = { iletisim, ana, "rota-olustur": olustur, rota: rotaSayfa, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
+  const SAYFA = { iletisim, ana: () => { simdiKur(); ana(); }, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
   try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

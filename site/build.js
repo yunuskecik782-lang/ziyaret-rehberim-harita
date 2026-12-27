@@ -9,7 +9,7 @@ function ZR_DERLE_SITE(io) {
 const KOK = "/", HARITA = "/harita/", GORSEL = "/onizleme/", ALAN = "ziyaretrehberim.com", TAM = "https://" + ALAN;
 const ONIZLEME = false; // true iken bütün sayfalar arama motorlarına kapalıdır (noindex)
 // Bu dosyanın ürettiği klasörler. Her çalıştırmada yalnızca bunlar silinip baştan yazılır; depodaki başka hiçbir şeye dokunulmaz.
-const KLASOR = ["a", "rota-olustur", "guzergahlar", "ulasim", "ucretler-ve-saatler", "ziyaret-adabi", "hesabim", "rotalarim", "yonetim", "gizlilik", "erisilebilirlik", "haklarim", "yardim", "iletisim", "seyr-i-istanbul"];
+const KLASOR = ["a", "rota-olustur", "guzergahlar", "ulasim", "ucretler-ve-saatler", "ziyaret-adabi", "hesabim", "rotalarim", "yonetim", "gizlilik", "erisilebilirlik", "haklarim", "yardim", "iletisim", "seyr-i-istanbul", "durak", "hakkimizda"];
 // Yönetim panelinin (/yonetim/) değişiklikleri kaydettiği depo ve dallar. Panel ikisini birlikte aynı kayda taşır.
 const DEPO_AD = "yunuskecik782-lang/ziyaret-rehberim-harita", DALLAR = ["main", "gh-pages"];
 const BUGUN = new Date().toISOString().slice(0, 10);
@@ -141,11 +141,15 @@ const R6 = 6371000, RAD = Math.PI / 180;
 const olc = (a, b) => { const x = (b[1] - a[1]) * RAD * Math.cos(((a[0] + b[0]) / 2) * RAD), y = (b[0] - a[0]) * RAD; return Math.hypot(x, y) * R6; };
 
 /* ——— Veri ——— */
+// Duraklara eklenen bilgi: kalıcı adres, saat kuralı, kaynak, son kontrol günü (site/durak.js, site/durak-ek.json). "acikMi" hesabı harita uygulamasıyla ortaktır (kaynak/plan.js).
+const DURAK = io.modul("site/durak.js"), EK = JSON.parse(oku("site/durak-ek.json")), OL = JSON.parse(oku("site/olanak.json"));
+new Function("globalThis", oku("kaynak/plan.js"))(g); const PLAN = g.ZR_PLAN;
+const DEK = DURAK.bilgi(D.RAW.map((a) => ({ k: a[11], ad: a[2], saat: a[7] })), EK, KOK);
 // Yürüyüş mesafesi tek yerden gelir: rotanın "km" alanı (sokaktan ölçülen toplam). Rota sayfasındaki bilgi satırı da onu yazar;
 // sayfa açılınca harita yolu yeniden ölçer ve satırı ölçtüğü sayıyla eşitler (site.js, tarifYaz).
 const KM_HAP = /km yürüyüş$/;
 const HEPSI = D.ROUTES.map((r, i) => {
-  const duraklar = D.RAW.filter((a) => a[0] === i).sort((a, b) => a[1] - b[1]).map((a) => ({ n: a[1], ad: a[2], hon: a[3], tur: a[4], yer: a[5], acik: a[6], saat: a[7], yak: !!a[8], lat: a[9], lng: a[10], k: a[11] }));
+  const duraklar = D.RAW.filter((a) => a[0] === i).sort((a, b) => a[1] - b[1]).map((a) => ({ n: a[1], ad: a[2], hon: a[3], tur: a[4], yer: a[5], acik: a[6], saat: a[7], yak: !!a[8], lat: a[9], lng: a[10], k: a[11], b: DEK.get(a[11]) }));
   // Uzun etaplar taşıtla geçilir (rota sayfalarındaki "taşıt geçişi" sayılarıyla aynı): kuş uçuşu 1,5 km'yi aşan aralar.
   const tasit = [];
   duraklar.forEach((d, k) => { if (k && olc([duraklar[k - 1].lat, duraklar[k - 1].lng], [d.lat, d.lng]) > 1500) tasit.push(k - 1); });
@@ -161,7 +165,7 @@ const grupBul = (r) => GRUPLAR.find((g) => g.rotalar.includes(r));
 const YUKLENIYOR = `<span class="yukleniyor">Yükleniyor<i></i><i></i><i></i></span>`;
 // Durak sayıları veriden hesaplanır; panelden durak eklenip çıkarılınca kendiliğinden güncellenir.
 const TOPLAM = ROTALAR.reduce((n, r) => n + r.duraklar.length, 0);
-const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/", iletisim: KOK + "iletisim/", seyir: KOK + "seyr-i-istanbul/", bogaz: KOK + "bogaz/", yonetim: KOK + "yonetim/" };
+const yol = { ana: KOK, olustur: KOK + "rota-olustur/", guz: KOK + "guzergahlar/", ulasim: KOK + "ulasim/", ucret: KOK + "ucretler-ve-saatler/", adab: KOK + "ziyaret-adabi/", hesap: KOK + "hesabim/", rotalarim: KOK + "rotalarim/", gizlilik: KOK + "gizlilik/", erisim: KOK + "erisilebilirlik/", haklar: KOK + "haklarim/", yardim: KOK + "yardim/", iletisim: KOK + "iletisim/", seyir: KOK + "seyr-i-istanbul/", hakkimizda: KOK + "hakkimizda/", bogaz: KOK + "bogaz/", yonetim: KOK + "yonetim/" };
 
 // Başlığın durakları haritada (rota oluşturma sayfası); hazırlanan başlık kendi sayfasına gider
 const grupAc = (g) => (g.bekle ? `href="${g.yol}"` : `href="${yol.olustur}#kategori=${g.rotalar[0].concept}" data-hash="kategori=${g.rotalar[0].concept}"`);
@@ -280,7 +284,7 @@ const alt = `<footer class="alt"><div class="kap alt-ic">
 <div class="alt-marka">${marka("alt")}<p>İstanbul’da manevi ziyaretler, tarihî rotalar ve tarihî camiler için ziyaret ve gezi rehberi: ${ROTALAR.length} güzergâh, ${TOPLAM} durak.</p><p class="alt-tarih">Son güncelleme: <time datetime="${GUNCEL_ISO}">${GUNCEL}</time></p></div>
 <nav class="alt-sutun" aria-labelledby="alt-g"><h2 id="alt-g">Güzergâhlar</h2>${GRUPLAR.map((g) => `<a href="${g.yol}">${esc(g.ad)}</a>`).join("")}</nav>
 <nav class="alt-sutun" aria-labelledby="alt-p"><h2 id="alt-p">Pratik bilgi</h2><a href="${yol.seyir}">Seyr-i İstanbul</a><a href="${yol.olustur}">Rota oluştur</a><a href="${yol.ulasim}">Ulaşım</a><a href="${yol.ucret}">Ücretler ve Saatler</a><a href="${yol.adab}">Ziyaret Âdâbı</a></nav>
-<nav class="alt-sutun" aria-labelledby="alt-s"><h2 id="alt-s">Kullanıcı</h2><a href="${yol.rotalarim}">Rotalarım</a><a href="${yol.hesap}">Hesabım</a><a href="${yol.haklar}">Haklarım ve verilerim</a><a href="${yol.gizlilik}">Gizlilik ve kişisel veriler</a><a href="${yol.erisim}">Erişilebilirlik</a><a href="${yol.yardim}">Yardım ve sık sorulanlar</a><a href="${yol.iletisim}">İletişim</a><a href="${yol.yonetim}" rel="nofollow">Yönetim</a></nav>
+<nav class="alt-sutun" aria-labelledby="alt-s"><h2 id="alt-s">Kullanıcı</h2><a href="${yol.rotalarim}">Rotalarım</a><a href="${yol.hesap}">Hesabım</a><a href="${yol.haklar}">Haklarım ve verilerim</a><a href="${yol.gizlilik}">Gizlilik ve kişisel veriler</a><a href="${yol.erisim}">Erişilebilirlik</a><a href="${yol.yardim}">Yardım ve sık sorulanlar</a><a href="${yol.hakkimizda}">Hakkımızda ve kaynaklar</a><a href="${yol.iletisim}">İletişim</a><a href="${yol.yonetim}" rel="nofollow">Yönetim</a></nav>
 </div><div class="alt-taban"><div class="kap"><p>Haritalar © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> katkıda bulunanlar · Uydu görüntüsü: Esri · Yürüyüş yolu: OpenStreetMap yol tarifi (FOSSGIS)</p><p>Saatler, ücretler ve sefer bilgileri değişebilir; yola çıkmadan önce doğrulayın.</p></div></div></footer>`;
 /* Site içi arama penceresi (site.js açar). Dizin a/ara.json dosyasındadır; aşağıda ARA_S sayfa ve bölüm adlarını toplar. */
 const ARA_KUTU = `<dialog class="ara" id="ara" aria-labelledby="ara-b"><div class="ara-ic"><form class="ara-ust" role="search"><h2 class="gizli" id="ara-b">Sitede ara</h2>${ic("ara")}<label class="gizli" for="ara-q">Durak, rota ya da sayfa ara</label><input id="ara-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Durak, semt ya da konu ara"><button class="ara-kapa" type="button" aria-label="Aramayı kapat">${ic("x")}</button></form><p class="gizli" id="ara-say" role="status" aria-live="polite"></p><div class="ara-sonuc" id="ara-sonuc"></div><p class="ara-alt"><span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></p></div></dialog>`;
@@ -290,6 +294,9 @@ const AS = JSON.parse(oku("site/asistan-ayar.json")), AS_ACIK = !!(AS.projectId 
 /* Adsız sayaç (site/duy.js). GoatCounter kodu boşken sitede sayaç yoktur ve Gizlilik metni de öyle der; kod girilince ikisi birlikte değişir. */
 const SAYAC = JSON.parse(oku("site/sayac-ayar.json")).sayac || "", SAYAC_ACIK = /^[a-z0-9-]{2,60}$/.test(SAYAC);
 const BILDIR = (yer) => `${yol.iletisim}#konu=hata&amp;yer=${encodeURIComponent(yer)}`; // "Bu bilgi yanlış mı?": form, yeri hazır yazılı açılır
+/* Ek bölümler (site/ekler.js). Ücretler sayfasındaki iki tablo duraklardan hesaplanır; IC.ucret'e eklenince sayfa, arama ve asistan aynı tabloyu kullanır. */
+const EKLER = io.modul("site/ekler.js")({ ROTALAR, yol, KOK, esc, ic, olc, sayfa, BILDIR, EK, PLAN, IC, DURAK, TOPLAM, grupBul });
+{ const t = EKLER.ucretTablo(IC.ucret); IC.ucret.turbe = t.turbe; IC.ucret.muze = t.muze; IC.ucret.dip = IC.ucret.dip.replace("{kontrol}", DURAK.tarihYaz(EK.kontrol)); }
 const asistanAc = () => (AS_ACIK ? `<button class="as-ac" type="button" aria-haspopup="dialog" aria-expanded="false" hidden>${ic("spark")}<span>Rehbere sor</span></button>\n` : "");
 
 // Leaflet değişmez; kendi sürüm damgasıyla sunulur ki site güncellenince ziyaretçi 147 KB'ı yeniden indirmesin. kaynak/build.js aynı adresi kullanır.
@@ -304,13 +311,13 @@ const HARITA_SAYFALARI = []; // sitemap.xml için: arama motorlarına açık say
 /* http ile gelen ziyaretçi, https adresi çalışıyorsa oraya alınır (konum yalnızca https adreste sorulabilir).
    Önce https adresi denenir: güvenlik sertifikası henüz hazır değilse ziyaretçi hata sayfasına itilmez, http'de kalır. */
 const HTTPS = `(function(){var l=location;if(l.protocol==="http:"&&/(^|\\.)${ALAN.replace(/\./g, "\\.")}$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"${KOK}robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();`;
-function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, yalin, gizli, gorsel = "kapak-paylasim.jpg", onBetik = "", bolumListe, renk = "#FFFFFF", grup = "" }) {
+function sayfa({ dosya, s, id, baslik, ozet, govde, ust2, sinif = "", veri, harita, yolJs, altsiz, yalin, gizli, gorsel = "kapak-paylasim.jpg", onBetik = "", bolumListe, renk = "#FFFFFF", grup = "", ld2, aramaDisi }) {
   const a = (f) => `${KOK}a/${f}?v=${/^leaflet/.test(f) ? LEAFLET : SURUM}`;
   const adres = TAM + KOK + dosya.replace(/index\.html$/, ""), kapali = ONIZLEME || gizli;
   const tamBaslik = esc(baslik) + (id === "ana" ? "" : " · Ziyaret Rehberim");
   if (!kapali) HARITA_SAYFALARI.push(adres);
   // Arama dizini: rota sayfaları dışındaki sayfalar ve onların bölümleri (bolumListe) (rotalar ve duraklar ayrıca eklenir)
-  if (id !== "ana" && id !== "yok" && !/^r\d$/.test(sinif)) {
+  if (id !== "ana" && id !== "yok" && !aramaDisi && !/^r\d$/.test(sinif)) {
     const u = KOK + dosya.replace(/index\.html$/, "");
     ARA_S.push([baslik, ozet, u]);
     if (bolumListe) for (const o of bolumListe) ARA_S.push([o[1], o[2] || "", u + o[0], baslik]);
@@ -334,7 +341,7 @@ ${kapali ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <meta property="og:title" content="${tamBaslik}"><meta property="og:description" content="${esc(ozet)}"><meta property="og:url" content="${adres}">
 <meta property="og:image" content="${TAM}${GORSEL}${gorsel}"><meta name="twitter:card" content="summary_large_image">`}
 <meta name="theme-color" content="${renk}">
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<link rel="icon" href="${GORSEL}zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-z-180.png?s=2">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld2 ? [ld, ld2] : ld).replace(/</g, "\\u003c")}</script>\n` : ""}<link rel="icon" href="${GORSEL}zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="${GORSEL}zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${GORSEL}zr-z-180.png?s=2">
 <link rel="manifest" href="${KOK}manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 ${harita ? `<link rel="stylesheet" href="${a("leaflet.css")}">\n` : ""}<link rel="stylesheet" href="${a("site.css")}">
 ${harita ? `<script defer src="${a("leaflet.js")}"></script>\n` : ""}${yolJs ? `<script defer src="${a("yol.js")}"></script>\n` : ""}<script defer src="${a("hesap.js")}"></script>
@@ -440,7 +447,7 @@ const seyirSayfa = () => sayfa({ dosya: "seyr-i-istanbul/index.html", s: "seyir"
 
 /* ——— Ana sayfa ——— */
 // Sayfanın en altındaki sade liste. Yalnızca ziyaretçinin işine yarayan haber yazılır: kapanan yer, değişen saat, yeni bir kolaylık. Alanlar: etiket, başlık, adres, metin.
-const DUYURU = [["Yeni", "Seyr-i İstanbul", yol.seyir, "Gideceğin yeri önce üç boyutlu haritada gör."], ["Kasım 2026", "Kapalı yerler", yol.ucret, IC.ucret.muzeIpucu.find((x) => x[0] === "Kapalı ve restorasyonda")[1]], ["Cuma", "Camiler öğle vakti ibadete ayrılır", yol.adab, "Gezmek için geliyorsan başka bir saat seç."], ["Yeni", "Rotanı belge olarak indir", yol.guz, "Harita, duraklar ve ulaşım bilgisi PDF olarak telefonunda dursun."]];
+const DUYURU = [["Yeni", "Seyr-i İstanbul", yol.seyir, "Gideceğin yeri önce üç boyutlu haritada gör."], ["Yeni", "Şimdi ne gezebilirim?", "#simdi", "Kaç saatin olduğunu söyle; o saatte açık duraklardan kısa bir rota çıksın."], [DURAK.tarihYaz(EK.kontrol).split(" ").slice(0, 2).join(" "), "Saatler ve ücretler yenilendi", yol.ucret, "Türbe, müze ve saray saatleri yeniden kontrol edildi; kaynağı her durağın sayfasında."], ["Kasım 2026", "Kapalı yerler", yol.ucret, IC.ucret.muzeIpucu.find((x) => x[0] === "Kapalı ve restorasyonda")[1]], ["Cuma", "Camiler öğle vakti ibadete ayrılır", yol.adab, "Gezmek için geliyorsan başka bir saat seç."], ["Yeni", "Rotanı belge olarak indir", yol.guz, "Harita, duraklar ve ulaşım bilgisi PDF olarak telefonunda dursun."]];
 // Kapakta her başlık bir slayttır: harita, tanıtım ve rotaları. Metinler rota verisinden gelir; hazırlanan başlık kapağa girmez.
 const kapakGrup = (g) => `<div class="kapak-ic kapak-rota"><div class="kapak-rh"><picture><source media="(max-width: 781px)" srcset="${eskizSet(g.id + "-y")}" sizes="100vw"><img src="${GORSEL}eskiz-${g.id}-1140.webp" srcset="${eskizSet(g.id)}" sizes="max(60vw, 740px)" alt="${esc(g.ad)}: rotaların haritası" width="760" height="720" loading="lazy" decoding="async"></picture>${eskizGrup(g)}${eskizGrup(g, "-y")}<i>${HARITA_ATIF}</i></div>
 <div class="kapak-ry"><span class="kapak-et">${g.rotalar.length} rota · ${grupSay(g)} durak</span><h2 aria-label="${esc(g.ad)}">${g.ad.split(" ").map((w, i) => `<span class="kw" aria-hidden="true"><span style="--i:${i}">${esc(w)}</span></span>`).join(" ")}</h2><p>${esc(g.soz)}</p>${grupSatir(g)}
@@ -469,6 +476,8 @@ function anaSayfa() {
 ${KAPAK_GRUP.map(kapakGrup).join("\n")}</div>
 <div class="kapak-kon" role="group" aria-label="Duyuru seçimi"><button type="button" data-kapak-git="-1" aria-label="Önceki">${ic("once")}</button><div class="kapak-sek">${["Seyr-i İstanbul", "Ziyaret Rehberi", ...KAPAK_GRUP.map((g) => g.ad)].map((x, i) => `<button class="kapak-nk" type="button" data-kapak="${i}"${i ? "" : ' aria-current="true"'}><i></i>${esc(x)}</button>`).join("")}</div><button type="button" data-kapak-git="1" aria-label="Sonraki">${ic("fwd")}</button><button class="kapak-dur" type="button" aria-label="Otomatik geçişi durdur" hidden>${ic("beklet")}${ic("oynat")}</button></div></div></section>
 
+${EKLER.simdiBolum()}
+
 <section class="bolum kap" id="rota-olustur"><div class="bolum-bas" data-g><span class="kicker">Harita</span><h2 class="vurgulu">Ziyaret <em>rotanı</em> oluştur</h2><p>Ne görmek istediğini seç; duraklar gerçek harita üzerinde açılır. En yakın rotayı tek dokunuşla kur ya da durakları kendin seç.</p></div>
 <div class="kat" role="group" aria-label="Ne görmek istersin?">${GRUPLAR.map((g, i) => `<a data-g style="--i:${i}" ${grupAc(g)}>${ks(g.simge)}<span>${esc(g.ad)}<small>${g.bekle ? YUKLENIYOR : grupSay(g) + " durak"}</small></span></a>`).join("")}</div>
 <div class="cer" data-g="buyu"><i class="u"></i><i class="a"></i><i class="so"></i><i class="sa"></i><b></b><b></b><b></b><b></b><div class="cerceve">${haritaBekle("ana")}<iframe title="Rota oluşturma haritası" data-src="${HARITA}?gomulu=1" allow="geolocation"></iframe>
@@ -486,12 +495,12 @@ ${KAPAK_GRUP.map(kapakGrup).join("\n")}</div>
 <a class="bkart" data-g style="--i:2" href="${yol.ucret}#turbeler"><span class="menu-sim">${ic("clock")}</span><b>Pazartesi</b><span>Bazı türbeler ve müzeler kapalıdır; rotandaki durakların saatine bak.</span><em>Saatler →</em></a>
 <a class="bkart" data-g style="--i:3" href="${yol.adab}"><span class="menu-sim">${ic("kalp")}</span><b>Ziyaret âdâbı</b><span>Türbede, camide ve mahallede dikkat edilecek ${IC.adab.gruplar.reduce((s, x) => s + x.maddeler.length, 0)} incelik.</span><em>Ziyaret âdâbı →</em></a>
 </div>
-<p class="ince" style="margin-top:18px">Bilgiler Kasım 2026’da derlenmiştir. Ziyaret saatleri, ücretler ve sefer bilgileri değişebilir; yola çıkmadan önce kontrol et.</p></section>
+<p class="ince" style="margin-top:18px">Durak bilgileri son olarak ${DURAK.tarihYaz(EK.kontrol)} tarihinde kontrol edildi; her durağın sayfasında kaynağı yazar. Saatler, ücretler ve sefer bilgileri değişebilir; yola çıkmadan önce doğrula.</p></section>
 
 <section class="bolum kap duyurular" id="duyurular" aria-labelledby="duyuru-b"><h2 id="duyuru-b">Duyurular</h2><ul>${DUYURU.map((x) => `<li><a href="${x[2]}"><small>${x[0]}</small><span><b>${x[1]}</b>${x[3]}</span>${ic("fwd")}</a></li>`).join("")}</ul></section>`;
   // Harita uygulaması eskiden kökte duruyordu: /#kategori=…, /#rota=r3, /#kayit=2, /#rotam, /#rotalarim bağlantıları yeni yerlerine alınır.
   const onBetik = `(function(){var h=location.hash;if(/^#(kategori=|rota=r[1-9]$|kayit=\\d|rotam$)/.test(h))location.replace("${yol.olustur}"+h);else if(h==="#rotalarim")location.replace("${yol.rotalarim}")})();`;
-  return sayfa({ bolumListe: [["#rota-olustur", "Rotanı oluştur", "Harita ve kategoriler"], ["#hazir-rotalar", "Ziyaretler", "Hazır rotalar"], ["#yola-cikmadan", "Yola çıkmadan önce", "Ulaşım, ücretler, âdâb"]], onBetik, dosya: "index.html", s: "ana", id: "ana", baslik: "Ziyaret Rehberim · İstanbul ziyaret ve gezi rehberi", ozet: `İstanbul’da manevi ziyaretler, tarihî rotalar ve tarihî camiler: ${ROTALAR.length} rota, ${TOPLAM} durak. Haritada seç, rotanı oluştur, yola çık.`, govde });
+  return sayfa({ bolumListe: [["#simdi", "Şimdi ne gezebilirim?", "O saatte açık duraklar"], ["#rota-olustur", "Rotanı oluştur", "Harita ve kategoriler"], ["#hazir-rotalar", "Ziyaretler", "Hazır rotalar"], ["#yola-cikmadan", "Yola çıkmadan önce", "Ulaşım, ücretler, âdâb"]], onBetik, dosya: "index.html", s: "ana", id: "ana", baslik: "Ziyaret Rehberim · İstanbul ziyaret ve gezi rehberi", ozet: `İstanbul’da manevi ziyaretler, tarihî rotalar ve tarihî camiler: ${ROTALAR.length} rota, ${TOPLAM} durak. Haritada seç, rotanı oluştur, yola çık.`, govde });
 }
 
 /* ——— Rota oluştur (tam sayfa harita) ——— */
@@ -514,14 +523,14 @@ const grupSayfa = (g) => sayfa({ ust2: ["Güzergâhlar", yol.guz], dosya: g.yol.
 const komsu = (r, yon, etiket) => { const k = ROTALAR[ROTALAR.indexOf(r) + yon]; return k ? `<a class="rg ${k.id}${yon > 0 ? " ileri" : ""}" href="${k.yol}"><span class="no">${k.no}</span><span class="rg-y"><small>${etiket}</small><b>${esc(k.name)}</b><i>${esc(k.m.pills.slice(0, 3).join(" · "))}</i></span>${ic("fwd")}</a>` : "<span></span>"; };
 function rotaSayfa(r) {
   const m = r.m, n = r.duraklar.length;
-  const durak = (d, k) => `<article class="durak" id="durak-${d.n}" data-g style="--i:${k % 2}"><span class="no">${d.n}</span><div class="durak-y"><h3>${esc(d.ad)}${d.hon ? `<em>${esc(d.hon)}</em>` : ""}</h3>
+  const durak = (d, k) => `<article class="durak" id="durak-${d.n}" data-g style="--i:${k % 2}"><span class="no">${d.n}</span><div class="durak-y"><h3><a href="${d.b.u}">${esc(d.ad)}</a>${d.hon ? `<em>${esc(d.hon)}</em>` : ""}</h3>
 <div class="durak-m">${d.tur ? `<span class="etiket">${esc(d.tur)}</span>` : ""}<span>${esc(d.yer)}</span>${d.yak ? '<span class="etiket yak">Konum yaklaşık</span>' : ""}</div>
-<p class="durak-a">${esc(d.acik)}</p>${d.saat ? `<div class="durak-s">${ic("clock")}<span>${esc(d.saat)}</span></div>` : ""}
+<p class="durak-a">${esc(d.acik)}</p><div class="durak-s${d.saat ? "" : " yok"}">${ic("clock")}<span>${esc(d.b.kisa)}</span></div>${d.b.uyari ? `<p class="dk-uyari" data-son="${esc(d.b.uyari[1] || "")}">${ic("bilgi")}<span>${esc(d.b.uyari[0])}</span></p>` : ""}
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="${d.n}">${ic("pin")}Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=${d.lat},${d.lng}&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi${ic("ext")}</a></div>
-<p class="durak-k"><a href="${BILDIR(`Rota ${r.no}, ${d.n}. durak: ${d.ad}`)}">Bu bilgi yanlış mı?</a></p></div></article>`;
+<p class="durak-k"><a href="${d.b.u}">Durağın sayfası</a><span>Kontrol: ${DURAK.tarihYaz(d.b.kontrol)}</span><a href="${BILDIR(`Rota ${r.no}, ${d.n}. durak: ${d.ad}`)}">Bu bilgi yanlış mı?</a></p></div></article>`;
   const govde = `<div class="kap">
 <header class="rota-bas"><span class="goz">Rota ${r.no} · ${esc(r.kicker)}</span><h1>${esc(m.h1)}</h1><p class="ozet">${esc(r.lede)}</p>${haplar(r)}
-<nav class="atla" aria-label="Bu sayfada"><a href="#nasil">${ic("tram")}Nasıl gidilir?</a><a class="genis" href="#duraklar">${ic("pin")}Duraklar</a><a href="#yuruyus">${ic("walk")}Yürüyüş tarifi</a><a href="${yol.adab}">${ic("kalp")}Ziyaret âdâbı</a><a href="${GEZI}&amp;gezi=${r.id}">${ic("oynat")}Üç boyutlu gez</a><button type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button></nav></header>
+<nav class="atla" aria-label="Bu sayfada"><a href="#nasil">${ic("tram")}Nasıl gidilir?</a><a class="genis" href="#duraklar">${ic("pin")}Duraklar</a><a href="#yuruyus">${ic("walk")}Yürüyüş tarifi</a><a href="#kolaylastir">${ic("kisiler")}Çocukla, grupla</a><a href="${yol.adab}">${ic("kalp")}Ziyaret âdâbı</a><a href="${GEZI}&amp;gezi=${r.id}">${ic("oynat")}Üç boyutlu gez</a><button type="button" data-belge>${ic("indir")}Belge olarak indir (PDF)</button></nav></header>
 <div class="harita-kart" id="harita-kart"><div class="harita" id="harita" role="application" aria-label="${esc(r.name)} güzergâh haritası"></div>
 <div class="h-dugme"><button type="button" data-h="buyut" aria-pressed="false">${ic("buyut")}<span>Büyüt</span></button><button type="button" data-h="uydu" aria-pressed="false">${ic("layers")}<span>Uydu</span></button><button type="button" class="kare" data-h="konum" aria-label="Konumumu göster" title="Konumumu göster">${ic("loc")}</button></div>
 <div class="h-ipucu" aria-hidden="true">Haritayı kaydırmak için iki parmağını kullan ya da “Büyüt”e dokun</div>
@@ -535,6 +544,8 @@ ${m.tip.map((t) => `<div class="ipucu" data-g><span class="menu-sim">${ic("ampul
 ${ilerleme(r, "buyuk")}
 <div class="duraklar">${r.duraklar.map(durak).join("\n")}</div></section>
 
+${EKLER.rotaEkleri(r)}
+
 <section class="bolum bilgi" id="aciklama">
 <div class="kart" data-g><h2>Güzergâh hakkında</h2>${m.about.map((p) => `<p>${p}</p>`).join("")}</div>
 <div class="kart" id="nasil" data-g><h2>Nasıl gidilir?</h2><div class="uclu"><div class="nasil"><b>${ic("pin")}Başlangıç</b><p>${m.how.start}</p></div><div class="nasil"><b>${ic("walk")}Rota boyunca</b><p>${m.how.along}</p></div><div class="nasil"><b>${ic("tram")}Dönüş</b><p>${m.how.back}</p></div></div>
@@ -547,6 +558,11 @@ ${ilerleme(r, "buyuk")}
   return sayfa({ grup: grupBul(r).id, ust2: [grupBul(r).ad, grupBul(r).yol], gorsel: `rota-${r.id}.jpg`, dosya: `guzergahlar/${r.slug}/index.html`, s: "guz", id: "rota", sinif: r.id, baslik: m.h1, ozet: r.lede + " " + m.pills.join(", ") + ".", govde, harita: true, yolJs: true,
     veri: { id: r.id, no: r.no, ad: r.name, km: r.km, sure: r.sure, tasit: r.tasit, ulasim: yol.ulasim, duraklar: r.duraklar.map((d) => ({ n: d.n, ad: d.ad, hon: d.hon, tur: d.tur, lat: d.lat, lng: d.lng, k: d.k })) } });
 }
+
+/* ——— Durak sayfaları (/durak/<ad>/): site/durak.js ——— */
+// Kitaptaki yirmi dokuz zatın durakları: sonradan panelden eklenen duraklar kitaba bağlanmaz.
+const KITAP = [...Array.from({ length: 15 }, (_, i) => "r1-" + (i + 1)), ...Array.from({ length: 14 }, (_, i) => "r2-" + (i + 1))];
+const durakSayfalari = () => DURAK.sayfalar({ ROTALAR, yol, TAM, GEZI, SEYIR: SEYIR_DURAK, esc, ic, olc, sayfa, BILDIR, AG: IC.ulasim.ag, EK, OL, KITAP, grupBul });
 
 /* ——— Ulaşım ——— */
 function ulasimSayfa() {
@@ -601,8 +617,7 @@ function ucretSayfa() {
 </div></section>
 
 <section class="bolum" id="turbeler"><div class="bolum-bas" data-g><span class="kicker">Ziyaret saatleri</span><h2>Türbeler</h2><p>${esc(C.turbeNot)}</p></div><div class="ikili">
-<div class="kart" data-g><h3>Her gün açık</h3>${saat(C.turbeAcik)}</div>
-<div class="kart" data-g style="--i:1"><h3>Pazartesi kapalı</h3>${saat(C.turbePzt)}</div>
+${C.turbe.map((t, i) => `<div class="kart" data-g style="--i:${i % 2}"><h3>${esc(t[0])}</h3>${saat(t[1])}</div>`).join("\n")}
 </div></section>
 
 <section class="bolum" id="muzeler"><div class="bolum-bas" data-g><span class="kicker">Gezi durakları</span><h2>Müzeler, saraylar ve çarşılar</h2></div>
@@ -718,7 +733,7 @@ ${FB_ACIK ? "<li>E-postayla üye olursan e-posta adresin ve şifren Google’ın
 <li>Rota oluşturma haritası açılınca tarayıcın konum iznini sorar. İzin vermezsen konumun alınmaz; başlangıç noktanı kendin seçersin.</li>
 <li>Diğer sayfalarda konumun yalnızca “Konumumu kullan” gibi bir düğmeye bastığında alınır.</li>
 <li>Verdiğin izni istediğin zaman tarayıcından geri alabilirsin; <a href="${yol.haklar}#izinler">izin durumunu buradan gör</a>.</li>
-<li>Ulaşım sayfasındaki öneri konumunu yalnızca tarayıcında hesaplar, hiçbir yere göndermez.</li>
+<li>Ulaşım sayfasındaki öneri ve ana sayfadaki “Bana yakın” seçimi konumunu yalnızca tarayıcında kullanır, hiçbir yere göndermez.</li>
 <li>Haritada yürüyüş yolunu konumundan başlatırsan, başlangıç noktasının enlem ve boylamı yol tarifi sunucusuna gider. Bunu ilk seferde ayrıca sorarız.</li>
 </ul>`],
     ["hizmetler", "Kullandığımız hizmetler", `<ul class="yalin-liste">
@@ -807,6 +822,8 @@ ${ayarSatir(AYAR.harita.find((a) => a[0] === "zr.yol.izin"))}</div></section>
 /* ——— Yardım ———  Metinler sitenin bugünkü davranışını anlatır; bir düğmenin adı değişirse burası da değişir. */
 const YARDIM = [
   ["harita", "Harita ve rota", [
+    ["Az vaktim var, nereye gideyim?", `Ana sayfadaki <a href="${yol.ana}#simdi">Şimdi ne gezebilirim?</a> bölümünde kaç saatin olduğunu seç. O saatte açık olduğunu bildiğimiz duraklardan kısa rotalar çıkar. Az yürümeyi ya da konumuna yakın olmasını da isteyebilirsin.`],
+    ["Çocuklarla ya da bir grupla geziyorum, ne yapayım?", "Her rota sayfasındaki “Bu rotayı kolaylaştır” bölümünde az yürüyüşlü kısa hâli, çocuklar için üç soru, tek sayfalık öğretmen çıktısı ve gruba gönderilecek buluşma mesajı var."],
     ["Rotamı nasıl kurarım?", `<a href="${yol.olustur}">Rota oluştur</a> sayfasını aç. Üstteki kategorilerden birini seç, haritadaki işarete ya da listedeki “+” düğmesine dokunarak durak ekle. “Rotam” durakları sıralar, yürüyüş yolunu çizer; geniş ekranda sağda hep açık durur.`],
     ["Durakların sırasını nasıl değiştiririm?", "Satırın solundaki noktalı tutamaktan sürükle. Sürüklemek istemezsen satırın sağındaki üç noktaya dokun; yukarı, aşağı, sona al ve çıkar oradadır. Telefonda satırı sola kaydırmak da durağı çıkarır. Klavyede Alt ile ok tuşları taşır, Delete çıkarır, Ctrl+Z geri alır."],
     ["Kaçta nerede olacağımı görebilir miyim?", "Evet. “Rotam”da “Gün ve saat seç”e dokun. Her durağın tahmini varış saati çıkar; saat notu o güne ya da saate uymayan duraklar turuncu işaretlenir. Bir durakta kalacağın süreyi üç noktadan değiştirebilirsin."],
@@ -829,7 +846,11 @@ const YARDIM = [
     ["“Ziyaret ettim” ne işe yarar?", `Gittiğin durakları işaretler. Haritada ve rota sayfasında işaretli görünür; toplamı <a href="${yol.rotalarim}#defter">Ziyaret defterinde</a> izlersin.`],
   ]],
   ["bilgi-dogru", "Bilgilerin doğruluğu", [
-    ["Saatler ve ücretler güncel mi?", `Bilgiler ${esc(IC.ucret.tarih)} itibarıyladır ve değişebilir. Yola çıkmadan önce ziyaret edeceğin yerin kendi kanalından doğrula.`],
+    ["Saatler ve ücretler güncel mi?", `Durakların saat ve ücretleri son olarak ${DURAK.tarihYaz(EK.kontrol)} tarihinde kontrol edildi, ulaşım ücretleri ${esc(IC.ucret.tarih)}. Kaynağı ve kontrol günü her durağın sayfasında yazar. Değişebilir; yola çıkmadan önce ziyaret edeceğin yerin kendi kanalından doğrula.`],
+    ["“Saat bilgisi yok, gitmeden sor” ne demek?", `O durağın saatini güvenilir bir kaynakta bulamadık, uydurmak yerine böyle yazdık. Biliyorsan <a href="${yol.iletisim}">İletişim</a> sayfasından yaz.`],
+    ["Yakında tuvalet var mı?", "Durağın sayfasındaki “Kolaylıklar” bölümünde en yakın tuvalet, çeşme ve bank yazar. Bu kayıtlar OpenStreetMap’tendir; kapalı ya da taşınmış olabilir."],
+    ["Otopark var mı?", `Sitede otopark bilgisi yok. Durakların çoğu tramvay, metro ya da Marmaray’a yürüme mesafesindedir; <a href="${yol.ulasim}">Ulaşım</a> sayfasından bakabilirsin.`],
+    ["Bilgiler nereden geliyor?", `<a href="${yol.hakkimizda}">Hakkımızda ve kaynaklar</a> sayfasında hepsi yazar.`],
     ["“Konum yaklaşık” ne demek?", "O durağın yeri kesinleştirilememiştir; işaret yakın çevreyi gösterir."],
   ]],
 ];
@@ -869,7 +890,7 @@ const alindiSayfa = () => sayfa({ gizli: true, dosya: "iletisim/alindi/index.htm
 /* ——— Bulunamayan adresler (GitHub Pages olmayan her adreste 404.html dosyasını gösterir) ———
    Önizleme adresleri (/yeni/…), eski WordPress "Hakkında" sayfası ve WordPress paneli adresleri doğru yere yönlenir; kalanı için kısa bir yol gösterici çıkar. */
 const yokSayfa = () => sayfa({ gizli: true, dosya: "404.html", s: "", id: "yok", baslik: "Sayfa bulunamadı", ozet: "Aradığın sayfa burada değil.",
-  onBetik: `(function(){var l=location,p=l.pathname,e=l.search+l.hash;if(p==="/yeni"||p.indexOf("/yeni/")===0){l.replace((p.slice(5)||"/")+e);return}var q=p.replace(/\\/+$/,"");if(q==="/hakkinda")l.replace("${yol.adab}#hakkinda");else if(q==="/anasayfa"||q==="/index.php")l.replace("${yol.ana}");else if(q==="/harita.html"||q==="/rota")l.replace("${yol.olustur}"+l.hash);else if(q.indexOf("/wp-admin")===0||q==="/wp-login.php")l.replace("https://wordpress.com/home/${ALAN}")})();`,
+  onBetik: `(function(){var l=location,p=l.pathname,e=l.search+l.hash;if(p==="/yeni"||p.indexOf("/yeni/")===0){l.replace((p.slice(5)||"/")+e);return}var q=p.replace(/\\/+$/,"");if(q==="/hakkinda"||q==="/kaynaklar")l.replace("${yol.hakkimizda}");else if(q==="/anasayfa"||q==="/index.php")l.replace("${yol.ana}");else if(q==="/harita.html"||q==="/rota")l.replace("${yol.olustur}"+l.hash);else if(q.indexOf("/wp-admin")===0||q==="/wp-login.php")l.replace("https://wordpress.com/home/${ALAN}")})();`,
   govde: `<div class="kap"><header class="sayfa-bas dar">${zLogo("yok", "oynat buyuk")}<span class="goz">404</span><h1>Sayfa bulunamadı</h1><p class="ozet">Aradığın sayfa taşınmış ya da hiç olmamış olabilir. Aşağıdan devam edebilirsin.</p></header>
 <section class="bolum dar" style="padding-top:clamp(18px,2.6vw,28px)"><div class="dugmeler"><a class="btn altin" href="${yol.ana}">${ic("ev")}Ana sayfa</a><a class="btn" href="${yol.guz}">${ic("pin")}Güzergâhlar</a><a class="btn" href="${yol.olustur}">${ic("rota")}Rota oluştur</a></div></section></div>` });
 
@@ -879,10 +900,10 @@ const LF = "kaynak/vendor/leaflet/";
 // İndirilen rota belgesinin (kaynak/belge.js) verisi. jspdf ve maplibre: dosya sürümleri; maplibre, kaynak/build.js içindeki MAPLIBRE ile aynı olmalı.
 const BELGE_V = { jspdf: "4.2.1", maplibre: "5.24.2", ag: IC.ulasim.ag, ucret: IC.ucret.kart, tarih: IC.ucret.tarih, sefer: IC.ulasim.sefer,
   rota: Object.fromEntries(ROTALAR.map((r) => [r.id, { no: r.no, kicker: r.kicker, lede: r.lede, how: r.m.how, tip: r.m.tip, varis: IC.ulasim.varis[r.id], k: r.duraklar.map((d) => d.k).join() }])),
-  durak: Object.fromEntries(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.k, { ad: d.ad, hon: d.hon, tur: d.tur, yer: d.yer, acik: d.acik, saat: d.saat, yak: d.yak, p: [d.lat, d.lng] }]))) };
+  durak: Object.fromEntries(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.k, { ad: d.ad, hon: d.hon, tur: d.tur, yer: d.yer, acik: d.acik, saat: d.b.kisa, yak: d.yak, p: [d.lat, d.lng] }]))) };
 const dosyalar = {
   "site.css": oku("site/site.css") + "\n" + ZEMIN_CSS,
-  "site.js": `/* Ziyaret Rehberim · sayfa betiği. site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_KALKAN = ${JSON.stringify(D.KALKAN)};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + `const ZR_DUY = ${JSON.stringify({ sayac: SAYAC, form: IC.iletisim })};\n` + oku("site/ara.js") + "\n" + oku("site/duy.js") + "\n" + oku("site/site.js"),
+  "site.js": `/* Ziyaret Rehberim · sayfa betiği. kaynak/plan.js, site/simdi.js, site/ara.js, site/duy.js ve site/site.js dosyalarından üretilir. */\nconst ZR_YER = ${JSON.stringify({ kok: KOK, harita: HARITA, asUcretsiz: AS.ucretsiz, ...yol })};\nconst ZR_KALKAN = ${JSON.stringify(D.KALKAN)};\nconst ZR_IC = ${JSON.stringify(Object.fromEntries(JS_SIMGE.map((k) => [k, ICON[k]])))};\n` + `const ZR_DUY = ${JSON.stringify({ sayac: SAYAC, form: IC.iletisim })};\n` + oku("kaynak/plan.js") + "\n" + oku("site/simdi.js") + "\n" + oku("site/ara.js") + "\n" + oku("site/duy.js") + "\n" + oku("site/site.js"),
   "yol.js": oku("kaynak/yol.js"),
   "hesap.js": oku("kaynak/hesap.js"),
   // Rotayı PDF belge yapan araç; yalnızca düğmeye basılınca yüklenir. Harita biçimini gl.js'ten, karekodu qr.js'ten alır.
@@ -898,7 +919,7 @@ const BILGI = [];
 {
   const ekle = (ad, u, metin, aramada = true) => BILGI.push({ ad: duz(ad), u, metin: duz(metin), aramada }), U = IC.ucret, T = IC.ulasim;
   ekle("Ulaşım ücretleri ve İstanbulkart", yol.ucret, `${U.kart.map((x) => x.join(": ")).join("; ")}. ${U.kartNot} ${U.kartIpucu.map((x) => x.join(": ")).join(" ")}`);
-  ekle("Türbe ziyaret saatleri", yol.ucret, `Her gün açık türbeler (yaz; kış): ${U.turbeAcik.map((x) => `${x[0]} ${x[1]}; ${x[2]}`).join(" · ")}. Pazartesi kapalı türbeler (yaz; kış): ${U.turbePzt.map((x) => `${x[0]} ${x[1]}; ${x[2]}`).join(" · ")}. ${U.turbeNot} ${U.dip}`);
+  ekle("Türbe ziyaret saatleri", yol.ucret, `${U.turbe.map((t) => `${t[0]} türbeler (yaz; kış): ${t[1].map((x) => `${x[0]} ${x[1]}; ${x[2]}`).join(" · ")}.`).join(" ")} ${U.turbeNot} ${U.dip}`);
   ekle("Müze saatleri ve ücretleri", yol.ucret, `Sıra: müze, kapalı gün, saat, yerli ücreti, yabancı ücreti. ${U.muze.map((x) => x.join(" | ")).join("; ")}. ${U.muzeIpucu.map((x) => x.join(": ")).join(" ")} ${U.dip}`);
   for (const h of T.hatlar) ekle(`${h.kod} ${h.ad}`, yol.ulasim, `${h.acik} Duraklar: ${h.duraklar.map((x) => x.filter(Boolean).join(": ")).join("; ")}`);
   ekle("Otobüs hatları", yol.ulasim, T.otobus.map((x) => x.join(", ")).join("; "));
@@ -907,6 +928,7 @@ const BILGI = [];
   for (const a of IC.adab.gruplar) ekle("Ziyaret âdâbı: " + a.baslik, yol.adab, a.maddeler.map((x) => `${x[1]}: ${x[2]}`).join(" "));
   for (const b of YARDIM) for (const x of b[2]) ekle(x[0], yol.yardim + "#" + b[0], x[1]);
   for (const x of IC.asistan) ekle(x[0], x[2], x[1], false); // bu bilgi bağlantıdaki sayfada yazmaz; yalnızca asistan kullanır
+  ekle("Şimdi ne gezebilirim?", yol.ana + "#simdi", "Ana sayfada kaç saatin olduğunu (1, 2, 3 ya da 5) seçersin; o saatte, bugün açık olduğu bilinen duraklardan kısa rotalar önerilir. Az yürüyüşlü ya da konumuna yakın öneri istenebilir.", false);
   ekle("Seyr-i İstanbul", yol.seyir, "Üç boyutlu Boğaz gezisi: tarayıcıda martı ya da kaptan olarak İstanbul Boğazı gezilir.", false);
   ekle("İletişim", yol.iletisim, "İstek, öneri, şikâyet ve hata bildirimi için form.", false);
 }
@@ -915,7 +937,7 @@ if (AS_ACIK) {
   const parca = [], ekle = (ad, u, metin) => parca.push({ id: parca.length + 1, ad: duz(ad), u, metin: duz(metin) });
   for (const r of ROTALAR) {
     ekle(`Rota ${r.no}: ${r.name}`, r.yol, `${r.duraklar.length} durak, ${r.km}, ${r.sure}. ${rotaMetni(r)} Duraklar sırayla: ${r.duraklar.map((d) => d.ad).join(", ")}.`);
-    for (const d of r.duraklar) ekle(d.ad, r.yol + "#durak-" + d.n, `Rota ${r.no} (${r.name}), ${d.n}. durak. ${[d.tur, d.yer, d.acik, d.saat && "Ziyaret: " + d.saat, d.yak && "Haritadaki konumu yaklaşıktır"].filter(Boolean).join(". ")}`);
+    for (const d of r.duraklar) ekle(d.ad, d.b.u, `Rota ${r.no} (${r.name}), ${d.n}. durak. ${[d.tur, d.yer, d.acik, "Ziyaret: " + d.b.kisa, d.b.ek, "Son kontrol: " + DURAK.tarihYaz(d.b.kontrol), d.yak && "Haritadaki konumu yaklaşıktır"].filter(Boolean).join(". ")}`);
   }
   for (const b of BILGI) ekle(b.ad, b.u, b.metin);
   const ozetM = ROTALAR.map((r) => `Rota ${r.no} ${r.name} (${r.duraklar.length} durak, ${r.km}, ${r.sure}): ${r.duraklar.map((d) => [d.ad, d.yer, d.saat].filter(Boolean).join(" · ")).join("; ")}`).join("\n");
@@ -959,11 +981,13 @@ io.yaz("yonetim/index.html", `<!doctype html>
 </body>
 </html>
 `);
-const boy = [anaSayfa(), olusturSayfa(), guzSayfa(), ...GRUPLAR.map(grupSayfa), ...ROTALAR.map(rotaSayfa), seyirSayfa(), ulasimSayfa(), ucretSayfa(), adabSayfa(), gizlilikSayfa(), erisimSayfa(), haklarSayfa(), yardimSayfa(), iletisimSayfa(), alindiSayfa(), hesapSayfa(), rotalarimSayfa(), yokSayfa()];
+const boy = [anaSayfa(), olusturSayfa(), guzSayfa(), ...GRUPLAR.map(grupSayfa), ...ROTALAR.map(rotaSayfa), ...durakSayfalari(), seyirSayfa(), ulasimSayfa(), ucretSayfa(), adabSayfa(), EKLER.hakkimizdaSayfa(), ...ROTALAR.map(EKLER.ogretmenSayfa), gizlilikSayfa(), erisimSayfa(), haklarSayfa(), yardimSayfa(), iletisimSayfa(), alindiSayfa(), hesapSayfa(), rotalarimSayfa(), yokSayfa()];
+io.yaz("a/simdi.json", JSON.stringify(EKLER.simdiVeri()));
+ARA_S.push(["Şimdi ne gezebilirim?", "Bugün açık duraklardan, vaktine göre kısa rota", yol.ana + "#simdi"]);
 // Arama dizini: rotalar, duraklar, sayfa ve bölüm adları (s), konu konu sayfa metinleri (p) ve eş anlamlılar (es).
 io.yaz("a/ara.json", JSON.stringify({
   r: ROTALAR.map((r) => [r.id, r.no, r.name, r.yol, r.kicker, r.duraklar.length, rotaMetni(r)]),
-  d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || "", [d.acik, d.saat].filter(Boolean).join(" ")])),
+  d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || "", [d.acik, d.b.kisa, d.b.ek].filter(Boolean).join(" "), d.b.s])),
   s: ARA_S, p: BILGI.filter((b) => b.aramada).map((b) => [b.ad, b.u, b.metin]), es: IC.araEs }));
 io.yaz("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${HARITA_SAYFALARI.map((u) => `<url><loc>${u}</loc><lastmod>${BUGUN}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 /* İnternetsiz kullanım: açılan sayfalar ve sitenin kendi betikleri tarayıcıda bir kopya bırakır. Sayfalarda her zaman önce internete bakılır,

@@ -1,5 +1,5 @@
 /* Ziyaret Rehberim · yönetim paneli (/yonetim/).
-   Sunucu yoktur. Panel, durak ve rota bilgilerini depodan (GitHub) okur; "Kaydet ve yayınla" denince kaynak/data.js ile site/rota-metin.json
+   Sunucu yoktur. Panel, durak ve rota bilgilerini depodan (GitHub) okur; "Kaydet ve yayınla" denince kaynak/data.js, site/durak-ek.json ve site/rota-metin.json
    dosyalarını yeniden yazar, siteyi tarayıcıda yeniden üretir (kaynak/build.js ve site/build.js aynen çalışır) ve hepsini tek kayıt olarak
    depoya gönderir. Yazma yetkisi GitHub anahtarından gelir. Anahtar yalnızca bu cihazda, yönetici şifresiyle şifrelenmiş olarak durur
    (PBKDF2-SHA-256 + AES-GCM) ve api.github.com dışında hiçbir yere gönderilmez. Panel anahtarsız da açılır: depo herkese açık olduğu için
@@ -73,7 +73,16 @@
       iller: dizi(r.iller).map((i) => ({ ...i, not: i.not || "", durum: IL_DURUM[i.durum] ? i.durum : "sonra", rotalar: dizi(i.rotalar).map((x) => ({ ...x, ad: x.ad || "", sure: x.sure || "", aciklama: x.aciklama || "", mekanlar: dizi(x.mekanlar) })) })) };
   };
   const rehberYaz = (r) => JSON.stringify(r).replace(/\},\{"/g, '},\n{"') + "\n";
-  let ILK = "", ILKV = null;
+  let ILK = "", ILKV = null, DURAK = null; // DURAK: site/durak.js (adres türetme, durak-ek.json yazıcısı)
+  /* Durağın ekleri (site/durak-ek.json): kolaylıklar, kaynak, telefon, süreli uyarı, son kontrol günü. */
+  const bugunIso = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10); // Türkiye saati
+  const ekAl = (k) => M.ek.durak[k] || {}, ekKoy = (k, alan, v) => { const e = { ...ekAl(k) }; if (v == null || v === "" || (typeof v === "object" && !Object.keys(v).length)) delete e[alan]; else e[alan] = v; M.ek.durak[k] = e; };
+  const kontrolEt = (k) => ekKoy(k, "kontrol", bugunIso() === M.ek.kontrol ? "" : bugunIso());
+  const kaynakSatir = (k) => (ekAl(k).kaynak || []).map((x) => (Array.isArray(x) ? x : M.ek.kaynak[x] || [x, ""]).join(" | ")).join("\n");
+  // Satır: "ad | adres". Listede aynısı varsa kimliğiyle, yoksa olduğu gibi saklanır.
+  const kaynakCoz = (t) => t.split("\n").map((s) => s.split("|").map((x) => x.trim())).filter((x) => x[0]).map(([ad, u = ""]) => { const b = Object.entries(M.ek.kaynak).find(([, v]) => v[0] === ad && v[1] === u); return b ? b[0] : [ad, u]; });
+  // Yayınlanan adres değişmez: yeni durağın adresi ilk yayında yazılır, silinen durağınki başkasına verilmez.
+  const ekSon = () => { const E = JSON.parse(JSON.stringify(M.ek)), var_ = new Set(Object.values(E.durak).map((x) => x.s).filter(Boolean)); for (const d of M.durak) { const e = (E.durak[d.k] = E.durak[d.k] || {}); if (e.s) continue; const t = DURAK.slugla(d.ad); let s = t; for (let i = 2; var_.has(s); i++) s = t + "-" + i; var_.add(s); E.durak[d.k] = { s, ...e }; } return E; };
   async function yukle() {
     const [m, p] = await Promise.all(A.dallar.map((d) => gh("/git/ref/heads/" + d)));
     D.taban = m.object.sha; D.ayri = p.object.sha !== m.object.sha;
@@ -93,10 +102,11 @@
     M.kavram = Z.CONCEPTS; M.kalkan = { ...Z.KALKAN };
     M.durak = Z.RAW.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((a) => ({ k: a[11] || Z.ROUTES[a[0]].id + "-" + a[1], r: a[0], ad: a[2], hon: a[3] || "", tur: a[4] || "", yer: a[5] || "", acik: a[6] || "", saat: a[7] || "", yak: !!a[8], lat: a[9], lng: a[10] }));
     M.metin = JSON.parse(D.kaynak.get("site/rota-metin.json"));
+    M.ek = JSON.parse(D.kaynak.get("site/durak-ek.json")); { const m = { exports: {} }; new Function("module", "exports", D.kaynak.get("site/durak.js"))(m, m.exports); DURAK = m.exports; }
     M.rehber = rehberHazirla(D.kaynak.has(REHBER_DOSYA) ? JSON.parse(D.kaynak.get(REHBER_DOSYA)) : null);
     ILKV = JSON.parse(JSON.stringify(durum())); ILK = JSON.stringify(ILKV);
   }
-  const durum = () => ({ rotalar: M.rotalar, durak: M.durak, metin: M.metin, rehber: M.rehber });
+  const durum = () => ({ rotalar: M.rotalar, durak: M.durak, metin: M.metin, rehber: M.rehber, ek: M.ek });
   const degisti = () => JSON.stringify(durum()) !== ILK;
   const rotaDuraklari = (i) => M.durak.filter((d) => d.r === i);
   const ham = () => { const say = {}; return M.durak.map((d) => { say[d.r] = (say[d.r] || 0) + 1; return [d.r, say[d.r], d.ad.trim(), d.hon.trim(), d.tur.trim(), d.yer.trim(), d.acik.trim(), d.saat.trim(), d.yak ? 1 : 0, +d.lat, +d.lng, d.k]; }); };
@@ -114,6 +124,8 @@
       if (!e) { f.push(`Yeni durak: ${d.ad} (${rAd(d.r)})`); continue; }
       const a = [...new Set(Object.keys(ALAN).filter((k) => e[k] !== d[k]).map((k) => ALAN[k]))];
       if (e.r !== d.r) a.unshift(`rota: ${rAd(e.r)} → ${rAd(d.r)}`);
+      const x = ILKV.ek.durak[d.k] || {}, y = ekAl(d.k), ayni = (...k) => k.every((q) => JSON.stringify(x[q]) === JSON.stringify(y[q]));
+      if (!ayni("olanak")) a.push("kolaylıklar"); if (!ayni("kaynak")) a.push("kaynak"); if (!ayni("tel", "uyari")) a.push("telefon ya da uyarı"); if (!ayni("kontrol") && !a.length) a.push("kontrol günü");
       if (a.length) f.push(`${d.ad}: ${a.join(", ")} değişti`);
     }
     for (const e of ILKV.durak) if (!yeni.has(e.k)) f.push(`Silinen durak: ${e.ad} (${rAd(e.r)})`);
@@ -146,11 +158,15 @@
       if (!r.bekle && !rotaDuraklari(i).length) h.push(`${r.name}: rotada en az bir durak olmalı.`);
       const m = M.metin[r.id];
       if (!m.h1.trim()) h.push(`${r.name}: sayfa başlığı boş.`);
+      if ((m.cocuk || []).some((x) => !x[0] || !x[1])) h.push(`${r.name}: çocuk sorularında her satır “Soru | Cevap” biçiminde olmalı.`);
       for (const t of [...m.about, m.how.start, m.how.along, m.how.back, ...m.tip]) if (ETIKET.test(t)) { h.push(`${r.name}: metinlerde yalnızca <strong>, <em>, <br> ve <a href="https://…"> kullanılabilir. “<” işaretini başka yerde kullanma.`); break; }
     });
     for (const d of M.durak) {
       if (!d.ad.trim()) h.push(`${M.rotalar[d.r].name}: adı boş bir durak var.`);
       if (!(+d.lat > 40.7 && +d.lat < 41.6 && +d.lng > 27.9 && +d.lng < 30)) h.push(`${d.ad || "Adsız durak"}: konum İstanbul dışında görünüyor (${d.lat}, ${d.lng}).`);
+      const e = ekAl(d.k);
+      if ((e.kaynak || []).some((x) => Array.isArray(x) && x[1] && !/^https?:\/\/\S+$/.test(x[1]))) h.push(`${d.ad}: kaynağın adresi https:// ile başlamalı. Satır “ad | adres” biçimindedir.`);
+      if (e.uyari && e.uyari[0] && !/^\d{4}-\d\d-\d\d$/.test(e.uyari[1] || "")) h.push(`${d.ad}: uyarının son gününü seç; o gün geçince uyarı kendiliğinden kalkar.`);
     }
     const R = M.rehber;
     R.kategoriler.forEach((k, i) => { if (!k.ad.trim()) h.push(`${i + 1}. kategorinin adı boş.`); });
@@ -191,8 +207,9 @@
     const kaynak = new Map(D.kaynak);
     kaynak.set("kaynak/data.js", VERI_YAZ(kaynak.get("kaynak/data.js"), { ROUTES: M.rotalar, CONCEPTS: M.kavram, RAW: ham(), KALKAN: kalkanlar() }));
     kaynak.set("site/rota-metin.json", JSON.stringify(M.metin, null, 1) + "\n");
+    kaynak.set("site/durak-ek.json", DURAK.ekYaz(ekSon()));
     const { cikti, silinen, kopya } = derle(kaynak);
-    cikti.set("kaynak/data.js", kaynak.get("kaynak/data.js")); cikti.set("site/rota-metin.json", kaynak.get("site/rota-metin.json"));
+    for (const f of ["kaynak/data.js", "site/rota-metin.json", "site/durak-ek.json"]) cikti.set(f, kaynak.get(f));
     if (JSON.stringify(M.rehber) !== JSON.stringify(ILKV.rehber)) {
       const g = new Date(), AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
       cikti.set(REHBER_DOSYA, rehberYaz({ ...M.rehber, guncelleme: `${g.getDate()} ${AY[g.getMonth()]} ${g.getFullYear()}` }));
@@ -354,7 +371,13 @@ ${D.ayri ? '<p class="uyari">Depodaki yayın dalı ile ana dal aynı değil. Yay
     $("#form").innerHTML = `<header><h2>Durak</h2><span class="bosluk"></span>${S.hv ? '<button class="btn kucuk" type="button" data-hv-don>Yer havuzu</button>' : ""}<button class="btn kucuk" type="button" data-kapat>Kapat</button></header>
 ${alan("ad", "Ad", d.ad)}${alan("acik", "Açıklama", d.acik, { cok: 5 })}${alan("saat", "Saat ve ücret", d.saat, { cok: 2 })}${alan("yer", "Yer", d.yer, { not: "yapı, mahalle" })}
 <p class="ince">Konumu değiştirmek için haritadaki sarı işareti sürükle.</p>
-<details class="ayrinti"${S.ayrinti ? " open" : ""}><summary>Daha fazla ayar</summary><div class="iki">${alan("hon", "Kısaltma", d.hon, { not: "r.a., k.s. gibi" })}${alan("tur", "Tür", d.tur, { not: "Kabir, Türbe, Makam…" })}</div>
+<div class="kontrol-s"><span>Son kontrol: <b data-kontrol>${esc(DURAK.tarihYaz(ekAl(d.k).kontrol || M.ek.kontrol))}</b></span><button class="btn kucuk" type="button" data-kontrol-et>Bugün kontrol ettim</button></div>
+<details class="ayrinti"${S.kolay ? " open" : ""} data-ayrinti="kolay"><summary>Kolaylıklar, kaynak ve uyarı</summary>
+<div class="iki">${[["tuvalet", "Tuvalet"], ["abdest", "Abdest yeri"], ["rampa", "Rampa"], ["oturma", "Oturma yeri"]].map(([k, ad]) => `<label>${ad}<select data-alan="O.${k}">${[["", "Bilinmiyor"], ["var", "Var"], ["yok", "Yok"]].map(([v, t]) => `<option value="${v}"${((ekAl(d.k).olanak || {})[k] || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("")}</div>
+${alan("O.not", "Kolaylık notu", (ekAl(d.k).olanak || {}).not || "", { not: "ör. rampa arka kapıda" })}
+${alan("E.kaynak", "Bilginin kaynağı", kaynakSatir(d.k), { cok: 3, not: "her satır: ad | adres" })}${alan("E.tel", "Telefon", ekAl(d.k).tel || "")}
+${alan("U.0", "Süreli uyarı", (ekAl(d.k).uyari || [])[0] || "", { cok: 2, not: "ör. Tadilat nedeniyle kapalı" })}<label>Uyarının son günü<input type="date" data-alan="U.1" value="${esc((ekAl(d.k).uyari || [])[1] || "")}"></label></details>
+<details class="ayrinti"${S.ayrinti ? " open" : ""} data-ayrinti="ayrinti"><summary>Daha fazla ayar</summary><div class="iki">${alan("hon", "Kısaltma", d.hon, { not: "r.a., k.s. gibi" })}${alan("tur", "Tür", d.tur, { not: "Kabir, Türbe, Makam…" })}</div>
 <label>Rota<select data-alan="r">${rotaSira().map(([r, i]) => `<option value="${i}"${i === d.r ? " selected" : ""}>${esc(r.no)} · ${esc(r.name)}</option>`).join("")}</select></label>
 <div class="iki">${alan("lat", "Enlem", d.lat, { tip: "number" })}${alan("lng", "Boylam", d.lng, { tip: "number" })}</div>
 <label class="tik"><input type="checkbox" data-alan="yak"${d.yak ? " checked" : ""}> Konum yaklaşık (tam yeri doğrulanmadı)</label>
@@ -370,6 +393,7 @@ ${alan("R.name", "Rota adı", r.name)}${alan("R.kicker", "Üst başlık", r.kick
 ${alan("M.about", "Güzergâh hakkında", blok(m.about), { cok: 7, not: "paragraflar arasında boş satır bırak" })}
 ${alan("M.how.start", "Nasıl gidilir: başlangıç", m.how.start, { cok: 3 })}${alan("M.how.along", "Nasıl gidilir: rota boyunca", m.how.along, { cok: 3 })}${alan("M.how.back", "Nasıl gidilir: dönüş", m.how.back, { cok: 3 })}
 ${alan("M.tip", "İpuçları", blok(m.tip), { cok: 4, not: "her ipucu ayrı paragraf" })}
+${alan("M.cocuk", "Çocuklar için sorular", (m.cocuk || []).map((x) => x.join(" | ")).join("\n"), { cok: 4, not: "her satır: Soru | Cevap; öğretmen sayfasına da yazılır" })}
 <p class="ince">Kalın yazı için &lt;strong&gt;…&lt;/strong&gt; kullanabilirsin. Adres (${esc(r.slug)}) ve rota numarası buradan değişmez.</p>`;
   }
   function durakSec(k) { S.sec = k; S.ekle = false; ekleCiz(); ciz(); formAc("durak"); const d = secili(); if (d) map.panTo([d.lat, d.lng]); }
@@ -467,7 +491,7 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
     $("#havuz-ac").addEventListener("click", () => { S.sec = null; S.ekle = false; ekleCiz(); ciz(); formAc("havuz"); });
     $("#katman").addEventListener("click", () => { S.uydu = !S.uydu; katmanAyarla(); });
     $("#cikis").addEventListener("click", () => { if (degisti() && !$("#cikis").dataset.emin) { $("#cikis").dataset.emin = "1"; $("#cikis").textContent = "Kaydedilmedi. Yine de çık"; return; } JETON = null; girisCiz(); });
-    $("#geri-al").addEventListener("click", (e) => { const b = e.currentTarget; if (!b.dataset.emin) { b.dataset.emin = "1"; b.textContent = "Emin misin? Hepsi geri alınır"; return; } delete b.dataset.emin; b.textContent = "Değişiklikleri geri al"; const v = JSON.parse(ILK); M.rotalar = v.rotalar; M.durak = v.durak; M.metin = v.metin; M.rehber = v.rehber; S.sec = null; S.rsec = null; S.psec = null; S.hsec = null; S.trota = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber" && S.gor !== "turkiye") sayfaCiz(); sigdir(); });
+    $("#geri-al").addEventListener("click", (e) => { const b = e.currentTarget; if (!b.dataset.emin) { b.dataset.emin = "1"; b.textContent = "Emin misin? Hepsi geri alınır"; return; } delete b.dataset.emin; b.textContent = "Değişiklikleri geri al"; const v = JSON.parse(ILK); M.rotalar = v.rotalar; M.durak = v.durak; M.metin = v.metin; M.rehber = v.rehber; M.ek = v.ek; S.sec = null; S.rsec = null; S.psec = null; S.hsec = null; S.trota = null; S.rsecim.clear(); formAc(null); ciz(); if (S.gor !== "rota" && S.gor !== "rehber" && S.gor !== "turkiye") sayfaCiz(); sigdir(); });
     $("#yayin").addEventListener("click", () => (JETON || denetle().length ? yayinSor() : anahtarBagla(yayinSor)));
     $("#anahtar").addEventListener("click", () => anahtarBagla());
     const f = $("#form");
@@ -480,17 +504,27 @@ ${S.gor === "rehber" ? '<p class="ince">OpenStreetMap’ten derlenmiş 1.371 yer
         const d = secili(); if (!d) return;
         if (a === "r") { d.r = +v; S.rota = d.r; M.durak.splice(M.durak.indexOf(d), 1); M.durak.push(d); ciz(); sigdir(); return; }
         if (a === "lat" || a === "lng") { const n = parseFloat(String(v).replace(",", ".")); if (!isFinite(n)) return; d[a] = +n.toFixed(5); isaretCiz(); durumCiz(); return; }
-        d[a] = v; if (a === "ad" || a === "hon" || a === "yer") listeCiz(); durumCiz();
+        if (a[1] === ".") { // durak-ek.json alanları: O.* kolaylık, E.* kaynak ve telefon, U.* süreli uyarı
+          const e = ekAl(d.k), k = a.slice(2);
+          if (a[0] === "O") { const o = { ...(e.olanak || {}) }; if (v.trim()) o[k] = v.trim(); else delete o[k]; ekKoy(d.k, "olanak", o); }
+          else if (a[0] === "U") { const u = [...(e.uyari || ["", ""])]; u[+k] = v.trim(); ekKoy(d.k, "uyari", u[0] ? u : ""); if (!u[0]) $('[data-alan="U.1"]', f).value = ""; }
+          else if (k === "kaynak") { const l = kaynakCoz(v); ekKoy(d.k, "kaynak", l.length ? l : ""); } else ekKoy(d.k, k, v.trim());
+          durumCiz(); return;
+        }
+        d[a] = v; if (a === "saat") { kontrolEt(d.k); $("[data-kontrol]", f).textContent = DURAK.tarihYaz(bugunIso()); }
+        if (a === "ad" || a === "hon" || a === "yer") listeCiz(); durumCiz();
       } else if (S.form === "rota") {
         const r = M.rotalar[S.rota], m = M.metin[r.id];
         if (a.startsWith("R.")) { r[a.slice(2)] = v; if (a === "R.name") listeCiz(); }
         else if (a === "M.h1") m.h1 = v; else if (a === "M.pills") m.pills = bolSatir(v); else if (a === "M.about") m.about = bolBlok(v); else if (a === "M.tip") m.tip = bolBlok(v);
+        else if (a === "M.cocuk") { const l = bolSatir(v).map((s) => { const i = s.indexOf("|"); return i < 0 ? [s, ""] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; }); if (l.length) m.cocuk = l; else delete m.cocuk; }
         else if (a.startsWith("M.how.")) m.how[a.slice(6)] = v.trim();
         durumCiz();
       }
     });
     f.addEventListener("click", (e) => {
-      const ay = e.target.closest(".ayrinti > summary"); if (ay) { S.ayrinti = !ay.parentElement.open; return; }
+      const ay = e.target.closest(".ayrinti > summary"); if (ay) { S[ay.parentElement.dataset.ayrinti || "ayrinti"] = !ay.parentElement.open; return; }
+      if (e.target.closest("[data-kontrol-et]")) { const d = secili(); if (d) { kontrolEt(d.k); $("[data-kontrol]", f).textContent = DURAK.tarihYaz(bugunIso()); durumCiz(); bildir("Bugünün tarihi yazıldı. Yayınlayınca sitede görünür."); } return; }
       if (e.target.closest("[data-kapat]")) { S.sec = null; S.rsec = null; S.trota = null; formAc(null); ciz(); return; }
       if (e.target.closest("[data-hv-don]")) { S.sec = null; ciz(); formAc("havuz"); return; }
       const he = e.target.closest("[data-hv-ekle]"); if (he) { hvEkle(+he.dataset.hvEkle); return; }

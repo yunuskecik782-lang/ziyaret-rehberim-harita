@@ -21,6 +21,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "“Mihmandâr” ne demek olabilir?",
+    "Misafiri ağırlayan kişi. Ebû Eyyûb el-Ensârî, Hz. Peygamber’in mihmandârıydı."
+   ],
+   [
+    "Ahmed el-Ensârî’nin kabrinin içinden ne yükseliyor?",
+    "Büyük bir ağaç."
+   ],
+   [
+    "Ebû Şeybe ile Hamdullah el-Ensârî aynı çatının altında yatıyor. Kapıları da aynı mı?",
+    "Hayır, kapıları ayrı."
+   ]
   ]
  },
  "r2": {
@@ -46,6 +60,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Ali Tablî hangi çalgıyı çalıyordu?",
+    "Davul. Eski adı “tabl”dır."
+   ],
+   [
+    "Yeraltı Camii’nin eski adı neydi?",
+    "Kurşunlu Mahzen. Eskiden bir Bizans mahzeniydi."
+   ],
+   [
+    "Câfer bin Abdullah el-Ensârî fetih ordusunda ne iş yapardı?",
+    "Sakaydı, askere su taşırdı."
+   ]
   ]
  },
  "r3": {
@@ -71,6 +99,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Şehzade Mehmed Türbesi’ni hangi mimar yaptı?",
+    "Mimar Sinan."
+   ],
+   [
+    "Kânûnî Sultan Süleyman kaç yıl padişahlık yaptı?",
+    "46 yıl."
+   ],
+   [
+    "Kânûnî’nin türbesinin yanında kimin türbesi var?",
+    "Eşi Hürrem Sultan’ın."
+   ]
   ]
  },
  "r4": {
@@ -96,6 +138,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Sultanahmet Camii’nin kaç minaresi var?",
+    "Altı."
+   ],
+   [
+    "Mimar Sinan hangi camiye “kalfalık eserim” dedi?",
+    "Süleymaniye Camii’ne."
+   ],
+   [
+    "Rüstem Paşa Camii hangi şehrin çinileriyle ünlüdür?",
+    "İznik."
+   ]
   ]
  },
  "r5": {
@@ -120,6 +176,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Yerebatan Sarnıcı’nda iki sütunun altında kimin başı var?",
+    "Medusa’nın."
+   ],
+   [
+    "Bozdoğan Kemeri şehre ne taşırdı?",
+    "Su."
+   ],
+   [
+    "Sahaflar Çarşısı’nda kimin büstü var?",
+    "İbrahim Müteferrika’nın. İlk Türk matbaasını kurmuştu."
+   ]
   ]
  },
  "r6": {
@@ -150,7 +220,7 @@
   "h1": "Galata ve Boğaz",
   "pills": [
    "8 durak",
-   "≈ 8 saat",
+   "≈ 9 saat",
    "2,7 km yürüyüş",
    "4 taşıt geçişi"
   ],
@@ -169,6 +239,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Galata Kulesi’ni kimler yaptı?",
+    "Cenevizliler, 14. yüzyılda."
+   ],
+   [
+    "Rumeli Hisarı kaç ayda bitirildi?",
+    "Dört buçuk ayda."
+   ],
+   [
+    "Deniz Müzesi’nde padişahların hangi araçları durur?",
+    "Saltanat kayıkları."
+   ]
   ]
  },
  "r7": {
@@ -193,6 +277,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Arap Camii’nin minaresi eskiden neydi?",
+    "Çan kulesi."
+   ],
+   [
+    "Cihangir Camii kimin adına yaptırıldı?",
+    "Şehzade Cihangir’in."
+   ],
+   [
+    "Kılıç Ali Paşa Camii hangi yapıya benzer?",
+    "Ayasofya’ya."
+   ]
   ]
  },
  "r8": {
@@ -218,6 +316,20 @@
    "zr-about",
    "zr-howto",
    "zr-steps"
+  ],
+  "cocuk": [
+   [
+    "Şemsi Paşa Camii’nin kubbesi için halk ne anlatır?",
+    "Üstüne kuş konmadığını."
+   ],
+   [
+    "Çinili Camii’nin duvarları neyle kaplı?",
+    "İznik ve Kütahya çinileriyle."
+   ],
+   [
+    "Mihrimah Sultan kimin kızıydı?",
+    "Kânûnî Sultan Süleyman’ın."
+   ]
   ]
  }
 }
