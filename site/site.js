@@ -565,6 +565,49 @@
     };
   }
 
+  /* Dokununca canlanan çizim: bölümlerin sınırı düğmelerde durur (site/bugun.js durak.ciz, kaynak/cizim/bolum.js). Seçilen bölümün kopyası öne çıkar, gerisi solar, kısa yazısı açılır.
+     Aynı bölüme ya da boş yere dokununca, Esc ile kapanır. */
+  function bolumKur(kutu, metin) {
+    const kok = kutu.closest(".dk-cz"), B = $$(".dk-bd button", kok), yazi = $(".dk-by", kok); if (!B.length) return;
+    const NS = "http://www.w3.org/2000/svg", R = 1 / 6, el = (ad, o, ...E) => { const e = document.createElementNS(NS, ad); for (const k in o) e.setAttribute(k, o[k]); e.append(...E); return e; };
+    const kat = (ad, ...E) => { const y = el("svg", { class: "bgn-svg " + ad, viewBox: "-112 -134 224 150", "aria-hidden": "true" }, ...E); kutu.append(y); return y; };
+    const olcek = { transform: `scale(${R})` }, perde = el("path", { d: "M-900-300H900V300H-900z" }), hat = el("path", { class: "bl-u", ...olcek }), nokta = B.map((b) => { const [cx, cy] = b.dataset.n.split(" "); return el("circle", { cx, cy }); });
+    kat("k-pr", perde); const on = kat("k-on"), ust = kat("k-nk", hat, ...nokta), tuval = document.createElement("canvas").getContext("2d");
+    const yol = B.map((b) => new Path2D(b.dataset.y)); let P = null, secili = -1;
+    const kutular = () => (P = P || B.map((b) => { const p = el("path", { d: b.dataset.y }); ust.append(p); const k = p.getBBox(); p.remove(); return k; }));
+    /* öne çıkan kopya ilk seçimde kurulur: gölge, altın kenar ve bölümün sınırıyla kesilmiş çizim */
+    let kes, golge, kenar;
+    const kur = () => {
+      const q = document.createElement("div"); q.innerHTML = metin; kes = el("path", { "clip-rule": "evenodd", ...olcek }); golge = el("path", { class: "bl-g", transform: `translate(1.4 2.2) scale(${R})` }); kenar = el("path", { class: "bl-k", ...olcek });
+      on.append(el("defs", {}, el("clipPath", { id: "dk-kes" }, kes)), golge, kenar, el("g", { "clip-path": "url(#dk-kes)" }, ...$$(".yp, .hl, .al", q).filter((e) => !e.parentElement.closest(".yp"))));
+    };
+    const sec = (i) => {
+      if (i === secili) i = -1; secili = i; hat.removeAttribute("d");
+      B.forEach((b, n) => { b.setAttribute("aria-pressed", String(n === i)); nokta[n].classList.toggle("sec", n === i); }); [...yazi.children].forEach((p, n) => p.classList.toggle("sec", n === i + 1));
+      kutu.classList.toggle("secili", i >= 0); on.classList.remove("ac"); if (i < 0) return;
+      if (!kes) kur(); yazi.classList.add("acik"); const k = kutular()[i], d = B[i].dataset.y, x = (k.x + k.width / 2) * R, y = (k.y + k.height / 2) * R;
+      for (const p of [kes, golge, kenar]) p.setAttribute("d", d);
+      /* küçük bölüm daha çok büyür; büyüyünce resmin dışına taşacaksa içeri kayar */
+      const b = 1 + Math.min(.28, 12 / (Math.max(k.width, k.height) * R)), yer = (orta, boy, az, cok) => { const y = (boy * R * b) / 2; return 2 * y > cok - az ? 0 : Math.max(0, az - orta + y) + Math.min(0, cok - orta - y); };
+      on.style.setProperty("--bs", `translate(${(yer(x, k.width, -110, 110) / 2.24).toFixed(2)}%, ${(yer(y, k.height, -132, 14) / 1.5).toFixed(2)}%) scale(${b.toFixed(3)})`); on.style.transformOrigin = `${((x + 112) / 2.24).toFixed(1)}% ${((y + 134) / 1.5).toFixed(1)}%`;
+      void on.getBoundingClientRect(); on.classList.add("ac");
+      const s = B[i].parentElement; if (s.scrollWidth > s.clientWidth) s.scrollTo({ left: B[i].offsetLeft - (s.clientWidth - B[i].offsetWidth) / 2, behavior: "smooth" });
+      const kr = kok.getBoundingClientRect(), a = Math.min(yazi.getBoundingClientRect().bottom - innerHeight + (innerWidth < 761 ? 140 : 24), kr.top - 80); if (a > 0) window.scrollBy({ top: a, behavior: "smooth" }); // yazı alttaki çubuğun arkasında kalmasın
+    };
+    /* dokunulan yer: önce içinde olduğu en küçük bölüm, yoksa parmağın yakınındaki */
+    const bul = (e, pay) => {
+      const r = ust.getBoundingClientRect(), o = 224 / r.width, x = ((e.clientX - r.left) * o - 112) / R, y = ((e.clientY - r.top) * o - 134) / R, K = kutular(), alan = (i) => K[i].width * K[i].height;
+      const ic = yol.map((_, i) => i).filter((i) => tuval.isPointInPath(yol[i], x, y, "evenodd")).sort((a, b) => alan(a) - alan(b)); if (ic.length) return ic[0];
+      for (let g = 4; g <= pay; g += 4) { tuval.lineWidth = (2 * g * o) / R; const i = yol.findIndex((p) => tuval.isPointInStroke(p, x, y)); if (i >= 0) return i; } return -1;
+    };
+    B.forEach((b, i) => b.addEventListener("click", () => sec(i)));
+    kutu.addEventListener("click", (e) => { const i = bul(e, e.pointerType === "mouse" ? 4 : 20); if (i >= 0 || secili >= 0) sec(i < 0 ? secili : i); });
+    kok.addEventListener("keydown", (e) => { if (e.key === "Escape" && secili >= 0) { e.stopPropagation(); sec(secili); } });
+    let son = -1; const ustunde = (i) => { if (i === son) return; son = i; kutu.style.cursor = i < 0 ? "" : "pointer"; if (i < 0 || i === secili) hat.removeAttribute("d"); else hat.setAttribute("d", B[i].dataset.y); };
+    kutu.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") ustunde(bul(e, 4)); }); kutu.addEventListener("pointerleave", () => ustunde(-1));
+    kok.classList.add("hazir");
+  }
+
   /* ——— Ana sayfa: "Bugün İstanbul'da" ———
      Güneş ve hangi günde olduğumuz burada hesaplanır (ZR_PLAN.gunes, İstanbul saati). Olaylar ve haftalık tatiller a/bugun.json'dan, yapıların çizimi a/cizim/ klasöründen
      bölüm yaklaşınca gelir (site/bugun.js). Bugüne düşen olay yoksa en yakın yıl dönümü gösterilir; oklarla bütün yıl gezilir. */
@@ -786,7 +829,7 @@
   /* ——— Durak sayfası: durağın çizimi, harita, "şu an açık mı" ve paylaşma ——— */
   function durakSayfasi() {
     const kutu = $(".dk-ciz"); // çizim inmezse başlık tek sütuna döner
-    if (kutu) { const cizdir = cizimKutusu(kutu); fetch(kutu.dataset.ciz).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then(cizdir).catch(() => { kutu.classList.add("bos"); kutu.parentElement.classList.remove("dk-res"); }); }
+    if (kutu) { const cizdir = cizimKutusu(kutu); fetch(kutu.dataset.ciz).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then((s) => { cizdir(s); bolumKur(kutu, s); }).catch(() => { const h = kutu.closest(".dk-res"); kutu.closest(".dk-cz").hidden = true; if (h) h.classList.remove("dk-res"); }); }
     $$(".dk-ol li").forEach((x) => { if (x.dataset.ag === simdi.gun.slice(5)) { x.className = "dk-bugun"; $("time", x).insertAdjacentHTML("afterend", "<em>Bugün yıl dönümü</em>"); } });
     const hepsi = $("[data-hepsi]"), yan = $$(".dk-ol .dk-yan"); // uzun listede (Ayasofya) yan olaylar düğmeyle açılır
     if (hepsi && yan.length) {

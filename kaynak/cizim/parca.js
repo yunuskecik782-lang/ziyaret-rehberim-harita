@@ -116,4 +116,6 @@ const yuzler = (S, x, y, z, r, h, n, a0, f) => { for (let i = 0; i < n; i++) { c
 const sutun = (S, x, y, z, r, h, o = {}) => S.torna(x, y, z, [[r * 1.45, 0], [r * 1.45, h * .04], [r * 1.05, h * .07], [r, h * .1], [r * .88, h * .86], [r * 1.0, h * .87], [r * 1.0, h * .89], [r * 1.5, h * .97], [r * 1.5, h]], 16, { kir: .9, ...o });
 /* mezar taşı: önü z+; k kavuklu */
 const mezar = (S, x, y, z, h, k) => { S.blok(x, y - .2, z, h * .4, h + .2, .16); if (k) { S.torna(x, y + h, z, [[h * .1, 0], [h * .1, h * .1], [h * .2, h * .14], [h * .22, h * .3], [h * .12, h * .42], [0, h * .44]], 12); } else S.yuz([[x - h * .2, y + h, z + .08], [x + h * .2, y + h, z + .08], [x, y + h * 1.2, z + .08]]); };
-module.exports = { yuzler, sutun, mezar, agYuz, boru, rast, ara, yay, yeniAile, alem, kubbe, goz, gozler, silme, taslar, kasnak, minare, kemerler, kirma, besik, mazgalli, cinar, servi, ev, obek, agacYuzu, zemin, basamak, PI, TAU };
+/* Dışarıya açılan her parça kendi adıyla işaretlenir (motor.js parca) */
+const adli = (o) => Object.fromEntries(Object.entries(o).map(([ad, f]) => [ad, (S, ...a) => S.parca(ad, () => f(S, ...a))]));
+module.exports = { ...adli({ yuzler, sutun, mezar, agYuz, boru, alem, kubbe, gozler, silme, kasnak, minare, kemerler, kirma, besik, mazgalli, cinar, servi, ev, obek, basamak }), goz, taslar, zemin, agacYuzu, rast, ara, yay, yeniAile, adli, PI, TAU };

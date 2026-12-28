@@ -3,7 +3,7 @@
    Kural: olayın günü kaynakta açıkça yazar, cümle kaynağın söylediğinden fazlasını söylemez. Yeni olay eklemek: README, "Bugün İstanbul'da".
    Bu dosya yönetici panelinde tarayıcıda da çalışır: Node'a özgü hiçbir şey kullanılmaz. */
 module.exports = function (S) {
-  const { V, CIZIM, ROTALAR, RAM, yol, KOK, esc, ic, sayfa, kod, PLAN } = S;
+  const { V, CIZIM, BOLUM, ROTALAR, RAM, yol, KOK, esc, ic, sayfa, kod, PLAN } = S;
   const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"], AY_KOD = ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"];
   const DURAK = new Map(ROTALAR.flatMap((r) => r.duraklar.map((d) => [d.b.s, d]))), SAYFA = { ulasim: "Ulaşım" }, iki = (n) => String(n).padStart(2, "0");
 
@@ -46,7 +46,13 @@ ${AY.map((a, i) => `<section class="bolum bgn-as" id="${AY_KOD[i]}"><h2>${a}</h2
 
   /* ——— Durak sayfası ——— Durağın kendi çizimi ve orada geçen olaylar, yıl sırasıyla. "Yakınında" geçenler alınmaz; "yan" olaylar uzun listede düğmeyle açılır (site.js durakSayfasi). */
   const durak = {
-    ciz: (d) => (V.durak[d.b.s] ? `<div class="dk-ciz bgn-c" data-ciz="${resim(V.durak[d.b.s])}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(V.durak[d.b.s])}" alt=""></noscript></div>` : ""),
+    /* Altında çizimin bölümleri: her düğme bölümün sınırını (data-y, 1/6 birim) ve işaretinin yerini taşır; dokununca öne çıkarma site.js durakCizimi */
+    ciz: (d) => {
+      const ad = V.durak[d.b.s]; if (!ad) return ""; const B = BOLUM[ad] || [];
+      return `<div class="dk-cz"><div class="dk-ciz bgn-c" data-ciz="${resim(ad)}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(ad)}" alt=""></noscript></div>${B.length ? `
+<div class="dk-bl"><div class="dk-bd" role="group" aria-label="Çizimin bölümleri">${B.map(([b, , y, x1, y1]) => `<button type="button" aria-pressed="false" data-y="${y}" data-n="${x1} ${y1}">${esc(b)}</button>`).join("")}</div>
+<div class="dk-by" aria-live="polite"><p class="dk-bi">Çizimde ya da düğmelerde bir bölüme dokun; öne çıksın, kısaca anlatalım.</p>${B.map(([b, m]) => `<p><b>${esc(b)}</b> ${esc(m)}</p>`).join("")}</div></div>` : ""}</div>`;
+    },
     olay: (d) => {
       const L = olaylar.filter((o) => !o.yakin && o.yer[1] === d.b.u).sort((p, q) => p.y - q.y || p.a - q.a || p.g - q.g);
       if (!L.length) return "";

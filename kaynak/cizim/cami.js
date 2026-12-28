@@ -104,4 +104,4 @@ function cokgen(S, o) {
 }
 /* basamaklı kaide: dört yanı ya da önü merdivenli set */
 const set = (S, x, z, w, d, h, m = {}) => { const c = S.blok(x, -2, z, w, h + 2, d); if (m.on) P.basamak(S, x + (m.x ?? 0), 0, z + d / 2, m.on, m.n ?? Math.round(h / .3), h / (m.n ?? Math.round(h / .3)), m.bd ?? .45); return c; };
-module.exports = { govde: gövde, avlu, yarimKubbe, alinlik, kademe, satirlar, tek, revak, sundurma, kasir, cokgen, set };
+module.exports = P.adli({ govde: gövde, avlu, yarimKubbe, alinlik, kademe, satirlar, tek, revak, sundurma, kasir, cokgen, set });

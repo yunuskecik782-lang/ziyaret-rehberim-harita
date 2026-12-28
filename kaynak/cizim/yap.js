@@ -1,7 +1,7 @@
 "use strict";
 /* node kaynak/cizim/yap.js [ad…]  →  her yapının ince çizgi resmini kurar: kaynak/cizim/svg/<ad>.svg ve küçük boyu svg/k/<ad>.svg.
    Sonunda site/cizim.json yazılır (sürüm ve adlar); site/build.js çizimleri a/cizim/ klasörüne kopyalar, yeniden kurmaz. Seçenek: --dene <klasör> yalnızca oraya yazar. */
-const fs = require("fs"), path = require("path"), crypto = require("crypto"), { Sahne, cek, yolYaz, sade, kapaliSade, R, KEN, UST, IZ } = require("./motor.js"), { rast } = require("./parca.js");
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { Sahne, cek, bolgeler, yolYaz, sade, kapaliSade, R, KEN, UST, IZ } = require("./motor.js"), { rast } = require("./parca.js"), BOLUM = require("./bolum.js");
 const M = "var(--murekkep,#1F3B64)", G = 112, U = 134, A = 16, W = 420, y1 = (v) => Math.round(v * 10) / 10;
 const TON = { kursun: .085, golge: .12, derin: .10, koyu: .62, golgelik: .22, kiremit: .10, agac: .05, govde: .3, soluk: .26, yelken: .04, rihtim: .035, yamac: .03, los: .42, duman: .02, sulu: .13 };
 const kal = (n) => `calc(${n}px*var(--k,1))`;
@@ -22,7 +22,9 @@ function svg(o, ad = "") {
   /* küçük boy: yalnızca belirgin çizgiler ve büyük lekeler, noktaları seyrek (sik: çizgisi kısa olan yapıda daha kısalar da kalır) */
   const yuvar = (L, t, a) => L.map((P) => kapaliSade([...P, P[0]], t)).filter((P) => P.length > 3 && alan(P) > a * R * R), hat = (L, t, l) => L.filter((P) => uzun(P) > l * R).map((P) => sade(P, t)), kd = (L, a) => yolYaz(yuvar(L, 5, a), 1, KIZ), kc = (k, l) => { const d = yolYaz(hat(sec(k), 5, l * (o.sik ?? 1)), 0, KIZ); return d ? `<path class="c${k}" d="${d}"/>` : ""; };
   const kucuk = cev(dolgu(kd(r.D.kagit, 2), 0, "f") + tonlar.map(([L, t, ince]) => dolgu(kd(L, ince ? .7 : 5), t)).join("") + kc(6, 8) + kc(3, 6) + kc(2, 3.4) + kc(1, 1.6), KSTIL, 1);
-  return { say, ucgen: r.ucgen, metin, kucuk };
+  /* dokunulan bölümler: [ad, açıklama, yol (1/6 birim), işaretin yeri x, y] */
+  const bolum = BOLUM[ad] && bolgeler(S, r.nokta, BOLUM[ad]).map((b, i) => { if (!b.yol.length || b.pay < (BOLUM[ad][i].includes("alem") ? 2 : 12)) { console.error(`bolum.js: ${ad} çiziminde "${b.ad}" bölümü boş ya da çok küçük (${b.pay.toFixed(1)})`); process.exitCode = 1; } return [b.ad, BOLUM[ad][i][1], yolYaz(b.yol, 1, KIZ), y1(b.yer[0]), y1(b.yer[1])]; });
+  return { say, ucgen: r.ucgen, metin, kucuk, bolum };
 }
 const KIZ = 6;
 /* gökte güneş (gunes: [x, y] başka yer, 0 yok); gece hilal ve yıldızlar */
@@ -53,11 +55,11 @@ module.exports = { svg };
 
 if (require.main === module) {
   const { fork } = require("child_process"), a = process.argv.slice(2), i = a.indexOf("--dene"), dene = i >= 0 ? a.splice(i, 2)[1] : null, hedef = dene || path.join(__dirname, "svg"), Y = require("./yapilar.js"), adlar = a.length ? a : Object.keys(Y), yok = adlar.filter((k) => !Y[k]); if (yok.length) { console.error("Böyle bir çizim yok: " + yok.join(", ")); process.exit(1); }
-  fs.mkdirSync(path.join(hedef, "k"), { recursive: true }); const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(1);
-  const yap = (k) => { const t = Date.now(), r = svg(Y[k], k); fs.writeFileSync(path.join(hedef, k + ".svg"), r.metin); fs.writeFileSync(path.join(hedef, "k", k + ".svg"), r.kucuk); console.log(k, kb(r.metin) + " KB, küçük " + kb(r.kucuk) + " KB", r.ucgen + " üçgen", JSON.stringify(r.say), Date.now() - t + " ms"); };
+  for (const k of ["k", "b"]) fs.mkdirSync(path.join(hedef, k), { recursive: true }); const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(1);
+  const yap = (k) => { const t = Date.now(), r = svg(Y[k], k); fs.writeFileSync(path.join(hedef, k + ".svg"), r.metin); fs.writeFileSync(path.join(hedef, "k", k + ".svg"), r.kucuk); if (r.bolum) fs.writeFileSync(path.join(hedef, "b", k + ".json"), JSON.stringify(r.bolum)); console.log(k, kb(r.metin) + " KB, küçük " + kb(r.kucuk) + " KB", r.ucgen + " üçgen", JSON.stringify(r.say), Date.now() - t + " ms"); };
   if (process.send || adlar.length < 3) adlar.forEach(yap); // çok çizim varsa iş dört sürece bölünür
   if (!process.send) {
-    const son = () => { if (dene) return; const H = crypto.createHash("sha256"), ad = Object.keys(Y).filter((k) => fs.existsSync(path.join(hedef, k + ".svg"))).sort(); for (const k of ad) for (const f of [k + ".svg", "k/" + k + ".svg"]) H.update(fs.readFileSync(path.join(hedef, f))); fs.writeFileSync(path.join(__dirname, "../../site/cizim.json"), JSON.stringify({ surum: H.digest("hex").slice(0, 8), adlar: ad }) + "\n"); console.log(ad.length + " çizim, site/cizim.json yazıldı"); };
+    const son = () => { if (dene) return; const H = crypto.createHash("sha256"), ad = Object.keys(Y).filter((k) => fs.existsSync(path.join(hedef, k + ".svg"))).sort(); for (const k of ad) for (const f of [k + ".svg", "k/" + k + ".svg"]) H.update(fs.readFileSync(path.join(hedef, f))); fs.writeFileSync(path.join(__dirname, "../../site/cizim.json"), JSON.stringify({ surum: H.digest("hex").slice(0, 8), adlar: ad }) + "\n"); const B = ad.filter((k) => BOLUM[k]).map((k) => `${JSON.stringify(k)}:${fs.readFileSync(path.join(hedef, "b", k + ".json"), "utf8")}`); fs.writeFileSync(path.join(__dirname, "../../site/cizim-bolum.json"), `{\n${B.join(",\n")}\n}\n`); console.log(ad.length + " çizim, site/cizim.json ve site/cizim-bolum.json yazıldı"); };
     if (adlar.length < 3) son(); else { let acik = 0; for (let n = 0; n < 4; n++) { const L = adlar.filter((_, j) => j % 4 === n); if (!L.length) continue; acik++; fork(__filename, [...L, ...(dene ? ["--dene", dene] : [])]).on("exit", (k) => { if (k) process.exitCode = 1; if (!--acik && !process.exitCode) son(); }); } }
   }
 }
