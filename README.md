@@ -543,7 +543,7 @@ GitHub Pages ayda 100 GB'a kadar gönderir (kesin olmayan bir sınırdır; aşı
 | Bilgisayar, ana sayfa ve Seyr-i İstanbul | 20 MB | 5.000 |
 
 En ağırı ana sayfadaki tanıtım filmidir (bilgisayarda 13,2 MB, telefonda 5,9 MB); Seyr-i'nin ilk açılışı 6,4 MB'tır. Filmi yarıda bırakan ziyaretçi daha az indirir. İkinci ziyarette dosyaların
-çoğu tarayıcıdan gelir. **Uyarı eşiği: ayda 4.000 ilk ziyaret.** Sayı adsız sayaç açılınca GoatCounter'da görünür.
+çoğu tarayıcıdan gelir. Rota sayfasındaki tanıtım filmi (28 Aralık 2026) sonuna kadar izlenirse 8-13 MB daha iner; yarıda bırakan yalnızca izlediği kadarını indirir. **Uyarı eşiği: ayda 4.000 ilk ziyaret.** Sayı adsız sayaç açılınca GoatCounter'da görünür.
 
 Eşiğe yaklaşınca büyük dosyalar (`onizleme/*.mp4`, `bogaz/*.bin`, `bogaz/il/`, `bogaz/*.mp3`) başka bir adresten sunulur; GitHub'dan ziyaret başına yaklaşık 1,2 MB iner ve sınır 80.000 ziyarete çıkar.
 Ayar `site/depo-ayar.json` dosyasındadır, boşken her şey sitenin kendisindedir.
@@ -557,6 +557,16 @@ Ayar `site/depo-ayar.json` dosyasındadır, boşken her şey sitenin kendisinded
 
 O adrese ulaşılamazsa film, tanıtım videoları ve Seyr-i dosyayı sitenin kendisinden alır (`yerelden`, `site/site.js`; `agirAl`, `kaynak/bogaz/k/23-dongu.js`). Bu yüzden dosyalar depodan silinmez.
 İki durum da (depo ayakta, depo kapalı) sahte bir adresle denendi; gerçek Cloudflare hesabıyla denenmedi.
+
+## Uçarak rota tanıtımı (28 Aralık 2026)
+
+Rota sayfası açılınca kamera Seyr-i İstanbul'un şehrinde duraktan durağa süzülür, sonunda bütün rotayı gösterir ve "Bu rotayı gez" çıkar. İki hâli vardır; kameranın yolu ikisinde aynıdır (`tanYol`, `kaynak/bogaz/k/22zf-tanitim.js`).
+
+- **Film** (rota sayfası, `tanitimBol`, `site/build.js`; oynatıcı `site/site.js`, `[data-ucus]`): `onizleme/tanitim-<rota>-av.mp4` (AV1, 1280 × 720), `.mp4` (AV1 açmayan tarayıcı için H.264, 960 × 540) ve iki kapak. Durak adları filme gömülü değildir, `site/tanitim.json` içindeki saniyelerden yazılır: `d` her duruş için `[ad başlar, kamera varır, ilk durak, son durak]`, `son` son durağın bitişi, `s` süre. Alttaki çizgide bir durağa basınca film oraya atlar.
+- Film, sayfa yüklendikten sonra ve görünürken bir kez kendiliğinden oynar, sessizdir. Veri tasarrufunda, 2G/3G'de, mobil veride (tarayıcı söylüyorsa), hareketi azaltan cihazda ve sayfanın bir bölümüne bağlantıyla gelene kendiliğinden başlamaz. Yarısından çoğunu izleyene (`zr.tanitim`) sonraki gelişinde ince bir şerit olarak görünür.
+- **Durak eklenir, çıkarılır, sırası ya da yeri 25 metreden fazla değişirse** film eski yolu gösterirdi; sayfa filmi kendiliğinden kaldırır, yerine canlı uçuşun düğmesini koyar (`tanitimGuncel`). Yalnızca o rotanın filmi yeniden çekilir.
+- **Canlı uçuş** (`/bogaz/?tanit=r1` ve gezideki rota listesinde "Tanıtımı izle"): yol duraklardan o an hesaplanır, her zaman günceldir. Boşluk durdurur, oklar durak değiştirir, Esc çıkar; hareketi azaltan ayarda süzülmez, duraktan durağa kararıp geçer. Birbirine 34 metreden yakın duraklar tek duruşta gösterilir. Işık direği ve halka küçük bir türbeyi evlerin arasında buldurur. Tanıtımda bulut seyrektir, rotanın önünü kapatmasın diye.
+- **Yeniden çekim:** `kaynak/bogaz/deneme/BENIOKU.md`, "Rota tanıtım filmleri".
 
 ## Aylık kontrol
 

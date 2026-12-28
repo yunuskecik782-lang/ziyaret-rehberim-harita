@@ -474,6 +474,39 @@ const ZR_FORM = (() => {
     document.addEventListener("visibilitychange", () => { if (!acik) return; if (document.hidden) v.pause(); else oynat(); });
   });
 
+  /* Uçarak rota tanıtımı (rota sayfaları): film, sayfa yüklenince görünürken bir kez kendiliğinden oynar. Veri tasarrufunda, mobil veride, hareketi azaltan cihazda,
+     sayfanın bir bölümüne bağlantıyla gelene ve filmi daha önce izleyene kendiliğinden başlamaz; düğmesi bekler. Durak adları ve ilerleme çizgisi filmin saniyelerini izler. */
+  const uc = $("[data-ucus]");
+  if (uc) {
+    const v = $("video", uc), ad = $(".uc-ad", uc), dur = $(".uc-dur", uc), B = $$(".uc-ray button", uc), T = B.map((b) => +b.dataset.t), SON = +uc.dataset.son, id = uc.dataset.ucus; let gorunur = false, ister = false, su = -2, sayac = 0, git = null;
+    v.defaultPlaybackRate = v.playbackRate = +uc.dataset.hiz; // çekimden biraz yavaş akar, adlar rahat okunur
+    const izlendi = () => { try { const l = (localStorage.getItem("zr.tanitim") || "").split(" ").filter(Boolean); if (!l.includes(id)) localStorage.setItem("zr.tanitim", [...l, id].join(" ")); } catch (e) {} };
+    const hal = (h) => { uc.dataset.hal = h; dur.textContent = h === "durdu" ? "Sürdür" : "Durdur"; };
+    // AV1 açan tarayıcı 720 satırlık filmi, ötekiler (eski iPhone ve Mac'ler) 540 satırlık H.264 sürümünü alır
+    const kaynak = () => { if (v.src) return; const av = v.canPlayType('video/mp4; codecs="av01.0.05M.08"') === "probably"; v.src = `${uc.dataset.yol}${av ? "-av" : ""}.mp4?v=${uc.dataset.v}`; };
+    const ciz = () => {
+      clearTimeout(sayac); const t = git ?? v.currentTime, k = t >= SON ? T.length : T.filter((x) => t >= x).length - 1;
+      if (k !== su) { su = k; const b = B[k]; ad.classList.toggle("gor", !!b); if (b) { ad.firstElementChild.textContent = b.dataset.no; ad.lastElementChild.textContent = b.dataset.ad; } B.forEach((x, i) => { if (i === k) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current"); x.firstElementChild.style.transform = i < k ? "scaleX(1)" : ""; }); if (k >= T.length / 2) izlendi(); }
+      if (B[k]) B[k].firstElementChild.style.transform = `scaleX(${Math.min(1, (t - T[k]) / ((T[k + 1] || SON) - T[k])).toFixed(3)})`;
+      if (!v.paused && t > v.duration - 3 && uc.dataset.hal === "oynuyor") { izlendi(); hal("bitti"); } // çağrı, kamera hâlâ süzülürken belirir
+      if (!v.paused && !v.ended) sayac = setTimeout(ciz, 80);
+    };
+    const uygula = () => { if (ister && gorunur && !document.hidden) v.play().catch((e) => { if (e.name === "NotAllowedError") { ister = false; hal("bekle"); } }); else v.pause(); };
+    const oynat = (t) => { uc.classList.remove("kisa"); kaynak(); if (t != null) { git = t; su = -2; if (v.readyState) v.currentTime = t; } ister = true; hal("oynuyor"); uygula(); ciz(); };
+    v.addEventListener("loadedmetadata", () => { if (git) v.currentTime = git; else git = null; });
+    v.addEventListener("seeked", () => { git = null; ciz(); });
+    v.addEventListener("playing", () => { uc.classList.add("acik"); ciz(); });
+    v.addEventListener("ended", () => { ister = false; izlendi(); hal("bitti"); ciz(); });
+    v.addEventListener("error", () => { const s = v.src; if (yerelden(v)) uygula(); else if (s.includes("-av.mp4")) { v.src = s.replace("-av.mp4", ".mp4"); uygula(); } else { ister = false; uc.classList.remove("acik"); hal("bekle"); } });
+    const durdur = () => { if (uc.dataset.hal === "oynuyor") { ister = false; hal("durdu"); uygula(); } else oynat(); };
+    dur.addEventListener("click", durdur); v.addEventListener("click", () => { if (uc.dataset.hal !== "bitti") durdur(); });
+    for (const b of [$(".uc-bas", uc), $('[data-uc="bastan"]', uc)]) b.addEventListener("click", () => { gorunur = true; oynat(0); });
+    B.forEach((b) => b.addEventListener("click", () => { gorunur = true; oynat(Math.max(0, +b.dataset.git - .4)); }));
+    const kendi = !uc.classList.contains("kisa") && !tutumlu && !azH && ag.type !== "cellular"; hal("bekle");
+    new IntersectionObserver((l) => { gorunur = l[l.length - 1].isIntersecting; uygula(); }, { threshold: .35 }).observe(uc); document.addEventListener("visibilitychange", uygula);
+    if (kendi) acildi(() => { if (uc.dataset.hal === "bekle") oynat(0); });
+  }
+
   /* Oda: bilgisayarda gezi, ekranın içinde kendiliğinden açılır (iframe). Telefonda, veri tasarrufunda ve hareketi azaltan cihazda düğme bekler. */
   const salon = $("[data-salon]"); let odadaAc = null;
   if (salon) {
@@ -1645,7 +1678,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     const uzunluk = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
     function gruplar() {
       const L = hepsi(depo("l")), O = hepsi(depo("s")), a = HESAP.aktif(), benim = a ? "zr.rotalar.u." + a.id : "zr.rotalar.v1", say = (re) => L.filter((k) => re.test(k));
-      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|en$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp|esit)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
+      const rota = HESAP.rotalar(), z = HESAP.ziyaretler(), zn = Object.keys(z).length, baska = say(/^zr\.rotalar\./).filter((k) => k !== benim && uzunluk(k)), yol = say(/^zr\.yolc\./), ayar = say(/^zr\.(katman|nav|ses|yol\.izin|yazi|kontrast|yan$|gorunum|sayac$|en$|tanitim$|bogaz\.)/), hes = say(/^zr\.(hesaplar|oturum|wp|esit)/), taslak = O.filter((k) => k === "zr.taslak.1"), sohbet = O.filter((k) => k === "zr.asistan.1"), yolda = say(/^zr\.(devam|cevrimdisi)\./);
       const bilinen = new Set([...say(/^zr\.rotalar\./), "zr.ziyaret.v1", ...yol, ...ayar, ...hes, ...yolda]), diger = L.filter((k) => !bilinen.has(k));
       return [
         { id: "rota", ad: "Kayıtlı rotaların", acik: "Rota adı, durakları, başlangıç noktası ve kayıt günü.", n: rota.length, birim: "rota", sil: () => HESAP.rotalariYaz([]), geri: () => HESAP.rotalariYaz(rota) },
@@ -1654,7 +1687,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
         { id: "taslak", ad: "Yarım kalan rota taslağın", acik: "Haritada kurduğun ama kaydetmediğin rota. Sekme kapanınca kendiliğinden silinir.", n: taslak.length, birim: "taslak", sil: () => sil(taslak, depo("s")) },
         { id: "asistan", ad: "Asistanla sohbetin", acik: "“Rehbere sor” penceresindeki konuşma. Sekme kapanınca kendiliğinden silinir.", n: sohbet.length, birim: "sohbet", gizle: !sohbet.length, sil: () => { sil(sohbet, depo("s")); location.reload(); } },
         { id: "yolda", ad: "Yoldaki rotan", acik: "Yarım kalan yol tarifinde kaçıncı durakta kaldığın ve internetsiz kullanıma hazırladığın rota. Konumun yazılmaz.", n: yolda.length, birim: "kayıt", sil: () => sil(yolda, depo("l")) },
-        { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast, görünüm ve Boğaz gezisi seçimlerin.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
+        { id: "ayar", ad: "Ayarların", acik: "Harita katmanı, yol tarifi, yazı boyutu, kontrast, görünüm ve Boğaz gezisi seçimlerin; havadan tanıtımını izlediğin rotalar.", n: ayar.length, birim: "ayar", sil: () => { sil(ayar, depo("l")); location.reload(); } },
         { id: "yol", ad: "Yürüyüş yolu önbelleği", acik: "Çizilen yollar 30 gün saklanır; sayfa böylece hızlı açılır. Kişisel bilgi değildir.", n: yol.length, birim: "yol", sil: () => sil(yol, depo("l")) },
         { id: "hesap", ad: "Hesap bilgin", acik: a ? `“${a.ad}” olarak giriş yaptın. Ad${a.eposta ? ", e-posta" : ""} ve oturum kaydı.` : "Bu tarayıcıda açılmış hesap kaydı. Şifre saklanmaz, yalnızca geri çevrilemeyen özeti tutulur.", n: Object.keys((() => { try { return JSON.parse(localStorage.getItem("zr.hesaplar.v1")) || {}; } catch (e) { return {}; } })()).length, birim: "hesap", bag: [ZR_YER.hesap + (a ? "#guvenlik" : ""), "Hesabım"] },
         { id: "diger", ad: "Diğer", acik: "Sitenin eski sürümlerinden kalan kayıtlar.", n: diger.length, birim: "kayıt", gizle: !diger.length, sil: () => sil(diger, depo("l")) },

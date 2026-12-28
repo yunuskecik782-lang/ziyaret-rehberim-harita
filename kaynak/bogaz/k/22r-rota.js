@@ -24,9 +24,14 @@ function rotalarim() {
 }
 // Güzergâhın havadan gezisi: rehberli gezinin düzenini kullanır (22f-rehber.js)
 function rotaGezi(R) {
-  if (R.D.length < 2) return rehberGit(R.D[0]); if (R.id === 'r6') return geziAc('surici'); GK.site = ['Ziyaret Rehberim, güzergâh sayfası', R.url || 'https://ziyaretrehberim.com/guzergahlar/'];
+  if (R.D.length < 2) return rehberGit(R.D[0]); if (R.id === 'r6') return geziAc('surici');
+  rotaGeziKur(R); geziAc(R.id);
+}
+// Güzergâhın gezi kaydı; tanıtım uçuşu da kullanır (22zf-tanitim.js)
+function rotaGeziKur(R) {
+  GK.site = ['Ziyaret Rehberim, güzergâh sayfası', R.url || 'https://ziyaretrehberim.com/guzergahlar/']; if (GEZILER[R.id] && !R.benim) return;
   GEZILER[R.id] = { ad: rotaAdi(R.ad), bas: R.soz || `${R.D.length} durak`, sayfa: R.url, kisa: 1, D: R.D.map(d => d.s ? { ...d.s } : { ad: d.tam, dk: d.dk, ll: [d.la, d.lo], y: d.soz, h: d.M ? clamp(d.M.h * .5, 10, 30) : 10, uz: d.M ? clamp(d.M.h * 1.9 + 62, 110, 230) : 104, m: d.m + saatNot(d) + yakNot(d), k: ['r_' + d.R.id] }) };
-  for (const q of REHBER.R) GK['r_' + q.id] = [`Ziyaret Rehberim, ${rotaAdi(q.ad)}`, q.url]; geziAc(R.id);
+  for (const q of REHBER.R) GK['r_' + q.id] = [`Ziyaret Rehberim, ${rotaAdi(q.ad)}`, q.url];
 }
 // Bir durağa gidiş. Mekânlar arasında da olan durak oradaki gibi açılır; kıyıdan uzaksa gemiden kuşa geçilir
 function rehberGit(d) { const m = d.M || d.yr; if (D.gemi && gemiGitmez(m)) { haritaKapat(); basla('marti', m); } else git(m); }
@@ -43,7 +48,7 @@ function hrtRotaYaz() {
     for (const r of L) { const b = yap('button', '', 'rk'); b.style.setProperty('--rk', r.renk); b.append(yap('i', r.no ? String(+r.no) : [...r.ad.trim()][0]?.toLocaleUpperCase('tr') || ''), yap('b', rotaAdi(r.ad)), yap('small', [`${r.D.length} durak`, r.km && `${r.km} yürüyüş`, r.tasit && `${r.tasit} taşıt geçişi`, r.sure].filter(Boolean).join(' · '))); b.onclick = () => { hrtSek(HRT.sek, r.id); $('hrtR').querySelector('.geri')?.focus({ preventScroll: true }); }; K.append(b); } return;
   }
   const g = yap('button', benim ? 'Rotalarım' : 'Bütün güzergâhlar', 'geri'); g.onclick = () => { const id = R.id; hrtSek(HRT.sek); ($('hrtR').children[Math.max(0, (benim ? rotalarim() : REHBER.R).findIndex(r => r.id === id))] || $('hrtX')).focus({ preventScroll: true }); }; K.append(g, yap('h3', rotaAdi(R.ad))); if (R.soz) K.append(yap('p', R.soz)); { const q = [r => r.km && `${r.km} yürüyüş`, r => r.tasit && `${r.tasit} taşıt geçişi`, r => r.sure].map(a => a(R)).filter(Boolean); if (R.D.length > 1) q.push(`havadan ${rotaSure(R)} dakika`); if (q.length) K.append(yap('p', q.join(' · '), 'rol')); }
-  const A = yap('div', '', 'ract'), u = yap('button', R.D.length > 1 ? 'Havadan gez' : 'Oraya uç', 'ana'); u.onclick = e => { haritaKapat(); rotaGezi(R); if (!e.detail && O.gezi) $('gzX').focus({ preventScroll: true }); }; A.append(u); if (R.url) { const a = yap('a', 'Rota sayfası'); a.href = R.url; a.target = '_blank'; a.rel = 'noopener'; A.append(a); } K.append(A);
+  const A = yap('div', '', 'ract'), u = yap('button', R.D.length > 1 ? 'Havadan gez' : 'Oraya uç', 'ana'); u.onclick = e => { haritaKapat(); rotaGezi(R); if (!e.detail && O.gezi) $('gzX').focus({ preventScroll: true }); }; A.append(u); if (R.D.length > 1) { const t = yap('button', 'Tanıtımı izle'); t.onclick = () => tanAc(R); A.append(t); } if (R.url) { const a = yap('a', 'Rota sayfası'); a.href = R.url; a.target = '_blank'; a.rel = 'noopener'; A.append(a); } K.append(A);
   const ol = yap('ol'); for (const [i, d] of R.D.entries()) { const li = yap('li'), b = yap('button'); b.style.setProperty('--rk', R.renk); b.append(yap('i', String(i + 1)), yap('b', d.tam), yap('small', d.soz)); b.onclick = () => rehberGit(d); li.append(b); ol.append(li); } K.append(ol);
 }
 // Veri gelmediyse boş liste yerine durum yazılır; pencere açıkken gelirse liste kendiliğinden dolar

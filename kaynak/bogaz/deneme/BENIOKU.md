@@ -21,3 +21,11 @@
 ## Yaklaşınca açılan yer adları
 
 `python3 ../yer-adlari.py`, `veri/rehber.json` ile `veri/havuz.json`'dan `k/22za-yeradlari.js` dosyasını üretir. Bu dosya elle değiştirilmez. Aynı yer iki adla görünüyorsa `ATLA` ya da listedeki `ad=yeni ad` yazımı düzeltilir.
+
+## Rota tanıtım filmleri
+
+1. `python3 ../yap.py --tek /yol/tek.html`, sonra `TEK=/yol/tek.html node tarayici.js 9201 1 1280x720` ("hazir" yazana kadar bir iki dakika).
+2. `python3 tanitim-cek.py 9201 /kareler r1` (birden çok rota yazılabilir). Var olan kareyi atlar, yarıda kalırsa kaldığı yerden sürer. Ekran kartsız dört çekirdekte dört tarayıcı birlikte saniyede yaklaşık 0,8 kare çizer; sekiz rota 4 saat sürer.
+3. `python3 tanitim-kur.py /kareler r1`: filmleri ve kapakları `onizleme/`ye, durakların saniyelerini `site/tanitim.json`a yazar. Ardından `node site/build.js`.
+
+`tanitim.js` ışığın saatini rota rota tutar (`SAAT`); hız `HIZ`tedir. Kareler çekilirken `k/22zf-tanitim.js` değişmemelidir: yol değişirse eski ve yeni kareler birbirini tutmaz.

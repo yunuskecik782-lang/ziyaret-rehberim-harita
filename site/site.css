@@ -1840,3 +1840,30 @@ html:not(.js) :is(.bgn-2, .bgn-3), .bgn.yok .bgn-3 { display: none; } :is(html:n
 .en-ac button .ic { width: 14px; height: 14px; }
 @media (max-width: 899px) { .yabanci .en-ac { bottom: calc(var(--sekme-h) + 10px); left: max(12px, env(safe-area-inset-left, 0px)); } }
 @media print { .en-ac, .en .h-dugme { display: none !important; } }
+
+/* ——— Uçarak rota tanıtımı (rota sayfaları) ——— */
+.ucus { margin-top: 18px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid var(--cizgi); box-shadow: var(--golge-ust); }
+.uc-gor { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; width: 100%; max-height: clamp(300px, 60vh, 660px); border-radius: 12px; background: #1F3B64; color: #fff; }
+.uc-gor :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .uc-gor video { opacity: 0; transition: opacity .6s linear; } .ucus.acik video { opacity: 1; }
+.uc-gor::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,22,40,.6), rgba(10,22,40,.22) 24%, rgba(10,22,40,0) 44%); }
+.uc-gor > :is(.uc-bas, .uc-ad, .uc-son, .uc-dur) { position: absolute; z-index: 1; }
+.uc-bas { left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 26px 8px 20px; border: 1px solid var(--cizgi); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 14px 34px -14px rgba(8,20,40,.6); transition: transform .3s var(--yay); }
+.uc-bas:hover { transform: translate(-50%, -50%) translateY(-2px); } .uc-bas .ic { width: 26px; height: 26px; flex: none; color: var(--koyu); } .uc-bas b { display: block; font: 750 1.05rem/1.25 var(--fd); } .uc-bas small { font-size: .88rem; color: var(--soluk); }
+.ucus:is([data-hal="oynuyor"], [data-hal="durdu"], [data-hal="bitti"]) .uc-bas { display: none; }
+.uc-ad { left: clamp(16px, 2.4vw, 32px); right: clamp(120px, 12vw, 160px); top: clamp(12px, 1.7vw, 24px); pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s var(--yay); text-shadow: 0 1px 12px rgba(8,18,34,.6); } .uc-ad.gor { opacity: 1; transform: none; }
+.uc-ad span { display: block; font: 650 .98rem/1.3 var(--fd); font-variant-numeric: tabular-nums; } .uc-ad b { display: block; margin-top: 3px; font: 800 clamp(1.4rem, 2.7vw, 2.3rem)/1.12 var(--fd); letter-spacing: -.02em; text-wrap: balance; }
+.uc-dur { right: clamp(10px, 1.7vw, 24px); top: clamp(10px, 1.7vw, 24px); min-width: 92px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255,255,255,.5); border-radius: 10px; background: rgba(12,26,48,.62); color: #fff; font: 700 .92rem/1 var(--fd); cursor: pointer; } .uc-dur:hover { background: rgba(12,26,48,.85); }
+.ucus:not([data-hal="oynuyor"], [data-hal="durdu"]) .uc-dur { display: none; }
+.uc-son { inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 16px; text-align: center; background: rgba(10,22,40,.42); visibility: hidden; opacity: 0; transition: opacity .5s, visibility .5s; } .ucus[data-hal="bitti"] .uc-son { visibility: visible; opacity: 1; }
+.uc-son > b { font: 800 clamp(1.5rem, 3vw, 2.5rem)/1.12 var(--fd); letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 1px 14px rgba(8,18,34,.6); } .uc-son .dugmeler { justify-content: center; margin: 0; } .uc-son .btn { box-shadow: none; } .uc-son .btn.altin { border-color: rgba(255,255,255,.4); }
+.uc-ray { display: flex; gap: 4px; padding: 0 4px; } .uc-ray button { flex: 1 1 0; min-width: 0; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+.uc-ray button::before, .uc-ray i { content: ""; grid-area: 1 / 1; height: 4px; border-radius: 2px; } .uc-ray button::before { background: var(--yuzey2); box-shadow: inset 0 0 0 1px var(--cizgi); } .uc-ray i { background: var(--koyu); transform: scaleX(0); transform-origin: 0 50%; } .uc-ray button:hover::before { background: var(--cizgi2); }
+.uc-not { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin: 0; padding: 0 8px 2px; font-size: .8rem; color: var(--soluk); } .uc-not a { color: inherit; }
+.ucus.kisa .uc-gor { aspect-ratio: auto; height: 92px; } .ucus.kisa .uc-gor::after { background: linear-gradient(90deg, rgba(10,22,40,.5), rgba(10,22,40,0) 70%); } .ucus.kisa :is(.uc-ray, .uc-not) { display: none; } .ucus.kisa .uc-bas { left: 14px; transform: translateY(-50%); } .ucus.kisa .uc-bas:hover { transform: translateY(-50%); }
+.ucus-yok { margin-top: 18px; } :is(.ucus, .ucus-yok) + .atla { margin-top: 12px; } html:not(.js) .ucus { display: none; }
+@media (max-width: 620px) {
+  .ucus { padding: 6px; } .uc-gor { aspect-ratio: 5 / 4; } .uc-ad { right: 112px; } .uc-ad b { font-size: 1.2rem; line-height: 1.18; } .uc-ray { gap: 3px; padding: 0 2px; } .uc-not { padding: 0 4px 2px; }
+  .uc-son { gap: 12px; } .uc-son .dugmeler { flex-direction: column; align-items: stretch; width: min(260px, 100%); gap: 8px; } .uc-son .btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .uc-ad, .uc-son, .uc-gor video { transition: none; } }
+@media print { .ucus, .ucus-yok { display: none; } }
