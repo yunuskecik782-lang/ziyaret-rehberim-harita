@@ -22,8 +22,10 @@ function gostergeSec(n) { if (document.documentElement.hasAttribute('data-gsyok'
 // ── Sade ekran: dört saniye dokunulmayınca göstergeler silinir, ilk harekette döner ──
 const DINGIN = 4;
 function uyan() { O.dkn = Math.max(O.dkn || 0, O.t); if (O.sakin) { O.sakin = false; document.body.classList.remove('sakin'); } }
+// klavyeyle bir düğmeye gelinmişse göstergeler silinmez
+const tusOdagi = () => { const e = document.activeElement; return !!e && e !== document.body && e.matches(':focus-visible') && (e.id === 'durB' || !!e.closest('.oyun')); };
 function sakinAdim() {
-  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('marP').hidden || !$('hfK').hidden || DERS.ac || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || document.querySelector('.oyun:focus-visible,.oyun :focus-visible,#durB:focus-visible'));
+  const bekle = !O.seyir && (gosterge() === 1 || O.durum !== 'uc' || O.dur || !$('hvP').hidden || !$('bul').hidden || !$('ucP').hidden || !$('gorP').hidden || !$('marP').hidden || !$('hfK').hidden || DERS.ac || O.oda || O.foto || O.olc || O.tarih || $('kartY').classList.contains('acik') || O.mod === 'gemi' && $('radarH').classList.contains('uyar') || tusOdagi());
   if (bekle || TUS.Yakin || TUS.Uzak) return uyan(); if (!O.sakin && O.t - (O.dkn || 0) > DINGIN) { O.sakin = true; document.body.classList.add('sakin'); }
 }
 // ── Yakınlaştırma: tekerlek, iki parmak, + − tuşları ve düğmeler aynı yere yazar ──

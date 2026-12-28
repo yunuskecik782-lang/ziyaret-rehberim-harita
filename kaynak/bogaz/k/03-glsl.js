@@ -99,9 +99,16 @@ vec3 yokTon(float e){vec3 q=mix(vec3(.16,.60,.26),vec3(.96,.80,.14),smoothstep(3
 GL.fragBas = GL.hepsi + /* glsl */`uniform float uGecis,uSuKes,uKatman; layout(location=0) out vec4 oC; in vec3 vP;
 #define GOLGE_CIK if(uGecis==1.){oC=vec4(1.);return;}
 `;
+// Erken bağlama: gölgelendirici yapıldığı anda ekran kartına yollanır, ilk çizileceği ana kadar arka planda derlenir; şehir işlemcide kurulurken kart da boş durmaz.
+const ERKEN = { L: [], bekler: false, ag: null, // ag: normali olan boş üçgen; sürücüye giden metin geometride normal olup olmadığına göre değişir
+  ekle(m) { this.L.push(m); if (R && !this.bekler) { this.bekler = true; Promise.resolve().then(() => this.bagla()); } },
+  bagla() {
+    this.bekler = false; const L = this.L.splice(0); if (!L.length) return; if (!this.ag) { this.ag = FS.mesh.geometry.clone(); this.ag.setAttribute('normal', this.ag.attributes.position); } const s = new THREE.Scene(); s.matrixWorldAutoUpdate = false;
+    for (const m of L) s.add(new THREE.Mesh(/\bnormal\b/.test(m.vertexShader) ? this.ag : FS.mesh.geometry, m)); try { R.compile(s, FS.cam); } catch (e) {}
+  } };
 function malzeme(o) {
   const m = new THREE.ShaderMaterial(Object.assign({ glslVersion: THREE.GLSL3 }, o));
-  m.uniforms = Object.assign({}, U, o.uniforms || {}); return m;
+  m.uniforms = Object.assign({}, U, o.uniforms || {}); ERKEN.ekle(m); return m;
 }
 // Tam ekran geçiş
 const FS = (() => {

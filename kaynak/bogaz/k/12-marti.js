@@ -126,7 +126,7 @@ class Marti {
     }
     this.kok.updateMatrixWorld(true); const m = new M4(); for (let i = 0; i < B.length; i++) { m.multiplyMatrices(B[i].matrixWorld, this.inv[i]); m.toArray(this.mat, i * 16); }
     this.M.compose(this.poz, this.yon, this.mo); for (const q of [this.govde, this.zar]) { q.matrix.copy(this.M); q.matrixWorld.copy(this.M); }
-    this.telekHesap(d, vur, kal, cs * A); const P = (n, x, y, z, o) => o.set(x, y, z).applyMatrix4(B[KID[n]].matrixWorld).applyMatrix4(this.M); P('kafa', 0, -.12, T.gaga[0] - T.gaga[1] - T.govdeK.kafa[2] + .04, this.agizP); P('kuyruk', 0, 0, 2.6, this.kuyP); P('ayakR', -BACAK[0], -.08, .88, this.ayakP); const a0 = P('kafa', 0, 0, 0, new V3()); this.agizD.copy(P('kafa', 0, -.10, -3, new V3())).sub(a0).normalize(); this.atIlk = false;
+    { const u = this.atIlk ? 0 : KAM.position.distanceTo(this.poz); this.tn = (this.tn || 0) + 1; if (u < 90 || !(this.tn % (u > 250 ? 4 : 2))) this.telekHesap(d, vur, kal, cs * A); } /* uzaktan bakılırken telekler daha seyrek hesaplanır */ const P = (n, x, y, z, o) => o.set(x, y, z).applyMatrix4(B[KID[n]].matrixWorld).applyMatrix4(this.M); P('kafa', 0, -.12, T.gaga[0] - T.gaga[1] - T.govdeK.kafa[2] + .04, this.agizP); P('kuyruk', 0, 0, 2.6, this.kuyP); P('ayakR', -BACAK[0], -.08, .88, this.ayakP); const a0 = P('kafa', 0, 0, 0, new V3()); this.agizD.copy(P('kafa', 0, -.10, -3, new V3())).sub(a0).normalize(); this.atIlk = false;
   }
   // Ayakta duran kuşun gövdesi yerden ne kadar yukarıda (oyun birimi)
   durY(pit, yv = 0) { const [, y, z] = this.T.BACAK; return (this.T.ayak.boy * (.90 - .07 * yv) - y * Math.cos(pit) + z * Math.sin(pit)) * this.T.olcek; }

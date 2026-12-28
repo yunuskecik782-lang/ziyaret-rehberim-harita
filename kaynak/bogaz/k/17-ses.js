@@ -2,11 +2,19 @@
 //  SES: her şey WebAudio ile anında üretilir
 // ─────────────────────────────────────────────────────────────
 let SES = null;
+// Rüzgâr, deniz ve kubbe yankısının ham sesleri. Şehir açıldıktan sonra boş anlarda hazırlanır ki başlangıç düğmesine basınca görüntü durmasın; hazır değilse o an hesaplanır
+const HAM = { hiz: 48000, ad: ['gr', 'kb', 'y0', 'y1'],
+  yap(ad, h) {
+    const r = Math.random; if (ad === 'gr') { const d = new Float32Array(h * 4); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; return d; }
+    if (ad === 'kb') { const e = new Float32Array(h * 4); let s = 0; for (let i = 0; i < e.length; i++) { s = (s + .02 * (r() * 2 - 1)) / 1.02; e[i] = s * 3.5; } return e; }
+    const q = new Float32Array(h * 4.2); let l = 0; for (let i = 0; i < q.length; i++) { const t = i / h, a = Math.exp(-t * 1.25) * (t < .02 ? t / .02 : 1); l += (r() * 2 - 1 - l) * lerp(.55, .10, sat(t / 3)); q[i] = l * a; } return q;
+  },
+  al(C, L) { const h = C.sampleRate, D = L.map(k => h === this.hiz && this[k] || this.yap(k, h)), b = C.createBuffer(D.length, D[0].length, h); D.forEach((d, i) => { b.copyToChannel(d, i); this[L[i]] = null; }); return b; } };
+async function sesHazirla() { for (const k of HAM.ad) { await new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 250)))(r)); if (SES) return; HAM[k] = HAM.yap(k, HAM.hiz); } }
 class Ses {
   constructor() {
     const C = this.C = new (window.AudioContext || window.webkitAudioContext)(); const g = this.g = C.createGain(); g.gain.value = .85; const k = C.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 4; g.connect(k).connect(C.destination); this.acik = true;
-    const n = C.sampleRate * 4, b = this.gr = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const kb = this.kb = C.createBuffer(1, n, C.sampleRate), e = kb.getChannelData(0); let s = 0; for (let i = 0; i < n; i++) { s = (s + .02 * (Math.random() * 2 - 1)) / 1.02; e[i] = s * 3.5; }
-    const ir = C.createBuffer(2, C.sampleRate * 4.2, C.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); let l = 0; for (let i = 0; i < q.length; i++) { const t = i / C.sampleRate, a = Math.exp(-t * 1.25) * (t < .02 ? t / .02 : 1); l += (Math.random() * 2 - 1 - l) * lerp(.55, .10, sat(t / 3)); q[i] = l * a; } } const rv = this.rv = C.createConvolver(); rv.buffer = ir; const rg = C.createGain(); rg.gain.value = .9; rv.connect(rg).connect(g);
+    const b = this.gr = HAM.al(C, ['gr']), kb = this.kb = HAM.al(C, ['kb']), ir = HAM.al(C, ['y0', 'y1']); const rv = this.rv = C.createConvolver(); rv.buffer = ir; const rg = C.createGain(); rg.gain.value = .9; rv.connect(rg).connect(g);
     // rüzgâr
     const w = C.createBufferSource(); w.buffer = b; w.loop = true; const f = this.rf = C.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = .6; const wg = this.rg = C.createGain(); wg.gain.value = 0; const wp = this.rp = C.createStereoPanner(); w.connect(f).connect(wg).connect(wp).connect(g); w.start(); const w2 = C.createBufferSource(); w2.buffer = kb; w2.loop = true; const g2 = this.rg2 = C.createGain(); g2.gain.value = 0; w2.connect(g2).connect(g); w2.start();
     // deniz

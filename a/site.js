@@ -556,6 +556,9 @@ const ZR_FORM = (() => {
       if (!tutumlu && !azH) acildi(() => { fr = fragman(kutu, { kare(v, f) { if (v) isik(v); else boya(f[1], f[2]); } }); }); }
     addEventListener("pagehide", () => { if (cerceve && document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
   }
+  // Seyr-i sayfasını açan telefon kablosuz ağdaysa gezinin dosyaları (yaklaşık 3,5 MB) sayfa boştayken iner, düğmeye basınca bekletmez.
+  // Ağın türünü söylemeyen tarayıcıda (iPhone) ve mobil veride kendiliğinden inmez; orada indirme parmak düğmeye değince başlar.
+  if (!masa && document.body.dataset.sayfa === "seyir" && /wifi|ethernet/.test(ag.type || "")) acildi(() => setTimeout(onIndir, 1500));
   for (const a of $$("[data-seyir-git]")) {
     if (masa && a.dataset.masa) a.href = a.dataset.masa;
     for (const o of ["pointerenter", "touchstart", "focus"]) a.addEventListener(o, onIndir, { once: true, passive: true });

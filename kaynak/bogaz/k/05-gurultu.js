@@ -10,12 +10,13 @@ float worley(vec3 p,float per){vec3 i=floor(p),f=fract(p);float d=1e9;for(int z=
 float pfbm(vec3 p,float per,int o){float s=0.,a=.5,n=0.;for(int i=0;i<o;i++){s+=a*perlin(p*per,per);n+=a;a*=.5;per*=2.;}return s/n;}
 float wfbm(vec3 p,float per){return worley(p*per,per)*.625+worley(p*per*2.,per*2.)*.25+worley(p*per*4.,per*4.)*.125;}
 `;
-function gurultuKur() {
+function gurultuKur() { // gölgelendiriciler hemen, çizimler ciz() çağrılınca yapılır
+  const C = [], sonra = (...q) => C.push(q);
   const n2 = hedef(512, 512, { type: THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
-  fsCiz(fsMat(GL_GUR + `in vec2 vUv;out vec4 o;void main(){vec3 p=vec3(vUv,.5);float a=pfbm(p,4.,6)*.95+.5,b=wfbm(vec3(vUv,.2),7.);float c=pfbm(p,32.,3)*.9+.5,r=1.-abs(pfbm(vec3(vUv,.8),6.,5))*3.;o=vec4(sat(a),sat(b*1.1-.05),sat(c),sat(r));}`), n2);
+  sonra(fsMat(GL_GUR + `in vec2 vUv;out vec4 o;void main(){vec3 p=vec3(vUv,.5);float a=pfbm(p,4.,6)*.95+.5,b=wfbm(vec3(vUv,.2),7.);float c=pfbm(p,32.,3)*.9+.5,r=1.-abs(pfbm(vec3(vUv,.8),6.,5))*3.;o=vec4(sat(a),sat(b*1.1-.05),sat(c),sat(r));}`), n2);
   U.tNoise.value = n2.texture;
   const kp = hedef(512, 512, { type: THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
-  fsCiz(fsMat(GL_GUR + `in vec2 vUv;out vec4 o;
+  sonra(fsMat(GL_GUR + `in vec2 vUv;out vec4 o;
    float goz(vec2 p,float per,float s){p*=per;vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 u=vec2(x,y),q=u+.08+.84*h33(vec3(mod(i+u,per),s)).xy-f;float d=length(q);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sat((b-a)*1.55);}
    void main(){vec2 w=vec2(pfbm(vec3(vUv,.13),5.,4),pfbm(vec3(vUv,.61),5.,4)),v=vUv+w*.10,z=vUv+w*.05+vec2(pfbm(vec3(vUv,.37),19.,2),pfbm(vec3(vUv,.83),19.,2))*.018;
    float A=goz(v,6.,3.),B=goz(z,15.,7.),C=goz(z,37.,11.),E=goz(vUv,80.,5.),n=sat(pfbm(vec3(vUv,.45),9.,4)*.9+.5);
@@ -24,7 +25,7 @@ function gurultuKur() {
   const vol = (n, frag) => {
     const t = new THREE.WebGL3DRenderTarget(n, n, n, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, generateMipmaps: true });
     t.texture.wrapR = THREE.RepeatWrapping; const m = fsMat(GL_GUR + frag, { uZ: { value: 0 } });
-    for (let i = 0; i < n; i++) { t.texture.generateMipmaps = i === 0 || i === n - 1; m.uniforms.uZ.value = (i + .5) / n; fsCiz(m, t, i); }
+    for (let i = 0; i < n; i++) { sonra(m, t, i, n); }
     return t.texture;
   };
   const N = kaliteNo > 0 ? 128 : 64;
@@ -34,5 +35,5 @@ function gurultuKur() {
    vec2 F(vec3 p){float per=12.;p*=per;vec3 i=floor(p),f=fract(p);float a=9.,b=9.;for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec3 u=vec3(x,y,z);vec3 q=u+.15+h33(mod(i+u,per))*.7-f;float d=length(q);if(d<a){b=a;a=d;}else if(d<b)b=d;}return vec2(a,b);}
    float K(vec3 p){vec2 f=F(p);float e=f.y-f.x;return smoothstep(0.,.32,e)*(.62+.38*(1.-f.x));}
    void main(){vec3 p=vec3(vUv,uZ);float e=.0055,h=K(p);vec3 g=vec3(K(p+vec3(e,0,0))-K(p-vec3(e,0,0)),K(p+vec3(0,e,0))-K(p-vec3(0,e,0)),K(p+vec3(0,0,e))-K(p-vec3(0,0,e)));o=vec4(g*.5+.5,h);}`);
-  return { tVol, tPul };
+  return { tVol, tPul, ciz() { for (const [m, h, i, n] of C) { if (n) { h.texture.generateMipmaps = i === 0 || i === n - 1; m.uniforms.uZ.value = (i + .5) / n; } fsCiz(m, h, i); } } };
 }

@@ -12,21 +12,23 @@ function ustCoz(b1, b2, b3, b4, x0, z0) {
 }
 // Merkez kurulurken dışarının arazisi daha inmemiştir: kenardaki nokta içeri alınır
 const ustZ = (x, z) => IL.var || icG(x, z) ? yuk(x, z) : yuk(clamp(x, G.x0, G.x1 - .01), clamp(z, G.z0, G.z1 - .01));
-// Dört köşeli yüzleri biriktirir; yapiMalzemesi(0) ile aynı köşe düzeni
+// Dört köşeli yüzleri biriktirir; yapiMalzemesi(0) ile aynı köşe düzeni. Sayılar baştan ekran kartına gidecek türde tutulur, dolunca dizi ikiye katlanır
 class UstAg {
-  constructor() { this.p = []; this.nr = []; this.c = []; this.u = []; this.ix = []; this.t = 0; }
+  constructor() { this.t = this.i = this.b = 0; this.yerAc(256); }
+  yerAc(n) { const b = this.b = Math.max(n, this.b * 2), k = (T, u, e) => { const d = new T(b * u); if (e) d.set(e); return d; }; this.p = k(Float32Array, 3, this.p); this.nr = k(Int8Array, 4, this.nr); this.c = k(Uint8Array, 4, this.c); this.u = k(Float32Array, 4, this.u); this.ix = k(Uint32Array, 2, this.ix); }
+  kose(a, x, y, z, r, u, v, m, w) { const t = this.t++, i = t * 3, j = t * 4, { p, nr, c, u: U } = this; p[i] = a[0]; p[i + 1] = a[1]; p[i + 2] = a[2]; nr[j] = Math.round(x); nr[j + 1] = Math.round(y); nr[j + 2] = Math.round(z); c[j] = Math.round(r[0] * 255); c[j + 1] = Math.round(r[1] * 255); c[j + 2] = Math.round(r[2] * 255); U[j] = u; U[j + 1] = v; U[j + 2] = m; U[j + 3] = w; }
   dort(a, b, c, d, r, m, ua, ub, uc, ud, w = 0) {
-    const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = d[0] - a[0], i = d[1] - a[1], j = d[2] - a[2]; let x = f * j - g * i, y = g * h - e * j, z = e * i - f * h; const l = 127 / (Math.hypot(x, y, z) || 1); x *= l; y *= l; z *= l; const t = this.t; this.t += 4;
-    this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); for (let k = 0; k < 4; k++) { this.nr.push(x, y, z, 0); this.c.push(r[0] * 255, r[1] * 255, r[2] * 255, 0); } this.u.push(ua[0], ua[1], m, w, ub[0], ub[1], m, w, uc[0], uc[1], m, w, ud[0], ud[1], m, w); this.ix.push(t, t + 1, t + 2, t, t + 2, t + 3);
+    const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = d[0] - a[0], i = d[1] - a[1], j = d[2] - a[2]; let x = f * j - g * i, y = g * h - e * j, z = e * i - f * h; const l = 127 / (Math.hypot(x, y, z) || 1); x *= l; y *= l; z *= l; const t = this.t; if (t + 4 > this.b) this.yerAc(0);
+    this.kose(a, x, y, z, r, ua[0], ua[1], m, w); this.kose(b, x, y, z, r, ub[0], ub[1], m, w); this.kose(c, x, y, z, r, uc[0], uc[1], m, w); this.kose(d, x, y, z, r, ud[0], ud[1], m, w); const q = this.ix; let k = this.i; q[k++] = t; q[k++] = t + 1; q[k++] = t + 2; q[k++] = t; q[k++] = t + 2; q[k++] = t + 3; this.i = k;
   }
   uc(a, b, c, r, m, w = 0) { // deseni yer koordinatından gelen üçgen
-    const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = c[0] - a[0], i = c[1] - a[1], j = c[2] - a[2], x = f * j - g * i, y = g * h - e * j, z = e * i - f * h, l = 127 / (Math.hypot(x, y, z) || 1), t = this.t; this.t += 3;
-    for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.nr.push(x * l, y * l, z * l, 0); this.c.push(r[0] * 255, r[1] * 255, r[2] * 255, 0); this.u.push(q[0], q[2], m, w); } this.ix.push(t, t + 1, t + 2);
+    const e = b[0] - a[0], f = b[1] - a[1], g = b[2] - a[2], h = c[0] - a[0], i = c[1] - a[1], j = c[2] - a[2], x = f * j - g * i, y = g * h - e * j, z = e * i - f * h, l = 127 / (Math.hypot(x, y, z) || 1), t = this.t; if (t + 3 > this.b) this.yerAc(0);
+    for (const q of [a, b, c]) this.kose(q, x * l, y * l, z * l, r, q[0], q[2], m, w); const q = this.ix; let k = this.i; q[k++] = t; q[k++] = t + 1; q[k++] = t + 2; this.i = k;
   }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.nr, Math.round), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(Uint8Array.from(this.c, Math.round), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(this.u), 4)); g.setIndex(this.t > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.ix), 1) : new THREE.BufferAttribute(new Uint16Array(this.ix), 1)); this.incele(g); g.computeBoundingSphere(); return g; }
+  geo() { const g = new THREE.BufferGeometry(), n = this.t, B = THREE.BufferAttribute; g.setAttribute('position', new B(this.p.slice(0, n * 3), 3)); g.setAttribute('normal', new B(this.nr.slice(0, n * 4), 4, true)); g.setAttribute('aC', new B(this.c.slice(0, n * 4), 4, true)); g.setAttribute('aU', new B(this.u.slice(0, n * 4), 4)); g.setIndex(new B(new (n > 65535 ? Uint32Array : Uint16Array)(this.i), 1)); this.incele(g); g.computeBoundingSphere(); return g; }
   // üçgenler kalından inceye dizilir; uzaktaki parçada korkuluk gibi incecik olanlar çizilmez (ustLod)
   incele(g) {
-    const p = this.p, ix = this.ix, n = ix.length / 3, s = new Uint8Array(n), b = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const a = ix[i * 3] * 3, c = ix[i * 3 + 1] * 3, e = ix[i * 3 + 2] * 3, x = p[c] - p[a], y = p[c + 1] - p[a + 1], z = p[c + 2] - p[a + 2], u = p[e] - p[a], v = p[e + 1] - p[a + 1], w = p[e + 2] - p[a + 2], h = Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u) / (Math.sqrt(Math.max(x * x + y * y + z * z, u * u + v * v + w * w, (u - x) ** 2 + (v - y) ** 2 + (w - z) ** 2)) || 1); b[s[i] = h > 1.6 ? 0 : h > .8 ? 1 : h > .35 ? 2 : 3]++; }
+    const p = this.p, ix = this.ix, n = this.i / 3, s = new Uint8Array(n), b = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const a = ix[i * 3] * 3, c = ix[i * 3 + 1] * 3, e = ix[i * 3 + 2] * 3, x = p[c] - p[a], y = p[c + 1] - p[a + 1], z = p[c + 2] - p[a + 2], u = p[e] - p[a], v = p[e + 1] - p[a + 1], w = p[e + 2] - p[a + 2], h = Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u) / (Math.sqrt(Math.max(x * x + y * y + z * z, u * u + v * v + w * w, (u - x) ** 2 + (v - y) ** 2 + (w - z) ** 2)) || 1); b[s[i] = h > 1.6 ? 0 : h > .8 ? 1 : h > .35 ? 2 : 3]++; }
     const o = [0, b[0], b[0] + b[1], b[0] + b[1] + b[2]], k = o.slice(1).concat(n).map(q => q * 3), d = g.index.array; for (let i = 0; i < n; i++) { const j = o[s[i]]++ * 3; d[j] = ix[i * 3]; d[j + 1] = ix[i * 3 + 1]; d[j + 2] = ix[i * 3 + 2]; } g.userData.kes = k;
   }
 }

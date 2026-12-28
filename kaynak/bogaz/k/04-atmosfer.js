@@ -35,7 +35,7 @@ class Atmosfer {
       void main(){int i=int(gl_FragCoord.x);vec3 n=vec3(i==0?1.:i==1?-1.:0.,i==2?1.:i==3?-1.:0.,i==4?1.:i==5?-1.:0.);vec3 S=vec3(0.),up=vec3(0.);
       for(int k=0;k<256;k++){float y=1.-2.*(float(k)+.5)/256.,a=float(k)*2.39996,r=sqrt(1.-y*y);vec3 d=vec3(cos(a)*r,y,sin(a)*r);vec3 c=d.y>0.?textureLod(tSky,skyUV(d),0.).rgb:vec3(0.);up+=c*max(d.y,0.);S+=c*max(dot(d,n),0.);}
       S*=4.*PI/256.;up*=4.*PI/256.;vec3 zem=(up+uKeyCol*max(uKeyDir.y,0.))*vec3(.16,.15,.13);S+=zem*(n.y<-.5?1.:n.y>.5?0.:.5);o=vec4(S,1.);}`);
-    fsCiz(tm, this.tT); fsCiz(mm, this.tM); U.tSky.value = this.tS.texture; U.tAmb.value = this.tA.texture;
+    this.ilk = () => { fsCiz(tm, this.tT); fsCiz(mm, this.tM); }; U.tSky.value = this.tS.texture; U.tAmb.value = this.tA.texture;
   }
   gecirgen(h, mu) { // işlemci tarafında güneş rengi
     const RG = 6360, RT = 6460, r = RG + h, s = Math.sqrt(Math.max(0, 1 - mu * mu)); const b = r * mu, T = -b + Math.sqrt(b * b - r * r + RT * RT); const od = [0, 0, 0]; let t0 = 0;

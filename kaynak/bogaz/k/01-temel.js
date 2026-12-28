@@ -40,11 +40,11 @@ function gucOlc(g) {
   return Math.round(N * N * 128 * 16 * n / Math.max(t - bos, .5) / 1e6);
 }
 function kaliteSec() { // güvenli bir başlangıç seçer; ziyaretçinin kendi seçimi her zaman öne geçer
-  try { const tel = matchMedia('(pointer:coarse)').matches, g = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), a = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); YAZILIM = /swiftshader|llvmpipe|basic render|software/i.test(a); EKRAN_KARTI = (a.match(/(Apple [^,)(]*|(NVIDIA|GeForce|AMD|Radeon|Intel)[^,(]*)/i)?.[0] || a).replace(/ANGLE Metal Renderer:|Direct3D.*|OpenGL.*/g, '').trim().slice(0, 40); if (!tel && !YAZILIM && QS.get('q') === null) { const o = (sakla.al('guc') || '').split('|'); if (o[1] === EKRAN_KARTI && Date.now() - o[2] < 12096e5) GUC = +o[0]; else { GUC = gucOlc(g); if (GUC > 1200) sakla.yaz('guc', `${GUC}|${EKRAN_KARTI}|${Date.now()}`); } }
+  try { const tel = matchMedia('(pointer:coarse)').matches, g = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), a = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); YAZILIM = /swiftshader|llvmpipe|basic render|software/i.test(a); EKRAN_KARTI = (a.match(/(Apple [^,)(]*|(NVIDIA|GeForce|AMD|Radeon|Intel)[^,(]*)/i)?.[0] || a).replace(/ANGLE Metal Renderer:|Direct3D.*|OpenGL.*/g, '').trim().slice(0, 40); if (!YAZILIM && QS.get('q') === null) { const o = (sakla.al('guc') || '').split('|'); if (o[1] === EKRAN_KARTI && Date.now() - o[2] < 12096e5) GUC = +o[0]; else { GUC = gucOlc(g); if (GUC > (tel ? 100 : 1200)) sakla.yaz('guc', `${GUC}|${EKRAN_KARTI}|${Date.now()}`); } }
     g.getExtension('WEBGL_lose_context')?.loseContext(); if (tel || YAZILIM || /mali|adreno|powervr/i.test(a)) return 0; const guclu = /nvidia|geforce|radeon (rx|pro)|apple m\d+ (pro|max|ultra)/i.test(a); if (!GUC) return guclu ? 2 : 1;
     return GUC < 500 ? 0 : GUC > (guclu ? 2400 : 4200) ? 2 : 1; } catch (e) { return 1; }
 }
-let kaliteNo = kaliteSec();
+let kaliteNo = kaliteSec(); if (QS.get('w') && QS.get('guc')) GUC = +QS.get('guc'); // denemede güç elle verilir
 // Kendi seçimi yoksa ve son gezide cihaz zorlandıysa bir ay boyunca hafif sürüm açılır
 const KALITE_ELLE = QS.get('q') || sakla.al('kalite'); if (KALITE_ELLE && KALITE[+KALITE_ELLE]) kaliteNo = +KALITE_ELLE; else { const [k, t] = (sakla.al('hafif') || '').split('|'); if (k && Date.now() - t < 2592e6) kaliteNo = Math.min(kaliteNo, +k); }
 const Q = KALITE[kaliteNo];

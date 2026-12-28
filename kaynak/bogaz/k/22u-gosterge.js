@@ -5,7 +5,7 @@ const GOS = { K: null, v: 0, vh: 0, i: 0, ih: 0, nt: 0, dv: 0, y0: null, hd: nul
 const GOS_RENK = [[0, [38, 104, 255]], [.42, [70, 226, 214]], [.70, [255, 196, 70]], [1, [255, 70, 48]]];
 function gosRenk(u, a = 1) { let i = 1; while (i < 3 && u > GOS_RENK[i][0]) i++; const [p, A] = GOS_RENK[i - 1], [q, B] = GOS_RENK[i], k = sat((u - p) / (q - p)); return `rgba(${A.map((x, j) => Math.round(lerp(x, B[j], k))).join()},${a})`; }
 function gosKur() { GOS.K = [['gHizK', 1], ['gIrtK', 0], ['pusC', 2]].map(([id, tur]) => { const c = $(id); return { c, g: c.getContext('2d'), tur, w: 0, h: 0 }; }); addEventListener('resize', () => { for (const q of GOS.K) q.w = 0; }); }
-function gosBoy(q) { const p = q.c.parentNode, k = Math.min(2, devicePixelRatio || 1), W = p.clientWidth, H = p.clientHeight, t = q.tur === 2 ? 0 : 18; if (!W) return false; const w = Math.round((W + 2 * t) * k), h = Math.round((H + 2 * t) * k); if (q.w !== w || q.h !== h) { q.w = q.c.width = w; q.h = q.c.height = h; } q.k = k; q.r = W / 2; q.W = W; q.H = H; return true; }
+function gosBoy(q) { if (q.w && q.bek-- > 0) return true; q.bek = 20; const p = q.c.parentNode, k = Math.min(2, devicePixelRatio || 1), W = p.clientWidth, H = p.clientHeight, t = q.tur === 2 ? 0 : 18; if (!W) { q.w = 0; return false; } const w = Math.round((W + 2 * t) * k), h = Math.round((H + 2 * t) * k); if (q.w !== w || q.h !== h) { q.w = q.c.width = w; q.h = q.c.height = h; } q.k = k; q.r = W / 2; q.W = W; q.H = H; return true; }
 const G0A = .75 * PI, GAC = 1.5 * PI; // kadran sol alttan başlar, 270 derece döner
 // Ortak kadran: koyu cam, ışıklı bölmeler, ibre
 function gosKadran(q, v, renk, N) {

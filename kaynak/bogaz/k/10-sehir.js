@@ -55,7 +55,7 @@ const inst = (taban, at, n, kure, mat, kat = [0, 1, 2]) => { const g = new THREE
 const yerlestir = (m, x, y, z, s = 1, sy = 1) => { m.matrix.makeScale(s, sy, s).setPosition(x, y, z); m.matrixWorld.copy(m.matrix); };
 const diziBirak = function () { this.array = null; }; // ekran kartına giden dizinin işlemcideki kopyası bırakılır
 const SEHIR = { eM: null, aM: null, parca: new Map(), agacN: 0 };
-async function sehirKur() { SEHIR.eM = evMalzemesi(); SEHIR.aM = agacMalzemesi(); SEHIR.gY = kenarGeo(true); SEHIR.gU = kenarGeo(false); uzaklikHaritasi(await bolgeKur(ortaBina())); await soluk(); await agacKur(KUZEY.kare, 1e9); }
+async function sehirKur() { SEHIR.eM ??= evMalzemesi(); SEHIR.aM ??= agacMalzemesi(); SEHIR.gY = kenarGeo(true); SEHIR.gU = kenarGeo(false); uzaklikHaritasi(await bolgeKur(ortaBina())); await soluk(); await agacKur(KUZEY.kare, 1e9); }
 // Boğaz'ın kuzeyi: gezi açıldıktan sonra iner, kısa dilimlerle kurulur
 const KUZEY = { kare: 10, z: G.z0 + 10 * PB, hazir: false, hata: 0 };
 async function kuzeyKur() {

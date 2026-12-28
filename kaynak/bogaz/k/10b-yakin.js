@@ -59,7 +59,7 @@ function sokakMalzemeleri() {
 }
 // Harita yolları kavşaklarda bölünmüş gelir; düz devam edenleri uç uca ekle ki araçlar kesintisiz aksın
 async function yakinKur() {
-  if (!kaliteNo && YAKIN.R < 1) return; sokakMalzemeleri(); const P = []; for (let s = 0; s < 8; s++) for (const [H, ust] of [[YOL.L[s], 0], [YOL.Lu[s], 2]]) for (const p0 of H) for (const p of ust ? [p0] : YOL.yerde(p0, kopruUstu)) P.push({ p, s, k: 0, d: p0.dar ? 1 : 0, u: ust, t: p0.tek ? 1 : 0 });
+  if (!kaliteNo && YAKIN.R < 1) return; if (!YAKIN.mA) sokakMalzemeleri(); const P = []; for (let s = 0; s < 8; s++) for (const [H, ust] of [[YOL.L[s], 0], [YOL.Lu[s], 2]]) for (const p0 of H) for (const p of ust ? [p0] : YOL.yerde(p0, kopruUstu)) P.push({ p, s, k: 0, d: p0.dar ? 1 : 0, u: ust, t: p0.tek ? 1 : 0 });
   Object.assign(YAKIN, await yolZincir(P, YAKIN.T), { x0: G.x0, z0: G.z0 }); const bas = YAKIN.bas;
   YAKIN.kop = kopruSeritleri(YAKIN.T); YAKIN.cib = cibSerit(YAKIN.T); for (const M of [YAKIN.kop, YAKIN.cib]) for (const k of M.keys()) if (!bas.has(k)) bas.set(k, [0, 0]);
   yolAgi(YAKIN); noktaDiz(YAKIN, YAKIN.nk); await soluk();
