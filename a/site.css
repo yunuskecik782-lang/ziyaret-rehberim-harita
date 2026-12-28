@@ -1592,7 +1592,34 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .dk-res { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(16px, 2vw, 26px); }
 .dk-yz { display: grid; align-content: center; gap: 12px; min-width: 0; }
 .dk-cz { align-self: center; min-width: 0; border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.94); box-shadow: var(--golge); }
-.dk-ciz.bgn-c { --cw: 76%; margin: 0; padding-top: 10px; overflow: hidden; }
+.dk-ciz.bgn-c { --cw: 76%; margin: 0; padding-top: 10px; }
+/* Günün ışığı (site.js isikKur): göğün, kâğıdın ve çizginin rengi saate göre değişir. Renkler kayıtlı değişkendir; saat seçilince hepsi birlikte yumuşakça geçer. */
+@property --g1 { syntax: "<color>"; inherits: true; initial-value: #fff; } @property --g2 { syntax: "<color>"; inherits: true; initial-value: #fff; } @property --g3 { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --kagit { syntax: "<color>"; inherits: true; initial-value: #fff; } @property --cz { syntax: "<color>"; inherits: true; initial-value: #1F3B64; } @property --ton { syntax: "<color>"; inherits: true; initial-value: #1F3B64; } @property --cam-i { syntax: "<color>"; inherits: true; initial-value: #6D7F9A; }
+@property --yer { syntax: "<color>"; inherits: true; initial-value: #F7F6F1; } @property --yer-c { syntax: "<color>"; inherits: true; initial-value: #B9BFCB; } @property --su { syntax: "<color>"; inherits: true; initial-value: #EAF2FE; } @property --su-c { syntax: "<color>"; inherits: true; initial-value: #7F97BE; } @property --pir { syntax: "<color>"; inherits: true; initial-value: #FFF1C9; }
+@media screen {
+  [data-isik] { --g1: #E3EEFC; --g2: #F1F6FD; --g3: #FFFFFF; --kagit: #fff; --cz: #1F3B64; --ton: #1F3B64; --cam-i: #6D7F9A; --yer: #F7F6F1; --yer-c: #B9BFCB; --su: #E3EEFD; --su-c: #7F97BE; --pir: #FFF1C9; --gn: #FFF6DE; --gn-c: #EBCF8A; --ay: 0;
+    transition: --g1 .9s, --g2 .9s, --g3 .9s, --kagit .9s, --cz .9s, --ton .9s, --cam-i .9s, --yer .9s, --yer-c .9s, --su .9s, --su-c .9s, --pir .9s; }
+  [data-isik="sabah"] { --g1: #CFE0F6; --g2: #F3E3E6; --g3: #FFE9D2; --kagit: #FFFCF8; --cz: #2B4270; --ton: #45538A; --cam-i: #74809F; --yer: #F3EFEA; --yer-c: #B9B9C9; --su: #E6E9F6; --su-c: #8C9AC2; --pir: #FFD9A0; --gn: #FFEBBE; --gn-c: #E9B867; }
+  [data-isik="aksam"] { --g1: #A9B8DE; --g2: #F2C3B2; --g3: #FFD79A; --kagit: #FFF3E2; --cz: #33335F; --ton: #5B3F70; --cam-i: #C07A2C; --yer: #EBDDD4; --yer-c: #B79FA6; --su: #EBD3CF; --su-c: #A27F9C; --pir: #FFB45C; --gn: #FFCB73; --gn-c: #EE9A3C; }
+  [data-isik="gece"] { --g1: #0F1F40; --g2: #1B3360; --g3: #34548A; --kagit: #20386A; --cz: #CFDDF5; --ton: #081531; --cam-i: #FFCB66; --yer: #172B52; --yer-c: #4E6A9C; --su: #1A3464; --su-c: #6F8CC0; --pir: #7F9BD0; --ay: 1; }
+  .dk-gk[data-isik], .bgn-1 .bgn-c[data-isik] { background: linear-gradient(var(--g1), var(--g2) 52%, var(--g3) 84%); }
+  [data-isik] .bgn-svg { --murekkep: var(--cz); }
+  [data-isik] .bgn-svg .yp .f { fill: var(--kagit); } [data-isik] .bgn-svg .yp .t { fill: var(--ton); } [data-isik="gece"] .bgn-svg .yp .t { fill-opacity: .42; } [data-isik] .bgn-svg .yp .t[fill-opacity="0.62"] { fill: var(--cam-i); fill-opacity: 1; } [data-isik="gece"] .bgn-svg .c5 { stroke: #5A4322; }
+  [data-isik] .bgn-svg .tp { fill: var(--yer); stroke: var(--yer-c); } [data-isik] .bgn-svg .kt { fill: var(--yer); stroke: var(--yer-c); } [data-isik] .bgn-svg .su { fill: var(--su); stroke: var(--su-c); } [data-isik] .bgn-svg :is(.dl, .ks) { stroke: var(--su-c); }
+  [data-isik] .bgn-svg .gn:not(.hl, .al) { fill: var(--gn); stroke: var(--gn-c); } [data-isik] :is(.gn:not(.hl, .al), .pir) { transform: translateY(var(--gy, 0)); transition: transform 1.2s var(--yay), opacity .6s; }
+  [data-isik="gece"] .bgn-svg:not(.hep-gece) .gn:not(.hl, .al) { opacity: 0; } [data-isik="gece"] .bgn-svg .pir { transform: none; } .bgn-svg.hep-gece .ay { display: none; }
+  .bgn-svg :is(.ay, .yz) { opacity: var(--ay, 0); transition: opacity .9s; } .ay circle { fill: #2A4576; } .bgn-svg .ay path { fill: #FFF3CF; stroke: none; }
+  .bgn-svg .yz path { stroke: #DCE7FA; stroke-width: .9; } .bgn-svg .yz .p { stroke: #fff; stroke-width: 1.5; }
+  .dk-gk[data-isik] .k-pr path { fill: var(--g2); } .dk-gk[data-isik] .k-on .bl-g { fill: var(--ton); fill-opacity: .3; } [data-isik] .bgn-svg .bl-k { fill: var(--g2); }
+}
+[data-hareket="az"] :is([data-isik], [data-isik] :is(.gn, .pir, .ay, .yz)) { transition: none !important; } @media (prefers-reduced-motion: reduce) { [data-isik], [data-isik] :is(.gn, .pir, .ay, .yz) { transition: none !important; } }
+.dk-gk { overflow: hidden; } .dk-is { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 460px; margin: 10px auto 0; padding: 0 10px; }
+.dk-is button { display: grid; align-content: center; justify-items: center; min-height: 44px; padding: 2px 4px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 650 .92rem/1.15 var(--fd); transition: background-color .3s, color .3s; }
+.dk-is small { font-size: .75rem; font-weight: 600; line-height: 1.1; } .dk-is button:hover { background: rgba(255,255,255,.4); } .dk-is button[aria-pressed="true"] { background: rgba(255,255,255,.86); box-shadow: 0 1px 4px rgba(16,36,66,.16); }
+[data-isik="gece"] .dk-is button { color: #fff; } [data-isik="gece"] .dk-is button:hover { background: rgba(255,255,255,.16); } [data-isik="gece"] .dk-is button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.bgn-1 .bgn-c[data-isik] { flex: 1; overflow: hidden; margin-top: 18px; padding-top: 14px; }
+@media (scripting: none) { .dk-is { display: none; } } @media print { .dk-is, .bgn-svg :is(.ay, .yz, .pir) { display: none; } }
 /* Çizimin bölümleri (site.js bolumKur): düğmeler tek sırada, sığmayınca yana kayar; yazılar üst üste durur, bölüm değişince sayfa oynamaz */
 .dk-bl { padding: 12px 0 14px; border-top: 1px solid var(--cizgi); }
 .dk-bd { position: relative; display: flex; gap: 8px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; } .dk-bd::-webkit-scrollbar { display: none; }

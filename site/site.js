@@ -554,14 +554,41 @@
   /* ——— Yapı çizimi (kaynak/cizim/): ana sayfada ve durak sayfasında aynı ———
      Çizim katlara ayrılır: gök ve deniz, dalgalar, martılar, yapının içi, yapının ana çizgileri. Böylece dalga kımıldarken yapı her karede yeniden boyanmaz. Kutu ekrana girince çizgiler kendini çizer. */
   function cizimKutusu(kutu) {
-    let gorunur = !("IntersectionObserver" in window);
+    const gunIsigi = isikKur(kutu); let gorunur = !("IntersectionObserver" in window);
     const ciz = () => { if (gorunur && kutu.firstElementChild && !kutu.classList.contains("var")) { void kutu.offsetWidth; kutu.classList.add("var"); } };
     if (!gorunur) new IntersectionObserver((es) => { gorunur = es[es.length - 1].isIntersecting; kutu.classList.toggle("gor", gorunur); ciz(); }, { threshold: .25 }).observe(kutu);
     return (s) => {
-      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return;
+      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return; gunIsigi(a);
       const kat = (ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); }, isik = $$(".hl, .al", a), ana = yp.cloneNode(false);
       for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) kat(ad, q); }
       ana.append(...$$(".c2, .c1", yp)); kat("k-ic", yp); kat("k-ana", ana, ...isik); ciz();
+    };
+  }
+
+  /* Günün ışığı: çizim İstanbul'un o anki saatine göre sabah, gündüz, akşam ya da gece görünür (ZR_PLAN.isik). Renkler site.css'te, kutudaki data-isik'e bağlıdır; güneş gerçek yerine göre alçalır,
+     gece ay o günkü evresiyle çıkar. Durak sayfasındaki dört düğme öteki saatleri gösterir; şimdiki saatin düğmesi canlı hâle döner. Yapının içini gösteren çizimde gök yoktur, ışık değişmez. */
+  function isikKur(kutu) {
+    const P = ZR_PLAN, dis = kutu.closest(".dk-gk") || kutu, B = $$(".dk-is button", dis); let a = null, gunes = null, sec = null, hepGece = false, simdiki = "";
+    const ayYolu = (e, r) => { const x = Math.cos((e * Math.PI) / 180) * r, b = e < 180 ? 1 : 0; return `M0 ${-r}A${r} ${r} 0 0 ${b} 0 ${r}A${Math.abs(x).toFixed(2)} ${r} 0 0 ${x > 0 === !!b ? 0 : 1} 0 ${-r}z`; };
+    const yaz = () => {
+      const t = istanbul(), c = P.isik(t.gun, t.dk), ad = hepGece ? "gece" : sec || c.ad, yuk = sec ? { sabah: .3, gunduz: 1, aksam: .3, gece: -.2 }[ad] : c.yuk;
+      if (simdiki !== c.ad) { simdiki = c.ad; B.forEach((b) => { const s = $("small", b); if (b.dataset.is !== c.ad) { if (s) s.remove(); } else if (!s) b.insertAdjacentHTML("beforeend", " <small>şimdi</small>"); }); }
+      B.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.is === ad)));
+      if (a ? !gunes : !B.length) return delete dis.dataset.isik; dis.dataset.isik = ad;
+      if (gunes) { dis.style.setProperty("--gy", `${((1 - yuk) * gunes.yol).toFixed(1)}px`); $(".ay path", a).setAttribute("d", ayYolu(P.ay(t.gun, t.dk), 9)); }
+    };
+    B.forEach((b) => b.addEventListener("click", () => { sec = b.dataset.is === simdiki ? null : b.dataset.is; yaz(); }));
+    setInterval(() => { if (!document.hidden) yaz(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) yaz(); }); yaz();
+    return (svg) => {
+      a = svg; gunes = null; const g = $(".gn:not(.hl, .al)", a), yer = $(".su", a) || $(".tp", a); hepGece = !!$(".yl", a);
+      if (g && yer) {
+        const k = g.getBBox(), x = k.x + k.width / 2, y = k.y + k.height / 2; gunes = { yol: Math.max(0, yer.getBBox().y - y) }; let r = 7, d = ""; const rast = () => (r = (r * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 90; i++) { const u = rast() * 400 - 200, v = rast() * 125 - 165; if (Math.hypot(u - x, v - y) > 17) d += `M${u.toFixed(1)} ${v.toFixed(1)}h.01`; if (i === 64) d += "|"; }
+        const [az, cok] = d.split("|");
+        a.insertAdjacentHTML("afterbegin", `<defs><radialGradient id="gn-pir"><stop offset="0" stop-color="var(--pir)" stop-opacity=".85"/><stop offset=".35" stop-color="var(--pir)" stop-opacity=".34"/><stop offset="1" stop-color="var(--pir)" stop-opacity="0"/></radialGradient></defs>${hepGece ? "" : `<g class="yz"><path d="${az}"/><path class="p" d="${cok}"/></g>`}<circle class="pir" cx="${x}" cy="${y}" r="62" fill="url(#gn-pir)"/>`);
+        g.insertAdjacentHTML("afterend", `<g class="ay" transform="translate(${x} ${y})"><circle r="9"/><path/></g>`); a.classList.toggle("hep-gece", hepGece);
+      }
+      yaz();
     };
   }
 

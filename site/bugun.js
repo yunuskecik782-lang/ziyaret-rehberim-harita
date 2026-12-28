@@ -49,7 +49,7 @@ ${AY.map((a, i) => `<section class="bolum bgn-as" id="${AY_KOD[i]}"><h2>${a}</h2
     /* Altında çizimin bölümleri: her düğme bölümün sınırını (data-y, 1/6 birim) ve işaretinin yerini taşır; dokununca öne çıkarma site.js durakCizimi */
     ciz: (d) => {
       const ad = V.durak[d.b.s]; if (!ad) return ""; const B = BOLUM[ad] || [];
-      return `<div class="dk-cz"><div class="dk-ciz bgn-c" data-ciz="${resim(ad)}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(ad)}" alt=""></noscript></div>${B.length ? `
+      return `<div class="dk-cz"><div class="dk-gk">${CIZIM.ic.includes(ad) ? "" : `<div class="dk-is" role="group" aria-label="Çizimin ışığı">${[["sabah", "Sabah"], ["gunduz", "Gündüz"], ["aksam", "Akşam"], ["gece", "Gece"]].map(([k, t]) => `<button type="button" data-is="${k}" aria-pressed="false">${t}</button>`).join("")}</div>`}<div class="dk-ciz bgn-c" data-ciz="${resim(ad)}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(ad)}" alt=""></noscript></div></div>${B.length ? `
 <div class="dk-bl"><div class="dk-bd" role="group" aria-label="Çizimin bölümleri">${B.map(([b, , y, x1, y1]) => `<button type="button" aria-pressed="false" data-y="${y}" data-n="${x1} ${y1}">${esc(b)}</button>`).join("")}</div>
 <div class="dk-by" aria-live="polite"><p class="dk-bi">Çizimde ya da düğmelerde bir bölüme dokun; öne çıksın, kısaca anlatalım.</p>${B.map(([b, m]) => `<p><b>${esc(b)}</b> ${esc(m)}</p>`).join("")}</div></div>` : ""}</div>`;
     },

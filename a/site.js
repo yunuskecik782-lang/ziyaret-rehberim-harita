@@ -78,6 +78,17 @@ globalThis.ZR_PLAN = (() => {
     const yay = (h) => (Math.acos((Math.sin(h * R) - Math.sin(fi) * Math.sin(dekl)) / (Math.cos(fi) * Math.cos(dekl))) / R) * 4;
     return { ogle, dogus: ogle - yay(-0.83), isik: ogle + yay(6), batis: ogle + yay(-0.83), yatsi: ogle + yay(-17) };
   }
+  /* Çizimlerin ışığı: verilen gün ve dakikada "sabah" | "gunduz" | "aksam" | "gece". Sabah gün doğmadan 35 dakika önce başlar, akşam gün battıktan 35 dakika sonra biter.
+     "yuk": güneşin gökteki yeri; ufukta 0, doğumdan iki buçuk saat sonra (ve batımdan iki buçuk saat öncesine kadar) 1, ufkun altında eksi. */
+  function isik(tarih, m) {
+    const g = gunes(tarih), yuk = Math.max(-0.2, Math.min(1, Math.min(m - g.dogus, g.batis - m) / 150));
+    return { ad: m < g.dogus - 35 || m > g.batis + 35 ? "gece" : m < g.dogus + 100 ? "sabah" : m < g.batis - 75 ? "gunduz" : "aksam", yuk };
+  }
+  /* Ayın o andaki evresi: 0 yeni ay, 90 ilk dördün, 180 dolunay, 270 son dördün (derece; ay ile güneş arasındaki açı) */
+  function ay(tarih, m = 1260) {
+    const [y, a, g] = tarih.split("-").map(Number), n = Date.UTC(y, a - 1, g, 0, m - 180) / 864e5 - 10957.5, R = Math.PI / 180, D = 297.85 + 12.19074912 * n, M = 357.529 + 0.98560028 * n, A = 134.963 + 13.06499295 * n, S = (x) => Math.sin(x * R);
+    return (((D + 6.289 * S(A) - 2.1 * S(M) + 1.274 * S(2 * D - A) + 0.658 * S(2 * D)) % 360) + 360) % 360;
+  }
   /* Saatlerin değiştiği günler: "bayram", "yilbasi" ya da "". 1 Ocak'ta Milli Saraylar'ın bazı yerleri kapalıdır, müzelerin saati de ayrıca duyurulur; hangisinin açık olduğu notlardan bilinemez. */
   const ozelGun = (tarih) => (BAYRAM.some(([a, b]) => tarih >= a && tarih <= b) ? "bayram" : tarih.endsWith("-01-01") ? "yilbasi" : "");
 
@@ -113,7 +124,7 @@ globalThis.ZR_PLAN = (() => {
   }
   const tasitMi = (kusUcusu, a, b) => kusUcusu > TASIT_ESIK && !(a === "r6" && b === "r6");
   const tasitDk = (m) => TASIT_BEKLE + Math.max(1, Math.round(m / TASIT_HIZ));
-  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, mevsim, gunNo, ozelGun, tasitMi, tasitDk, saat: yaz, dk };
+  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, isik, ay, mevsim, gunNo, ozelGun, tasitMi, tasitDk, saat: yaz, dk };
 })();
 
 /* "Kaç saatin var?" (Güzergâhlar): verilen sürede, o saatte açık olduğu bilinen duraklardan kısa rotalar önerir.
@@ -856,14 +867,41 @@ const ZR_FORM = (() => {
   /* ——— Yapı çizimi (kaynak/cizim/): ana sayfada ve durak sayfasında aynı ———
      Çizim katlara ayrılır: gök ve deniz, dalgalar, martılar, yapının içi, yapının ana çizgileri. Böylece dalga kımıldarken yapı her karede yeniden boyanmaz. Kutu ekrana girince çizgiler kendini çizer. */
   function cizimKutusu(kutu) {
-    let gorunur = !("IntersectionObserver" in window);
+    const gunIsigi = isikKur(kutu); let gorunur = !("IntersectionObserver" in window);
     const ciz = () => { if (gorunur && kutu.firstElementChild && !kutu.classList.contains("var")) { void kutu.offsetWidth; kutu.classList.add("var"); } };
     if (!gorunur) new IntersectionObserver((es) => { gorunur = es[es.length - 1].isIntersecting; kutu.classList.toggle("gor", gorunur); ciz(); }, { threshold: .25 }).observe(kutu);
     return (s) => {
-      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return;
+      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return; gunIsigi(a);
       const kat = (ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); }, isik = $$(".hl, .al", a), ana = yp.cloneNode(false);
       for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) kat(ad, q); }
       ana.append(...$$(".c2, .c1", yp)); kat("k-ic", yp); kat("k-ana", ana, ...isik); ciz();
+    };
+  }
+
+  /* Günün ışığı: çizim İstanbul'un o anki saatine göre sabah, gündüz, akşam ya da gece görünür (ZR_PLAN.isik). Renkler site.css'te, kutudaki data-isik'e bağlıdır; güneş gerçek yerine göre alçalır,
+     gece ay o günkü evresiyle çıkar. Durak sayfasındaki dört düğme öteki saatleri gösterir; şimdiki saatin düğmesi canlı hâle döner. Yapının içini gösteren çizimde gök yoktur, ışık değişmez. */
+  function isikKur(kutu) {
+    const P = ZR_PLAN, dis = kutu.closest(".dk-gk") || kutu, B = $$(".dk-is button", dis); let a = null, gunes = null, sec = null, hepGece = false, simdiki = "";
+    const ayYolu = (e, r) => { const x = Math.cos((e * Math.PI) / 180) * r, b = e < 180 ? 1 : 0; return `M0 ${-r}A${r} ${r} 0 0 ${b} 0 ${r}A${Math.abs(x).toFixed(2)} ${r} 0 0 ${x > 0 === !!b ? 0 : 1} 0 ${-r}z`; };
+    const yaz = () => {
+      const t = istanbul(), c = P.isik(t.gun, t.dk), ad = hepGece ? "gece" : sec || c.ad, yuk = sec ? { sabah: .3, gunduz: 1, aksam: .3, gece: -.2 }[ad] : c.yuk;
+      if (simdiki !== c.ad) { simdiki = c.ad; B.forEach((b) => { const s = $("small", b); if (b.dataset.is !== c.ad) { if (s) s.remove(); } else if (!s) b.insertAdjacentHTML("beforeend", " <small>şimdi</small>"); }); }
+      B.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.is === ad)));
+      if (a ? !gunes : !B.length) return delete dis.dataset.isik; dis.dataset.isik = ad;
+      if (gunes) { dis.style.setProperty("--gy", `${((1 - yuk) * gunes.yol).toFixed(1)}px`); $(".ay path", a).setAttribute("d", ayYolu(P.ay(t.gun, t.dk), 9)); }
+    };
+    B.forEach((b) => b.addEventListener("click", () => { sec = b.dataset.is === simdiki ? null : b.dataset.is; yaz(); }));
+    setInterval(() => { if (!document.hidden) yaz(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) yaz(); }); yaz();
+    return (svg) => {
+      a = svg; gunes = null; const g = $(".gn:not(.hl, .al)", a), yer = $(".su", a) || $(".tp", a); hepGece = !!$(".yl", a);
+      if (g && yer) {
+        const k = g.getBBox(), x = k.x + k.width / 2, y = k.y + k.height / 2; gunes = { yol: Math.max(0, yer.getBBox().y - y) }; let r = 7, d = ""; const rast = () => (r = (r * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 90; i++) { const u = rast() * 400 - 200, v = rast() * 125 - 165; if (Math.hypot(u - x, v - y) > 17) d += `M${u.toFixed(1)} ${v.toFixed(1)}h.01`; if (i === 64) d += "|"; }
+        const [az, cok] = d.split("|");
+        a.insertAdjacentHTML("afterbegin", `<defs><radialGradient id="gn-pir"><stop offset="0" stop-color="var(--pir)" stop-opacity=".85"/><stop offset=".35" stop-color="var(--pir)" stop-opacity=".34"/><stop offset="1" stop-color="var(--pir)" stop-opacity="0"/></radialGradient></defs>${hepGece ? "" : `<g class="yz"><path d="${az}"/><path class="p" d="${cok}"/></g>`}<circle class="pir" cx="${x}" cy="${y}" r="62" fill="url(#gn-pir)"/>`);
+        g.insertAdjacentHTML("afterend", `<g class="ay" transform="translate(${x} ${y})"><circle r="9"/><path/></g>`); a.classList.toggle("hep-gece", hepGece);
+      }
+      yaz();
     };
   }
 
