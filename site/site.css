@@ -1104,13 +1104,20 @@ body::after { height: 920px; background: radial-gradient(58% 430px at 90% 0, rgb
 .alt-taban p { color: #5C6880; }
 .alt-taban a { color: var(--ink); }
 /* Sayfalar arası geçiş: tarayıcının kendi yumuşak geçişi (destekleyen tarayıcılarda). Üst şerit ve telefon alt menüsü yerinde kalır. */
-@view-transition { navigation: auto; }
+/* @view-transition kuralı sayfanın başında yazar (site/build.js, sayfa): bu dosya inmeden önce okunmazsa tarayıcı geçişi arada bir iptal ediyordu */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
 .ust { view-transition-name: zr-ust; }
 .sekme { view-transition-name: zr-sekme; }
 ::view-transition-group(zr-ust), ::view-transition-group(zr-sekme) { animation: none; }
 ::view-transition-old(zr-ust), ::view-transition-old(zr-sekme) { display: none; }
 ::view-transition-new(zr-ust), ::view-transition-new(zr-sekme) { animation: none; }
+/* Listedeki çizimin durak sayfasına büyümesi (site/gecis.js): zemin, yapının içi ve ana çizgiler birlikte taşınır; üst şerit ve alt menü üstte kalır */
+::view-transition-group(zr-gk), ::view-transition-group(zr-ic), ::view-transition-group(zr-ana) { animation-duration: .5s; animation-timing-function: cubic-bezier(.45,.05,.15,1); }
+::view-transition-group(zr-gk) { overflow: clip; border-radius: 14px; }
+::view-transition-old(zr-gk), ::view-transition-new(zr-gk) { height: 100%; object-fit: cover; object-position: 50% 100%; }
+::view-transition-old(zr-gk), ::view-transition-new(zr-gk), ::view-transition-old(zr-ic), ::view-transition-new(zr-ic), ::view-transition-old(zr-ana), ::view-transition-new(zr-ana) { animation-duration: .36s; }
+::view-transition-old(zr-gk):only-child, ::view-transition-old(zr-ic):only-child, ::view-transition-old(zr-ana):only-child { animation-duration: .24s; }
+::view-transition-group(zr-ust), ::view-transition-group(zr-sekme) { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } .cerceve { animation: none; } }
 [data-hareket="az"]::view-transition-group(*), [data-hareket="az"]::view-transition-old(*), [data-hareket="az"]::view-transition-new(*) { animation: none !important; }
 /* Telefonda durak kartındaki iki düğme parmakla rahat basılsın (en az 44 piksel). */
@@ -1593,6 +1600,11 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .dk-yz { display: grid; align-content: center; gap: 12px; min-width: 0; }
 .dk-cz { align-self: center; min-width: 0; border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.94); box-shadow: var(--golge); }
 .dk-ciz.bgn-c { --cw: 76%; margin: 0; padding-top: 10px; }
+/* Küçük boy çizim (a/cizim/k/, listelerde): kaynak/cizim/yap.js'teki küçük boyun biçimi; renkleri aşağıdaki saate göre değişir */
+.bgn-svg.kb path { fill: none; stroke-linejoin: round; stroke-linecap: round; } .bgn-svg.kb .yp { stroke: var(--murekkep, #1F3B64); } .bgn-svg.kb .yp .f { fill: #fff; stroke: none; } .bgn-svg.kb .yp .t { fill: #1F3B64; stroke: none; }
+.bgn-svg.kb .c1 { stroke-width: 7px; } .bgn-svg.kb .c2 { stroke-width: 5.2px; } .bgn-svg.kb .c3 { stroke-width: 3.4px; stroke-opacity: .8; } .bgn-svg.kb .c6 { stroke-width: 3px; stroke-opacity: .5; }
+.bgn-svg.kb .gn { fill: #FFF6DE; stroke: #EBCF8A; stroke-width: .8; } .bgn-svg.kb .hl { fill: #FFEFC4; stroke: none; mix-blend-mode: multiply; } .bgn-svg.kb .al { fill: #FCE7B0; stroke: #E2BE6A; stroke-width: .8; } .bgn-svg.kb .yl { stroke: #7F93B4; stroke-width: 1.1; }
+.bgn-svg.kb :is(.tp, .kt) { fill: #F7F6F1; stroke: #B9BFCB; stroke-width: .8; } .bgn-svg.kb .su { fill: #EAF2FE; stroke: #9FB0CC; stroke-width: .8; } .bgn-svg.kb .dl { stroke: #7F97BE; stroke-width: .9; }
 /* Günün ışığı (site.js isikKur): göğün, kâğıdın ve çizginin rengi saate göre değişir. Renkler kayıtlı değişkendir; saat seçilince hepsi birlikte yumuşakça geçer. */
 @property --g1 { syntax: "<color>"; inherits: true; initial-value: #fff; } @property --g2 { syntax: "<color>"; inherits: true; initial-value: #fff; } @property --g3 { syntax: "<color>"; inherits: true; initial-value: #fff; }
 @property --kagit { syntax: "<color>"; inherits: true; initial-value: #fff; } @property --cz { syntax: "<color>"; inherits: true; initial-value: #1F3B64; } @property --ton { syntax: "<color>"; inherits: true; initial-value: #1F3B64; } @property --cam-i { syntax: "<color>"; inherits: true; initial-value: #6D7F9A; }
@@ -1603,7 +1615,7 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
   [data-isik="sabah"] { --g1: #CFE0F6; --g2: #F3E3E6; --g3: #FFE9D2; --kagit: #FFFCF8; --cz: #2B4270; --ton: #45538A; --cam-i: #74809F; --yer: #F3EFEA; --yer-c: #B9B9C9; --su: #E6E9F6; --su-c: #8C9AC2; --pir: #FFD9A0; --gn: #FFEBBE; --gn-c: #E9B867; }
   [data-isik="aksam"] { --g1: #A9B8DE; --g2: #F2C3B2; --g3: #FFD79A; --kagit: #FFF3E2; --cz: #33335F; --ton: #5B3F70; --cam-i: #C07A2C; --yer: #EBDDD4; --yer-c: #B79FA6; --su: #EBD3CF; --su-c: #A27F9C; --pir: #FFB45C; --gn: #FFCB73; --gn-c: #EE9A3C; }
   [data-isik="gece"] { --g1: #0F1F40; --g2: #1B3360; --g3: #34548A; --kagit: #20386A; --cz: #CFDDF5; --ton: #081531; --cam-i: #FFCB66; --yer: #172B52; --yer-c: #4E6A9C; --su: #1A3464; --su-c: #6F8CC0; --pir: #7F9BD0; --ay: 1; }
-  .dk-gk[data-isik], .bgn-1 .bgn-c[data-isik] { background: linear-gradient(var(--g1), var(--g2) 52%, var(--g3) 84%); }
+  .dk-gk[data-isik], .dk-kz[data-isik], .bgn-1 .bgn-c[data-isik] { background: linear-gradient(var(--g1), var(--g2) 52%, var(--g3) 84%); }
   [data-isik] .bgn-svg { --murekkep: var(--cz); }
   [data-isik] .bgn-svg .yp .f { fill: var(--kagit); } [data-isik] .bgn-svg .yp .t { fill: var(--ton); } [data-isik="gece"] .bgn-svg .yp .t { fill-opacity: .42; } [data-isik] .bgn-svg .yp .t[fill-opacity="0.62"] { fill: var(--cam-i); fill-opacity: 1; } [data-isik="gece"] .bgn-svg .c5 { stroke: #5A4322; }
   [data-isik] .bgn-svg .tp { fill: var(--yer); stroke: var(--yer-c); } [data-isik] .bgn-svg .kt { fill: var(--yer); stroke: var(--yer-c); } [data-isik] .bgn-svg .su { fill: var(--su); stroke: var(--su-c); } [data-isik] .bgn-svg :is(.dl, .ks) { stroke: var(--su-c); }
@@ -1636,6 +1648,8 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 @keyframes dk-nabiz { 50% { transform: scale(1.55); } }
 @media (max-width: 760px) { .k-nk circle { r: 2.8px; stroke-width: 1.2; } }
 .dk-ciz noscript { grid-area: 1 / 1; width: 100%; } .dk-ciz img { display: block; width: 100%; height: auto; }
+/* Taşınan çizim kendini baştan çizmez (site/gecis.js) */
+.bgn-c.geldi .k-ana :is(.c1, .c2), .bgn-c.geldi > .k-ic, .bgn-c.geldi :is(.hl, .al, .gn) { animation: none !important; } .dk-gk:has(> .geldi) { transition: none; }
 /* Durakta geçen olaylar: yıl sırasıyla, ince bir çizgi üstünde */
 .dk-ol { list-style: none; margin: 0; padding: 0; } .dk-ol li { position: relative; padding: 0 0 16px 24px; }
 .dk-ol li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 9px; height: 9px; border: 1.4px solid var(--murekkep); border-radius: 50%; background: #fff; }
@@ -1667,6 +1681,15 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .bgn-c { display: grid; place-items: end center; margin: auto calc(var(--ic) * -1) calc(var(--ic) * -1); padding-top: 6px; } .bgn-c.bos { display: none; }
 .bgn-c { --cw: max(min(100%, 580px), 76%); } .bgn-c::before { content: ""; grid-area: 1 / 1; width: var(--cw); aspect-ratio: 224 / 150; } /* çizim gelmeden yeri ayrılır */
 .bgn-c .bgn-svg { --k: .8; grid-area: 1 / 1; display: block; width: var(--cw); height: auto; overflow: visible; }
+/* Listedeki küçük çizimler (site.js kucukCizimler): saate göre ışıklı; durak sayfasına geçerken büyür */
+.dk-kz.bgn-c { --cw: 100%; position: relative; float: right; width: clamp(150px, 34%, 212px); margin: 0 0 8px 18px; padding: 0; border-radius: 12px; overflow: hidden; background-color: var(--yuzey2); }
+.dk-kz.bos, html:not(.js) .dk-kz { display: none; } .dk-kz.bgn-c .bgn-svg { --k: 1; } .dk-kz, .dk-kz * { transition: none !important; animation: none !important; }
+.durak-y:has(> .dk-kz) { display: flow-root; } .durak-y:has(> .dk-kz) > * + * { margin-top: 8px; } .durak-y > .dk-kz + * { margin-top: 0 !important; } .durak-y > .dk-kz ~ .dugmeler { clear: right; padding-top: 2px; }
+.dk-yakin .dk-kz.bgn-c { flex: none; float: none; width: 96px; margin: 0; border-radius: 9px; }
+.rg.cz { grid-template-columns: 20px 108px minmax(0, 1fr); } .rg.cz.ileri { grid-template-columns: 108px minmax(0, 1fr) 20px; }
+.rg .dk-kz.bgn-c { float: none; width: 100%; margin: 0; } .rg.cz > .dk-kz, .rg.cz > .no { grid-area: 1 / 2; } .rg.cz.ileri > .dk-kz, .rg.cz.ileri > .no { grid-area: 1 / 1; } .rg.cz > .no { z-index: 1; place-self: end start; width: 32px; height: 32px; margin: 0 0 5px 5px; font-size: .86rem; }
+@media (max-width: 560px) { .dk-kz.bgn-c { width: 122px; margin: 0 0 6px 12px; } .durak-y > .dk-kz ~ .durak-a { clear: right; } }
+@media print { .dk-kz.bgn-c { display: none; } }
 /* Ana çizgiler kendini çizer (kesik boyu: en uzun parça, bkz. kaynak/cizim/yap.js pathLength), ardından ince çizgi ve gölge belirir; güneş yükselir. Bittiğinde hiçbir kesik kalmaz. Dalga ve martı ayrı kattadır, bölüm ekranda değilken durur. */
 .bgn-c > svg { visibility: hidden; } .bgn-c.var > svg { visibility: visible; }
 .bgn-c.var .k-ana :is(.c1, .c2) { animation: bgn-ciz 1.7s cubic-bezier(.4, 0, .2, 1) backwards; } .bgn-c.var .k-ana .c2 { animation-delay: .15s; }

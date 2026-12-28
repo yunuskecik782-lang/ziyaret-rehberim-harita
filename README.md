@@ -52,6 +52,7 @@ yeniden `ziyaretrehberim.com` yapılır. WordPress sayfaları silinmedi; alan ad
 - `kaynak/aylik.js`: aylık kontrol listesi (saat, ücret ve tarife kaynakları, kırık bağlantı, eskiyen bilgi). Hiçbir dosyayı değiştirmez.
 - `site/site.css`, `site/site.js`: görünüm ve davranış (harita, sokak tarifi, ulaşım önerisi, hesap).
 - `site/ara.js`: arama motoru. Sitenin arama penceresi ve haritadaki durak araması aynı dosyayı kullanır.
+- `site/gecis.js`: listedeki durak çiziminin durak sayfasına büyümesi (sayfa geçişi); çizimli sayfaların başına yazılır.
 - `site/duy.js`, `site/sayac-ayar.json`: adsız sayaç (kod boşken kapalı) ve rota sonu yanıtının gönderimi; site ve harita birlikte kullanır.
   Masaüstünde (900 pikselden geniş) sayfa pencereyi doldurur: logo en solda, "Giriş yap" en sağda; üst şeritte menü düğmesi yoktur.
   Sol kenarda hep görünen 60 piksellik ince bir şerit vardır: en üstte menü düğmesi, altında bölüm kısayolları. Menü düğmesi sol sütunu
@@ -569,6 +570,15 @@ Rota sayfası açılınca kamera Seyr-i İstanbul'un şehrinde duraktan durağa 
 - **Durak eklenir, çıkarılır, sırası ya da yeri 25 metreden fazla değişirse** film eski yolu gösterirdi; sayfa filmi kendiliğinden kaldırır, yerine canlı uçuşun düğmesini koyar (`tanitimGuncel`). Yalnızca o rotanın filmi yeniden çekilir.
 - **Canlı uçuş** (`/bogaz/?tanit=r1` ve gezideki rota listesinde "Tanıtımı izle"): yol duraklardan o an hesaplanır, her zaman günceldir. Boşluk durdurur, oklar durak değiştirir, Esc çıkar; hareketi azaltan ayarda süzülmez, duraktan durağa kararıp geçer. Birbirine 34 metreden yakın duraklar tek duruşta gösterilir. Işık direği ve halka küçük bir türbeyi evlerin arasında buldurur. Tanıtımda bulut seyrektir, rotanın önünü kapatmasın diye.
 - **Yeniden çekim:** `kaynak/bogaz/deneme/BENIOKU.md`, "Rota tanıtım filmleri".
+
+## Sayfalar arası yumuşak geçiş (28 Aralık 2026)
+
+- Listede dokunulan durak çizimi yarım saniyede büyüyüp durak sayfasının çizimine dönüşür; geri dönünce listedeki yerine küçülür. Rota sayfaları, durak sayfasındaki "Yakındaki duraklar" ile önceki ve sonraki durak, ana sayfadaki "Bugün İstanbul'da" ve `/tarihte-bugun/` listesinden çalışır. Ana sayfada ve yıl listesinde yalnızca çizim, bağlanan durağın kendi çizimiyse büyür.
+- **Listelerdeki küçük çizimler** bu işle geldi: çizimi olan 70 durağın rota kartında, yakındaki duraklarda ve durak geçişinde. `site/bugun.js` (`durak.kucuk`) yerini yazar, `site/site.js` (`kucukCizimler`) ekrana yaklaşınca küçük boyu (`a/cizim/k/`) indirir; ışığı o anki saate göredir. Küçük boyun biçimi sayfada `site.css` `.bgn-svg.kb` kurallarından gelir; `yap.js`'teki küçük boy biçimi değişirse orası da değişir.
+- **Nasıl çalışır:** geçişi tarayıcı oynatır (sayfalar arası View Transitions). `site/gecis.js` giderken ve gelirken aynı üç parçaya ad verir: zemin (`zr-gk`), yapının içi (`zr-ic`), ana çizgiler (`zr-ana`). Giden çizim, ışığıyla birlikte `sessionStorage`'da (`zr.gecis`) taşınır; yeni sayfa ilk karesinde boş kalmaz. Bağlantının üstüne gelince büyük çizim önceden iner. Ekranda görünmeyen çizim uçurulmaz, sayfa sade geçer.
+- Geçiş oynarken adı olan parça sayfadan alınırsa tarayıcı geçişi keser. Çizimi değiştiren kod `gecisBitince` ile bekler.
+- `@view-transition` kuralı `site.css`'te değil sayfanın başındadır: stil dosyası ilk karar anına yetişmeyince tarayıcı geçişi arada bir iptal ediyordu.
+- Geçişi bilmeyen tarayıcıda, "Sakin hareket"te ve cihazda hareket azaltılmışsa sayfa eskisi gibi anında açılır.
 
 ## Aylık kontrol
 

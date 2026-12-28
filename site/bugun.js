@@ -18,7 +18,9 @@ module.exports = function (S) {
   const ONCE = ["dolmabahce-sarayi", "topkapi-sarayi", "kapalicarsi", "rumeli-hisari", "yildiz-sarayi", "beylerbeyi-sarayi", "kanuni-sultan-suleyman-turbesi", "sultan-birinci-ahmed-turbesi", "deniz-muzesi"], sira = (d) => (ONCE.includes(d.b.s) ? ONCE.indexOf(d.b.s) : 99);
   const tatil = ROTALAR.flatMap((r) => r.duraklar.map((d) => ({ d, r, g: d.saat ? PLAN.coz(d.saat).kapali.map((x) => x.g) : [] }))).filter((x) => x.g.length).sort((p, q) => sira(p.d) - sira(q.d)).map((x) => [x.d.ad, x.d.b.u, x.r.name, x.g]);
 
-  const veri = JSON.stringify({ c: surum, o: genel.map((o) => [o.g, o.a, o.y, o.ciz, o.m, ...o.yer, o.yakin ? 1 : 0, ...o.kaynak]), k: tatil });
+  /* Olayın çizimi, bağlandığı durağın kendi çizimiyse durağın kısa adı (sayfa geçişi için, site/gecis.js) */
+  const kendi = (o) => { const s = (/\/durak\/([^/]+)\/$/.exec(o.yer[1]) || [])[1]; return s && !o.yakin && V.durak[s] === o.ciz ? s : ""; };
+  const veri = JSON.stringify({ c: surum, o: genel.map((o) => [o.g, o.a, o.y, o.ciz, o.m, ...o.yer, o.yakin ? 1 : 0, ...o.kaynak, kendi(o)]), k: tatil });
   const ramazan = (() => { const s = new Date(Date.parse(RAM.bas + "T00:00:00Z") + (RAM.vakit.length - 1) * 864e5).toISOString().slice(0, 10); return `data-ram="${RAM.bas},${s}"`; })();
 
   /* Güneşin yolu: ufuk y = 150. Yay ve güneş site.js'te çizilir; kıyıdaki şehir ve dalgalar burada durur. */
@@ -37,8 +39,8 @@ module.exports = function (S) {
   const ISO = (o) => `${String(o.y).padStart(4, "0")}-${iki(o.a)}-${iki(o.g)}`;
 
   /* ——— Bütün yıl: /tarihte-bugun/ ——— */
-  const satir = (o) => `<li data-g data-ag="${iki(o.a)}-${iki(o.g)}"><img src="${resim("k/" + o.ciz)}" srcset="${resim("k/" + o.ciz)} 420w, ${resim(o.ciz)} 900w" sizes="(max-width: 640px) 104px, 340px" alt="" width="224" height="150" loading="lazy" decoding="async"><div><h3><time datetime="${ISO(o)}">${o.tarih}</time></h3><p>${esc(o.m)}</p><p class="ince">${o.yer[1] ? `<a href="${o.yer[1]}">${o.yakin ? "Yakınındaki durak: " : ""}${esc(o.yer[0])}</a>` : ""}<a href="${esc(o.kaynak[1])}" target="_blank" rel="noopener nofollow">Kaynak: ${esc(o.kaynak[0])}</a></p></div></li>`;
-  const tarihteSayfa = () => sayfa({ dosya: "tarihte-bugun/index.html", s: "", id: "tarihte-bugun", baslik: "Tarihte bugün İstanbul", ozet: `İstanbul’un camileri, türbeleri, sarayları ve müzeleriyle ilgili ${genel.length} olay, günü gününe ve kaynağıyla.`,
+  const satir = (o) => `<li data-g data-ag="${iki(o.a)}-${iki(o.g)}"><img src="${resim("k/" + o.ciz)}" srcset="${resim("k/" + o.ciz)} 420w, ${resim(o.ciz)} 900w" sizes="(max-width: 640px) 104px, 340px" alt="" width="224" height="150" loading="lazy" decoding="async"${kendi(o) ? ` data-ck="${kendi(o)}" data-c="${resim(o.ciz)}"` : ""}><div><h3><time datetime="${ISO(o)}">${o.tarih}</time></h3><p>${esc(o.m)}</p><p class="ince">${o.yer[1] ? `<a href="${o.yer[1]}">${o.yakin ? "Yakınındaki durak: " : ""}${esc(o.yer[0])}</a>` : ""}<a href="${esc(o.kaynak[1])}" target="_blank" rel="noopener nofollow">Kaynak: ${esc(o.kaynak[0])}</a></p></div></li>`;
+  const tarihteSayfa = () => sayfa({ dosya: "tarihte-bugun/index.html", s: "", id: "tarihte-bugun", gecis: true, baslik: "Tarihte bugün İstanbul", ozet: `İstanbul’un camileri, türbeleri, sarayları ve müzeleriyle ilgili ${genel.length} olay, günü gününe ve kaynağıyla.`,
     govde: `<div class="kap"><header class="sayfa-bas"><span class="goz">${genel.length} olay</span><h1>Tarihte bugün İstanbul</h1><p class="ozet">İstanbul’un camilerinde, türbelerinde ve saraylarında hangi gün ne oldu? Her olayın altında kaynağı yazar.</p>
 <nav class="bgn-ay" aria-label="Aylar">${AY.map((a, i) => `<a href="#${AY_KOD[i]}">${a}</a>`).join("")}</nav></header>
 ${AY.map((a, i) => `<section class="bolum bgn-as" id="${AY_KOD[i]}"><h2>${a}</h2><ul class="bgn-ls">${genel.filter((o) => o.a === i + 1).map(satir).join("\n")}</ul></section>`).join("\n")}
@@ -46,10 +48,12 @@ ${AY.map((a, i) => `<section class="bolum bgn-as" id="${AY_KOD[i]}"><h2>${a}</h2
 
   /* ——— Durak sayfası ——— Durağın kendi çizimi ve orada geçen olaylar, yıl sırasıyla. "Yakınında" geçenler alınmaz; "yan" olaylar uzun listede düğmeyle açılır (site.js durakSayfasi). */
   const durak = {
+    /* Listelerdeki küçük çizim (rota sayfası, yakındaki duraklar, önceki ve sonraki durak): site.js kucukCizimler doldurur, sayfa geçişinde büyüyüp durak sayfasının çizimi olur (site/gecis.js). bag: kendisi bağlantı mı? */
+    kucuk: (d, bag) => { const ad = V.durak[d.b.s]; return ad ? `<${bag ? `a href="${d.b.u}" tabindex="-1"` : "span"} class="dk-kz bgn-c" data-ck="${d.b.s}" data-c="${resim(ad)}" data-k="${resim("k/" + ad)}" aria-hidden="true"></${bag ? "a" : "span"}>` : ""; },
     /* Altında çizimin bölümleri: her düğme bölümün sınırını (data-y, 1/6 birim) ve işaretinin yerini taşır; dokununca öne çıkarma site.js durakCizimi */
     ciz: (d) => {
       const ad = V.durak[d.b.s]; if (!ad) return ""; const B = BOLUM[ad] || [];
-      return `<div class="dk-cz"><div class="dk-gk">${CIZIM.ic.includes(ad) ? "" : `<div class="dk-is" role="group" aria-label="Çizimin ışığı">${[["sabah", "Sabah"], ["gunduz", "Gündüz"], ["aksam", "Akşam"], ["gece", "Gece"]].map(([k, t]) => `<button type="button" data-is="${k}" aria-pressed="false">${t}</button>`).join("")}</div>`}<div class="dk-ciz bgn-c" data-ciz="${resim(ad)}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(ad)}" alt=""></noscript></div></div>${B.length ? `
+      return `<div class="dk-cz" id="dk-cz"><div class="dk-gk">${CIZIM.ic.includes(ad) ? "" : `<div class="dk-is" role="group" aria-label="Çizimin ışığı">${[["sabah", "Sabah"], ["gunduz", "Gündüz"], ["aksam", "Akşam"], ["gece", "Gece"]].map(([k, t]) => `<button type="button" data-is="${k}" aria-pressed="false">${t}</button>`).join("")}</div>`}<div class="dk-ciz bgn-c" data-ciz="${resim(ad)}" role="img" aria-label="${esc(d.ad)}, temsilî çizim"><noscript><img src="${resim(ad)}" alt=""></noscript></div></div>${B.length ? `
 <div class="dk-bl"><div class="dk-bd" role="group" aria-label="Çizimin bölümleri">${B.map(([b, , y, x1, y1]) => `<button type="button" aria-pressed="false" data-y="${y}" data-n="${x1} ${y1}">${esc(b)}</button>`).join("")}</div>
 <div class="dk-by" aria-live="polite"><p class="dk-bi">Çizimde ya da düğmelerde bir bölüme dokun; öne çıksın, kısaca anlatalım.</p>${B.map(([b, m]) => `<p><b>${esc(b)}</b> ${esc(m)}</p>`).join("")}</div></div>` : ""}</div>`;
     },

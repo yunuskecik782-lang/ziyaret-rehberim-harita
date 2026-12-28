@@ -584,6 +584,17 @@ globalThis.ZR_PLAN = (() => {
     const yay = (h) => (Math.acos((Math.sin(h * R) - Math.sin(fi) * Math.sin(dekl)) / (Math.cos(fi) * Math.cos(dekl))) / R) * 4;
     return { ogle, dogus: ogle - yay(-0.83), isik: ogle + yay(6), batis: ogle + yay(-0.83), yatsi: ogle + yay(-17) };
   }
+  /* Çizimlerin ışığı: verilen gün ve dakikada "sabah" | "gunduz" | "aksam" | "gece". Sabah gün doğmadan 35 dakika önce başlar, akşam gün battıktan 35 dakika sonra biter.
+     "yuk": güneşin gökteki yeri; ufukta 0, doğumdan iki buçuk saat sonra (ve batımdan iki buçuk saat öncesine kadar) 1, ufkun altında eksi. */
+  function isik(tarih, m) {
+    const g = gunes(tarih), yuk = Math.max(-0.2, Math.min(1, Math.min(m - g.dogus, g.batis - m) / 150));
+    return { ad: m < g.dogus - 35 || m > g.batis + 35 ? "gece" : m < g.dogus + 100 ? "sabah" : m < g.batis - 75 ? "gunduz" : "aksam", yuk };
+  }
+  /* Ayın o andaki evresi: 0 yeni ay, 90 ilk dördün, 180 dolunay, 270 son dördün (derece; ay ile güneş arasındaki açı) */
+  function ay(tarih, m = 1260) {
+    const [y, a, g] = tarih.split("-").map(Number), n = Date.UTC(y, a - 1, g, 0, m - 180) / 864e5 - 10957.5, R = Math.PI / 180, D = 297.85 + 12.19074912 * n, M = 357.529 + 0.98560028 * n, A = 134.963 + 13.06499295 * n, S = (x) => Math.sin(x * R);
+    return (((D + 6.289 * S(A) - 2.1 * S(M) + 1.274 * S(2 * D - A) + 0.658 * S(2 * D)) % 360) + 360) % 360;
+  }
   /* Saatlerin değiştiği günler: "bayram", "yilbasi" ya da "". 1 Ocak'ta Milli Saraylar'ın bazı yerleri kapalıdır, müzelerin saati de ayrıca duyurulur; hangisinin açık olduğu notlardan bilinemez. */
   const ozelGun = (tarih) => (BAYRAM.some(([a, b]) => tarih >= a && tarih <= b) ? "bayram" : tarih.endsWith("-01-01") ? "yilbasi" : "");
 
@@ -619,7 +630,7 @@ globalThis.ZR_PLAN = (() => {
   }
   const tasitMi = (kusUcusu, a, b) => kusUcusu > TASIT_ESIK && !(a === "r6" && b === "r6");
   const tasitDk = (m) => TASIT_BEKLE + Math.max(1, Math.round(m / TASIT_HIZ));
-  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, mevsim, gunNo, ozelGun, tasitMi, tasitDk, saat: yaz, dk };
+  return { ZIYARET, GUN, durum, acikMi, simdi, coz, gunes, isik, ay, mevsim, gunNo, ozelGun, tasitMi, tasitDk, saat: yaz, dk };
 })();
 
 ;

@@ -5,6 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="/a/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/a/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var l=location;if(l.protocol==="http:"&&/(^|\.)ziyaretrehberim\.com$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"/robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();(function(){var d=document.documentElement;d.className="js";try{if(localStorage.getItem("zr.yan")==="0")d.className+=" yan-kapali";if(localStorage.getItem("zr.katman.2")==="uydu")d.className+=" h-uydu";if(!/^tr/i.test(navigator.language||"tr")&&localStorage.getItem("zr.en")!=="0")d.className+=" yabanci";var y=localStorage.getItem("zr.yazi"),o=localStorage.getItem("zr.kontrast");if(y==="buyuk"||y==="cokbuyuk")d.setAttribute("data-yazi",y);if(o==="yuksek")d.setAttribute("data-kontrast",o);if(localStorage.getItem("zr.oturum.v1")){var g=JSON.parse(localStorage.getItem("zr.gorunum.v1")||"{}");for(var k in g)if(/^(rozet|desen|cizgi|stil|isaret|hareket)$/.test(k)&&/^[a-z]{2,12}$/.test(g[k]))d.setAttribute("data-"+k,g[k])}}catch(e){}try{if(!sessionStorage.getItem("zr.ilk")){d.className+=" ilk";sessionStorage.setItem("zr.ilk","1")}}catch(e){}setTimeout(function(){if(!window.ZR_HAZIR)d.classList.remove("js")},3500)})();</script>
+<style>@view-transition{navigation:auto}</style>
+<script>(function (w, d) {
+var H = d.documentElement, AD = "zr.gecis", adli = [], tam = {}, son = null, veri = null, bitti = function () {};
+var G = (w.ZR_GECIS = { veri: null, son: Promise.resolve() });
+if (!("onpagereveal" in w)) return;
+var durak = function (yol) { var m = /\/durak\/([a-z0-9-]+)\/$/.exec(yol); return m ? m[1] : ""; };
+var sakin = function () { return H.dataset.hareket === "az" || matchMedia("(prefers-reduced-motion: reduce)").matches; };
+var hepsi = function (s, k) { return [].slice.call((k || d).querySelectorAll(s)); };
+var ekranda = function (el) { var r = el.getBoundingClientRect(), a = Math.min(r.bottom, innerHeight) - Math.max(r.top, 60); return r.width > 0 && a > r.height * 0.3; };
+var kutusu = function (s) { return hepsi('[data-ck="' + s + '"]').filter(ekranda)[0]; };
+var temizle = function () { adli.forEach(function (el) { el.style.viewTransitionName = ""; }); adli = []; };
+var adla = function (el, ad) { if (el) { el.style.viewTransitionName = ad; adli.push(el); } };
+var adlandir = function (k) {
+if (k.tagName === "IMG") return adla(k, "zr-ana");
+var ana = k.querySelector(".k-ana"); adla(k, "zr-gk"); adla(ana || k.querySelector(".bgn-svg"), "zr-ana"); if (ana) adla(k.querySelector(".k-ic"), "zr-ic");
+};
+var dolu = function (k) { var x = k.tagName === "IMG" ? k.complete && k.naturalWidth && k : k.querySelector(".bgn-svg"); return !!x && getComputedStyle(x).visibility !== "hidden"; };
+var hazirla = function (e) {
+var a = e.target.closest && e.target.closest("a[href]"), s = a && a.origin === location.origin && durak(a.pathname), k = s && d.querySelector('[data-ck="' + s + '"]'); if (!k) return;
+son = { s: s, y: a.pathname, k: a.querySelector("[data-ck]") || (a.matches("[data-ck]") ? a : null), t: Date.now() };
+if (tam[s] === undefined) { tam[s] = ""; fetch(k.dataset.c).then(function (y) { return y.ok ? y.text() : ""; }).then(function (t) { tam[s] = t; }).catch(function () { delete tam[s]; }); }
+};
+["pointerover", "pointerdown", "focusin", "click"].forEach(function (o) { d.addEventListener(o, hazirla, { passive: true, capture: true }); });
+addEventListener("pageswap", function (e) {
+temizle(); if (!e.viewTransition || sakin()) return;
+var a = e.activation, g = a && a.entry, y = g && g.url ? new URL(g.url).pathname : son && Date.now() - son.t < 9000 ? son.y : "", bu = durak(location.pathname), o = durak(y);
+var once = a && (a.from || (w.navigation && navigation.currentEntry)), geri = !!(a && a.navigationType === "traverse" && once && g.index < once.index), k = null, buyu = false;
+if (o && !(geri && bu)) { k = son && son.s === o && son.k && ekranda(son.k) ? son.k : kutusu(o); buyu = !!k; }
+if (!k && bu) k = hepsi(".dk-gk").filter(ekranda)[0];
+if (!k || !dolu(k)) return;
+if (buyu) try { sessionStorage.setItem(AD + ".y", JSON.stringify([location.pathname, scrollY])); } catch (x) {}
+adlandir(k); if (!y) return;
+var ic = k.querySelector(".dk-ciz") || k;
+try {
+sessionStorage.setItem(AD, JSON.stringify({ y: y, s: buyu ? o : bu, b: buyu, geri: geri, t: Date.now(), i: k.dataset.isik || "", g: k.style.getPropertyValue("--gy"), m: (buyu && tam[o]) || "",
+h: k.tagName === "IMG" ? '<img class="bgn-svg" alt="" width="224" height="150" src="' + k.currentSrc.replace(/"/g, "%22") + '">' : hepsi(":scope > .bgn-svg", ic).filter(function (x) { return !/k-(pr|on|nk)/.test(x.getAttribute("class")); }).map(function (x) { return x.outerHTML; }).join("") }));
+} catch (x) {}
+});
+var oku = function () { try { var v = JSON.parse(sessionStorage.getItem(AD)); return v && v.y === location.pathname && Date.now() - v.t < 15000 ? v : null; } catch (x) { return null; } };
+if ((G.veri = oku())) G.son = new Promise(function (coz) { bitti = coz; });
+addEventListener("pagereveal", function (e) {
+var v = oku(), k; temizle(); try { sessionStorage.removeItem(AD); } catch (x) {}
+if (!v || !e.viewTransition || sakin()) return bitti();
+k = v.b ? d.querySelector(".dk-gk") : kutusu(v.s);
+if (!k && v.geri) try {
+var yer = JSON.parse(sessionStorage.getItem(AD + ".y")); if (yer && yer[0] === location.pathname) { scrollTo({ top: yer[1], behavior: "instant" }); k = kutusu(v.s); }
+} catch (x) {}
+if (k) {
+var ic = k.querySelector(".dk-ciz") || k;
+if (k.tagName !== "IMG" && !dolu(k) && (v.h || v.m)) {
+ic.innerHTML = v.h || v.m; ic.classList.add("var", "geldi"); if (v.i) { k.dataset.isik = v.i; k.style.setProperty("--gy", v.g); }
+}
+if (dolu(k)) adlandir(k);
+}
+e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bitti(); });
+});
+})(window, document);</script>
 <title>Ka’b · Ziyaret Rehberim</title>
 <meta name="description" content="Ka’b r.a., Yâ Vedûd Camii karşısı, sur dışı. Hz. Kâb (Hacı Hüsrev) Mescidi’nin yanındaki türbe; içine girilebilir.">
 <link rel="canonical" href="https://ziyaretrehberim.com/durak/kab-makami/">
@@ -16,10 +73,10 @@
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 <link rel="stylesheet" href="/a/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/a/site.css?v=200dec40">
+<link rel="stylesheet" href="/a/site.css?v=c8ad7e99">
 <script defer src="/a/leaflet.js?v=1.9.4"></script>
-<script defer src="/a/hesap.js?v=200dec40"></script>
-<script defer src="/a/site.js?v=200dec40"></script>
+<script defer src="/a/hesap.js?v=c8ad7e99"></script>
+<script defer src="/a/site.js?v=c8ad7e99"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/yonetim/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-sayfa="durak">
@@ -86,7 +143,7 @@
 <div class="dk-sag"><div class="harita-kart" id="harita-kart"><div class="harita" id="harita" role="application" aria-label="Ka’b haritası"></div>
 <div class="h-dugme"><button type="button" data-h="buyut" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Büyüt</span></button><button type="button" data-h="uydu" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></svg><span>Uydu</span></button></div>
 <div class="harita-alt"><span id="h-kaynak">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar</span></div></div>
-<section class="dk-yakin" aria-labelledby="dk-yb"><h2 id="dk-yb">Yakındaki duraklar</h2><ul><li><a href="/durak/ahmed-el-ensari-kabri/"><span><b>Ahmed el-Ensârî</b><small>yaklaşık 70 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a href="/durak/hamdullah-el-ensari-turbesi/"><span><b>Hamdullah el-Ensârî</b><small>yaklaşık 80 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a href="/durak/ebu-seybe-el-hudri-turbesi/"><span><b>Ebû Şeybe el-Hudrî</b><small>yaklaşık 80 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a href="/durak/muhammed-el-ensari-turbesi/"><span><b>Muhammed el-Ensârî</b><small>yaklaşık 210 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li></ul></section></div>
+<section class="dk-yakin" aria-labelledby="dk-yb"><h2 id="dk-yb">Yakındaki duraklar</h2><ul><li><a href="/durak/ahmed-el-ensari-kabri/"><span class="dk-yk"><b>Ahmed el-Ensârî</b><small>yaklaşık 70 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a href="/durak/hamdullah-el-ensari-turbesi/"><span class="dk-yk"><b>Hamdullah el-Ensârî</b><small>yaklaşık 80 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a href="/durak/ebu-seybe-el-hudri-turbesi/"><span class="dk-yk"><b>Ebû Şeybe el-Hudrî</b><small>yaklaşık 80 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a href="/durak/muhammed-el-ensari-turbesi/"><span class="dk-yk"><b>Muhammed el-Ensârî</b><small>yaklaşık 210 m · Eyüp ve Ayvansaray</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li></ul></section></div>
 <section class="dk-yazi kart" id="hikaye" aria-labelledby="dk-hb"><h2 id="dk-hb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>Yakından tanı</h2>
 <div class="dk-yi"><div class="dk-metin"><div class="dk-b"><h3>Kimdir?</h3><p>Sahâbe arasında Ka‘b adını taşıyan birçok kişi vardır; bir kaynak bu sayının on yedi olduğunu yazar. İstanbul önlerine gelenin hangisi olduğu bilinmiyor. Bazı listeler onu Ka‘b bin Mâlik diye anar, fakat bu kesin değildir. Bu yüzden burası bir makam olarak ziyaret edilir.</p></div><div class="dk-b"><h3>Tarihi</h3><p>Türbe 1835’te, II. Mahmud’un İstanbul’daki sahâbe kabirlerini baştan başa onarttığı yıllarda yapıldı. 1858’de Sultan Abdülmecid döneminde onarılarak bugünkü biçimini aldı.</p></div></div>
 <div class="dk-bak"><h3>Gezerken bak</h3><ol><li>Yapının üstünde süslü hatla “Ashâb’tan Ka‘b Hazretleri” yazar.</li><li>Türbe surların dışındadır; hemen yanında aynı adla anılan mescit durur.</li><li>Karşıdaki Yâ Vedûd Camii ile birlikte, kara surlarının Haliç’e indiği köşeyi gösterir.</li></ol></div></div>

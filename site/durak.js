@@ -127,7 +127,7 @@ ${rv ? `<p><strong>Farklı rivayet:</strong> ${esc(rv[0])}${rv[1] ? ` <a href="$
 
   const altKart = (x) => { const k = BUGUN.olay(x.d) + kaynakKart(x); return k ? `\n<div class="dk-sol dk-alt">${k}</div>` : ""; };
 
-  const komsu = (r, d, yon) => { const k = r.duraklar[r.duraklar.indexOf(d) + yon]; return k ? `<a class="rg${yon > 0 ? " ileri" : ""}" href="${k.b.u}"><span class="no">${k.n}</span><span class="rg-y"><small>${yon > 0 ? "Sonraki durak" : "Önceki durak"}</small><b>${esc(k.ad)}</b><i>${mt(olc([d.lat, d.lng], [k.lat, k.lng]) * 1.3)}</i></span>${ic("fwd")}</a>` : "<span></span>"; };
+  const komsu = (r, d, yon) => { const k = r.duraklar[r.duraklar.indexOf(d) + yon]; return k ? `<a class="rg${yon > 0 ? " ileri" : ""}${BUGUN.kucuk(k) ? " cz" : ""}" href="${k.b.u}">${BUGUN.kucuk(k)}<span class="no">${k.n}</span><span class="rg-y"><small>${yon > 0 ? "Sonraki durak" : "Önceki durak"}</small><b>${esc(k.ad)}</b><i>${mt(olc([d.lat, d.lng], [k.lat, k.lng]) * 1.3)}</i></span>${ic("fwd")}</a>` : "<span></span>"; };
 
   return hepsi.map((x) => {
     const { r, d } = x, b = d.b, p = [d.lat, d.lng], ad3 = seyir[d.k], ciz = BUGUN.ciz(d); // durağın kendi çizimi varsa başlığın yanında durur
@@ -143,10 +143,10 @@ ${kolaylikKart(x)}</div>
 <div class="dk-sag"><div class="harita-kart" id="harita-kart"><div class="harita" id="harita" role="application" aria-label="${esc(d.ad)} haritası"></div>
 <div class="h-dugme"><button type="button" data-h="buyut" aria-pressed="false">${ic("buyut")}<span>Büyüt</span></button><button type="button" data-h="uydu" aria-pressed="false">${ic("layers")}<span>Uydu</span></button></div>
 <div class="harita-alt"><span id="h-kaynak">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıda bulunanlar</span></div></div>
-<section class="dk-yakin" aria-labelledby="dk-yb"><h2 id="dk-yb">Yakındaki duraklar</h2><ul>${yakin.map((y) => `<li><a href="${y.d.b.u}"><span><b>${esc(y.d.ad)}</b><small>${y.m < 35 ? "hemen yanında" : "yaklaşık " + mt(y.m * 1.3)} · ${esc(y.r.name)}</small></span>${ic("fwd")}</a></li>`).join("")}</ul></section></div>
+<section class="dk-yakin" aria-labelledby="dk-yb"><h2 id="dk-yb">Yakındaki duraklar</h2><ul>${yakin.map((y) => `<li><a href="${y.d.b.u}">${BUGUN.kucuk(y.d)}<span class="dk-yk"><b>${esc(y.d.ad)}</b><small>${y.m < 35 ? "hemen yanında" : "yaklaşık " + mt(y.m * 1.3)} · ${esc(y.r.name)}</small></span>${ic("fwd")}</a></li>`).join("")}</ul></section></div>
 ${hikayeKart(x)}${altKart(x)}</div>
 <nav class="rota-gec dk-gec" aria-label="Rotadaki öteki duraklar">${komsu(r, d, -1)}${komsu(r, d, 1)}</nav></div>`;
-    return sayfa({ dosya: `durak/${b.s}/index.html`, s: "guz", id: "durak", grup: S.grupBul(r).id, ust2: [r.name, r.yol], gorsel: `rota-${r.id}.jpg`, aramaDisi: true, harita: true, baslik: d.ad, ozet: ozet.length > 300 ? ozet.slice(0, 297).replace(/\s\S*$/, "") + "…" : ozet, govde,
+    return sayfa({ dosya: `durak/${b.s}/index.html`, s: "guz", id: "durak", grup: S.grupBul(r).id, ust2: [r.name, r.yol], gorsel: `rota-${r.id}.jpg`, aramaDisi: true, harita: true, gecis: ciz ? "dk-cz" : true, baslik: d.ad, ozet: ozet.length > 300 ? ozet.slice(0, 297).replace(/\s\S*$/, "") + "…" : ozet, govde,
       ld2: { "@context": "https://schema.org", "@type": "TouristAttraction", name: d.ad, description: d.acik, url: S.TAM + b.u, inLanguage: "tr", address: { "@type": "PostalAddress", streetAddress: d.yer, addressLocality: "İstanbul", addressCountry: "TR" }, geo: { "@type": "GeoCoordinates", latitude: d.lat, longitude: d.lng } },
       veri: { k: d.k, ad: d.ad, n: d.n, lat: d.lat, lng: d.lng, yak: d.yak, yakin: yakin.map((y) => ({ ad: y.d.ad, u: y.d.b.u, n: y.d.n, lat: y.d.lat, lng: y.d.lng })) } });
   });

@@ -558,12 +558,26 @@
     const ciz = () => { if (gorunur && kutu.firstElementChild && !kutu.classList.contains("var")) { void kutu.offsetWidth; kutu.classList.add("var"); } };
     if (!gorunur) new IntersectionObserver((es) => { gorunur = es[es.length - 1].isIntersecting; kutu.classList.toggle("gor", gorunur); ciz(); }, { threshold: .25 }).observe(kutu);
     return (s) => {
-      kutu.classList.remove("var", "bos"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return; gunIsigi(a);
-      const kat = (ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); }, isik = $$(".hl, .al", a), ana = yp.cloneNode(false);
-      for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) kat(ad, q); }
-      ana.append(...$$(".c2, .c1", yp)); kat("k-ic", yp); kat("k-ana", ana, ...isik); ciz();
+      kutu.classList.remove("bos"); if (!kutu.classList.contains("geldi")) kutu.classList.remove("var"); kutu.innerHTML = s; const a = $(".bgn-svg", kutu), yp = a && $(".yp", a); if (!yp) return; gunIsigi(a);
+      for (const [ad, sec] of [["k-dl", ".dl"], ["k-ks", ".ks"]]) { const q = $(sec, a); if (q) cizimKati(kutu, a, ad, q); }
+      yapiKatlari(kutu, a, yp); ciz();
     };
   }
+  const cizimKati = (kutu, a, ad, ...E) => { const y = a.cloneNode(false); y.classList.add(ad); y.append(...E); kutu.append(y); };
+  const yapiKatlari = (kutu, a, yp) => { const isik = $$(".hl, .al", a), ana = yp.cloneNode(false); ana.append(...$$(".c2, .c1", yp)); cizimKati(kutu, a, "k-ic", yp); cizimKati(kutu, a, "k-ana", ana, ...isik); };
+
+  /* Listelerdeki küçük çizimler (site/bugun.js durak.kucuk): ekrana yaklaşınca az çizgili küçük boyu iner. Durağın büyük çizimiyle aynı ışıkta ve aynı katlarda durur; sayfa geçişi (site/gecis.js) katları birbirine eşler. */
+  function kucukCizimler() {
+    const L = $$(".dk-kz"); if (!L.length) return;
+    const doldur = (k) => fetch(k.dataset.k).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then((s) => (k.firstElementChild ? gecisBitince : (is) => is())(() => {
+      const yaz = isikKur(k); k.innerHTML = s.replace(/<style>.*?<\/style>/s, ""); const a = $(".bgn-svg", k), yp = $(".yp", a); a.classList.add("kb"); yaz(a); // biçimi site.css'te (.kb): dosyadaki biçim yalnızca resim olarak açılınca geçerlidir
+      yapiKatlari(k, a, yp); k.classList.add("var", "geldi");
+    })).catch(() => k.classList.add("bos"));
+    if (!("IntersectionObserver" in window)) return L.forEach(doldur);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); doldur(e.target); } }), { rootMargin: "500px 0px" }); L.forEach((k) => io.observe(k));
+  }
+  /* Geçiş oynarken taşınan çizimin parçaları sayfadan alınırsa tarayıcı geçişi keser; bu yüzden çizim değişecekse geçişin bitmesi beklenir */
+  const gecisBitince = (is) => (window.ZR_GECIS ? ZR_GECIS.son : Promise.resolve()).then(is);
 
   /* Günün ışığı: çizim İstanbul'un o anki saatine göre sabah, gündüz, akşam ya da gece görünür (ZR_PLAN.isik). Renkler site.css'te, kutudaki data-isik'e bağlıdır; güneş gerçek yerine göre alçalır,
      gece ay o günkü evresiyle çıkar. Durak sayfasındaki dört düğme öteki saatleri gösterir; şimdiki saatin düğmesi canlı hâle döner. Yapının içini gösteren çizimde gök yoktur, ışık değişmez. */
@@ -680,7 +694,7 @@
       yer.hidden = !o[6]; yer.href = o[6]; yer.innerHTML = ic(/^\/durak/.test(o[6]) ? "pin" : "tram") + esc((o[7] ? "Yakınındaki durak: " : "") + o[5]); kay.hidden = false; kay.href = o[9]; kay.textContent = "Kaynak: " + o[8];
       $$(".bgn-n button", k1).forEach((b, m) => b.setAttribute("aria-label", `${m ? "Sonraki" : "Önceki"} olay: ${tarih(L[(i + (m ? 1 : -1) + L.length) % L.length])}`));
       const metin = $(".bgn-y", k1); if (!once) { metin.classList.remove("yeni"); void metin.offsetWidth; metin.classList.add("yeni"); }
-      if (kutu.dataset.k !== o[3]) { kutu.dataset.k = o[3]; cizim(o[3]).then((s) => { if (kutu.dataset.k === o[3]) cizdir(s); }).catch(() => { delete kutu.dataset.k; kutu.innerHTML = ""; kutu.classList.add("bos"); }); }
+      if (kutu.dataset.k !== o[3]) { kutu.dataset.k = o[3]; if (o[10]) { kutu.dataset.ck = o[10]; kutu.dataset.c = `${kok.dataset.cizim}${o[3]}.svg?v=${V.c}`; } else delete kutu.dataset.ck; cizim(o[3]).then((s) => { if (kutu.dataset.k === o[3]) cizdir(s); }).catch(() => { delete kutu.dataset.k; kutu.innerHTML = ""; kutu.classList.add("bos"); }); }
       cizim(L[(i + 1) % L.length][3]).catch(() => {}); // sonraki hazır beklesin
     }
 
@@ -856,7 +870,11 @@
   /* ——— Durak sayfası: durağın çizimi, harita, "şu an açık mı" ve paylaşma ——— */
   function durakSayfasi() {
     const kutu = $(".dk-ciz"); // çizim inmezse başlık tek sütuna döner
-    if (kutu) { const cizdir = cizimKutusu(kutu); fetch(kutu.dataset.ciz).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then((s) => { cizdir(s); bolumKur(kutu, s); }).catch(() => { const h = kutu.closest(".dk-res"); kutu.closest(".dk-cz").hidden = true; if (h) h.classList.remove("dk-res"); }); }
+    if (kutu) { const cizdir = cizimKutusu(kutu), G = window.ZR_GECIS, koy = (s) => { cizdir(s); bolumKur(kutu, s); };
+      // Listeden geçişle gelindiyse (site/gecis.js) çizim kendini baştan çizmez, hazır durur
+      if (G && G.veri && G.veri.b) kutu.classList.add("geldi");
+      if (G && G.veri && G.veri.m && !$(".bgn-svg", kutu)) { kutu.classList.add("var"); koy(G.veri.m); }
+      else fetch(kutu.dataset.ciz).then((y) => { if (!y.ok) throw new Error(y.status); return y.text(); }).then((s) => gecisBitince(() => koy(s))).catch(() => { const h = kutu.closest(".dk-res"); kutu.closest(".dk-cz").hidden = true; if (h) h.classList.remove("dk-res"); }); }
     $$(".dk-ol li").forEach((x) => { if (x.dataset.ag === simdi.gun.slice(5)) { x.className = "dk-bugun"; $("time", x).insertAdjacentHTML("afterend", "<em>Bugün yıl dönümü</em>"); } });
     const hepsi = $("[data-hepsi]"), yan = $$(".dk-ol .dk-yan"); // uzun listede (Ayasofya) yan olaylar düğmeyle açılır
     if (hepsi && yan.length) {
@@ -1577,5 +1595,5 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   if (sayfa === "yok") ZR_SAY.olay("bulunamayan-sayfa" + location.pathname); else if (sayfa !== "alindi") ZR_SAY.sayfa();
 
   const SAYFA = { iletisim, ana: () => { bugunKur(); ana(); }, guzergahlar: simdiKur, "tarihte-bugun": tarihte, "rota-olustur": olustur, rota: () => { grupKur(); rotaSayfa(); }, durak: durakSayfasi, ulasim, ramazan: () => ZR_RAMAZAN({ $, $$, veri, istanbul, haritaKur, buyutKur, imk, esc }), hesabim: () => { hesabim(); ayarlar(); }, rotalarim, haklarim };
-  try { if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
+  try { kucukCizimler(); if (SAYFA[sayfa]) SAYFA[sayfa](); } catch (e) { console.error(e); }
 })();

@@ -5,6 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="/a/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/a/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var l=location;if(l.protocol==="http:"&&/(^|\.)ziyaretrehberim\.com$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"/robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();(function(){var d=document.documentElement;d.className="js";try{if(localStorage.getItem("zr.yan")==="0")d.className+=" yan-kapali";if(localStorage.getItem("zr.katman.2")==="uydu")d.className+=" h-uydu";if(!/^tr/i.test(navigator.language||"tr")&&localStorage.getItem("zr.en")!=="0")d.className+=" yabanci";var y=localStorage.getItem("zr.yazi"),o=localStorage.getItem("zr.kontrast");if(y==="buyuk"||y==="cokbuyuk")d.setAttribute("data-yazi",y);if(o==="yuksek")d.setAttribute("data-kontrast",o);if(localStorage.getItem("zr.oturum.v1")){var g=JSON.parse(localStorage.getItem("zr.gorunum.v1")||"{}");for(var k in g)if(/^(rozet|desen|cizgi|stil|isaret|hareket)$/.test(k)&&/^[a-z]{2,12}$/.test(g[k]))d.setAttribute("data-"+k,g[k])}}catch(e){}try{if(!sessionStorage.getItem("zr.ilk")){d.className+=" ilk";sessionStorage.setItem("zr.ilk","1")}}catch(e){}setTimeout(function(){if(!window.ZR_HAZIR)d.classList.remove("js")},3500)})();</script>
+<style>@view-transition{navigation:auto}</style>
+<script>(function (w, d) {
+var H = d.documentElement, AD = "zr.gecis", adli = [], tam = {}, son = null, veri = null, bitti = function () {};
+var G = (w.ZR_GECIS = { veri: null, son: Promise.resolve() });
+if (!("onpagereveal" in w)) return;
+var durak = function (yol) { var m = /\/durak\/([a-z0-9-]+)\/$/.exec(yol); return m ? m[1] : ""; };
+var sakin = function () { return H.dataset.hareket === "az" || matchMedia("(prefers-reduced-motion: reduce)").matches; };
+var hepsi = function (s, k) { return [].slice.call((k || d).querySelectorAll(s)); };
+var ekranda = function (el) { var r = el.getBoundingClientRect(), a = Math.min(r.bottom, innerHeight) - Math.max(r.top, 60); return r.width > 0 && a > r.height * 0.3; };
+var kutusu = function (s) { return hepsi('[data-ck="' + s + '"]').filter(ekranda)[0]; };
+var temizle = function () { adli.forEach(function (el) { el.style.viewTransitionName = ""; }); adli = []; };
+var adla = function (el, ad) { if (el) { el.style.viewTransitionName = ad; adli.push(el); } };
+var adlandir = function (k) {
+if (k.tagName === "IMG") return adla(k, "zr-ana");
+var ana = k.querySelector(".k-ana"); adla(k, "zr-gk"); adla(ana || k.querySelector(".bgn-svg"), "zr-ana"); if (ana) adla(k.querySelector(".k-ic"), "zr-ic");
+};
+var dolu = function (k) { var x = k.tagName === "IMG" ? k.complete && k.naturalWidth && k : k.querySelector(".bgn-svg"); return !!x && getComputedStyle(x).visibility !== "hidden"; };
+var hazirla = function (e) {
+var a = e.target.closest && e.target.closest("a[href]"), s = a && a.origin === location.origin && durak(a.pathname), k = s && d.querySelector('[data-ck="' + s + '"]'); if (!k) return;
+son = { s: s, y: a.pathname, k: a.querySelector("[data-ck]") || (a.matches("[data-ck]") ? a : null), t: Date.now() };
+if (tam[s] === undefined) { tam[s] = ""; fetch(k.dataset.c).then(function (y) { return y.ok ? y.text() : ""; }).then(function (t) { tam[s] = t; }).catch(function () { delete tam[s]; }); }
+};
+["pointerover", "pointerdown", "focusin", "click"].forEach(function (o) { d.addEventListener(o, hazirla, { passive: true, capture: true }); });
+addEventListener("pageswap", function (e) {
+temizle(); if (!e.viewTransition || sakin()) return;
+var a = e.activation, g = a && a.entry, y = g && g.url ? new URL(g.url).pathname : son && Date.now() - son.t < 9000 ? son.y : "", bu = durak(location.pathname), o = durak(y);
+var once = a && (a.from || (w.navigation && navigation.currentEntry)), geri = !!(a && a.navigationType === "traverse" && once && g.index < once.index), k = null, buyu = false;
+if (o && !(geri && bu)) { k = son && son.s === o && son.k && ekranda(son.k) ? son.k : kutusu(o); buyu = !!k; }
+if (!k && bu) k = hepsi(".dk-gk").filter(ekranda)[0];
+if (!k || !dolu(k)) return;
+if (buyu) try { sessionStorage.setItem(AD + ".y", JSON.stringify([location.pathname, scrollY])); } catch (x) {}
+adlandir(k); if (!y) return;
+var ic = k.querySelector(".dk-ciz") || k;
+try {
+sessionStorage.setItem(AD, JSON.stringify({ y: y, s: buyu ? o : bu, b: buyu, geri: geri, t: Date.now(), i: k.dataset.isik || "", g: k.style.getPropertyValue("--gy"), m: (buyu && tam[o]) || "",
+h: k.tagName === "IMG" ? '<img class="bgn-svg" alt="" width="224" height="150" src="' + k.currentSrc.replace(/"/g, "%22") + '">' : hepsi(":scope > .bgn-svg", ic).filter(function (x) { return !/k-(pr|on|nk)/.test(x.getAttribute("class")); }).map(function (x) { return x.outerHTML; }).join("") }));
+} catch (x) {}
+});
+var oku = function () { try { var v = JSON.parse(sessionStorage.getItem(AD)); return v && v.y === location.pathname && Date.now() - v.t < 15000 ? v : null; } catch (x) { return null; } };
+if ((G.veri = oku())) G.son = new Promise(function (coz) { bitti = coz; });
+addEventListener("pagereveal", function (e) {
+var v = oku(), k; temizle(); try { sessionStorage.removeItem(AD); } catch (x) {}
+if (!v || !e.viewTransition || sakin()) return bitti();
+k = v.b ? d.querySelector(".dk-gk") : kutusu(v.s);
+if (!k && v.geri) try {
+var yer = JSON.parse(sessionStorage.getItem(AD + ".y")); if (yer && yer[0] === location.pathname) { scrollTo({ top: yer[1], behavior: "instant" }); k = kutusu(v.s); }
+} catch (x) {}
+if (k) {
+var ic = k.querySelector(".dk-ciz") || k;
+if (k.tagName !== "IMG" && !dolu(k) && (v.h || v.m)) {
+ic.innerHTML = v.h || v.m; ic.classList.add("var", "geldi"); if (v.i) { k.dataset.isik = v.i; k.style.setProperty("--gy", v.g); }
+}
+if (dolu(k)) adlandir(k);
+}
+e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bitti(); });
+});
+})(window, document);</script>
 <title>Galata ve Boğaz · Ziyaret Rehberim</title>
 <meta name="description" content="Galata Kulesi’nden saraylara, hisarlara ve Kız Kulesi’ne. 8 durak, ≈ 9 saat, 3,0 km yürüyüş, 4 taşıt geçişi.">
 <link rel="canonical" href="https://ziyaretrehberim.com/guzergahlar/galata-ve-bogaz/">
@@ -17,11 +74,11 @@
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 <link rel="stylesheet" href="/a/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/a/site.css?v=200dec40">
+<link rel="stylesheet" href="/a/site.css?v=c8ad7e99">
 <script defer src="/a/leaflet.js?v=1.9.4"></script>
-<script defer src="/a/yol.js?v=200dec40"></script>
-<script defer src="/a/hesap.js?v=200dec40"></script>
-<script defer src="/a/site.js?v=200dec40"></script>
+<script defer src="/a/yol.js?v=c8ad7e99"></script>
+<script defer src="/a/hesap.js?v=c8ad7e99"></script>
+<script defer src="/a/site.js?v=c8ad7e99"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/yonetim/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-sayfa="rota">
@@ -88,42 +145,42 @@
 
 <section class="bolum" id="duraklar"><div class="bolum-bas" data-g><span class="kicker">Duraklar</span><h2>8 durak, sırasıyla</h2></div>
 <div class="ilerleme buyuk" data-ilerleme="r5-11 r5-12 r5-13 r9-1 r9-2 r9-3 r9-4 r9-5" hidden><span class="il-yol"><i></i></span><small></small></div>
-<div class="duraklar"><article class="durak" id="durak-1" data-g style="--i:0"><span class="no">1</span><div class="durak-y"><h3><a href="/durak/galata-kulesi/">Galata Kulesi</a></h3>
+<div class="duraklar"><article class="durak" id="durak-1" data-g style="--i:0"><span class="no">1</span><div class="durak-y"><a href="/durak/galata-kulesi/" tabindex="-1" class="dk-kz bgn-c" data-ck="galata-kulesi" data-c="/a/cizim/galata.svg?v=2ab3c11f" data-k="/a/cizim/k/galata.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/galata-kulesi/">Galata Kulesi</a></h3>
 <div class="durak-m"><span>Galata</span></div>
 <p class="durak-a">14. yüzyılda Cenevizliler tarafından yapılan kule; şehir ve Haliç manzarası.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Her gün 08:30–23:00, gişe 22:00 · yerli 300 TL, yabancı 30 €</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r5-11" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.02557,28.97413&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/galata-kulesi/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%201.%20durak%3A%20Galata%20Kulesi">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-2" data-g style="--i:1"><span class="no">2</span><div class="durak-y"><h3><a href="/durak/istiklal-caddesi-ve-tunel/">Tünel ve İstiklal Caddesi</a></h3>
+<article class="durak" id="durak-2" data-g style="--i:1"><span class="no">2</span><div class="durak-y"><a href="/durak/istiklal-caddesi-ve-tunel/" tabindex="-1" class="dk-kz bgn-c" data-ck="istiklal-caddesi-ve-tunel" data-c="/a/cizim/tunel.svg?v=2ab3c11f" data-k="/a/cizim/k/tunel.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/istiklal-caddesi-ve-tunel/">Tünel ve İstiklal Caddesi</a></h3>
 <div class="durak-m"><span>Beyoğlu</span></div>
 <p class="durak-a">1875’te açılan tarihî füniküler; İstiklal’in nostaljik tramvayı.</p><div class="durak-s yok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Açık alan, her saat görülür</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r5-12" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.02834,28.97399&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/istiklal-caddesi-ve-tunel/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%202.%20durak%3A%20T%C3%BCnel%20ve%20%C4%B0stiklal%20Caddesi">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-3" data-g style="--i:0"><span class="no">3</span><div class="durak-y"><h3><a href="/durak/dolmabahce-sarayi/">Dolmabahçe Sarayı</a></h3>
+<article class="durak" id="durak-3" data-g style="--i:0"><span class="no">3</span><div class="durak-y"><a href="/durak/dolmabahce-sarayi/" tabindex="-1" class="dk-kz bgn-c" data-ck="dolmabahce-sarayi" data-c="/a/cizim/dolmabahce.svg?v=2ab3c11f" data-k="/a/cizim/k/dolmabahce.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/dolmabahce-sarayi/">Dolmabahçe Sarayı</a></h3>
 <div class="durak-m"><span>Beşiktaş</span></div>
 <p class="durak-a">19. yüzyılın görkemli sarayı; Boğaz kıyısında.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Pazartesi kapalı · gişe 09:00–17:00 · yerli 350 TL, yabancı 2.500 TL</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r5-13" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.03916,29.00046&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/dolmabahce-sarayi/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%203.%20durak%3A%20Dolmabah%C3%A7e%20Saray%C4%B1">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-4" data-g style="--i:1"><span class="no">4</span><div class="durak-y"><h3><a href="/durak/deniz-muzesi/">Deniz Müzesi</a></h3>
+<article class="durak" id="durak-4" data-g style="--i:1"><span class="no">4</span><div class="durak-y"><a href="/durak/deniz-muzesi/" tabindex="-1" class="dk-kz bgn-c" data-ck="deniz-muzesi" data-c="/a/cizim/kadirga.svg?v=2ab3c11f" data-k="/a/cizim/k/kadirga.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/deniz-muzesi/">Deniz Müzesi</a></h3>
 <div class="durak-m"><span>Beşiktaş</span></div>
 <p class="durak-a">Osmanlı donanmasına ait eserler ve padişahların kullandığı saltanat kayıkları sergilenir.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Pazartesi kapalı · hafta içi 09:00–17:00, hafta sonu 10:00–18:00, gişe 16:00 · 130 TL (Mart 2026)</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="4"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r9-1" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.04107,29.00568&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/deniz-muzesi/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%204.%20durak%3A%20Deniz%20M%C3%BCzesi">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-5" data-g style="--i:0"><span class="no">5</span><div class="durak-y"><h3><a href="/durak/yildiz-sarayi/">Yıldız Sarayı</a></h3>
+<article class="durak" id="durak-5" data-g style="--i:0"><span class="no">5</span><div class="durak-y"><a href="/durak/yildiz-sarayi/" tabindex="-1" class="dk-kz bgn-c" data-ck="yildiz-sarayi" data-c="/a/cizim/yildiz.svg?v=2ab3c11f" data-k="/a/cizim/k/yildiz.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/yildiz-sarayi/">Yıldız Sarayı</a></h3>
 <div class="durak-m"><span>Yıldız</span></div>
 <p class="durak-a">II. Abdülhamid’in 33 yıl boyunca yaşadığı ve devleti yönettiği köşk ve kasırlar topluluğu. Şale Köşkü ve Yıldız Sarayı Müzesi gezilebilir.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Çarşamba kapalı · gişe 09:00–17:00 · yerli 250 TL, yabancı 1.050 TL</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="5"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r9-2" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.05071,29.0117&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/yildiz-sarayi/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%205.%20durak%3A%20Y%C4%B1ld%C4%B1z%20Saray%C4%B1">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-6" data-g style="--i:1"><span class="no">6</span><div class="durak-y"><h3><a href="/durak/rumeli-hisari/">Rumeli Hisarı</a></h3>
+<article class="durak" id="durak-6" data-g style="--i:1"><span class="no">6</span><div class="durak-y"><a href="/durak/rumeli-hisari/" tabindex="-1" class="dk-kz bgn-c" data-ck="rumeli-hisari" data-c="/a/cizim/hisar.svg?v=2ab3c11f" data-k="/a/cizim/k/hisar.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/rumeli-hisari/">Rumeli Hisarı</a></h3>
 <div class="durak-m"><span>Rumelihisarı</span></div>
 <p class="durak-a">Fetihten bir yıl önce, Boğaz’ın en dar yerinde dört buçuk ay gibi kısa bir sürede yapıldı. “Boğazkesen” diye de anılır; bugün müze ve açık hava sahnesidir.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Pazartesi kapalı · yaz 09:00–19:00, kış 09:00–17:00 (gişe 16:00) · yerli 200 TL, yabancı 6 €</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r9-3" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.08492,29.05609&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/rumeli-hisari/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%206.%20durak%3A%20Rumeli%20Hisar%C4%B1">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-7" data-g style="--i:0"><span class="no">7</span><div class="durak-y"><h3><a href="/durak/beylerbeyi-sarayi/">Beylerbeyi Sarayı</a></h3>
+<article class="durak" id="durak-7" data-g style="--i:0"><span class="no">7</span><div class="durak-y"><a href="/durak/beylerbeyi-sarayi/" tabindex="-1" class="dk-kz bgn-c" data-ck="beylerbeyi-sarayi" data-c="/a/cizim/beylerbeyisarayi.svg?v=2ab3c11f" data-k="/a/cizim/k/beylerbeyisarayi.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/beylerbeyi-sarayi/">Beylerbeyi Sarayı</a></h3>
 <div class="durak-m"><span>Beylerbeyi</span></div>
 <p class="durak-a">Boğaz’ın Anadolu yakasında, yabancı devlet konuklarının ağırlandığı yazlık saray. Son yıllarında II. Abdülhamid burada yaşadı ve vefat etti.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Pazartesi kapalı · gişe 09:00–17:00 · güncel ücret gişede</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="7"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r9-4" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.04272,29.04004&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>
 <p class="durak-k"><a href="/durak/beylerbeyi-sarayi/">Durağın sayfası</a><span>Kontrol: 27 Aralık 2026</span><a href="/iletisim/#konu=hata&amp;yer=Rota%2005%2C%207.%20durak%3A%20Beylerbeyi%20Saray%C4%B1">Bu bilgi yanlış mı?</a></p></div></article>
-<article class="durak" id="durak-8" data-g style="--i:1"><span class="no">8</span><div class="durak-y"><h3><a href="/durak/kiz-kulesi/">Kız Kulesi</a></h3>
+<article class="durak" id="durak-8" data-g style="--i:1"><span class="no">8</span><div class="durak-y"><a href="/durak/kiz-kulesi/" tabindex="-1" class="dk-kz bgn-c" data-ck="kiz-kulesi" data-c="/a/cizim/kizkulesi.svg?v=2ab3c11f" data-k="/a/cizim/k/kizkulesi.svg?v=2ab3c11f" aria-hidden="true"></a><h3><a href="/durak/kiz-kulesi/">Kız Kulesi</a></h3>
 <div class="durak-m"><span>Salacak açıkları</span></div>
 <p class="durak-a">Üsküdar açığındaki küçük adacıkta yükselen kule. Tarih boyunca gözetleme yeri, deniz feneri ve karantina yeri oldu; çevresinde pek çok efsane anlatılır.</p><div class="durak-s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Her gün · yaz 09:00–21:00, kış 09:00–18:00 (gişe 17:00) · yabancı 27 €, Müzekart geçerli; tekne ücreti ayrı</span></div>
 <div class="dugmeler"><button class="btn kucuk yumusak" type="button" data-goster="8"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Haritada göster</button><button class="btn kucuk ziyaret" type="button" data-ziyaret="r9-5" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><a class="btn kucuk" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.02109,29.00414&amp;travelmode=walking" target="_blank" rel="noopener">Yol tarifi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></a></div>

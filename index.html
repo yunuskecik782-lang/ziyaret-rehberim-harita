@@ -5,6 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="/a/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/a/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var h=location.hash;if(/^#(kategori=|rota=r[1-9]$|kayit=\d|rotam$)/.test(h))location.replace("/rota-olustur/"+h);else if(h==="#rotalarim")location.replace("/rotalarim/");else if(h==="#simdi")location.replace("/guzergahlar/#kac-saat")})();(function(){var l=location;if(l.protocol==="http:"&&/(^|\.)ziyaretrehberim\.com$/.test(l.hostname)&&window.fetch)fetch("https://"+l.host+"/robots.txt?"+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){l.replace("https://"+l.host+l.pathname+l.search+l.hash)}).catch(function(){})})();(function(){var d=document.documentElement;d.className="js";try{if(localStorage.getItem("zr.yan")==="0")d.className+=" yan-kapali";if(localStorage.getItem("zr.katman.2")==="uydu")d.className+=" h-uydu";if(!/^tr/i.test(navigator.language||"tr")&&localStorage.getItem("zr.en")!=="0")d.className+=" yabanci";var y=localStorage.getItem("zr.yazi"),o=localStorage.getItem("zr.kontrast");if(y==="buyuk"||y==="cokbuyuk")d.setAttribute("data-yazi",y);if(o==="yuksek")d.setAttribute("data-kontrast",o);if(localStorage.getItem("zr.oturum.v1")){var g=JSON.parse(localStorage.getItem("zr.gorunum.v1")||"{}");for(var k in g)if(/^(rozet|desen|cizgi|stil|isaret|hareket)$/.test(k)&&/^[a-z]{2,12}$/.test(g[k]))d.setAttribute("data-"+k,g[k])}}catch(e){}try{if(!sessionStorage.getItem("zr.ilk")){d.className+=" ilk";sessionStorage.setItem("zr.ilk","1")}}catch(e){}setTimeout(function(){if(!window.ZR_HAZIR)d.classList.remove("js")},3500)})();</script>
+<style>@view-transition{navigation:auto}</style>
+<script>(function (w, d) {
+var H = d.documentElement, AD = "zr.gecis", adli = [], tam = {}, son = null, veri = null, bitti = function () {};
+var G = (w.ZR_GECIS = { veri: null, son: Promise.resolve() });
+if (!("onpagereveal" in w)) return;
+var durak = function (yol) { var m = /\/durak\/([a-z0-9-]+)\/$/.exec(yol); return m ? m[1] : ""; };
+var sakin = function () { return H.dataset.hareket === "az" || matchMedia("(prefers-reduced-motion: reduce)").matches; };
+var hepsi = function (s, k) { return [].slice.call((k || d).querySelectorAll(s)); };
+var ekranda = function (el) { var r = el.getBoundingClientRect(), a = Math.min(r.bottom, innerHeight) - Math.max(r.top, 60); return r.width > 0 && a > r.height * 0.3; };
+var kutusu = function (s) { return hepsi('[data-ck="' + s + '"]').filter(ekranda)[0]; };
+var temizle = function () { adli.forEach(function (el) { el.style.viewTransitionName = ""; }); adli = []; };
+var adla = function (el, ad) { if (el) { el.style.viewTransitionName = ad; adli.push(el); } };
+var adlandir = function (k) {
+if (k.tagName === "IMG") return adla(k, "zr-ana");
+var ana = k.querySelector(".k-ana"); adla(k, "zr-gk"); adla(ana || k.querySelector(".bgn-svg"), "zr-ana"); if (ana) adla(k.querySelector(".k-ic"), "zr-ic");
+};
+var dolu = function (k) { var x = k.tagName === "IMG" ? k.complete && k.naturalWidth && k : k.querySelector(".bgn-svg"); return !!x && getComputedStyle(x).visibility !== "hidden"; };
+var hazirla = function (e) {
+var a = e.target.closest && e.target.closest("a[href]"), s = a && a.origin === location.origin && durak(a.pathname), k = s && d.querySelector('[data-ck="' + s + '"]'); if (!k) return;
+son = { s: s, y: a.pathname, k: a.querySelector("[data-ck]") || (a.matches("[data-ck]") ? a : null), t: Date.now() };
+if (tam[s] === undefined) { tam[s] = ""; fetch(k.dataset.c).then(function (y) { return y.ok ? y.text() : ""; }).then(function (t) { tam[s] = t; }).catch(function () { delete tam[s]; }); }
+};
+["pointerover", "pointerdown", "focusin", "click"].forEach(function (o) { d.addEventListener(o, hazirla, { passive: true, capture: true }); });
+addEventListener("pageswap", function (e) {
+temizle(); if (!e.viewTransition || sakin()) return;
+var a = e.activation, g = a && a.entry, y = g && g.url ? new URL(g.url).pathname : son && Date.now() - son.t < 9000 ? son.y : "", bu = durak(location.pathname), o = durak(y);
+var once = a && (a.from || (w.navigation && navigation.currentEntry)), geri = !!(a && a.navigationType === "traverse" && once && g.index < once.index), k = null, buyu = false;
+if (o && !(geri && bu)) { k = son && son.s === o && son.k && ekranda(son.k) ? son.k : kutusu(o); buyu = !!k; }
+if (!k && bu) k = hepsi(".dk-gk").filter(ekranda)[0];
+if (!k || !dolu(k)) return;
+if (buyu) try { sessionStorage.setItem(AD + ".y", JSON.stringify([location.pathname, scrollY])); } catch (x) {}
+adlandir(k); if (!y) return;
+var ic = k.querySelector(".dk-ciz") || k;
+try {
+sessionStorage.setItem(AD, JSON.stringify({ y: y, s: buyu ? o : bu, b: buyu, geri: geri, t: Date.now(), i: k.dataset.isik || "", g: k.style.getPropertyValue("--gy"), m: (buyu && tam[o]) || "",
+h: k.tagName === "IMG" ? '<img class="bgn-svg" alt="" width="224" height="150" src="' + k.currentSrc.replace(/"/g, "%22") + '">' : hepsi(":scope > .bgn-svg", ic).filter(function (x) { return !/k-(pr|on|nk)/.test(x.getAttribute("class")); }).map(function (x) { return x.outerHTML; }).join("") }));
+} catch (x) {}
+});
+var oku = function () { try { var v = JSON.parse(sessionStorage.getItem(AD)); return v && v.y === location.pathname && Date.now() - v.t < 15000 ? v : null; } catch (x) { return null; } };
+if ((G.veri = oku())) G.son = new Promise(function (coz) { bitti = coz; });
+addEventListener("pagereveal", function (e) {
+var v = oku(), k; temizle(); try { sessionStorage.removeItem(AD); } catch (x) {}
+if (!v || !e.viewTransition || sakin()) return bitti();
+k = v.b ? d.querySelector(".dk-gk") : kutusu(v.s);
+if (!k && v.geri) try {
+var yer = JSON.parse(sessionStorage.getItem(AD + ".y")); if (yer && yer[0] === location.pathname) { scrollTo({ top: yer[1], behavior: "instant" }); k = kutusu(v.s); }
+} catch (x) {}
+if (k) {
+var ic = k.querySelector(".dk-ciz") || k;
+if (k.tagName !== "IMG" && !dolu(k) && (v.h || v.m)) {
+ic.innerHTML = v.h || v.m; ic.classList.add("var", "geldi"); if (v.i) { k.dataset.isik = v.i; k.style.setProperty("--gy", v.g); }
+}
+if (dolu(k)) adlandir(k);
+}
+e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bitti(); });
+});
+})(window, document);</script>
 <title>Ziyaret Rehberim · İstanbul ziyaret ve gezi rehberi</title>
 <meta name="description" content="İstanbul’da manevi ziyaretler, tarihî rotalar ve tarihî camiler: 8 rota, 98 durak. Haritada seç, rotanı oluştur, yola çık.">
 <link rel="canonical" href="https://ziyaretrehberim.com/">
@@ -16,9 +73,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ziyaret Rehberim","url":"https://ziyaretrehberim.com/","inLanguage":"tr","description":"İstanbul’da manevi ziyaretler, tarihî rotalar ve tarihî camiler: 8 rota, 98 durak. Haritada seç, rotanı oluştur, yola çık.","image":"https://ziyaretrehberim.com/onizleme/zr-z-512.png"}</script>
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
-<link rel="stylesheet" href="/a/site.css?v=200dec40">
-<script defer src="/a/hesap.js?v=200dec40"></script>
-<script defer src="/a/site.js?v=200dec40"></script>
+<link rel="stylesheet" href="/a/site.css?v=c8ad7e99">
+<script defer src="/a/hesap.js?v=c8ad7e99"></script>
+<script defer src="/a/site.js?v=c8ad7e99"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/yonetim/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-sayfa="ana">
@@ -84,7 +141,7 @@
 <div class="dugmeler"><a class="btn koyu" href="/guzergahlar/tarihi-camiler/">Rotaları gör<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a><a class="btn yumusak" href="/rota-olustur/#kategori=cami" data-hash="kategori=cami"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.8"/></svg>Durakları haritada gör</a></div></div></div></div>
 <div class="kapak-kon" role="group" aria-label="Duyuru seçimi"><button type="button" data-kapak-git="-1" aria-label="Önceki"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><div class="kapak-sek"><button class="kapak-nk" type="button" data-kapak="0" aria-current="true"><i></i>Seyr-i İstanbul</button><button class="kapak-nk" type="button" data-kapak="1"><i></i>Ziyaret Rehberi</button><button class="kapak-nk" type="button" data-kapak="2"><i></i>Manevi Ziyaretler</button><button class="kapak-nk" type="button" data-kapak="3"><i></i>Tarihî Rotalar</button><button class="kapak-nk" type="button" data-kapak="4"><i></i>Tarihî Camiler</button></div><button type="button" data-kapak-git="1" aria-label="Sonraki"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="kapak-dur" type="button" aria-label="Otomatik geçişi durdur" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></div></div></section>
 
-<section class="bolum kap bgn" id="bugun" aria-labelledby="bugun-b" data-veri="/a/bugun.json?v=25704640" data-cizim="/a/cizim/" data-ram="2027-02-08,2027-03-08">
+<section class="bolum kap bgn" id="bugun" aria-labelledby="bugun-b" data-veri="/a/bugun.json?v=f7837d07" data-cizim="/a/cizim/" data-ram="2027-02-08,2027-03-08">
 <div class="bolum-bas" data-g><h2 id="bugun-b">Bugün İstanbul’da</h2><p class="bgn-gun">Tarihte bugün ne oldu, güneş ne zaman batıyor, hangi duraklar kapalı?</p></div>
 <div class="bgn-k">
 <article class="bgn-1" data-g><div class="bgn-u"><p class="bgn-e">Tarihte bugün</p><div class="bgn-n" hidden><button type="button" data-bgn="-1" aria-label="Önceki olay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" data-bgn="1" aria-label="Sonraki olay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div></div>
