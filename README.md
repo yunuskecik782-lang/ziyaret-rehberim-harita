@@ -447,7 +447,7 @@ Denetim: `bes.js <adres> yol|gecis|kon|katil|mola [tel]`.
 Kod `kaynak/bogaz/k/22zb-ilk.js`, düğmeler `arayuz/govde.html` (`#gIki`, `#ders`), görünüm `stil.css` içinde "İlk dakika" bölümü.
 
 - **Üç başlangıç:** "Serbest uç", "5 dakikada Suriçi" (`geziAc('surici')`, ölçülen süre 4 dakika 47 saniye) ve "Bir rotayı havadan gez" (rota listesini açar). Bağlantı bir yer ya da araç söylüyorsa yalnızca büyük düğme görünür.
-- **İlk uçuş (`DERS`):** sağa dön, alçal, Kız Kulesi'ne kon. Adım yapılınca sıradaki gelir; "Geç" hep durur. İlk "Serbest uç"ta bir kez açılır (`zr.bogaz.ders`), "Diğer" ve duraklatma penceresindeki "İlk adımlar" yeniden açar. Çocuk ve sınıf düzeninde, seçilmiş bir yerle başlayınca açılmaz.
+- **İlk uçuş (`DERS`):** sağa dön, alçal, Kız Kulesi'ne kon. Adım yapılınca sıradaki gelir; "Geç" hep durur. İlk "Serbest uç"ta bir kez açılır (`zr.bogaz.ders`), "Diğer" ve Mola'daki "İlk adımlar" yeniden açar. Çocuk ve sınıf düzeninde, seçilmiş bir yerle başlayınca açılmaz.
   Kuş rıhtımdaki dört boş yerden (`DERS_YER`) yaklaşılan yana en yakın olanına iner; Kız Kulesi'nin modeli değişirse bu yerler yeniden bakılır.
 - **"Buradan bak":** `/bogaz/?bak=enlem,boylam,yükseklik,yön,saat`. Araç, hava, mevsim ve Ramazan akşamı yalnızca değiştirilmişse eklenir. Bağlantı o anki yeri taşır, kimin gönderdiğini taşımaz.
 - **Sınıf ve grup düzeni:** `/bogaz/?sinif=1` (rotayla birlikte `&gezi=r1`). Yazı büyür, çubukta yalnızca Keşfet ve Harita kalır, gezi her durakta bekler. Boşluk, sağ ok ve Page Down sonraki durağa, sol ok ve Page Up öncekine geçirir. Öğretmen sayfası ve rota sayfasındaki "Grupla" kutusu buraya bağlanır.
@@ -593,6 +593,14 @@ Rota sayfası açılınca kamera Seyr-i İstanbul'un şehrinde duraktan durağa 
 - Geçiş oynarken adı olan parça sayfadan alınırsa tarayıcı geçişi keser. Çizimi değiştiren kod `gecisBitince` ile bekler.
 - `@view-transition` kuralı `site.css`'te değil sayfanın başındadır: stil dosyası ilk karar anına yetişmeyince tarayıcı geçişi arada bir iptal ediyordu.
 - Geçişi bilmeyen tarayıcıda, "Sakin hareket"te ve cihazda hareket azaltılmışsa sayfa eskisi gibi anında açılır.
+
+## Seyr-i İstanbul: canlanan şehir, tek Ayarlar (29 Aralık 2026)
+
+- **Işık sırası (`22ta-isik.js`):** Sabah, Gündüz, Gün batımı, Gece ve Işıklı gece aynı sırada (`.isikS`); Mola, Ayarlar, Görünüm ve "··· Diğer" aynı sırayı gösterir. Işıklı gecede saat kaydırılınca gerçekçi görünüme dönülür, eskisi gibi reddedilmez.
+- **Ayarlar (`22ze-mola.js`, `ayarBolum`):** Esc ya da telefonda duraklat düğmesi, sonra "Ayarlar". Beş başlık: Işık ve hava, Görünüm, Ses, Görüntü, Kumanda. "··· Diğer" içindeki ayar düğmeleri buraya taşındı; çubuk düzenlenirken yine seçilebilir (`22t-cubuk.js`, `giz`). Panel şehri örtmez: bilgisayarda solda, telefonda altta durur.
+- **Telefonda uyarı kutusu (`#hfK`)** sol üstte açılır; açıkken çakışan pusula, küçük harita ve kat kutusu gizlenir.
+- **Yeni hareketler (`15d-canli.js`, `CNL`):** güvercin sürüleri, yedi yerde uçurtma, Haliç metrosu, Eyüp ile Piyer Loti arasında teleferik, arada geçen yolcu uçağı, kışın ve karda baca dumanı, sokakta kediler. Her biri tek çizimle, hareketi köşe gölgelendiricisinde; uzakta, Işıklı gecede, haritada ve cihaz zorlanınca (`AYAR.yuk`) kapanır.
+- **Yük (telefon boyu, 600 kare, çizim boşa alındı, aynı anda koşan eski ve yeni sürüm):** kare başına işlemci süresi 6,6 ve 6,6 ms, ortalama çizim 446 ve 449. Gerçek telefondaki kare hızı ölçülmedi.
 
 ## Aylık kontrol
 
