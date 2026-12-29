@@ -191,10 +191,6 @@ for k, t in BID.items():
         ekle('l', x, z, a, b, ux, uz)
     elif t:
         x, z, a, b, ux, uz = dik(g); ekle(t, x, z, a, b, ux, uz)
-SPOR = [[round((v - c) / O, 1) for v, c in zip(p, (-2422, -308))] for p in OZEL['0f9b0788']['g'].simplify(.2).exterior.coords[:-1]]
-# haritada olmayan açılı yapı: köşeleri elle, kabaca
-ACI = [[round((((sx - 97) / 1.19) / 7 - 2440 + 2413) / O, 1), round((((sy - 24) / 1.19) / 7 - 400 + 290) / O, 1)] for sx, sy in [(285, 868), (340, 868), (352, 905), (395, 925), (395, 965), (345, 992), (300, 985), (262, 960), (243, 920), (252, 888)]]
-ucgen = lambda P: [[int(np.argmin([math.dist(p, q) for q in P])) for p in t.exterior.coords[:3]] for t in cokgen(shapely.constrained_delaunay_triangles(shapely.Polygon(P)))]
 # bloklar arasındaki camlı geçitler: uçları elle
 for ax, az, bx, bz, en in [(-2382.9, -282.9, -2347.4, -299.7, 8), (-2367.4, -254.6, -2344, -265.7, 6)]:
     l = math.hypot(bx - ax, bz - az); ekle('t', (ax + bx) / 2, (az + bz) / 2, l, en * O, (bx - ax) / l, (bz - az) / l)
@@ -220,6 +216,6 @@ while d < kb.length - 3:
 if __name__ == '__main__':
     cik = sys.argv[2] if len(sys.argv) > 2 else os.path.join(B, '..', '..', '..', 'bogaz'); j = dict(b=[X0, Z0, X1, Z1], k=KAT); t = json.dumps(j, separators=(',', ':')); open(os.path.join(cik, 'cibali.json'), 'w').write(t)
     SEYREK = []; [SEYREK.append(q) for q in sorted(AGAC, key=lambda q: -q[2]) if all(math.dist(q[:2], u[:2]) > .9 * min(q[2], u[2]) for u in SEYREK)]
-    v = dict(s=SER, y=YAPI, bos=BOS + [[round(v), round(w), round(u, 1)] for v, w, u in SEYREK], spor=SPOR, sporU=ucgen(SPOR), aci=ACI, aciU=ucgen(ACI), yat=YAT, ray=[[round(w, 1) for p in q.segmentize(16).coords for w in p] for g in trv for q in cizgi(g.simplify(.08).intersection(KUTU)) if q.length > 3])
+    v = dict(s=SER, y=YAPI, bos=BOS + [[round(v), round(w), round(u, 1)] for v, w, u in SEYREK], yat=YAT, ray=[[round(w, 1) for p in q.segmentize(16).coords for w in p] for g in trv for q in cizgi(g.simplify(.08).intersection(KUTU)) if q.length > 3])
     open(os.path.join(sys.argv[2] if len(sys.argv) > 2 else os.path.join(B, '..', 'k'), '09la-cibali-veri.js'), 'w').write("// Bu dosyayı veri/cibali.py yazar, elle değiştirilmez. s: tek yönlü caddeler [2 cadde, 1 kavşak kolu · 3 Atatürk Köprüsü ve Bulvarı], y: yapılar [tür, x, z, en, boy, dönüş], yat: [x, z, yön, boy, renk]\nconst CIB_V = " + json.dumps(v, separators=(',', ':'), ensure_ascii=False) + ';\n')
     import gzip; print('boya', len(KAT), 'kat', len(t) // 1024, 'KB', len(gzip.compress(t.encode())) // 1024, 'KB gz · şerit', len(SER), [round(shapely.LineString(np.array(s[1]).reshape(-1, 2)).length) for s in SER], '· geçit', len(GC), 'ada', len(ada), 'peron', len(peron), 'kulübe', sum(q[0] == 'k' for q in YAPI), 'yapı', len(YAPI), 'yat', len(YAT), 'veri', len(json.dumps(v, separators=(',', ':'))) // 1024, 'KB')
