@@ -5,7 +5,7 @@
 //  hesaptan çıkar (evMalzemesi): uzaktaki boyalı balkon, yaklaşınca aynı yerde gerçeğine döner.
 //  Tabelalarda yalnızca esnaf adı yazar (FIRIN, ECZANE); işletme adı, marka ve reklam yoktur.
 // ─────────────────────────────────────────────────────────────
-const CPH = { g: 100, R: [0, 134, 185, 230][kaliteNo], r: [0, 46, 60, 80][kaliteNo], u: { value: new V4(0, 0, 0, 0) }, K: new Map(), gB: null, gK: null, mB: null, mBu: null, mK: null, n: 0, im: 1, atla: { value: 0 }, S: null };
+const CPH = { g: 100, R: [0, 134, 185, 205][kaliteNo], r: [0, 46, 60, 80][kaliteNo], u: { value: new V4(0, 0, 0, 0) }, K: new Map(), gB: null, gK: null, mB: null, mBu: null, mK: null, n: 0, im: 1, atla: { value: 0 }, S: null };
 const CPH_YAZI = ['ECZANE', 'FIRIN', 'LOKANTA', 'MARKET', 'KASAP', 'MANAV', 'KURUYEMİŞ', 'BERBER', 'TERZİ', 'KIRTASİYE', 'ÇAY OCAĞI', 'PASTANE', 'KUAFÖR', 'GÖZLÜK', 'NALBUR', 'AYAKKABI', 'ÇİÇEKÇİ', 'KAHVE', 'BÖREK', 'TATLI', 'KEBAP', 'BALIKÇI', 'ELEKTRİK', 'KİTAP', 'HALI', 'BAKIRCI', 'TURŞU', 'AKTAR', 'LOKUM', 'TUHAFİYE', 'ZÜCCACİYE', 'KUYUMCU', 'SAAT', 'ANAHTAR', 'MANTI', 'PİDE', 'ÇORBA', 'DÖNER', 'SİMİT', 'BAKKAL', 'ŞARKÜTERİ', 'BOYA', 'HIRDAVAT', 'ÇEYİZ', 'KUMAŞ', 'DÜĞME', 'BAHARAT', 'PEYNİR', 'ZEYTİN', 'BAL', 'SAHAF', 'ÇERÇEVE', 'MOBİLYA', 'AYDINLATMA', 'HALI YIKAMA', 'KURU TEMİZLEME', 'LOSTRA', 'ŞEMSİYE', 'ÇANTA', 'OYUNCAK', 'SPOR', 'BİSİKLET', 'FOTOĞRAF', 'ÇİĞ KÖFTE'];
 const fr1 = x => x - Math.floor(x), ch11 = p => { p = fr1(p * .1031); p *= p + 33.33; p *= p + p; return fr1(p); }, ch12 = (x, y) => { let a = fr1(x * .1031), b = fr1(y * .1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr1((a + b) * c); }; // gölgelendiricideki h11 ve h12'nin aynısı
 function cepheKur() {
@@ -86,7 +86,7 @@ function cepheGoz(p, c) {
 function cepheTopla(k) {
   const H = [[], [], []], X0 = Math.round(k.x), Z0 = Math.round(k.z); for (const q of CPH.K.values()) if (q.t === CPH.n) H[q.hl].push(q); const say = [];
   ['b', 'k'].forEach((ad, u) => { const S = CPH.S[u], boy = q => u && q.hl ? q.nK : q[ad][0].length, son = H.map(L => L.reduce((t, q) => t + boy(q), 0)), n = son[0] + son[1] + son[2];
-    if (n > S.kap) { S.kap = Math.ceil(n * .35) * 4 + 1024; S.a = [0, 1, 2].map(() => new THREE.InstancedBufferAttribute(new Float32Array(S.kap), 4).setUsage(THREE.DynamicDrawUsage)); for (const m of S.m) { m.geometry.dispose(); ['iA', 'iB', 'iC'].forEach((d, i) => m.geometry.setAttribute(d, S.a[i])); } }
+    if (n > S.kap || !S.a) { S.kap = Math.ceil(n * .35) * 4 + 1024; S.a = [0, 1, 2].map(() => new THREE.InstancedBufferAttribute(new Float32Array(S.kap), 4).setUsage(THREE.DynamicDrawUsage)); for (const m of S.m) { m.geometry.dispose(); ['iA', 'iB', 'iC'].forEach((d, i) => m.geometry.setAttribute(d, S.a[i])); } }
     let o = 0; for (const L of H) for (const q of L) { const l = boy(q); if (!l) continue; S.a.forEach((a, i) => a.array.set(l < q[ad][i].length ? q[ad][i].subarray(0, l) : q[ad][i], o)); const d = S.a[0].array; for (let i = o; i < o + l; i += 4) { d[i] -= X0; d[i + 2] -= Z0; } o += l; }
     for (const a of S.a) { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true; } say.push(son.map(v => v / 4)); });
   const [[b0, b1, b2], [k0, k1, k2]] = say; CPH.atla.value = b0; [[b0, b0 + b1 + b2, b0 + b1], [k0 + k1 + k2, k0 + k1]].forEach((L, u) => CPH.S[u].m.forEach((m, i) => { m.geometry.instanceCount = L[i]; m.visible = L[i] > 0; yerlestir(m, X0, 0, Z0); }));

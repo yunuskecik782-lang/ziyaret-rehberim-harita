@@ -3,7 +3,7 @@
 //  Kare ağlarındaki sıralardan yalnız yakındakiler tek tampona toplanır; r içinde en ayrıntılı, R'ye kadar orta biçim çizilir,
 //  R'nin dışı kare ağlarında kalır (uDis). Hangi yolcunun hangi halkada olduğuna gölgelendirici bakar: ne boşluk ne çift çizim olur.
 // ─────────────────────────────────────────────────────────────
-const YKN = { r: [28, 42, 58, 76][kaliteNo], R: [80, 130, 180, 230][kaliteNo], g: [0, 60, 80, 110][kaliteNo], b: new V3(), x: 1e9, z: 1e9, im: 0, T: null, uI: { value: new V4(0, 0, 0, -1) }, uO: { value: new V4(0, 0, 0, -1) }, uT: { value: new V4(0, 0, 0, -1) } };
+const YKN = { r: [28, 42, 58, 76][kaliteNo], R: [80, 130, 180, 200][kaliteNo], g: [0, 60, 80, 110][kaliteNo], b: new V3(), x: 1e9, z: 1e9, im: 0, T: null, uI: { value: new V4(0, 0, 0, -1) }, uO: { value: new V4(0, 0, 0, -1) }, uT: { value: new V4(0, 0, 0, -1) } };
 // Ayak ve tekerlek altındaki yumuşak temas gölgesi: gölge haritasının ulaşamadığı son birkaç santim, telefonda ise tek gölge
 function temasMalzemesi(arac) {
   return malzeme({ uniforms: { uIns: YAKIN.uIns, uAra: YKN.uT, uIc: { value: 0 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, vertexShader: GL.temel + (arac ? GL.yoldaArac : GL.yoldaYaya.replace('in float aK;', '')) + GL.halka + /* glsl */`uniform float uIns;uniform vec3 uCam;out vec3 vP;out vec2 vT;flat out vec3 vB;
@@ -13,7 +13,7 @@ function temasMalzemesi(arac) {
 }
 function yakindaKur() {
   if (!YAKIN.gi) YAKIN.gi = insanGeo(); const T = YKN.T = [], tg = parcaGeo((k, d) => d([-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5], [-.5, 0, -.5], 0)), kur = (g0, g1, gg, m0, m1, mg, en, arac) => { const b = SOK_OZ.map(([, , n]) => new THREE.InstancedBufferAttribute(new Float32Array(en * n), n).setUsage(THREE.DynamicDrawUsage)), m = [[g0, m0, [0]], [g1, m1, [0]], [tg, temasMalzemesi(arac), [0]], [gg, mg, [1]]].map(([g, mt, kat]) => { const a = tabanla(g); SOK_OZ.forEach(([k], i) => a.setAttribute(k, b[i])); a.instanceCount = 0; const e = katman(new THREE.Mesh(a, mt), ...kat); e.frustumCulled = e.matrixAutoUpdate = e.visible = false; SAHNE.add(e); return e; }); T.push({ b, en, m }); };
-  const d2 = aracDoku(1), d1 = aracDoku(0); const mo = aracMalzemesi(1, YKN.uO, 1, d1), my = insanMalzemesi(0, 0, YKN.uO, 1); kur(d2.g, d1.g, d1.g, aracMalzemesi(2, YKN.uI, 0, d2), mo, mo, [260, 700, 1100, 1500][kaliteNo], 1); kur(YAKIN.gi, YAKIN.gY, YAKIN.gYu, insanMalzemesi(0, 1, YKN.uI), my, my, [420, 1300, 2600, 3600][kaliteNo]);
+  const d2 = aracDoku(1), d1 = aracDoku(0); const mo = aracMalzemesi(1, YKN.uO, 1, d1), my = insanMalzemesi(0, 0, YKN.uO, 1); kur(d2.g, d1.g, d1.g, aracMalzemesi(2, YKN.uI, 0, d2), mo, mo, [260, 700, 1100, 1500][kaliteNo], 1); kur(YAKIN.gi, YAKIN.gY, YAKIN.gYu, insanMalzemesi(0, 1, YKN.uI), my, my, [420, 1300, 2600, 3000][kaliteNo]);
 }
 function yakindaGuncelle(k, yer) {
   const ac = !O.eski && yer < YKN.R * .8; if (!ac) { if (YAKIN.uDis.value.z) { YAKIN.uDis.value.set(0, 0, 0, 1e9); YKN.x = 1e9; for (const t of YKN.T) for (const m of t.m) m.visible = false; } return; }
