@@ -48,7 +48,7 @@ float golge(vec3 P,vec3 N,vec2 fc){
   float j=ign(fc),sl=1.-sat(dot(N,uKeyDir));
   for(int i=0;i<3;i++){
     vec3 c=(uShM[i]*vec4(P+N*uShTex[i]*(1.+2.2*sl)*1.3,1.)).xyz; float m=max(abs(c.x-.5),abs(c.y-.5));
-    if(m<.49-.05*j&&c.z<1.){ c.z-=i==0?.00004:.0001; float s=0.,a=j*6.2831; float r=i==0?2.6:i==1?1.7:1.3;
+    if(m<.49-.05*j&&c.z<1.){ c.z-=i==0?uShTex.x*.00026:.0001; float s=0.,a=j*6.2831; float r=i==0?2.6:i==1?1.7:1.3;
       float ca=cos(a)*r/2048.,sa=sin(a)*r/2048.;mat2 M=mat2(ca,sa,-sa,ca);
       for(int k=0;k<4;k++)s+=golgeTap(i,vec3(c.xy+M*DISK[k],c.z));if(s<.01||s>3.99)return s*.25;
       for(int k=4;k<8;k++)s+=golgeTap(i,vec3(c.xy+M*DISK[k],c.z));return s*.125; }

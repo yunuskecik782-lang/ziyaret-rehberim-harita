@@ -30,7 +30,7 @@ function cepheKur() {
      vL=vec3(k==2||k==7?p.z:p.x+iB.x*.5,p.y,k==2||k==7?iB.y:iB.x);vK=vec4(float(k),yuk,H,h);` + son,
     fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vL;flat in vec4 vC,vK;
      void main(){int k=int(vK.x+.5);float yk=vK.y,H=vK.z,h=vK.w,e=max(fwidth(vL.x),.002);vec3 al=vC.rgb,em=vec3(0.),F0=vec3(.04);float ro=.85,ao=.95;bool cub=yk==0.||yk==3.,uz=k>5;if(uz)k=vL.y<0.?0:k-5;
-      if((k==1||k==2)&&cub&&!uz){float s=abs(fract(vL.x*7.5)-.5)/7.5,c=1.-smoothstep(.016-e,.016+e,s);c=max(c,step(vL.y,.09)*step(.045,vL.y));if(h>.6)c=max(c,1.-smoothstep(.014,.014+e,abs(vL.y-H*.62)));if(e<.05?c<.5:fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))>.45)discard;}
+      if((k==1||k==2)&&cub&&!uz){float s=abs(fract(vL.x*7.5)-.5)/7.5,c=1.-smoothstep(.016-e,.016+e,s);c=max(c,step(vL.y,.09)*step(.045,vL.y));if(h>.6)c=max(c,1.-smoothstep(.014,.014+e,abs(vL.y-H*.62)));if(e<.042?c<.5:mod(floor(gl_FragCoord.x),3.)>.5&&vL.y>.05)discard;}/* çubuklar bir pikselden inceyken üç sütundan biri çizilir: dama deseni değil, ince parmaklık görünür */
       if(k==4){float g=vL.x/.42,i=floor(g),f=fract(g),bo=.35+.6*h11(i+h*91.);if(f>.86||(vL.y-H*.30)/(H*.72)<1.-bo||h11(i*3.7+h*17.)>.74)discard;}
       GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);
       if(k==0){al=mix(al,vec3(.55,.54,.51),.45);if(N.y<-.5)al*=.8;if(N.y>.5)al=vec3(.36,.33,.29);}
@@ -46,7 +46,7 @@ function cepheKur() {
      void main(){GOLGE_CIK vec3 N=normalize(vN),V=normalize(uCam-vP);int k=int(vK.x+.5),t=int(vK.y+.5);vec3 al=vC.rgb,em=vec3(0.),F0=vec3(.04);float ro=.85,ao=.95;
       if(t==0){ro=.5;if(k==0){vec2 u=(vL.xy-vec2(.40,.5))*vec2(vL.z,1.);float r=length(u),w=fwidth(r)+.01;float ka=atan(u.y,u.x)*3./6.2831+r*1.1,g=r<.40?1.:0.;al=mix(al,mix(vec3(.030),vec3(.085),smoothstep(.40,.46,fract(ka))*smoothstep(1.,.94,fract(ka))),smoothstep(.40+w,.40,r));al=mix(al,vec3(.13),g*smoothstep(w,0.,abs(fract(r*13.)-.5)/13.-.004)*.45*smoothstep(.05,.015,w));al=mix(al,vec3(.12),smoothstep(.08+w,.08,r));al*=1.-.35*smoothstep(.03,0.,abs(r-.41));}}
       else if(t==1||t==4){bool yz=t==1?k==0:k==1;if(yz){float i=floor(vC.w+.5),a=vL.z,s=min(1.,a/(8.*.78));vec2 u=vec2((vL.x-.5)*a/(8.*s*.92)+.5,(vL.y-.5)/(s*.92)+.5);if(t==4){u=vec2((vL.x-.5)*a/2.6+.5,(vL.y-.5)*2.4+.5);}float y=all(lessThan(abs(u-.5),vec2(.49)))?texture(tYazi,vec2((mod(i,4.)+u.x)/4.,(floor(i/4.)+1.-u.y)/16.)).r:0.;vec3 yc=dot(al,vec3(.33))>.3?vec3(.30,.03,.03):vec3(.78,.75,.66);al=mix(al,yc,smoothstep(.30,.62,y));vec2 k2=min(vL.xy,1.-vL.xy)*vec2(vL.z,1.);al=mix(al,yc,step(min(k2.x,k2.y),.045)*step(.5,fract(vC.w*7.31+.1)));em=(al*.75+.02)*uGece*uGuc*.9;}else al*=.6;ro=.45;}
-      else if(t==2){float c=fract(vL.x*floor(vK.z*2.6+.5));al=mix(al,vec3(.60,.57,.50),step(.5,c)*step(.5,vK.w));if(k==3)al*=.55;ro=.9;}
+      else if(t==2){float c=vL.x*floor(vK.z*2.6+.5),w=fwidth(c);al=mix(al,vec3(.60,.57,.50),mix(smoothstep(.25-w*.5,.25+w*.5,abs(fract(c)-.5)),.5,smoothstep(.22,.5,w))*step(.5,vK.w));if(k==3)al*=.55;ro=.9;}
       else if(t==3){al*=k==3?.7:1.;ro=.9;al*=.88+.24*texture(tNoise,vec2(vP.x+vP.z,vP.y)*.11).b;}
       else if(t==5)ro=.5;
       ${stil}` + isik });

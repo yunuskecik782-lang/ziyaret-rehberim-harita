@@ -602,6 +602,16 @@ Rota sayfası açılınca kamera Seyr-i İstanbul'un şehrinde duraktan durağa 
 - **Yeni hareketler (`15d-canli.js`, `CNL`):** güvercin sürüleri, yedi yerde uçurtma, Haliç metrosu, Eyüp ile Piyer Loti arasında teleferik, arada geçen yolcu uçağı, kışın ve karda baca dumanı, sokakta kediler. Her biri tek çizimle, hareketi köşe gölgelendiricisinde; uzakta, Işıklı gecede, haritada ve cihaz zorlanınca (`AYAR.yuk`) kapanır.
 - **Yük (telefon boyu, 600 kare, çizim boşa alındı, aynı anda koşan eski ve yeni sürüm):** kare başına işlemci süresi 6,6 ve 6,6 ms, ortalama çizim 446 ve 449. Gerçek telefondaki kare hızı ölçülmedi.
 
+## Seyr-i İstanbul: insan, trafik ve binalar (30 Aralık 2026)
+
+- **İnsanlar (`10ba-insan.js`):** halkalardan örülen tek gövde; erkek, örtülü kadın, saçı açık kadın, çocuk ve yaşlı aynı modelden, köşe gölgelendiricisinde ayrılır (`tur`). Diz, dirsek ve kalça bükülür; bir bölümü yan yana yürüyen çifttir (`GL.yoldaYaya`). Durakta, bankta, geçitte ve yaya sokağında duran, oturan, konuşan kişiler `10b-yakin.js` içindeki `dur` ve `sohbet` ile yerleşir. Üç ayrıntı vardır: `insanGeo` (yakın), `insanOrta`, `insanUzak`.
+- **Araçlar (`10bb-arac.js`):** on tür (sedan, hatchback, SUV, taksi, minibüs, otobüs, kamyonet, panelvan, motosiklet, tramvay). Türü kimlikten `GL.aracTur` seçer. Bütün modeller tek dokudadır (`aracDoku`), hepsi bir çizimle gelir. Marka ve şirket rengi yoktur. Akış `AKIS` ile kavşağa yaklaşınca yavaşlar; aynı hesabın JavaScript karşılığı `akisTers`tir, biri değişirse öteki de değişir.
+- **Yakındaki küme (`10bc-yakinda.js`, `YKN`):** `r` içinde yakın, `R` içinde orta model çizilir; kare meşleri bu dairenin içinde kendi yolcusunu gizler (`YAKIN.uDis`). Yalnız bakılan yön toplanır. Gölgeyi uzak model düşürür. `temasMalzemesi` ayak ve tekerlek altındaki yumuşak gölgedir.
+- **Yere basma:** `sokakKaresi` içindeki `basim`, yolcunun yüksekliğini yolun ortasından değil bastığı yerden okur; köprü ve rampada yolun kendi yüksekliği kalır. Yakın gölgenin payı (`03-glsl.js`, `golge`) küçüldü, gölge ayağın dibinden başlar.
+- **Cepheler (`10bd-cephe.js`, `CPH`):** çıkıntılı balkon (demir, dolu parapet, camlı, Fransız), çamaşır, saksı, klima, tente, tabela, dik tabela, kapı saçağı, silme, korniş, doğal gaz borusu. Yerleri cephe boyasıyla (`10-sehir.js`) aynı kuraldan çıkar; iki yerdeki kural birlikte değişmelidir. Tabelalarda yalnız esnaf türü yazar (`CPH_YAZI`: FIRIN, KUMAŞ, ÇİÇEKÇİ); işletme adı, marka ve reklam konmaz. Balkonların ve dükkânların yeri temsilîdir. Telefonda (`kaliteNo` 0) yapı ayrıntı dizileri tutulmadığı için bu parçalar yoktur, balkon boyalı kalır.
+- **Ağırlık (sınır):** bilgisayar Orta ayarda Galata Kulesi 645 çizim, 4,90 milyon üçgen (970 ve 5,2); telefonda en çok 317 çizim, 2,35 milyon üçgen (625 ve 2,5). Gerçek telefonda ve ekran kartında kare hızı ölçülmedi.
+- **Bilinsin:** bu three.js paketinde `InstancedInterleavedBuffer` ve `CanvasTexture` yoktur. Sınama kolunda (`?w=`) `YKN` ve `CPH` açıktır.
+
 ## Aylık kontrol
 
 Her ayın ilk haftası yapılır. Amaç "Gittim, kapalıydı" sözünü duymadan düzeltmek ve gelen sözleri işe çevirmektir.
