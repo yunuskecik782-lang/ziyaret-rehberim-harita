@@ -612,6 +612,7 @@ Rota sayfası açılınca kamera Seyr-i İstanbul'un şehrinde duraktan durağa 
 - **Ağırlık (sınır):** bilgisayar Orta ayarda Galata Kulesi 636 çizim, 4,91 milyon üçgen (970 ve 5,2); telefonda en çok 317 çizim, 2,35 milyon üçgen (625 ve 2,5). Gerçek telefonda ve ekran kartında kare hızı ölçülmedi.
 - **Paylaşılan modeller:** `tabanla` ile çoğaltılan modelin dizileri `ortak` işaretlidir ve açılıştan sonra bırakılmaz (`23-dongu.js`); sonradan kurulan kopya (Fatih Camii yürüyüşü) boş diziyle hata veriyordu.
 - **Bilinsin:** bu three.js paketinde `InstancedInterleavedBuffer` ve `CanvasTexture` yoktur. Sınama kolunda (`?w=`) `YKN` ve `CPH` açıktır.
+- **Yere basma:** `yuk()` ızgaranın yumuşak ara değeridir; çizilen zemin düz üçgenlerden kuruludur ve kıyıda 10-20 santim alçaktır. Ayak ve tekerlek yüksekliği bu yüzden `yuzey(x, z)` ile (07-arazi.js) çizilen üçgenden okunur; zemin 5 santimden çok kırılıyorsa yürüyüş parçası ikiye bölünür (`yayaKes`). Yere konan yeni insan ve araçta da `yuzey` kullanılır.
 
 ## Aylık kontrol
 
