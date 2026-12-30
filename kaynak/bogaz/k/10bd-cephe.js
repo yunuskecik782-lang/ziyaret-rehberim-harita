@@ -5,7 +5,7 @@
 //  hesaptan çıkar (evMalzemesi): uzaktaki boyalı balkon, yaklaşınca aynı yerde gerçeğine döner.
 //  Tabelalarda yalnızca esnaf adı yazar (FIRIN, ECZANE); işletme adı, marka ve reklam yoktur.
 // ─────────────────────────────────────────────────────────────
-const CPH = { g: 100, R: [0, 134, 185, 230][kaliteNo], r: [0, 46, 60, 80][kaliteNo], u: { value: new V4(0, 0, 0, 0) }, K: new Map(), gB: null, gK: null, mB: null, mK: null, n: 0 };
+const CPH = { g: 100, R: [0, 134, 185, 230][kaliteNo], r: [0, 46, 60, 80][kaliteNo], u: { value: new V4(0, 0, 0, 0) }, K: new Map(), gB: null, gK: null, mB: null, mBu: null, mK: null, n: 0, im: 1, atla: { value: 0 }, S: null };
 const CPH_YAZI = ['ECZANE', 'FIRIN', 'LOKANTA', 'MARKET', 'KASAP', 'MANAV', 'KURUYEMİŞ', 'BERBER', 'TERZİ', 'KIRTASİYE', 'ÇAY OCAĞI', 'PASTANE', 'KUAFÖR', 'GÖZLÜK', 'NALBUR', 'AYAKKABI', 'ÇİÇEKÇİ', 'KAHVE', 'BÖREK', 'TATLI', 'KEBAP', 'BALIKÇI', 'ELEKTRİK', 'KİTAP', 'HALI', 'BAKIRCI', 'TURŞU', 'AKTAR', 'LOKUM', 'TUHAFİYE', 'ZÜCCACİYE', 'KUYUMCU', 'SAAT', 'ANAHTAR', 'MANTI', 'PİDE', 'ÇORBA', 'DÖNER', 'SİMİT', 'BAKKAL', 'ŞARKÜTERİ', 'BOYA', 'HIRDAVAT', 'ÇEYİZ', 'KUMAŞ', 'DÜĞME', 'BAHARAT', 'PEYNİR', 'ZEYTİN', 'BAL', 'SAHAF', 'ÇERÇEVE', 'MOBİLYA', 'AYDINLATMA', 'HALI YIKAMA', 'KURU TEMİZLEME', 'LOSTRA', 'ŞEMSİYE', 'ÇANTA', 'OYUNCAK', 'SPOR', 'BİSİKLET', 'FOTOĞRAF', 'ÇİĞ KÖFTE'];
 const fr1 = x => x - Math.floor(x), ch11 = p => { p = fr1(p * .1031); p *= p + 33.33; p *= p + p; return fr1(p); }, ch12 = (x, y) => { let a = fr1(x * .1031), b = fr1(y * .1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr1((a + b) * c); }; // gölgelendiricideki h11 ve h12'nin aynısı
 function cepheKur() {
@@ -25,7 +25,7 @@ function cepheKur() {
     void main(){vec3 p=position,n=normal;float ca=cos(iA.w),sa=sin(iA.w);vec3 O=vec3(iA.x+modelMatrix[3].x,iA.y,iA.z+modelMatrix[3].z);float cek=1.-smoothstep(uCephe.w*.80,uCephe.w*.97,distance(O,uCephe.xyz));if(cek<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}float t=iB.w,h=iC.w;`, son = /* glsl */`vC=iC;p.z*=cek;vP=O+vec3(ca*p.x+sa*p.z,p.y,-sa*p.x+ca*p.z);vN=vec3(ca*n.x+sa*n.z,n.y,-sa*n.x+ca*n.z);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
   const stil = /* glsl */`if(uStil>.5){if(uStil<1.5)al=mix(al,vec3(.70,.67,.61),.7);else{al=vec3(.012,.016,.027);em*=.3;}}`, isik = /* glsl */`float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);oC=vec4(min(isikla(vP,N,V,al,ro,F0,ao,sh)+em,vec3(60.)),1.);}`;
   // iB.w (balkon): 0 demir çubuk · 1 dolu parapet · 2 kapalı balkon · 3 fransız balkon; +10 çamaşır, +20 saksı
-  CPH.mB = malzeme({ uniforms: { uCephe: CPH.u }, vertexShader: GL.temel + bas + /* glsl */`float yuk=mod(t,10.);bool kap=yuk==2.;float ek=floor(t/10.+.01);int k=int(aK+.5);if(k==4&&ek!=1.&&ek!=3.||k==5&&(ek<2.||kap)){gl_Position=vec4(2.,2.,2.,1.);return;}float H=iB.z;vec3 q=p;
+  const balkon = atla => malzeme({ uniforms: { uCephe: CPH.u, uAtla: atla }, vertexShader: GL.temel + `uniform int uAtla;` + bas + /* glsl */`if(gl_InstanceID<uAtla){gl_Position=vec4(2.,2.,2.,1.);return;}float yuk=mod(t,10.);bool kap=yuk==2.;float ek=floor(t/10.+.01);int k=int(aK+.5);if(k==4&&ek!=1.&&ek!=3.||k==5&&(ek<2.||kap)){gl_Position=vec4(2.,2.,2.,1.);return;}float H=iB.z;vec3 q=p;
      p.x*=iB.x;if(k>5){p.y=-.13+(H+(kap?.09:.0)+.13)*p.y;p.z*=iB.y;}else if(k==0){p.y=-.13+.13*p.y;p.z*=iB.y;}else if(k==1||k==2){p.y*=H;p.z*=iB.y;}else if(k==3){p.y=H+p.y*(kap?.09:.045);p.z=kap?p.z*(iB.y+.04):iB.y-.055+p.z*.07;p.x*=1.01;}else if(k==4){p.y=H*(.30+.72*p.y);p.z*=iB.y;}else{p.y=H-.20+.16*p.y;p.z=iB.y+.02+.15*p.z;}
      vL=vec3(k==2||k==7?p.z:p.x+iB.x*.5,p.y,k==2||k==7?iB.y:iB.x);vK=vec4(float(k),yuk,H,h);` + son,
     fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vL;flat in vec4 vC,vK;
@@ -39,7 +39,7 @@ function cepheKur() {
       else if(k==3){al=yk==1.?mix(al,vec3(.58,.57,.54),.6):yk==2.?vec3(.48,.47,.45):h<.45?vec3(.035,.038,.042):h<.8?vec3(.52,.52,.50):vec3(.10,.065,.045);ro=.6;}
       else if(k==4){float i=floor(vL.x/.42);float r=h11(i*7.3+h*31.);al=r<.35?vec3(.62,.61,.58):r<.5?vec3(.10,.17,.32):r<.62?vec3(.40,.07,.06):r<.75?vec3(.32,.36,.40):r<.88?vec3(.45,.36,.18):vec3(.05);}
       else if(k==5){float y=texture(tNoise,vP.xz*.9+vP.y*.7).g;al=N.y>.5||y>.52?mix(vec3(.05,.11,.03),h<.5?vec3(.42,.06,.08):vec3(.45,.30,.35),step(.70,y)):vec3(.30,.13,.07);}
-      ${stil}` + isik });
+      ${stil}` + isik }); CPH.mB = balkon({ value: 0 }); CPH.mBu = balkon(CPH.atla); /* uzak ağ, yakın balkonu çizilen ilk sıraları atlar */
   // iB.w (kutu): 0 klima · 1 tabela · 2 tente · 3 silme, saçak · 4 dik tabela · 5 boru; iC.xyz tabelada: zemin rengi, w: yazı sırası
   CPH.mK = malzeme({ uniforms: { uCephe: CPH.u, tYazi: { value: T } }, vertexShader: GL.temel + bas + /* glsl */`p*=iB.xzy;vL=vec3(position.x+.5,position.y,iB.x/iB.z);if(t==2.){p.y-=position.z*.46;n=normal.y>.5?normalize(vec3(0.,1.,.42)):normal;}if(t==4.)vL=vec3(position.z,position.y,iB.y/iB.z);vK=vec4(aK,t,iB.x,h);` + son,
     fragmentShader: GL.fragBas + /* glsl */`uniform sampler2D tYazi;in vec3 vN,vL;flat in vec4 vC,vK;
@@ -50,6 +50,8 @@ function cepheKur() {
       else if(t==3){al*=k==3?.7:1.;ro=.9;al*=.88+.24*texture(tNoise,vec2(vP.x+vP.z,vP.y)*.11).b;}
       else if(t==5)ro=.5;
       ${stil}` + isik });
+  // ana görüntüde üç, gölgede iki çizim: yakın balkon, uzak balkon, balkonun gölgesi; kutular, kutuların gölgesi
+  CPH.S = [[[CPH.gB, CPH.mB, 0], [CPH.gBu, CPH.mBu, 0], [CPH.gBu, CPH.mB, 1]], [[CPH.gK, CPH.mK, 0], [CPH.gK, CPH.mK, 1]]].map(T => ({ kap: 0, a: null, m: T.map(([g, m, kat]) => { const e = katman(new THREE.Mesh(tabanla(g), m), kat); e.frustumCulled = e.matrixAutoUpdate = e.visible = false; e.geometry.instanceCount = 0; SAHNE.add(e); return e; }) }));
 }
 // Bir gözün (100 birim) parçaları: binaların sırası parçanın dizininden okunur
 function cepheGoz(p, c) {
@@ -77,12 +79,21 @@ function cepheGoz(p, c) {
       if (boru && !cam && acik && L > 3 && !dk) { boru = 0; kutu(L - .20, yer, .02, .042, .042, H - yer - .4, 5, [.44, .30, .05]); }
     }
   }
-  const at = L => new THREE.InstancedBufferAttribute(new Float32Array(L), 4), yap = (G2, a, b, d, m) => { const n = a.length / 4; if (!n) return []; let lo = 1e9, hi = -1e9; for (let i = 1; i < a.length; i += 4) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); } const T = { iA: at(a), iB: at(b), iC: at(d) }, S = new THREE.Sphere(new V3(0, (lo + hi) / 2, 0), Math.hypot(76, (hi - lo) / 2 + 2)); return G2.map(g => { const e = inst(g, T, n, S, m, [0, 1]); yerlestir(e, X0, 0, Z0); return e; }); };
-  const [by, bu] = yap([CPH.gB, CPH.gBu], A, B, C, CPH.mB), nK = KA.length / 4, [kt] = yap([CPH.gK], KA.concat(UA), KB.concat(UB), KC.concat(UC), CPH.mK); return { by, bu, kt, nK, m: [by, bu, kt].filter(Boolean) };
+  const dz = L => { const d = new Float32Array(L); for (let i = 0; i < d.length; i += 4) { d[i] += X0; d[i + 2] += Z0; } return d; }, F = L => new Float32Array(L);
+  return { b: [dz(A), F(B), F(C)], k: [dz(KA.concat(UA)), F(KB.concat(UB)), F(KC.concat(UC))], nK: KA.length };
+}
+// Görünen gözler tek ağda toplanır: önce yakındakiler (ayrıntılı balkon, küçük parçalar), sonra gölgesi çizilenler, sonra kalanlar
+function cepheTopla(k) {
+  const H = [[], [], []], X0 = Math.round(k.x), Z0 = Math.round(k.z); for (const q of CPH.K.values()) if (q.t === CPH.n) H[q.hl].push(q); const say = [];
+  ['b', 'k'].forEach((ad, u) => { const S = CPH.S[u], boy = q => u && q.hl ? q.nK : q[ad][0].length, son = H.map(L => L.reduce((t, q) => t + boy(q), 0)), n = son[0] + son[1] + son[2];
+    if (n > S.kap) { S.kap = Math.ceil(n * .35) * 4 + 1024; S.a = [0, 1, 2].map(() => new THREE.InstancedBufferAttribute(new Float32Array(S.kap), 4).setUsage(THREE.DynamicDrawUsage)); for (const m of S.m) { m.geometry.dispose(); ['iA', 'iB', 'iC'].forEach((d, i) => m.geometry.setAttribute(d, S.a[i])); } }
+    let o = 0; for (const L of H) for (const q of L) { const l = boy(q); if (!l) continue; S.a.forEach((a, i) => a.array.set(l < q[ad][i].length ? q[ad][i].subarray(0, l) : q[ad][i], o)); const d = S.a[0].array; for (let i = o; i < o + l; i += 4) { d[i] -= X0; d[i + 2] -= Z0; } o += l; }
+    for (const a of S.a) { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true; } say.push(son.map(v => v / 4)); });
+  const [[b0, b1, b2], [k0, k1, k2]] = say; CPH.atla.value = b0; [[b0, b0 + b1 + b2, b0 + b1], [k0 + k1 + k2, k0 + k1]].forEach((L, u) => CPH.S[u].m.forEach((m, i) => { m.geometry.instanceCount = L[i]; m.visible = L[i] > 0; yerlestir(m, X0, 0, Z0); }));
 }
 function cepheGuncelle(k, yer, is) {
-  const R = CPH.R; if (!R) return; const ac = !O.eski && yer < R; CPH.u.value.set(k.x, k.y, k.z, ac ? R : 0); CPH.n++; const G1 = CPH.g, N = PB / G1; let en = 1e9, eP = null, eC = 0;
-  if (ac) for (const p of PARCA) { if (!p.ayr || p.gizli || Math.abs(p.x - k.x) > PB / 2 + R || Math.abs(p.z - k.z) > PB / 2 + R) continue; for (let c = 0; c < N * N; c++) { const dx = Math.max(0, Math.abs(p.x + (Math.floor(c / N) + .5) * G1 - PB / 2 - k.x) - G1 / 2), dz = Math.max(0, Math.abs(p.z + (c % N + .5) * G1 - PB / 2 - k.z) - G1 / 2), d = Math.hypot(dx, dz); if (d > R) continue; const q = (p.cepK ||= [])[c]; if (q) { q.t = CPH.n; q.d = Math.hypot(d, yer * .7); q.y = q.d < CPH.r; } else if (d < en && (p.cik !== undefined || !p.cati)) { en = d; eP = p; eC = c; } } }
-  if (eP && is) { if (!CPH.gB) cepheKur(); const q = Object.assign(cepheGoz(eP, eC), { t: CPH.n, p: eP, c: eC, d: en, y: en < CPH.r }); eP.cepK[eC] = q; CPH.K.set(eP.i * 1e5 + eP.j * 100 + eC, q); }
-  for (const [kk, q] of CPH.K) { const v = q.t === CPH.n, g = q.d < CPH.r * 1.3 ? 3 : 1; /* uzaktaki balkonun gölgesi çizilmez */ for (const m of q.m) m.layers.mask = g; if (q.by) { q.by.visible = v && q.y; q.bu.visible = v && !q.y; } if (q.kt) { const n = q.y ? q.kt.geometry.attributes.iA.count : q.nK; q.kt.geometry.instanceCount = n; q.kt.visible = v && n > 0; } if (CPH.n - q.t > 400) { yakinSil(q.m); q.p.cepK[q.c] = null; CPH.K.delete(kk); } }
+  const R = CPH.R; if (!R) return; const ac = !O.eski && yer < R; CPH.u.value.set(k.x, k.y, k.z, ac ? R : 0); CPH.n++; const G1 = CPH.g, N = PB / G1; let en = 1e9, eP = null, eC = 0, im = 1;
+  if (ac) for (const p of PARCA) { if (!p.ayr || p.gizli || Math.abs(p.x - k.x) > PB / 2 + R || Math.abs(p.z - k.z) > PB / 2 + R) continue; for (let c = 0; c < N * N; c++) { const dx = Math.max(0, Math.abs(p.x + (Math.floor(c / N) + .5) * G1 - PB / 2 - k.x) - G1 / 2), dz = Math.max(0, Math.abs(p.z + (c % N + .5) * G1 - PB / 2 - k.z) - G1 / 2), d = Math.hypot(dx, dz); if (d > R) continue; const q = (p.cepK ||= [])[c]; if (q) { q.t = CPH.n; q.d = Math.hypot(d, yer * .7); q.hl = q.d < CPH.r ? 0 : q.d < CPH.r * 1.3 ? 1 : 2; im = (im * 131 + (p.i * 97 + p.j) * 100 + c * 3 + q.hl) % 1000000007; } else if (d < en && (p.cik !== undefined || !p.cati)) { en = d; eP = p; eC = c; } } }
+  if (eP && is) { const q = Object.assign(cepheGoz(eP, eC), { t: 0, p: eP, c: eC, d: en, hl: 2 }); eP.cepK[eC] = q; CPH.K.set(eP.i * 1e5 + eP.j * 100 + eC, q); }
+  if (im !== CPH.im) { CPH.im = im; cepheTopla(k); } for (const [kk, q] of CPH.K) if (q.t && CPH.n - q.t > 400) { q.p.cepK[q.c] = null; CPH.K.delete(kk); }
 }

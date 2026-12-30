@@ -42,7 +42,7 @@ const insanUzak = () => halkaGeo(or => { or([[.48, 0, 0, .084, .13], [.88, 0, 0,
 GL.yoldaYaya = /* glsl */`uniform float uTime;in float aK;in vec4 iA,iB,iC;in vec2 iD;
 vec4 yolda(out vec2 yon,out float id,out float yan){vec2 a=iA.xy+modelMatrix[3].xz,b=iA.zw+modelMatrix[3].xz;float len=max(distance(a,b),.01),s=iC.x,ok=1.;yon=(b-a)/len;id=iD.y;yan=0.;
  if(iC.y>0.){float n=floor((iB.z-iC.z*uTime)/iC.y)+iC.x,m=mod(n,1014.),p=floor(m*.5),e=m-2.*p,g=h11(p*1.3+iD.x+5.);id=h11(m+iD.x);bool es=g<.44;float j=es?(e<.5?1.-.10/iC.y:.10/iC.y):.62*h11(m*1.7+iD.x+3.);
-  yan=es?(h11(p*3.1+iD.x)-.5)*.5+(e-.5)*.46:(fract(id*51.3)-.5)*.9;s=(n+j)*iC.y+iC.z*uTime-iB.z;ok=step(0.,s)*step(s,len)*step(h11((es?p:m)*2.3+iD.x+9.),iD.y);ok*=smoothstep(0.,.7,min(iB.z+s,iB.w-iB.z-s));}
+  yan=es?(h11(p*3.1+iD.x)-.5)*.5+(e-.5)*.46:(fract(id*51.3)-.5)*.9;s=(n+j)*iC.y+iC.z*uTime-iB.z;ok=step(0.,s)*step(s,len)*step(h11((es?p:m)*2.3+iD.x+9.),iD.y);ok*=smoothstep(0.,.35,min(iB.z+s,iB.w-iB.z-s));}
  return vec4(a+yon*s+vec2(-yon.y,yon.x)*iC.w,mix(iB.x,iB.y,s/len),ok);}
 `;
 GL.kisi = /* glsl */`uniform float uTime;in float aK;in vec4 iA,iB;
