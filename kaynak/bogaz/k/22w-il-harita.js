@@ -16,7 +16,7 @@ function ilCizgiAg(S, uz) {
   m.frustumCulled = false; m.visible = false; SAHNE.add(m); return m; }); return { M, u, sira(n) { M[0].renderOrder = n; M[1].renderOrder = n + .05; } };
 }
 async function ilSinir() {
-  const T = IL.T, kn = (x, z) => orn(T.SD, x + IL.KX, z + IL.KZ, T) < 130, P = [[], [], []]; for (const [t, a, b, c, d] of IL.parca) if (t || !(kn(a, b) && kn(c, d))) P[t].push([a, b, c, d]); IL.parca = null; await soluk();
+  const T = IL.T, kn = (x, z) => orn(T.SD, x + IL.KX, z + IL.KZ, T) < 130, P = [[], [], []]; for (const [t, a, b, c, d] of IL.parca) if (t || !(kn(a, b) && kn(c, d))) P[t].push([a, b, c, d]); IL.parca = null; IL.hs = [P[1], P[0]]; /* yer seçilen harita da bu sınırları çizer */ await soluk();
   const Y = [[], []]; for (const [t, Q] of IL.yol) for (let i = 2; i < Q.length; i += 2) Y[t ? 1 : 0].push([Q[i - 2] * 2, Q[i - 1] * 2, Q[i] * 2, Q[i + 1] * 2]);
   IL.cz = {}; for (const [k, S, uz] of [['yol1', Y[1], 400], ['yol0', Y[0], 400], ['mah', P[2], 150], ['ilce', P[1], 150], ['il', P[0], 150]]) { IL.cz[k] = ilCizgiAg(S, uz); await soluk(); }
   const B = IL.cz; B.yol1.sira(5.5); B.yol0.sira(5.6); B.mah.sira(6.1); B.ilce.sira(6.3); B.il.sira(6.4);

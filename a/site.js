@@ -466,13 +466,13 @@ const ZR_FORM = (() => {
     const koy = () => { const im = new Image(); im.decoding = "async"; im.alt = ""; im.src = `/onizleme/zemin-${Z[i]}${dik}.webp`; im.decode().then(() => { const eski = [...zs.children]; zs.append(im); im.getBoundingClientRect(); im.classList.add("on"); setTimeout(() => eski.forEach((x) => x.remove()), 3200); }).catch(() => {}); };
     koy(); if (!azH) setInterval(() => { if (document.hidden) return; i = (i + 1) % Z.length; koy(); }, 14000);
   });
-  /* Ana sayfadaki tanıtım filmi: tek dosya. Slayt açılınca baştan oynar, görünmeyince durur; bölüm düğmeleri o ana atlar. HEVC açan tarayıcılar (Safari) 2560, ötekiler 1920 piksellik sürümü, telefon dik kadrajı alır. */
+  /* Ana sayfadaki tanıtım filmi: tek dosya. Sürümü seçip başlatan, sayfanın içindeki kısa koddur (site/build.js, FILM_BAS); kapak resmi iner inmez çalışır. Akmaya başlayana kadar ilk karesi olan resim durur.
+     Görünmeyince durur, dönünce kaldığı yerden sürer; bölüm düğmeleri o ana atlar. */
   const film = $("[data-film]");
-  if (film && !tutumlu && !azH) acildi(() => {
-    const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn); let acik = false, sayac = 0, son = -1;
-    const kaynak = () => { if (v.src) return; const hevc = innerWidth > 781 && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"') === "probably"; v.src = v.dataset.yol + (innerWidth < 600 ? "-k" : hevc ? "-2k" : "") + ".mp4?v=1"; };
-    v.addEventListener("playing", () => v.classList.add("oynuyor"));
-    v.addEventListener("error", () => { if (yerelden(v) || v.src.includes("-2k")) { v.src = v.src.replace("-2k", ""); if (acik) v.play().catch(() => {}); } });
+  if (film && !tutumlu && !azH) {
+    const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn), kaynak = () => window.ZR_FILM?.(); let acik = null, sayac = 0, son = -1;
+    v.addEventListener("timeupdate", () => { if (v.currentTime > .25 && !v.paused) v.classList.add("oynuyor"); });
+    v.addEventListener("error", () => { if (!yerelden(v)) { const u = v.src.replace(/-2k|-av/, ""); if (u === v.src) return; v.src = u; } if (acik) v.play().catch(() => {}); });
     const ciz = () => {
       clearTimeout(sayac); if (!acik || document.hidden) return;
       const t = v.currentTime, su = Math.max(0, S.filter((x) => t >= x).length - 1), bit = S[su + 1] || v.duration || S[su] + 5;
@@ -481,9 +481,10 @@ const ZR_FORM = (() => {
     };
     const oynat = () => { kaynak(); v.play().catch(() => {}); ciz(); };
     B.forEach((b, i) => b.addEventListener("click", () => { kaynak(); v.currentTime = S[i] + .05; oynat(); })); bol.hidden = false;
-    new IntersectionObserver((l) => { const g = l[l.length - 1].isIntersecting; if (g === acik) return; acik = g; if (g) { if (v.readyState) v.currentTime = 0; oynat(); } else v.pause(); }, { threshold: .4 }).observe(film);
+    const gozcu = new IntersectionObserver((l) => { const g = l[l.length - 1].isIntersecting; if (g === acik) return; acik = g; if (g) oynat(); else v.pause(); }, { threshold: .4 });
+    gozcu.observe(film);
     document.addEventListener("visibilitychange", () => { if (!acik) return; if (document.hidden) v.pause(); else oynat(); });
-  });
+  }
 
   /* Uçarak rota tanıtımı (rota sayfaları): film, sayfa yüklenince görünürken bir kez kendiliğinden oynar. Veri tasarrufunda, mobil veride, hareketi azaltan cihazda,
      sayfanın bir bölümüne bağlantıyla gelene ve filmi daha önce izleyene kendiliğinden başlamaz; düğmesi bekler. Durak adları ve ilerleme çizgisi filmin saniyelerini izler. */
@@ -550,7 +551,8 @@ const ZR_FORM = (() => {
       cerceve.addEventListener("load", () => { tam.hidden = !cam.requestFullscreen; }, { once: true }); cam.querySelector(".salon-perde").inert = true;
       cam.append(cerceve); requestAnimationFrame(() => cerceve.classList.add("yuklu")); // gezinin kendi açılışı ilk andan görünür
     };
-    tam.addEventListener("click", () => cam.requestFullscreen().then(() => cerceve.focus()).catch(() => {}));
+    // Tam ekranı gezi açar: Esc orada önce menüyü getirir (kaynak/bogaz/k/22zg-tamekran.js)
+    tam.addEventListener("click", () => (cerceve?.contentWindow?.zrTam?.(cam) || cam.requestFullscreen()).then(() => cerceve.focus()).catch(() => {}));
     if (masa && !tutumlu && !azH && (navigator.deviceMemory || 8) >= 4) { salon.classList.add("oto"); setTimeout(odadaAc, 450); }
     else { salon.classList.add("elle"); const im = $("img", kutu), ilk = () => { if (!salon.classList.contains("yanik")) isik(im); }; boya("#FFB36B", "#5FB2FF"); if (im.complete && im.naturalWidth) ilk(); else im.addEventListener("load", ilk, { once: true });
       if (!tutumlu && !azH) acildi(() => { fr = fragman(kutu, { kare(v, f) { if (v) isik(v); else boya(f[1], f[2]); } }); }); }

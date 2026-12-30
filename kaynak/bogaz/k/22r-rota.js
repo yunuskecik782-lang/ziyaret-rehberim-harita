@@ -38,7 +38,7 @@ function rehberGit(d) { const m = d.M || d.yr; if (D.gemi && gemiGitmez(m)) { ha
 
 // ── Harita penceresinin güzergâh bölümü ──
 function hrtSek(s, id) {
-  $('hrt').setAttribute('aria-label', { mekan: 'Mekân seç', rota: 'Güzergâh seç', benim: 'Rotalarım' }[s]); HRT.sek = s; HRT.r = id ? (s === 'benim' ? rotalarim() : REHBER.R).find(r => r.id === id) || null : null; for (const b of $$('#hrtB2 button')) b.setAttribute('aria-pressed', b.dataset.sek === s); HRT.v = HRT.uz = null; $('hrtF').hidden = $('hrtL').hidden = s !== 'mekan'; $('hrtR').hidden = s === 'mekan';
+  $('hrt').setAttribute('aria-label', { mekan: 'Mekân seç', rota: 'Güzergâh seç', benim: 'Rotalarım' }[s]); HRT.sek = s; HRT.r = id ? (s === 'benim' ? rotalarim() : REHBER.R).find(r => r.id === id) || null : null; for (const b of $$('#hrtB2 button')) b.setAttribute('aria-pressed', b.dataset.sek === s); HRT.v = HRT.uz = null; $('hrtF').hidden = $('hrtL').hidden = $('hrtI').hidden = s !== 'mekan'; $('hrtI').textContent = DOK.var ? 'Haritada istediğiniz yere dokunun, yeniden dokununca oraya gidersiniz.' : 'Haritada istediğiniz yere tıklayın, oraya gidersiniz. Tekerlek yakınlaştırır.'; $('hrtR').hidden = s === 'mekan';
   if (s !== 'mekan') hrtRotaYaz(); if (document.body.classList.contains('hrt')) haritaCiz();
 }
 function hrtRotaYaz() {

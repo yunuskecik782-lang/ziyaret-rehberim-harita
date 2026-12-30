@@ -164,7 +164,7 @@ function hezarfenKamera(c, dt) {
 function tarihTus(e) {
   const T = O.tarih, k = e.code; if (k === 'Escape' || k === 'KeyZ') { if (T.ucus) { hezarfenBitir(); tarihSec(4); } else tarihKapat(); return; } if (T.ucus) return; const im = document.activeElement?.tagName === 'BUTTON' || document.activeElement?.tagName === 'A';
   if (T.K.yur) { if (k === 'PageDown') tarihSec(T.hedef + 1); else if (k === 'PageUp') tarihSec(T.hedef - 1); if (/^(Arrow|Space|Page)/.test(k)) return; } // yürüyüşte oklar yürütür
-  if (k === 'ArrowRight' || k === 'ArrowUp') tarihSec(T.hedef + 1); else if (k === 'ArrowLeft' || k === 'ArrowDown') tarihSec(T.hedef - 1); else if (k === 'Home') tarihSec(0); else if (k === 'End') tarihSec(99); else if (k === 'Space' && !im) tarihOynat(!T.oynat); else if (k === 'KeyF') tamEkran(); else if (k === 'KeyM') sesGec();
+  if (k === 'ArrowRight' || k === 'ArrowUp') tarihSec(T.hedef + 1); else if (k === 'ArrowLeft' || k === 'ArrowDown') tarihSec(T.hedef - 1); else if (k === 'Home') tarihSec(0); else if (k === 'End') tarihSec(99); else if (k === 'Space' && !im) tarihOynat(!T.oynat); else if (k === 'KeyF') tamEkran(); else if (k === 'KeyN') sesGec(); else if (k === 'KeyM') { tarihKapat(); haritaAc(); }
 }
 // Pencere hangi yapının tarihini anlatıyorsa başlığı, notu ve dönem düğmeleri ona göre yazılır
 function tarihKonuYaz(K) {

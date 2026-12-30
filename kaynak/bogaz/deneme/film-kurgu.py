@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Tanıtım filminin kurgusu: python3 kaynak/bogaz/deneme/film-kurgu.py /karelerin/klasörü [çıktı klasörü, yazılmazsa onizleme/]
 # Kareler film.js ile çizilir (<çekim>-<sıra>.jpg). Çekimler 0,6 saniyelik erimelerle birleşir; son çekim ilk çekimin başına erir, film dikişsiz döner.
-# Çıktı: seyir-film-2k.mp4 (HEVC 10 bit, 2560), seyir-film.mp4 (H.264, 1920), seyir-film-k.mp4 (H.264, 960 × 1200, telefon), seyir-film-{640,1280,2560}.webp (ilk kare)
+# Çıktı: seyir-film-2k.mp4 (HEVC 10 bit, 2560), seyir-film.mp4 (H.264, 1920), seyir-film-k.mp4 (H.264, 960 × 1200, telefon), ikisinin AV1 hâli (-av), seyir-film-{640,1280,2560}.webp (ilk kare)
 import glob, os, subprocess, sys
 from PIL import Image
 
@@ -38,8 +38,8 @@ RENK = "format=gbrp16le,curves=master='0/0.012 0.25/0.262 0.6/0.635 1/1',hue=s=1
 ISARET = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an']
 suz = f"[0:v]{RENK},format=yuv444p16le,split=2[a][b];[a]scale='min(2560,iw)':-2:flags=lanczos,format=yuv420p10le[x];[b]scale=1920:-2:flags=lanczos,format=yuv420p[y]"
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-filter_complex', suz,
-    '-map', '[x]', '-c:v', 'libx265', '-preset', 'medium', '-crf', '27', '-tag:v', 'hvc1', '-x265-params', 'log-level=error:keyint=60', *ISARET, f'{C}/seyir-film-2k.mp4',
-    '-map', '[y]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-aq-mode', '3', '-aq-strength', '1.2', '-g', '60', *ISARET, f'{C}/seyir-film.mp4'], stdin=subprocess.PIPE)
+    '-map', '[x]', '-c:v', 'libx265', '-preset', 'medium', '-crf', '28', '-tag:v', 'hvc1', '-x265-params', 'log-level=error:keyint=60:vbv-maxrate=3600:vbv-bufsize=4500', *ISARET, f'{C}/seyir-film-2k.mp4',
+    '-map', '[y]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-maxrate', '3600k', '-bufsize', '4500k', '-aq-mode', '3', '-aq-strength', '1.2', '-g', '60', *ISARET, f'{C}/seyir-film.mp4'], stdin=subprocess.PIPE)
 # Telefonun filmi ayrı kadrajdır: 4:5 dik pencere her sahnede asıl konuyu izler. Sahne: [(sahnenin oranı, pencerenin ortası)]
 KADRAJ = {'halic': [(0, .52), (.3, .46), (.55, .46), (.85, .6), (1, .6)], 'kiz': [(0, .56)], 'yarimada': [(0, .52)], 'ortakoy': [(0, .44)], 'galata': [(0, .53)], 'donus': [(0, .57)]}
 KW = round(H * .8 / 2) * 2
@@ -74,6 +74,9 @@ for im, telefon in kareler():
 for f in (ff, tel):
     f.stdin.close()
     assert f.wait() == 0
+# AV1 sürümleri yarı ağırlıktadır; site bunu yalnızca rahat açan tarayıcıya verir (site/build.js, FILM_BAS)
+for kay, cik, crf, ol in ((f'{C}/seyir-film-2k.mp4', 'seyir-film-av', 38, ['-vf', 'scale=1920:-2:flags=lanczos']), (f'{C}/seyir-film-k.mp4', 'seyir-film-k-av', 40, [])):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', kay, *ol, '-c:v', 'libsvtav1', '-preset', '6', '-crf', str(crf), '-g', '60', '-svtav1-params', 'tune=0', *ISARET, f'{C}/{cik}.mp4'], check=True)
 ilk = f'{C}/seyir-film-ilk.png'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{C}/seyir-film-2k.mp4', '-frames:v', '1', ilk], check=True)
 im = ac(ilk)

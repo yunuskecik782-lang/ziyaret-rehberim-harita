@@ -9,7 +9,7 @@ function yadKur() {
   const say = a => a.toLocaleLowerCase('tr').replace(/[^a-zçğıöşüâîû]/g, ''), li = L => L.map(m => [m.x, m.z, say(m.ad)]), A = li(MEKAN), B = li(REHBER.ad), ayni = (L, x, z, k) => L.some(q => { const d = Math.hypot(q[0] - x, q[1] - z); return d < 26 || d < 260 && (q[2].includes(k) || k.includes(q[2])); });
   for (const s of YAD_V.split('\n')) {
     const [ad, smg, o, la, lo, soz] = s.split('|'), [x, z] = LL(la / 1e5, lo / 1e5), k = say(ad); if (ayni(A, x, z, k)) continue;
-    const m = { ad, soz, smg, x, z, y: Math.max(0, yuk(x, z)) + 22, h: 22, on: +o ? 3.4 : 2.4, yad: +o ? 860 : 620, dgm: { get title() { return O.mod === 'gemi' ? gemiGitmez(m) : ''; }, get disabled() { return !!this.title; } } }; YAD.H.push(m); if (!ayni(B, x, z, k)) YAD.L.push(m);
+    const m = { ad, soz, smg, x, z, y: Math.max(0, yuk(x, z)) + 22, h: 22, on: +o ? 3.4 : 2.4, yad: +o ? 860 : 620, dgm: { get title() { return O.mod === 'gemi' ? gemiGitmez(m) : ''; } } }; YAD.H.push(m); if (!ayni(B, x, z, k)) YAD.L.push(m);
   }
   ANIT.ad = ANIT.ad.filter(a => !YAD.L.some(m => Math.hypot(m.x - a.x, m.z - a.z) < 22));
 }
