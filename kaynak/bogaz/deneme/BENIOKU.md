@@ -6,6 +6,7 @@
 - `akis.js [adres]`: gerçek akış; Seyr-i sayfası açılır, ziyaret başlar, gemiye geçilir, hatalar yazılır. `ana.js yol GENISLIKxYUKSEKLIK [tel] [yavaşlatma]`: bir sayfanın LCP, CLS, uzun iş ve video durumu.
 - `eski-sayfa.js [kaç kez]`: tarayıcıda kalan eski sayfanın yeni kodla karşılaşmasını taklit eder; gezi kendini yenileyip açılmalıdır.
 - `esc.js ADRES 0|1`: gerçek pencerede, gerçek klavye tuşuyla Esc, tam ekran, M ve N denemesi (1: Seyr-i sayfasındaki çerçeve). Önce `Xvfb :77 -screen 0 1100x700x24` ve `DISPLAY=:77 openbox` açılır, `xdotool` kurulu olmalıdır. Başsız tarayıcı Esc'i tam ekrandan çıkmak için kullanmadığından öteki denemeler bunu yakalayamaz. `KILITSIZ=1` eski tarayıcıyı taklit eder, `FARE=1` fare kilidini açar, `EKR` ekran numarasıdır.
+- `harita.js ADRES [tel] [resim klasörü]`: bütün ekranı kaplayan haritanın gerçek fare, tuş ve parmakla denemesi, on ekran boyunda (ADRES gezinin kendisi, `/bogaz/`). Şehrin çizimi boşa alınır, yarım dakikada açılır.
 - `kumanda.js`: klavye, fare, makine kolu, harita ve gezi düğmelerini dener.
 
 ## Ana sayfadaki tanıtım filmi
@@ -20,6 +21,8 @@
 `python3 filmler-kurgu.py /çekimler /çıktı [harfler]` çekimleri erimelerle birleştirir, rengi verir ve sitenin kendi müziğini ekler.
 
 `python3 tek-film.py /çekimler çıktı.mp4 "10.1 3.1 1.1"` seçilen sahnelerden, verilen sırayla tek film kurar (numara: film.sahne).
+
+**Kamera hareketleri değişik örnek film (31 Aralık 2026):** aynı dokuz sahnenin yeni çekimi `filmler.js` içinde `k1` … `k9`dur; her birinde kamera başka yerden başlar ve başka türlü gider. Saniyede 30 kare çizilir (`window.FILM_FPS = 30`, `filmler.js`den önce). `python3 gecisli-film.py /kareler çıktı.mp4` sahneleri sekiz ayrı geçişle bağlar (bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı, kemer) ve kesmeleri müziğin vuruşuna denk getirir; `--dene` geçişlerin yalnızca ortasından kare yazar. `numpy` ve `opencv-python-headless` ister.
 
 ## Yaklaşınca açılan yer adları
 
