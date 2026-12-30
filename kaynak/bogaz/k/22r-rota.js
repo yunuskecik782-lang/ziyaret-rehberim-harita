@@ -3,7 +3,7 @@
 //  Veri /bogaz/yerler.json içindedir (site/build.js, kaynak/data.js'ten üretir). Ziyaretçinin kendi rotaları yalnızca bu cihazdan okunur
 // ─────────────────────────────────────────────────────────────
 const REHBER = { R: [], d: new Map(), ad: [], renk: { r1: '#4f86ee', r2: '#c99a1c', r3: '#dc5f80', r4: '#2fae8c', r5: '#a184f2', r6: '#d4703f', r7: '#3f9ec4', r8: '#5aa65a', r9: '#e07a4f' } };
-const HRT = { sek: 'mekan', r: null, v: null, ob: null, uz: null, su: [], dok: false, k0: .05 }; // harita penceresinde açık olan bölüm ve seçili güzergâh
+const HRT = { sek: 'mekan', r: null, v: null, an: null, uz: null, su: [], ayr: [], alt: 14, sol: 14, dok: false, k0: .05 }; // harita penceresinde açık olan bölüm ve seçili güzergâh
 function rehberKur() {
   if (!YERBIL?.rota || REHBER.R.length) return; const mk = new Map(Object.entries(YERBIL.yer || {}).map(([ad, y]) => [y.dk, mekanAl(ad)])), sur = new Map(GEZILER.surici.D.map(d => [d.dk, d]));
   for (const q of YERBIL.rota) {
@@ -38,8 +38,8 @@ function rehberGit(d) { const m = d.M || d.yr; if (D.gemi && gemiGitmez(m)) { ha
 
 // ── Harita penceresinin güzergâh bölümü ──
 function hrtSek(s, id) {
-  $('hrt').setAttribute('aria-label', { mekan: 'Mekân seç', rota: 'Güzergâh seç', benim: 'Rotalarım' }[s]); HRT.sek = s; HRT.r = id ? (s === 'benim' ? rotalarim() : REHBER.R).find(r => r.id === id) || null : null; for (const b of $$('#hrtB2 button')) b.setAttribute('aria-pressed', b.dataset.sek === s); HRT.v = HRT.uz = null; $('hrtF').hidden = $('hrtL').hidden = $('hrtI').hidden = s !== 'mekan'; $('hrtI').textContent = DOK.var ? 'Haritada istediğiniz yere dokunun, yeniden dokununca oraya gidersiniz.' : 'Haritada istediğiniz yere tıklayın, oraya gidersiniz. Tekerlek yakınlaştırır.'; $('hrtR').hidden = s === 'mekan';
-  if (s !== 'mekan') hrtRotaYaz(); if (document.body.classList.contains('hrt')) haritaCiz();
+  $('hrt').setAttribute('aria-label', { mekan: 'Harita', rota: 'Güzergâh seç', benim: 'Rotalarım' }[s]); HRT.sek = s; $('hrt').classList.toggle('tam', s === 'mekan'); /* harita bütün ekranı kaplar; liste yalnız güzergâhlarda durur */ HRT.r = id ? (s === 'benim' ? rotalarim() : REHBER.R).find(r => r.id === id) || null : null; for (const b of $$('#hrtB2 button')) b.setAttribute('aria-pressed', b.dataset.sek === s); HRT.v = HRT.uz = HRT.an = null; HRT.tus = false; $('hrtR').hidden = s === 'mekan';
+  if (s !== 'mekan') hrtRotaYaz(); if (document.body.classList.contains('hrt')) { haritaCiz(); if (HRT.ilk) { HRT.ilk = 0; $(s === 'mekan' ? 'hrtT' : 'hrtX').focus({ preventScroll: true }); } }
 }
 function hrtRotaYaz() {
   const K = $('hrtR'), yap = (t, m, c) => { const e = document.createElement(t); if (m) e.textContent = m; if (c) e.className = c; if (t === 'button') e.type = 'button'; return e; }, R = HRT.r, benim = HRT.sek === 'benim'; K.replaceChildren(); K.scrollTop = 0;

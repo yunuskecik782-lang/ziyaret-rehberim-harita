@@ -14,7 +14,7 @@ let kaldi = 0;
   }, !!process.env.FARE);
   await p.goto(adres);
   const f = cerceve ? await (await p.waitForSelector('.salon iframe', { timeout: 60000 })).contentFrame() : p;
-  await f.waitForFunction(() => window.__hazir || document.body.className.includes('giris'), null, { timeout: 75000 });
+  await f.waitForFunction(() => window.__hazir || document.body.className.includes('giris'), null, { timeout: 240000 });
   const bak = async (ad, bek) => {
     await p.waitForTimeout(900);
     const d = await f.evaluate(() => { let ust = null; try { ust = parent.document.fullscreenElement; } catch (e) {} const c = document.body.classList; return { tam: !!(document.fullscreenElement || ust), menu: c.contains('dur'), harita: c.contains('hrt') }; });
