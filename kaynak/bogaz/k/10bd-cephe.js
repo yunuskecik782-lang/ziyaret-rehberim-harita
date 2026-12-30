@@ -5,7 +5,7 @@
 //  hesaptan çıkar (evMalzemesi): uzaktaki boyalı balkon, yaklaşınca aynı yerde gerçeğine döner.
 //  Tabelalarda yalnızca esnaf adı yazar (FIRIN, ECZANE); işletme adı, marka ve reklam yoktur.
 // ─────────────────────────────────────────────────────────────
-const CPH = { g: 100, R: [0, 134, 185, 205][kaliteNo], r: [0, 46, 60, 80][kaliteNo], u: { value: new V4(0, 0, 0, 0) }, K: new Map(), gB: null, gK: null, mB: null, mBu: null, mK: null, n: 0, im: 1, atla: { value: 0 }, S: null };
+const CPH = { g: 100, R: [0, 134, 185, 190][kaliteNo], r: [0, 46, 60, 64][kaliteNo], u: { value: new V4(0, 0, 0, 0) }, K: new Map(), gB: null, gK: null, mB: null, mBu: null, mK: null, n: 0, im: 1, atla: { value: 0 }, S: null };
 const CPH_YAZI = ['ECZANE', 'FIRIN', 'LOKANTA', 'MARKET', 'KASAP', 'MANAV', 'KURUYEMİŞ', 'BERBER', 'TERZİ', 'KIRTASİYE', 'ÇAY OCAĞI', 'PASTANE', 'KUAFÖR', 'GÖZLÜK', 'NALBUR', 'AYAKKABI', 'ÇİÇEKÇİ', 'KAHVE', 'BÖREK', 'TATLI', 'KEBAP', 'BALIKÇI', 'ELEKTRİK', 'KİTAP', 'HALI', 'BAKIRCI', 'TURŞU', 'AKTAR', 'LOKUM', 'TUHAFİYE', 'ZÜCCACİYE', 'KUYUMCU', 'SAAT', 'ANAHTAR', 'MANTI', 'PİDE', 'ÇORBA', 'DÖNER', 'SİMİT', 'BAKKAL', 'ŞARKÜTERİ', 'BOYA', 'HIRDAVAT', 'ÇEYİZ', 'KUMAŞ', 'DÜĞME', 'BAHARAT', 'PEYNİR', 'ZEYTİN', 'BAL', 'SAHAF', 'ÇERÇEVE', 'MOBİLYA', 'AYDINLATMA', 'HALI YIKAMA', 'KURU TEMİZLEME', 'LOSTRA', 'ŞEMSİYE', 'ÇANTA', 'OYUNCAK', 'SPOR', 'BİSİKLET', 'FOTOĞRAF', 'ÇİĞ KÖFTE'];
 const fr1 = x => x - Math.floor(x), ch11 = p => { p = fr1(p * .1031); p *= p + 33.33; p *= p + p; return fr1(p); }, ch12 = (x, y) => { let a = fr1(x * .1031), b = fr1(y * .1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr1((a + b) * c); }; // gölgelendiricideki h11 ve h12'nin aynısı
 function cepheKur() {

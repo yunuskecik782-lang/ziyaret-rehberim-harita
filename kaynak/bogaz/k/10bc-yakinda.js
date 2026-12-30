@@ -3,7 +3,7 @@
 //  Kare ağlarındaki sıralardan yalnız yakındakiler tek tampona toplanır; r içinde en ayrıntılı, R'ye kadar orta biçim çizilir,
 //  R'nin dışı kare ağlarında kalır (uDis). Hangi yolcunun hangi halkada olduğuna gölgelendirici bakar: ne boşluk ne çift çizim olur.
 // ─────────────────────────────────────────────────────────────
-const YKN = { r: [28, 42, 58, 76][kaliteNo], R: [80, 130, 180, 200][kaliteNo], g: [0, 60, 80, 110][kaliteNo], b: new V3(), x: 1e9, z: 1e9, im: 0, T: null, uI: { value: new V4(0, 0, 0, -1) }, uO: { value: new V4(0, 0, 0, -1) }, uT: { value: new V4(0, 0, 0, -1) } };
+const YKN = { r: [28, 42, 58, 60][kaliteNo], R: [80, 130, 180, 190][kaliteNo], g: [0, 60, 80, 85][kaliteNo], b: new V3(), x: 1e9, z: 1e9, im: 0, T: null, uI: { value: new V4(0, 0, 0, -1) }, uO: { value: new V4(0, 0, 0, -1) }, uT: { value: new V4(0, 0, 0, -1) } };
 // Ayak ve tekerlek altındaki yumuşak temas gölgesi: gölge haritasının ulaşamadığı son birkaç santim, telefonda ise tek gölge
 function temasMalzemesi(arac) {
   return malzeme({ uniforms: { uIns: YAKIN.uIns, uAra: YKN.uT, uIc: { value: 0 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, vertexShader: GL.temel + (arac ? GL.yoldaArac : GL.yoldaYaya.replace('in float aK;', '')) + GL.halka + /* glsl */`uniform float uIns;uniform vec3 uCam;out vec3 vP;out vec2 vT;flat out vec3 vB;
