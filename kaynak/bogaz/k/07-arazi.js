@@ -5,6 +5,20 @@
 function katman(m, ...l) { m.layers.disableAll(); for (const k of l) m.layers.enable(k); return m; }
 let PUL;
 const GZ = G; // ayrıntılı alanın ızgarası
+// Çizilen zeminin köşesi [x, y, z, kaydı mı]. Kıyıya düşen köşe, rıhtım taşının altına (kıyıdan 4 birim içeri) kaydırılır: rıhtımın arkasında çukur kalmaz
+function araziKose(i, j) {
+  const q = j * G.nx + i, sd = SD[q], x = G.x0 + i * G.c, z = G.z0 + j * G.c; if (sd > -2.7 && sd < 9.5) { const e = 10, gx = (kiyi(x + e, z) - kiyi(x - e, z)) / 20, gz = (kiyi(x, z + e) - kiyi(x, z - e)) / 20, m = gx * gx + gz * gz; if (m > .4 || sd > 0) { /* aralık bir hücreden geniş olmalı: yoksa kıyıya düşen köşe bulunmayan yerde çukur kalır */ const t = m > .4 ? (4 - sd) / Math.sqrt(m) : 0; // dar burunda köşe yerinde kalır, yalnızca yükselir
+    return [x + gx * t, 2.2, z + gz * t, 1]; } } return [x, HM[q], z, 0];
+}
+// Ayağın bastığı yüzey: yuk() ızgaranın yumuşak ara değeridir, çizilen zemin ise düz üçgenlerden kurulu ve kıyıda biraz alçaktır; aradaki fark insanı havada gösterir
+function yuzey(x, z) {
+  const il = IL.var && !icG(x, z), T = il ? IL.K.get(ilNo(x, z)) : G; if (!T?.HM) return yuk(x, z); if (!il) { const d = kiyi(x, z); if (d > -.5 && d < RIH.W) return RIH.H; }
+  const fx = clamp((x - T.x0) / T.c, 0, T.nx - 1.001), fz = clamp((z - T.z0) / T.c, 0, T.nz - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * T.nx + i, uc = (a, b, d, e, p, r) => p + r <= 1 ? a + p * (b - a) + r * (d - a) : e + (1 - p) * (d - e) + (1 - r) * (b - e);
+  if (il || Math.min(SD[k], SD[k + 1], SD[k + T.nx], SD[k + T.nx + 1]) >= 9.5) return uc(T.HM[k], T.HM[k + 1], T.HM[k + T.nx], T.HM[k + T.nx + 1], u, v);
+  let en = -1e9; const bak = (A, B, C) => { const D = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]); if (Math.abs(D) < 1e-6) return; const p = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (z - C[2])) / D, r = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (z - C[2])) / D; if (p > -.001 && r > -.001 && p + r < 1.001) en = Math.max(en, p * A[1] + r * B[1] + (1 - p - r) * C[1]); };
+  for (let b = Math.max(j - 1, 0); b <= Math.min(j + 1, T.nz - 2); b++) for (let a = Math.max(i - 1, 0); a <= Math.min(i + 1, T.nx - 2); a++) { const P = araziKose(a, b), Q = araziKose(a + 1, b), R = araziKose(a, b + 1), S = araziKose(a + 1, b + 1); bak(P, R, Q); bak(Q, R, S); }
+  return en > -1e8 ? en : yuk(x, z);
+}
 function araziKur() {
   const grup = new THREE.Group();
   // u: yol, alan ve yer; kaba: uzak karolar. Kabada yol ve parsel yoktur, kıyının ötesi hiç çizilmez
@@ -91,9 +105,7 @@ function araziKur() {
   const kur = (ci, cj, ad, G = GZ, C = 50, et2 = 14) => {
     const { HM, SD, PM, DN } = G, n = C / ad + 1, tot = n * n + n * 4, p = new Float32Array(tot * 3), no = new Float32Array(tot * 3), ge = new Float32Array(tot * 3), ix = []; let mx = -1e9, mn = 1e9, k = 0;
     const koy = (i, j, dy) => { i = Math.min(i, G.nx - 1); j = Math.min(j, G.nz - 1); const q = j * G.nx + i, h = HM[q], sd = SD[q];
-      // Kıyıya düşen köşe, rıhtım taşının altına (kıyıdan 4 birim içeri) kaydırılır: rıhtımın arkasında çukur kalmaz
-      if (G === GZ && sd > -2.7 && sd < 9.5) { const x = G.x0 + i * G.c, z = G.z0 + j * G.c, e = 10, gx = (kiyi(x + e, z) - kiyi(x - e, z)) / 20, gz = (kiyi(x, z + e) - kiyi(x, z - e)) / 20, m = gx * gx + gz * gz; if (m > .4 || sd > 0) { /* aralık bir hücreden geniş olmalı: yoksa kıyıya düşen köşe bulunmayan yerde çukur kalır */ const t = m > .4 ? (4 - sd) / Math.sqrt(m) : 0; // dar burunda köşe yerinde kalır, yalnızca yükselir
-        p.set([x + gx * t, 2.2 - dy, z + gz * t], k * 3); no.set([0, 1, 0], k * 3); ge.set([4, PM[q], DN[q]], k * 3); if (mx < 2.2) mx = 2.2; if (mn > 2.2) mn = 2.2; return k++; } } const l = HM[j * G.nx + Math.max(i - 1, 0)], r = HM[j * G.nx + Math.min(i + 1, G.nx - 1)], u = HM[Math.max(j - 1, 0) * G.nx + i], d = HM[Math.min(j + 1, G.nz - 1) * G.nx + i]; let a = (l - r) / (2 * G.c), b = (u - d) / (2 * G.c); const L = 1 / Math.hypot(a, 1, b); p.set([G.x0 + i * G.c, h - dy, G.z0 + j * G.c], k * 3); no.set([a * L, L, b * L], k * 3); ge.set([SD[q], PM[q], DN[q]], k * 3); if (h > mx) mx = h; if (h < mn) mn = h; return k++; };
+      const Y = G === GZ ? araziKose(i, j) : null; if (Y?.[3]) { p.set([Y[0], Y[1] - dy, Y[2]], k * 3); no.set([0, 1, 0], k * 3); ge.set([4, PM[q], DN[q]], k * 3); if (mx < 2.2) mx = 2.2; if (mn > 2.2) mn = 2.2; return k++; } const l = HM[j * G.nx + Math.max(i - 1, 0)], r = HM[j * G.nx + Math.min(i + 1, G.nx - 1)], u = HM[Math.max(j - 1, 0) * G.nx + i], d = HM[Math.min(j + 1, G.nz - 1) * G.nx + i]; let a = (l - r) / (2 * G.c), b = (u - d) / (2 * G.c); const L = 1 / Math.hypot(a, 1, b); p.set([G.x0 + i * G.c, h - dy, G.z0 + j * G.c], k * 3); no.set([a * L, L, b * L], k * 3); ge.set([SD[q], PM[q], DN[q]], k * 3); if (h > mx) mx = h; if (h < mn) mn = h; return k++; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) koy(ci + i * ad, cj + j * ad, 0);
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
     if (mx < -14) return null;
