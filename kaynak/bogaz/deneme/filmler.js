@@ -112,7 +112,7 @@
     { saat: 16.6, kam: git([1930, 236, -2640], [1820, 214, -2420], [1250, 60, -1350], [1100, 50, -1000], [46, 46]) },
     { saat: 18.6, kam: git([60, 210, -560], [-90, 178, -330], [-1350, 40, 760], [-1500, 40, 820], [40, 40]), suru: suru(7, 19, { x: -20, z: -470, y: 190, yon: 226, bas: 6, hiz: 26 }) },
   ]);
-  // k: Tek film, ikinci kurgu — aynı dokuz yer, her sahnede başka bir kamera başlangıcı ve hareketi
+  // k: Tek film, ikinci kurgu — ilk sekiz yer, her sahnede başka bir kamera başlangıcı ve hareketi
   // yay: [an, değerler…] anahtarlarından geçen yumuşak eğri; uçlarda durmaz, kesmede hareket sürer
   const yay = L => t => { const n = L.length; t = sat(t); let i = 0; while (i < n - 2 && t > L[i + 1][0]) i++; const A = L[i], B = L[i + 1], h = B[0] - A[0], u = (t - A[0]) / h, eg = (j, k) => { const a = L[Math.max(0, j - 1)], b = L[Math.min(n - 1, j + 1)]; return (b[k] - a[k]) / (b[0] - a[0]) * (j === 0 || j === n - 1 ? .7 : 1); }; return A.slice(1).map((a, q) => { const k = q + 1, m0 = eg(i, k) * h, m1 = eg(i + 1, k) * h, b = B[k], u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + m0 * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + m1 * (u3 - u2); }); };
   // yapı çevresinde: [an, taraf, uzaklık, yükseklik, bakılan sağa, yukarı, mercek, yatma]
@@ -130,8 +130,8 @@
     { saat: 7.45, kam: cev(Y.sultanahmet, [[0, 116, 62, 74, 8, 78, 40, 3], [.4, 124, 104, 80, 4, 66, 38, 1], [1, 140, 268, 104, 0, 44, 34, 0]]), suru: suru(5, 21, { x: Y.sultanahmet.x + 120, z: Y.sultanahmet.z + 110, y: 62, yon: 40, bas: -20 }) },
     // 3 Kız Kulesi: suyun hemen üstünde yana kayış
     { saat: 7.2, kam: ser([[0, Y.kiz.x + 96, 3.2, Y.kiz.z + 104, Y.kiz.x + 34, 15, Y.kiz.z - 6, 40, 2], [.5, Y.kiz.x + 122, 3.6, Y.kiz.z + 38, Y.kiz.x + 4, 15, Y.kiz.z + 2, 40, 0], [1, Y.kiz.x + 118, 4.4, Y.kiz.z - 42, Y.kiz.x - 20, 15, Y.kiz.z + 14, 40, -2]]), suru: suru(5, 3, { x: Y.kiz.x + 60, z: Y.kiz.z + 20, y: 12, yon: 10, bas: -26 }) },
-    // 4 vapur: tam tepeden köpük izi, dönerek yanına iner
-    { saat: 11.2, gemi: gm('vapur', 41.0425, 29.0312, 42, 10), kam: tkn([[0, -10, 128, 6, 4, 0, 0, 44, 0], [.42, -34, 92, 34, 6, 4, 0, 45, -5], [1, -46, 11, 44, 40, 14, -8, 50, 0]]) },
+    // 4 vapur: tam tepeden köpük izi, dönerek yanına iner; arkada Sarayburnu
+    { saat: 9.6, gemi: gm('vapur', 41.0196, 28.9900, 206, 10), kam: tkn([[0, -10, 128, -6, 4, 0, 0, 44, 0], [.42, -34, 92, -34, 6, 4, 0, 45, 5], [1, -46, 11, -44, 40, 14, 8, 50, 0]]) },
     // 5 Küçüksu: kürekçilerin yanından, sudan yukarı vinç
     { saat: 16.4, mev: 'bahar', gemi: gy('kayik', Y.kucuksu, 250, 46, 12, 4), kam: cev(Y.kucuksu, [[0, 236, 66, 2.6, 6, 5, 48, 0], [.4, 242, 72, 9, 2, 8, 46, 0], [1, 256, 98, 50, 0, 1, 46, 0]]) },
     // 6 martı: kameraya doğru uçar, kamera çevresini dolanıp ardına geçer
@@ -140,8 +140,6 @@
     { saat: 18.8, gemi: gm('yelkenli', 40.9905, 28.9920, 290, 6), kam: tkn([[0, 26, 3, -26, 0, 9, 0, 44, 3], [.5, -10, 4, -36, 0, 9, 0, 42, 0], [1, -38, 8, -6, 8, 9, 0, 42, -3]]), suru: suru(6, 9, { x: -560, z: 2080, y: 20, yon: 290, bas: -8 }) },
     // 8 Ayasofya: kubbenin tam üstünden sarmal iniş, ışıklar bu sırada yanar
     { saat: 19.45, saat2: 19.95, kam: cev(Y.ayasofya, [[0, -46, 26, 262, 0, 40, 40, 0], [.45, -6, 96, 206, 0, 44, 41, 0], [1, 52, 212, 84, 0, 50, 41, 0]]) },
-    // 9 köprü: kulenin tepesinden boydan boya bakar, yana açılıp bütün Boğaz'ı gösterir
-    { s: 5, saat: 19.8, gemi: gm('vapur', 41.0432, 29.0290, 40, 8), kam: ser([[0, 1318, 138, -1962, 1774, 64, -1425, 50, -4], [.45, 1190, 122, -1690, 1664, 50, -1560, 50, -1], [1, 1000, 104, -1240, 1550, 40, -1670, 48, 0]]) },
   ]);
   // ── çekim düzeni
   let hazir = null, sira = 0; const cv = document.getElementById('tuval'), GM = S.GEMI, Yb = new Uint16Array(4);

@@ -53,7 +53,7 @@ function modSec(mod, tur) { if (O.durum !== 'uc') return; if (mod === O.mod) { i
 function radarMenzil() { if (!RDR) return; altyazi('Radar menzili ' + RDR.menzil(), '', 1.8); HUD.rm(); }
 function saatIleri() { if (O.stil) stilSec(0, true); const h = O.saat, s = GUN.find(q => q[1] > h + .1) || GUN[0]; O.akan = false; O.saat = s[1]; saatYaz(); altyazi(s[0], '', 2.4); }
 function adGec() { const a = document.body.classList.toggle('adsiz'); document.body.dataset.adsiz = a ? '1' : ''; kayit.yaz('adlar', a ? '0' : '1'); O.adY?.(); if (!O.dur) altyazi(a ? 'Mekân adları kapalı' : 'Mekân adları açık', '', 1.8); }
-function haritaAc(sek, id) { if (O.durum !== 'uc' || O.dur || O.tarih) return; kesfetPanel(false); duraklat(true); document.body.classList.remove('dur'); document.body.classList.add('hrt'); const gm = O.mod === 'gemi'; for (const m of MEKAN) m.dgm.title = gm ? gemiGitmez(m) : ''; HRT.ilk = 1; hrtSek(sek || 'mekan', id); }
+function haritaAc(sek, id) { if (O.durum !== 'uc' || O.dur || O.tarih) return; kesfetPanel(false); duraklat(true); document.body.classList.remove('dur'); document.body.classList.add('hrt'); bulutHazirla(); const gm = O.mod === 'gemi'; for (const m of MEKAN) m.dgm.title = gm ? gemiGitmez(m) : ''; HRT.ilk = 1; hrtSek(sek || 'mekan', id); }
 function haritaKapat() { document.body.classList.remove('hrt'); HRT.uz = HRT.an = null; if (O.durum === 'uc') { duraklat(false); kilitle(); } }
 // Adlar birbirinin üstüne yazılmaz; sığmayan ad yazılmaz. pay 0 ise ad noktanın ortasına gelir (semtler)
 function haritaAdlari(g, L, X, Z, W, H, pay) {
@@ -181,7 +181,7 @@ function kamera(dt) {
     const b = D.p.clone().addScaledVector(D.il, 30 * bk).addScaledVector(yn, yn2 ? 1.2 * bk : 0); b.y += (.35 + 1.9 * bk) * (.4 + .6 * bk) + k.tekme * .1; c.up.set(Math.sin(k.roll * -.34) * Math.cos(k.yaw), 1, -Math.sin(k.roll * -.34) * Math.sin(k.yaw)); c.position.x += nx * sr * .12; c.position.y += ny * sr * .12; c.lookAt(b); fov = A[0] + A[1] * hf; ne = .28;
   }
   }
-  if (k.gec < 1 && k.gp) { k.gec = Math.min(1, k.gec + dt / 2.4); const e = k.gec * k.gec * (3 - 2 * k.gec); c.position.lerpVectors(k.gp, c.position, e); _kq.copy(c.quaternion); c.quaternion.copy(k.gq).slerp(_kq, e); }
+  if (k.gec < 1 && k.gp) { k.gec = Math.min(1, k.gec + dt / 2.4); const e = k.gec * k.gec * (3 - 2 * k.gec); c.position.lerpVectors(k.gp, c.position, e); _kq.copy(c.quaternion); c.quaternion.copy(k.gq).slerp(_kq, e); } bulutKamera(c, dt);
   if (c.aspect < 1 && !D.harita) fov = Math.max(fov, (A[8] + 7 * hf) * (k.mod === 1 ? zf : 1)); k.fov = k.anlik ? fov : damp(k.fov, fov, 3, dt); k.anlik = false; c.fov = k.fov; c.near = ne; c.updateProjectionMatrix();
 }
 const _kq = new Quat();
@@ -208,7 +208,7 @@ function adim(dt0) {
     PRC.guncelle(dt); zamanAdim(dt); gocAdim(dt);
     if (uc) { yerAdlari(dt); if (CN.duduk) { const t = CN.duduk; if (t.boy > 100) birKez('buyuk', TEKNE_AD[t.tip][0] + ' geçiyor', 'Kalın sesli düdüğüyle selam verdi', 4); else if (!marDene()) birKez('vapur', 'Vapur size düdük çaldı.', '', 4); CN.duduk = null; } if (CN.yunusGeldi) { olay('yunus'); if (marDene()) ; else if (!O.gor.yunus) sonra(() => canliKart('yunus'), 5600); if (!marDene()) birKez('yunus', 'Yunuslar yanınızda.', 'Bir süre eşlik edip derine dalarlar', 5); CN.yunusGeldi = false; } if (D.kopruAlti > 4) { if (D.T?.yelkenli && /15 Temmuz|Fatih Sultan/.test(D.kopruAd)) olay('yelken'); birKez('kopru' + D.kopruAd, D.kopruAd, 'Altından geçtiniz.', 4); D.kopruAlti = 0; } }
   }
-  const F = SON.F; O.islak = Math.max(0, (O.islak || 0) - dt0 * .16); F.uIslak.value = O.islak * (gm ? .5 : .75); ruzgarAdim(dt, uc); const hz = gm || D.harita || O.foto ? 0 : HIS.k * sat((D.hiz - 40) / 70); F.uHiz.value = hz; F.uRuz.value = HAFIF ? 0 : damp(F.uRuz.value, hz * (.55 + .45 * sat(D.fold)), 4, dt0); const vb = varisBekle(); O.kara = damp(O.kara ?? 1, O.durum === 'yukle' || vb ? 1 : 0, 1.9, dt0); kamera(dt0); const kr = Math.max(O.kara, O.perde || 0); F.uKara.value = kr < .004 ? 0 : kr;
+  const F = SON.F; O.islak = Math.max(0, (O.islak || 0) - dt0 * .16); F.uIslak.value = O.islak * (gm ? .5 : .75); ruzgarAdim(dt, uc); const hz = gm || D.harita || O.foto ? 0 : HIS.k * sat((D.hiz - 40) / 70); F.uHiz.value = hz; F.uRuz.value = HAFIF ? 0 : damp(F.uRuz.value, hz * (.55 + .45 * sat(D.fold)), 4, dt0); const vb = varisBekle(); O.kara = damp(O.kara ?? 1, O.durum === 'yukle' || vb && BGC.faz !== 2 ? 1 : 0, 1.9, dt0); kamera(dt0); const kr = Math.max(O.kara, O.perde || 0); F.uKara.value = kr < .004 ? 0 : kr;
   SES?.guncelle(dt0, { hiz: O.foto || gm || !uc || D.harita ? 12 : D.hiz, irt: gm ? 6 : D.harita ? 60 : D.deniz ? D.p.y : 60, alt: D.p.y, gunduz: 1 - U.uGece.value, motor: gm && uc && !O.foto && !D.T.kurekli && !D.T.yelkenli ? D : null, ruz: ruz(), yat: gm || !uc || D.harita ? 0 : D.roll }); if (uc) { arayuz(); ozendirAdim(); aracAdim(dt0); bilgiAdim(); tarihBirAdim(); tikKare(); kesifAdim(dt0); cocukAdim(dt0); dersAdim(); } return dt;
 }
 function sesAc() { if (!SES) { try { SES = new Ses(); } catch (e) {} } SES?.C.resume?.()?.catch?.(() => {}); sesYaz(); }

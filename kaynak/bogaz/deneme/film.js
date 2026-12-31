@@ -30,7 +30,7 @@
       return { kam: [[er(a[0], b[0], e), er(50, 62, yum(e)), er(a[2], b[2], e)], [er(m.x, (m.x + n.x) / 2, yum(e)), 56, er(m.z, (m.z + n.z) / 2, yum(e))], er(25, 23, yum(e))], odak: [40, .02, .004], kus: F.yarimada.S.map(q => { const [ix, iz] = ileri(48), [bx, bz] = ileri(322), u = t * 8.5 - 17 - q.d[0], y = 19 + q.d[2]; return { ...q, yon: 48, yat: .30, p: [er(a[0], b[0], e) + bx * y + ix * u, 53.5 + 8 * yum(e) + q.d[1], er(a[2], b[2], e) + bz * y + iz * u] }; }) };
     } },
     ortakoy: { s: 4.6, saat: 7.65, ortu: 0, poz: 1.85, kur(t) {
-      const e = yum(t / 4.6), m = S.YER.ortakoy; return { kam: [[m.x + er(96, 118, e), er(2.4, 11, e), m.z + er(128, 92, e)], [m.x + er(20, 60, e), er(22, 28, e), m.z - er(4, 46, e)], er(40, 47, e)] };
+      const e = yum(t / 4.6), m = S.YER.ortakoy; /* bakış güneybatıya: 15 Temmuz Şehitler Köprüsü kadraja girmez */ return { kam: [[m.x + er(134, 98, e), er(17, 4.5, e), m.z + er(54, 88, e)], [m.x - er(20, 26, e), er(22, 24.5, e), m.z + er(6, 2, e)], er(46, 41, e)] };
     } },
     galata: { s: 4.6, saat: 18.6, ortu: 0, poz: 1.8, once: () => { F.galata.S ??= suru(5, (i, h) => [i * .16 + h(1) * .08, (h(2) - .5) * 9, 17 + h(3) * 12], 0, 11); }, kur(t) {
       const e = t / 4.6, m = S.YER.galata, a = er(.95, .42, e), r = er(104, 92, e), y = zem(m.x, m.z);

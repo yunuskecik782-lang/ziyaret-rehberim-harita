@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# Sahneleri sekiz ayrı geçişle tek filme bağlar: python3 gecisli-film.py /kareler çıktı.mp4 [müzik] [--dene]
-# /kareler/k1 … k9 içinde 000.jpg, 001.jpg … (filmler.js, "k" filmi, saniyede 30 kare). --dene yalnızca geçişlerin ortasından birer kare yazar.
-# Geçişler sahnenin kendi hareketini sürdürür: bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı, kemer. Gereken: numpy, opencv-python-headless
+# Sahneleri yedi ayrı geçişle tek filme bağlar: python3 gecisli-film.py /kareler çıktı.mp4 [müzik] [--dene]
+# /kareler/k1 … k8 içinde 000.jpg, 001.jpg … (filmler.js, "k" filmi, saniyede 30 kare). --dene yalnızca geçişlerin ortasından birer kare yazar.
+# Geçişler sahnenin kendi hareketini sürdürür: bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı. Gereken: numpy, opencv-python-headless
 import glob, os, subprocess, sys
 import cv2, numpy as np
 K, cikti = sys.argv[1:3]; muz = next((a for a in sys.argv[3:] if not a.startswith('--')), 'muzik'); dene = '--dene' in sys.argv
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bogaz'); FPS = 30
-S = [sorted(glob.glob(f'{K}/k{i}/[0-9]*.jpg')) for i in range(1, 10)]
+S = [sorted(glob.glob(f'{K}/k{i}/[0-9]*.jpg')) for i in range(1, 9)]
 oku = lambda s, i: cv2.imread(S[s][min(max(i, 0), len(S[s]) - 1)]).astype(np.float32) / 255
 sat = lambda x: np.clip(x, 0, 1)
 yum = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(sat((x - a) / (b - a)))
@@ -43,21 +43,17 @@ def burgu(a, b, t):  # dönerek içine girer
 def isik(a, b, t):  # gün batımının ışığı büyür, sönerken önce şehrin lambaları görünür
     l = cv2.GaussianBlur(cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), (0, 0), H / 180); l = sat(l / max(np.percentile(l, 97), .05)); p = np.sin(np.pi * t) ** 1.4; par = cv2.GaussianBlur(np.maximum(a - .45, 0), (0, 0), H / 26.5) * 2.2; sic = np.array([.40, .72, 1.], np.float32)
     A = a * (1 + .5 * p) + par * kat(np.full((H, W), 1.1 * p, np.float32)) * sic; A = A + (sic - A) * .30 * p; m = yum(1.02 - t * 1.75, 1.62 - t * 1.75, l + .05 * G2); return A * kat(1 - m) + b * kat(m) * (1 + .35 * p)
-def kemer(a, b, t):  # sivri kemerli pencere açılır
-    e = t * t * (3 - 2 * t); o = .16 + 2.9 * e ** 2.1; x, y = np.abs(X) / o, (Y - .02) / o; w = .30; R = w * 1.36; ic = np.where(y < -.06, np.hypot(x + R - w, y + .06) - R, np.maximum(x - w, y - .5)) * o; m = yum(.0025, -.0025, ic)
-    f = donustur(a, 1 + .05 * t); f = f * kat(1 - (.62 * yum(0, .35, t)) * (.55 + .45 * np.exp(-np.maximum(ic, 0) * 3))); g = donustur(b, 1.16 - .16 * e); g = g * kat(1 - .5 * np.exp(np.minimum(ic, 0) * 24) * (1 - e)); f = f + (g - f) * kat(m)
-    ct = lambda k, n: np.exp(-((ic - k) / n) ** 2); al = sat(ct(.008, .0032) + .7 * ct(.024, .0018)) * yum(0, .12, t); return f + (np.array([.46, .74, .93], np.float32) - f) * kat(al)
-GEC = [(bulut, 26), (savrul, 15), (su, 24), (lomboz, 23), (lambda a, b, t: savrul(a, b, t, True, -1), 15), (burgu, 20), (isik, 26), (kemer, 26)]; AD = 'bulut savrulma su lomboz yukarı burgu ışık kemer'.split()
+GEC = [(bulut, 26), (savrul, 15), (su, 24), (lomboz, 23), (lambda a, b, t: savrul(a, b, t, True, -1), 15), (burgu, 20), (isik, 26)]; AD = 'bulut savrulma su lomboz yukarı burgu ışık'.split()
 # Kesmeler müziğin vuruşuna denk gelir: her geçişin ortası en yakın güçlü vuruşa kaydırılır, fazlası sahnenin başından kırpılır
 def vurus():
     h = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{M}/{muz}.mp3', '-t', '60', '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'], capture_output=True, check=True).stdout; s = np.frombuffer(h, np.float32); n = 735; P = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(s, 2048)[::n] * np.hanning(2048))); g = np.log1p(P * 40); f = np.maximum(np.diff(g, axis=0), 0).sum(1); return np.concatenate([[0], f / f.max()])
-V, bas, t0, plan = vurus(), [0] * 9, 0, []
+V, bas, t0, plan = vurus(), [0] * len(S), 0, []
 for i, (_, n) in enumerate(GEC):
     L = len(S[i]) - bas[i]; orta = t0 + L - n / 2; A = [k for k in range(0, 13) if L - k > n + 40]; k = max(A, key=lambda k: V[min(len(V) - 1, int(round(orta - k)))] - k * .004); bas[i] += k; L -= k; plan.append((t0, L)); t0 += L - n
-plan.append((t0, len(S[8]) - bas[8])); N = sum(plan[-1])
-print('sahne başı', bas, 'süre', round(N / FPS, 2), 'geçiş', [round((plan[i + 1][0] + GEC[i][1] / 2) / FPS, 2) for i in range(8)])
+plan.append((t0, len(S[-1]) - bas[-1])); N = sum(plan[-1])
+print('sahne başı', bas, 'süre', round(N / FPS, 2), 'geçiş', [round((plan[i + 1][0] + GEC[i][1] / 2) / FPS, 2) for i in range(len(GEC))])
 def kare(n):
-    s = max(i for i in range(9) if n >= plan[i][0]); f = oku(s, bas[s] + n - plan[s][0])
+    s = max(i for i in range(len(S)) if n >= plan[i][0]); f = oku(s, bas[s] + n - plan[s][0])
     if s and n - plan[s][0] < GEC[s - 1][1]: g, T = GEC[s - 1]; f = g(oku(s - 1, bas[s - 1] + n - plan[s - 1][0]), f, (n - plan[s][0] + 1) / (T + 1))
     return f
 if '--parca' not in sys.argv:

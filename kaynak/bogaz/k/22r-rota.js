@@ -34,7 +34,7 @@ function rotaGeziKur(R) {
   for (const q of REHBER.R) GK['r_' + q.id] = [`Ziyaret Rehberim, ${rotaAdi(q.ad)}`, q.url];
 }
 // Bir durağa gidiş. Mekânlar arasında da olan durak oradaki gibi açılır; kıyıdan uzaksa gemiden kuşa geçilir
-function rehberGit(d) { const m = d.M || d.yr; if (D.gemi && gemiGitmez(m)) { haritaKapat(); basla('marti', m); } else git(m); }
+function rehberGit(d) { const m = d.M || d.yr; if (document.body.classList.contains('hrt')) return bulutGit(m); if (D.gemi && gemiGitmez(m)) { haritaKapat(); basla('marti', m); } else git(m); }
 
 // ── Harita penceresinin güzergâh bölümü ──
 function hrtSek(s, id) {

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # Ana sayfadaki filmin devamı: python3 devam-film.py /kareler /ilk-film [çıktı klasörü, yazılmazsa onizleme/] [--dene [--gecis] | --kare]
-# İlk film (Haliç … gün batımı; /ilk-film/seyir-film-2k.mp4 ve seyir-film-k.mp4) bulutun içinden ikinci filme (gecisli-film.py, k1 … k9) bağlanır; sonu yeniden Haliç'e erir, film dikişsiz döner.
+# İlk film (Haliç … gün batımı; /ilk-film/seyir-film-2k.mp4 ve seyir-film-k.mp4) bulutun içinden ikinci filme (gecisli-film.py, k1 … k8) bağlanır; sonu yeniden Haliç'e erir, film dikişsiz döner.
 # Çıktı film-kurgu.py ile aynı beş dosya ve üç resim, bir de site/film.json (deneme klasöründe film.json): bölümlerin saniyesi, ikinci filmin yeri (Seyr-i açılışı oradan oynatır) ve sürüm. site/build.js ile kaynak/bogaz/yap.py okur.
 # --dene: filmin özetini (--gecis: iki bağlantı yerini) küçük resimlerle yazar. --kare: kareler klasöründeki ara dosyaları (usta-*.mkv) yeniden kullanır
 import hashlib, json, os, subprocess, sys
 import cv2, numpy as np
 A = [a for a in sys.argv[1:] if not a.startswith('--')]; K, ILK = A[:2]; B = os.path.dirname(os.path.abspath(__file__)); C = A[2] if len(A) > 2 else os.path.join(B, '..', '..', '..', 'onizleme'); dene, gecis, hazir = ('--' + a in sys.argv for a in ('dene', 'gecis', 'kare'))
 sys.argv = ['gecisli-film.py', K, os.devnull, '--parca']; F = {'__file__': os.path.join(B, 'gecisli-film.py')}; exec(compile(open(os.path.join(B, 'gecisli-film.py'), encoding='utf-8').read(), 'gecisli-film.py', 'exec'), F)
-FPS, KAY, SON, GIR, CIK = 30, 24, 750, 26, 24  # KAY: döngünün sonuna taşınan ilk kareler. SON: ilk filmin dönüş erimesinden önceki kare sayısı. GIR, CIK: iki bağlantının uzunluğu
-ILK_BOLUM = [['Haliç', 0], ['Kız Kulesi', 5.3], ['Suriçi', 9.3], ['Ortaköy', 13.3], ['Galata', 17.3], ['Gün batımı', 21.3]]
-AD = ['Bulutların üstü', 'Sultanahmet', 'Kız Kulesi', 'Vapur', 'Küçüksu Kasrı', 'Martı', 'Yelkenli', 'Ayasofya', '15 Temmuz Şehitler Köprüsü']
+FPS, KAY, SON, GIR, CIK = 30, 24, 714, 26, 24  # KAY: döngünün sonuna taşınan ilk kareler. SON: ilk filmin dönüş erimesinden önceki kare sayısı. GIR, CIK: iki bağlantının uzunluğu
+ILK_BOLUM = [['Haliç', 0], ['Kız Kulesi', 5.3], ['Suriçi', 9.3], ['Ortaköy', 12.1], ['Galata', 16.1], ['Gün batımı', 20.1]]
+AD = ['Bulutların üstü', 'Sultanahmet', 'Kız Kulesi', 'Vapur', 'Küçüksu Kasrı', 'Martı', 'Yelkenli', 'Ayasofya']
 # Telefonun kadrajı 4:5: pencerenin ortası her sahnede konuyu izler. [(sahnenin oranı, ortası)]
-KADRAJ = [[(0, .52)], [(0, .46), (.5, .47), (1, .5)], [(0, .37), (.5, .52), (1, .55)], [(0, .48), (.5, .46), (1, .29)], [(0, .42), (.5, .48), (1, .5)], [(0, .5), (.5, .47), (1, .43)], [(0, .48), (.5, .5), (1, .54)], [(0, .475), (.5, .49), (1, .55)], [(0, .47), (.5, .56), (1, .5)]]
+KADRAJ = [[(0, .52)], [(0, .46), (.5, .47), (1, .5)], [(0, .37), (.5, .52), (1, .55)], [(0, .52), (.5, .54), (1, .71)], [(0, .42), (.5, .48), (1, .5)], [(0, .5), (.5, .47), (1, .43)], [(0, .48), (.5, .5), (1, .54)], [(0, .475), (.5, .49), (1, .55)]]
 # Renk ilk filmdekiyle aynı eğri: ffmpeg'in curves süzgecinden bir kez okunur
 r = np.repeat(np.arange(4096, dtype=np.uint32) * 65535 // 4095, 3).astype('<u2').tobytes()
 EGRI = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-s', '4096x1', '-i', '-', '-vf', "format=gbrp16le,curves=master='0/0.012 0.25/0.262 0.6/0.635 1/1',format=rgb48le", '-f', 'rawvideo', '-'], input=r, capture_output=True, check=True).stdout, '<u2')[::3].astype(np.float32) / 65535

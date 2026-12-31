@@ -7,6 +7,7 @@
 - `eski-sayfa.js [kaç kez]`: tarayıcıda kalan eski sayfanın yeni kodla karşılaşmasını taklit eder; gezi kendini yenileyip açılmalıdır.
 - `esc.js ADRES 0|1`: gerçek pencerede, gerçek klavye tuşuyla Esc, tam ekran, M ve N denemesi (1: Seyr-i sayfasındaki çerçeve). Önce `Xvfb :77 -screen 0 1100x700x24` ve `DISPLAY=:77 openbox` açılır, `xdotool` kurulu olmalıdır. Başsız tarayıcı Esc'i tam ekrandan çıkmak için kullanmadığından öteki denemeler bunu yakalayamaz. `KILITSIZ=1` eski tarayıcıyı taklit eder, `FARE=1` fare kilidini açar, `EKR` ekran numarasıdır.
 - `harita.js ADRES [tel] [resim klasörü]`: bütün ekranı kaplayan haritanın gerçek fare, tuş ve parmakla denemesi, on ekran boyunda (ADRES gezinin kendisi, `/bogaz/`). Şehrin çizimi boşa alınır, yarım dakikada açılır.
+- `bulut-gecis.js`: haritadan seçilen yere bulutların arasından geçişi dener (`node bulut-gecis.js ADRES/bogaz/ [tel] [k|g|s]`; k kuş, uzak ilçe ve kuş bakışı, g gemi ve yarıda kesme, s azaltılmış hareket).
 - `kumanda.js`: klavye, fare, makine kolu, harita ve gezi düğmelerini dener.
 
 ## Ana sayfadaki tanıtım filmi
@@ -14,7 +15,7 @@
 1. `python3 film-yap.py /yol/film.html`: gezinin yalnızca çekime yarayan, yüksek ayrıntılı sürümünü kurar. `k/` değişmez; değişiklikler geçici kopyada yapılır. Modüllerdeki bir satır değişmişse betik hangisi olduğunu söyleyip durur.
 2. `TEK=/yol/film.html node tarayici.js 9201 3 2560x1440`, ardından `film.js` sayfaya yüklenir. `FILM.bak('kiz', 2)` tek kare önizler; `FILM.kare('kiz', i)` sırayla çizer, dosya adı `kiz-000.jpg` biçimindedir. Ekran kartsız makinede dört süreçle 876 kare bir saatten biraz uzun sürer.
 3. `python3 film-kurgu.py /karelerin/klasörü`: erimeler, renk ve `onizleme/seyir-film*` dosyaları. Sitedeki dosya artık bunun devamlı hâlidir; bu betik tek başına çalıştırılırsa ikinci film kaybolur, ardından 4. adım gerekir.
-4. `python3 devam-film.py /kareler /ilk-film`: ilk filmi bulutun içinden ikinci filme (`k1` … `k9`, 2560 × 1440 kareler) bağlar; `onizleme/seyir-film*` dosyalarını ve `site/film.json`'u yazar (bölümler, süre, sürüm). Ardından `yap.py`, `kaynak/build.js` ve `site/build.js` çalıştırılır. `/ilk-film` klasöründe ilk filmin tek başına hâli (`seyir-film-2k.mp4`, `seyir-film-k.mp4`; depoda `93ddc7f4` sürümünde) durmalıdır. `--dene` özet, `--dene --gecis` bağlantı yerlerini küçük resimle yazar.
+4. `python3 devam-film.py /kareler /ilk-film`: ilk filmi bulutun içinden ikinci filme (`k1` … `k8`, 2560 × 1440 kareler) bağlar; `onizleme/seyir-film*` dosyalarını ve `site/film.json`'u yazar (bölümler, süre, sürüm). Ardından `yap.py`, `kaynak/build.js` ve `site/build.js` çalıştırılır. `/ilk-film` klasöründe ilk filmin tek başına, Ortaköy sahnesi değişmiş hâli (`seyir-film-2k.mp4`, `seyir-film-k.mp4`) durmalıdır: `python3 sahne-degistir.py /eski-ilk-film /ortakoy-kareleri /ilk-film` yazar (eski ilk film depoda `93ddc7f4` sürümünde). Köprü bu açıda görünmez. `--dene` özet, `--dene --gecis` bağlantı yerlerini küçük resimle yazar.
 5. `node acilis-film.js SİTE [tel] [resim klasörü]`: Seyr-i açılışındaki filmin denemesi (başlama, Geç, Esc, ses, bir kez çıkma).
 
 ## Seçim için on film
@@ -24,7 +25,7 @@
 
 `python3 tek-film.py /çekimler çıktı.mp4 "10.1 3.1 1.1"` seçilen sahnelerden, verilen sırayla tek film kurar (numara: film.sahne).
 
-**Kamera hareketleri değişik örnek film (31 Aralık 2026):** aynı dokuz sahnenin yeni çekimi `filmler.js` içinde `k1` … `k9`dur; her birinde kamera başka yerden başlar ve başka türlü gider. Saniyede 30 kare çizilir (`window.FILM_FPS = 30`, `filmler.js`den önce). `python3 gecisli-film.py /kareler çıktı.mp4` sahneleri sekiz ayrı geçişle bağlar (bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı, kemer) ve kesmeleri müziğin vuruşuna denk getirir; `--dene` geçişlerin yalnızca ortasından kare yazar. `numpy` ve `opencv-python-headless` ister. Bir sahne baştan sona tek tarayıcıda çizilmelidir: ortadan başlatılırsa teknenin köpük izi kopar, bulutlar yerinden oynar, küreklerin sırası değişir (31 Aralık 2026 çekiminde görüldü). Sahneyi bölmek gerekirse önceki karelerin su ve bulut adımları şehir çizilmeden yürütülür, `uBulut` ilk parçadaki değere getirilir.
+**Kamera hareketleri değişik örnek film (31 Aralık 2026):** ilk sekiz sahnenin yeni çekimi `filmler.js` içinde `k1` … `k8`dir (dokuzuncu, köprü sahnesi 31 Aralık'ta site sahibinin isteğiyle çıkarıldı); her birinde kamera başka yerden başlar ve başka türlü gider. Saniyede 30 kare çizilir (`window.FILM_FPS = 30`, `filmler.js`den önce). `python3 gecisli-film.py /kareler çıktı.mp4` sahneleri yedi ayrı geçişle bağlar (bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı) ve kesmeleri müziğin vuruşuna denk getirir; `--dene` geçişlerin yalnızca ortasından kare yazar. `numpy` ve `opencv-python-headless` ister. Bir sahne baştan sona tek tarayıcıda çizilmelidir: ortadan başlatılırsa teknenin köpük izi kopar, bulutlar yerinden oynar, küreklerin sırası değişir (31 Aralık 2026 çekiminde görüldü). Sahneyi bölmek gerekirse önceki karelerin su ve bulut adımları şehir çizilmeden yürütülür, `uBulut` ilk parçadaki değere getirilir.
 
 ## Yaklaşınca açılan yer adları
 
