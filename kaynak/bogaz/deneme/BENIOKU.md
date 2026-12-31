@@ -24,7 +24,7 @@
 
 `python3 tek-film.py /çekimler çıktı.mp4 "10.1 3.1 1.1"` seçilen sahnelerden, verilen sırayla tek film kurar (numara: film.sahne).
 
-**Kamera hareketleri değişik örnek film (31 Aralık 2026):** aynı dokuz sahnenin yeni çekimi `filmler.js` içinde `k1` … `k9`dur; her birinde kamera başka yerden başlar ve başka türlü gider. Saniyede 30 kare çizilir (`window.FILM_FPS = 30`, `filmler.js`den önce). `python3 gecisli-film.py /kareler çıktı.mp4` sahneleri sekiz ayrı geçişle bağlar (bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı, kemer) ve kesmeleri müziğin vuruşuna denk getirir; `--dene` geçişlerin yalnızca ortasından kare yazar. `numpy` ve `opencv-python-headless` ister.
+**Kamera hareketleri değişik örnek film (31 Aralık 2026):** aynı dokuz sahnenin yeni çekimi `filmler.js` içinde `k1` … `k9`dur; her birinde kamera başka yerden başlar ve başka türlü gider. Saniyede 30 kare çizilir (`window.FILM_FPS = 30`, `filmler.js`den önce). `python3 gecisli-film.py /kareler çıktı.mp4` sahneleri sekiz ayrı geçişle bağlar (bulut, yana savrulma, su, lomboz, yukarı savrulma, burgu, gün ışığı, kemer) ve kesmeleri müziğin vuruşuna denk getirir; `--dene` geçişlerin yalnızca ortasından kare yazar. `numpy` ve `opencv-python-headless` ister. Bir sahne baştan sona tek tarayıcıda çizilmelidir: ortadan başlatılırsa teknenin köpük izi kopar, bulutlar yerinden oynar, küreklerin sırası değişir (31 Aralık 2026 çekiminde görüldü). Sahneyi bölmek gerekirse önceki karelerin su ve bulut adımları şehir çizilmeden yürütülür, `uBulut` ilk parçadaki değere getirilir.
 
 ## Yaklaşınca açılan yer adları
 
