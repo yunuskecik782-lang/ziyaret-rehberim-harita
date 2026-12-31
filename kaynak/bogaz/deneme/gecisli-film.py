@@ -8,7 +8,6 @@ K, cikti = sys.argv[1:3]; muz = next((a for a in sys.argv[3:] if not a.startswit
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bogaz'); FPS = 30
 S = [sorted(glob.glob(f'{K}/k{i}/[0-9]*.jpg')) for i in range(1, 10)]
 oku = lambda s, i: cv2.imread(S[s][min(max(i, 0), len(S[s]) - 1)]).astype(np.float32) / 255
-H, W = oku(0, 0).shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = (xx - W / 2) / H, (yy - H / 2) / H
 sat = lambda x: np.clip(x, 0, 1)
 yum = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(sat((x - a) / (b - a)))
 kat = lambda m: m[..., None] if m.ndim == 2 else m
@@ -18,7 +17,10 @@ def gurultu(tohum, taban=5):  # bulut gibi yumuşak gürültü
         b = taban * 2 ** i; n = n + cv2.resize(r.random((b * 9 // 16 + 2, b + 2), np.float32), (W, H), interpolation=cv2.INTER_CUBIC) * .55 ** i
     return (n - n.min()) / (n.max() - n.min())
 def donustur(f, olc=1., aci=0., dx=0., dy=0.): m = cv2.getRotationMatrix2D((W / 2, H / 2), aci, olc); m[:, 2] += dx, dy; return cv2.warpAffine(f, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-G1, G2 = gurultu(4, 4), gurultu(9, 3)
+def boyutla(w, h):  # devam-film.py aynı geçişleri başka boylarda çizer
+    global H, W, X, Y, xx, yy, G1, G2
+    H, W = h, w; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = (xx - W / 2) / H, (yy - H / 2) / H; G1, G2 = gurultu(4, 4), gurultu(9, 3)
+boyutla(*oku(0, 0).shape[1::-1])
 def bulut(a, b, t):  # kamera bulutun içine girer, öteki yandan çıkar
     z = donustur(G1, 1 + t * .9, 0, W * .05 * t); ak = np.array([.97, .985, 1.], np.float32) * (.90 + .10 * kat(z))
     if t < .5: return a + (ak - a) * kat(yum(1.02 - t * 2.5, 1.32 - t * 2.5, z + .28))
@@ -39,7 +41,7 @@ def burgu(a, b, t):  # dönerek içine girer
     def yay(f, olc, ac, g): return sum(donustur(f, olc * (1 + g * i / 9), ac + g * 16 * i / 9) for i in range(10)) / 10
     h = np.sin(np.pi * t) ** 1.5; A = yay(a, 1 + 1.5 * t ** 2.2, -24 * t ** 2, .34 * h); B = yay(b, 1 + .9 * (1 - t) ** 2.2, 20 * (1 - t) ** 2, .30 * h); return A + (B - A) * yum(.36, .64, t)
 def isik(a, b, t):  # gün batımının ışığı büyür, sönerken önce şehrin lambaları görünür
-    l = cv2.GaussianBlur(cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), (0, 0), 5); l = sat(l / max(np.percentile(l, 97), .05)); p = np.sin(np.pi * t) ** 1.4; par = cv2.GaussianBlur(np.maximum(a - .45, 0), (0, 0), 34) * 2.2; sic = np.array([.40, .72, 1.], np.float32)
+    l = cv2.GaussianBlur(cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), (0, 0), H / 180); l = sat(l / max(np.percentile(l, 97), .05)); p = np.sin(np.pi * t) ** 1.4; par = cv2.GaussianBlur(np.maximum(a - .45, 0), (0, 0), H / 26.5) * 2.2; sic = np.array([.40, .72, 1.], np.float32)
     A = a * (1 + .5 * p) + par * kat(np.full((H, W), 1.1 * p, np.float32)) * sic; A = A + (sic - A) * .30 * p; m = yum(1.02 - t * 1.75, 1.62 - t * 1.75, l + .05 * G2); return A * kat(1 - m) + b * kat(m) * (1 + .35 * p)
 def kemer(a, b, t):  # sivri kemerli pencere açılır
     e = t * t * (3 - 2 * t); o = .16 + 2.9 * e ** 2.1; x, y = np.abs(X) / o, (Y - .02) / o; w = .30; R = w * 1.36; ic = np.where(y < -.06, np.hypot(x + R - w, y + .06) - R, np.maximum(x - w, y - .5)) * o; m = yum(.0025, -.0025, ic)
@@ -58,11 +60,12 @@ def kare(n):
     s = max(i for i in range(9) if n >= plan[i][0]); f = oku(s, bas[s] + n - plan[s][0])
     if s and n - plan[s][0] < GEC[s - 1][1]: g, T = GEC[s - 1]; f = g(oku(s - 1, bas[s - 1] + n - plan[s - 1][0]), f, (n - plan[s][0] + 1) / (T + 1))
     return f
-if dene:
-    for i, (_, T) in enumerate(GEC):
-        cv2.imwrite(f'{cikti}-{i + 1}-{AD[i]}.jpg', np.concatenate([cv2.resize(sat(kare(plan[i + 1][0] + int(T * q))), (W // 3, H // 3), interpolation=cv2.INTER_AREA) for q in (.2, .4, .6, .8)], 1) * 255)
-    sys.exit()
-RENK = "format=gbrp16le,curves=master='0/0.012 0.25/0.262 0.6/0.635 1/1',hue=s=1.05,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"; T = N / FPS
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{M}/{muz}.mp3', '-filter_complex', f'[0:v]{RENK},fade=t=in:d=0.5,fade=t=out:st={T - .9:.3f}:d=0.9[v];[1:a]atrim=0:{T:.3f},asetpts=N/SR/TB,afade=t=in:d=0.5,afade=t=out:st={T - 2:.3f}:d=2,loudnorm=I=-17:TP=-1.5[s]', '-map', '[v]', '-map', '[s]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', cikti], stdin=subprocess.PIPE)
-for n in range(N): p.stdin.write((sat(kare(n)) * 255 + .5).astype(np.uint8).tobytes())
-p.stdin.close(); p.wait(); print(cikti, round(T, 2), 'sn', os.path.getsize(cikti) // 1024, 'KB')
+if '--parca' not in sys.argv:
+    if dene:
+        for i, (_, T) in enumerate(GEC):
+            cv2.imwrite(f'{cikti}-{i + 1}-{AD[i]}.jpg', np.concatenate([cv2.resize(sat(kare(plan[i + 1][0] + int(T * q))), (W // 3, H // 3), interpolation=cv2.INTER_AREA) for q in (.2, .4, .6, .8)], 1) * 255)
+        sys.exit()
+    RENK = "format=gbrp16le,curves=master='0/0.012 0.25/0.262 0.6/0.635 1/1',hue=s=1.05,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"; T = N / FPS
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{M}/{muz}.mp3', '-filter_complex', f'[0:v]{RENK},fade=t=in:d=0.5,fade=t=out:st={T - .9:.3f}:d=0.9[v];[1:a]atrim=0:{T:.3f},asetpts=N/SR/TB,afade=t=in:d=0.5,afade=t=out:st={T - 2:.3f}:d=2,loudnorm=I=-17:TP=-1.5[s]', '-map', '[v]', '-map', '[s]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', cikti], stdin=subprocess.PIPE)
+    for n in range(N): p.stdin.write((sat(kare(n)) * 255 + .5).astype(np.uint8).tobytes())
+    p.stdin.close(); p.wait(); print(cikti, round(T, 2), 'sn', os.path.getsize(cikti) // 1024, 'KB')

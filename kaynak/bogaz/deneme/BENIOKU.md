@@ -13,7 +13,9 @@
 
 1. `python3 film-yap.py /yol/film.html`: gezinin yalnızca çekime yarayan, yüksek ayrıntılı sürümünü kurar. `k/` değişmez; değişiklikler geçici kopyada yapılır. Modüllerdeki bir satır değişmişse betik hangisi olduğunu söyleyip durur.
 2. `TEK=/yol/film.html node tarayici.js 9201 3 2560x1440`, ardından `film.js` sayfaya yüklenir. `FILM.bak('kiz', 2)` tek kare önizler; `FILM.kare('kiz', i)` sırayla çizer, dosya adı `kiz-000.jpg` biçimindedir. Ekran kartsız makinede dört süreçle 876 kare bir saatten biraz uzun sürer.
-3. `python3 film-kurgu.py /karelerin/klasörü`: erimeler, renk ve `onizleme/seyir-film*` dosyaları. Yazdığı bölüm başlangıçları `site/build.js` içindeki `FILM` ile aynı olmalıdır; film yenilenince `site/site.js` içindeki `?v=` artırılır.
+3. `python3 film-kurgu.py /karelerin/klasörü`: erimeler, renk ve `onizleme/seyir-film*` dosyaları. Sitedeki dosya artık bunun devamlı hâlidir; bu betik tek başına çalıştırılırsa ikinci film kaybolur, ardından 4. adım gerekir.
+4. `python3 devam-film.py /kareler /ilk-film`: ilk filmi bulutun içinden ikinci filme (`k1` … `k9`, 2560 × 1440 kareler) bağlar; `onizleme/seyir-film*` dosyalarını ve `site/film.json`'u yazar (bölümler, süre, sürüm). Ardından `yap.py`, `kaynak/build.js` ve `site/build.js` çalıştırılır. `/ilk-film` klasöründe ilk filmin tek başına hâli (`seyir-film-2k.mp4`, `seyir-film-k.mp4`; depoda `93ddc7f4` sürümünde) durmalıdır. `--dene` özet, `--dene --gecis` bağlantı yerlerini küçük resimle yazar.
+5. `node acilis-film.js SİTE [tel] [resim klasörü]`: Seyr-i açılışındaki filmin denemesi (başlama, Geç, Esc, ses, bir kez çıkma).
 
 ## Seçim için on film
 
