@@ -420,10 +420,12 @@
     flyRaf = requestAnimationFrame(step);
   }
   // Panelin ve üst şeridin kapatmadığı harita alanı.
+  // Yarım açık panelin payı: kurulan rotanın durakları görünsün diye Rotam sekmesinde büyür (telefon)
+  const yari = () => (S.tab === "rota" && S.route.length > 1 ? 0.62 : 0.46);
   function pad() {
     const e = EMBED ? 52 : 0;
     if (DESK.matches) return { l: 440, t: 92 - e, r: 84, b: 40 };
-    return { l: 26, t: 92 - e, r: 74, b: (S.sheet === "peek" ? 132 + goH() : Math.round(V.h * 0.46)) + 26 };
+    return { l: 26, t: 92 - e, r: 74, b: (S.sheet === "peek" ? 132 + goH() : Math.round(V.h * yari())) + 26 };
   }
   function fit(pts, ms = 900, maxK = 0.22) {
     if (REAL) {
@@ -508,7 +510,7 @@
 
   /* ——— Panel: alt sayfa ——— */
   const goH = () => (goEl.hidden ? 0 : goEl.offsetHeight);
-  const sheetGeom = () => { const H = sheet.offsetHeight; return { H, peek: H - 132 - goH(), half: H - Math.round(app.clientHeight * 0.46), full: 0 }; };
+  const sheetGeom = () => { const H = sheet.offsetHeight; return { H, peek: H - 132 - goH(), half: H - Math.round(app.clientHeight * yari()), full: 0 }; };
   // Panelin görünen yüksekliği yalnızca onu kullanan üç öğeye yazılır. Uygulamanın köküne yazılınca her parmak hareketinde
   // bütün işaretlerin ve listenin biçimi yeniden hesaplanıyordu.
   const payEl = [capEl, scaleEl, $(".fabs"), miniEl];
@@ -516,7 +518,7 @@
   const panelPay = (px) => { for (const el of payEl) el.style.setProperty("--sheet-vis", px + "px"); };
   function setSheet(st) {
     S.sheet = st; app.dataset.sheet = st; if (st !== "peek") miniKapat(); geriEsle();
-    cancelAnimationFrame(sRaf); sRaf = 0;
+    cancelAnimationFrame(sRaf); sRaf = 0; app.classList.toggle("dar-harita", !DESK.matches && st === "half" && yari() > 0.5);
     if (DESK.matches) { sheet.style.removeProperty("--ty"); sheet.style.removeProperty("--pad"); panelPay(0); return; }
     const g = sheetGeom();
     sheet.style.setProperty("--ty", g[st] + "px"); sheet.style.setProperty("--pad", g[st] + "px");
@@ -567,7 +569,7 @@
     if (tab === "rota") { renderRota(); show("rota", dir); }
     else if (tab === "hazir") { if (S.onz && once === 0) onzKapat(); renderHazir(); show("hazir", dir); }
     else show(S.sel != null ? "detail" : "kesfet", dir);
-    raise();
+    if (!DESK.matches && S.sheet !== "full") setSheet("half");
   }
   $(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
 
@@ -601,6 +603,7 @@
     const f = document.createDocumentFragment();
     for (const s of STOPS) {
       const b = document.createElement("button");
+      b.tabIndex = -1; // klavyeyle gezen, 98 işareti tek tek geçmesin: aynı duraklar paneldeki listede ve aramada
       b.type = "button"; b.className = `mk c-${s.r.id} s-${mkSekil(s)}${s.approx ? " approx" : ""}`; b.dataset.stop = s.id;
       b.setAttribute("aria-label", `${s.name}${s.hon ? " " + s.hon : ""}, ${s.r.name}`);
       // i: işaretin gövdesi (resmi CSS verir) · mk-s: yerin türünü gösteren simge · b: rotadaki sıra numarası
@@ -629,7 +632,7 @@
     tipEl.hidden = !sel; if (sel) tipEl.dataset.s = mkSekil(sel);
     if (REAL && sel) tipMk.setLatLng([sel.lat, sel.lng]);
     if (sel) { tipEl.firstElementChild.textContent = sel.name; tipEl.firstElementChild.style.animation = "none"; void tipEl.offsetWidth; tipEl.firstElementChild.style.animation = ""; }
-    const rc = $("#rcount"); rc.hidden = !S.route.length;
+    const rc = $("#rcount"); rc.hidden = !S.route.length; if (!DESK.matches && S.sheet === "half" && S.tab === "rota") setSheet("half");
     if (rc.textContent !== String(S.route.length)) { rc.textContent = S.route.length; rc.classList.remove("bump"); void rc.offsetWidth; rc.classList.add("bump"); }
     kumele(); draw();
   }
@@ -657,7 +660,7 @@
     if (!KUME.lyr) KUME.lyr = L.layerGroup().addTo(map);
     KUME.lyr.clearLayers();
     for (const g of kume) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "km"; b.style.setProperty("--b", 34 + Math.min(16, g.length) + "px");
+      const b = document.createElement("button"); b.type = "button"; b.tabIndex = -1; b.className = "km"; b.style.setProperty("--b", 34 + Math.min(16, g.length) + "px");
       b.setAttribute("aria-label", `${g.length} durak bir arada. Yakınlaştır`); b.title = g.slice(0, 5).map((t) => t.name).join(", ") + (g.length > 5 ? "…" : ""); b.innerHTML = `<span>${g.length}</span>`;
       L.marker([g.reduce((n, t) => n + t.lat, 0) / g.length, g.reduce((n, t) => n + t.lng, 0) / g.length], { icon: L.divIcon({ className: "lmk", html: b, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 500 })
         .on("click", () => { if (S.picking) return toast("Başlangıç noktası için haritada boş bir yere dokun."); fit(g, 700, 0.9); }).addTo(KUME.lyr);

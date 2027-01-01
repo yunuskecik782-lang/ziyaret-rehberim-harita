@@ -576,7 +576,9 @@ const ZR_FORM = (() => {
 
   /* ——— Üst şerit ve telefon menüsü ——— */
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
-  let kayik = null; const kaydi = () => { const k = scrollY > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k)); };
+  // Aşağı okurken telefonda yuvarlak "Rehbere sor" düğmesi çekilir (fiyat ve saatleri örtüyordu); yukarı kaydırınca ve sayfanın sonunda döner (site.css, as-cekik)
+  let kayik = null, cekik = false, oncekiY = scrollY; const kaydi = () => { const y = scrollY, k = y > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k));
+    if (Math.abs(y - oncekiY) < 12) return; const c = y > oncekiY && y > 200 && y + innerHeight < document.documentElement.scrollHeight - 120; oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
   addEventListener("scroll", kaydi, { passive: true }); kaydi();
   function menuAc(a) {
     document.body.classList.toggle("menu-acik", a); mb.setAttribute("aria-expanded", a); mb.setAttribute("aria-label", a ? "Menüyü kapat" : "Menü");
@@ -915,12 +917,12 @@ const ZR_FORM = (() => {
     B.forEach((b) => b.addEventListener("click", () => { sec = b.dataset.is === simdiki ? null : b.dataset.is; yaz(); }));
     setInterval(() => { if (!document.hidden) yaz(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) yaz(); }); yaz();
     return (svg) => {
-      a = svg; gunes = null; const g = $(".gn:not(.hl, .al)", a), yer = $(".su", a) || $(".tp", a); hepGece = !!$(".yl", a);
+      const pir = "gn-pir" + document.querySelectorAll(".pir").length; a = svg; gunes = null; const g = $(".gn:not(.hl, .al)", a), yer = $(".su", a) || $(".tp", a); hepGece = !!$(".yl", a);
       if (g && yer) {
         const k = g.getBBox(), x = k.x + k.width / 2, y = k.y + k.height / 2; gunes = { yol: Math.max(0, yer.getBBox().y - y) }; let r = 7, d = ""; const rast = () => (r = (r * 16807) % 2147483647) / 2147483647;
         for (let i = 0; i < 90; i++) { const u = rast() * 400 - 200, v = rast() * 125 - 165; if (Math.hypot(u - x, v - y) > 17) d += `M${u.toFixed(1)} ${v.toFixed(1)}h.01`; if (i === 64) d += "|"; }
         const [az, cok] = d.split("|");
-        a.insertAdjacentHTML("afterbegin", `<defs><radialGradient id="gn-pir"><stop offset="0" stop-color="var(--pir)" stop-opacity=".85"/><stop offset=".35" stop-color="var(--pir)" stop-opacity=".34"/><stop offset="1" stop-color="var(--pir)" stop-opacity="0"/></radialGradient></defs>${hepGece ? "" : `<g class="yz"><path d="${az}"/><path class="p" d="${cok}"/></g>`}<circle class="pir" cx="${x}" cy="${y}" r="62" fill="url(#gn-pir)"/>`);
+        a.insertAdjacentHTML("afterbegin", `<defs><radialGradient id="${pir}"><stop offset="0" stop-color="var(--pir)" stop-opacity=".85"/><stop offset=".35" stop-color="var(--pir)" stop-opacity=".34"/><stop offset="1" stop-color="var(--pir)" stop-opacity="0"/></radialGradient></defs>${hepGece ? "" : `<g class="yz"><path d="${az}"/><path class="p" d="${cok}"/></g>`}<circle class="pir" cx="${x}" cy="${y}" r="62" fill="url(#${pir})"/>`);
         g.insertAdjacentHTML("afterend", `<g class="ay" transform="translate(${x} ${y})"><circle r="9"/><path/></g>`); a.classList.toggle("hep-gece", hepGece);
       }
       yaz();
@@ -1846,7 +1848,15 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   }
 
   // İnternetsiz kullanım (sw.js, kökte): sayfalar önce internetten gelir, bağlantı yoksa son kopya açılır.
-  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => {
+    const ilk = !navigator.serviceWorker.controller;
+    // İlk açılan sayfa sw.js'ten önce indiği için saklanmıyordu: sayfa ve kendi dosyaları (tarayıcının belleğinden) bir kez eklenir.
+    navigator.serviceWorker.register("/sw.js").then(async () => {
+      if (!ilk || tutumlu) return; await navigator.serviceWorker.ready;
+      const c = await caches.open("zr-1"), l = [location.pathname, ...performance.getEntriesByType("resource").map((x) => new URL(x.name)).filter((u) => u.origin === location.origin && u.pathname.startsWith("/a/") && u.search.startsWith("?v=")).map((u) => u.pathname + u.search)];
+      for (const k of new Set(l)) if (!(await c.match(k))) { const y = await fetch(k); if (y.ok && !y.redirected) await c.put(k, y); }
+    }).catch(() => {});
+  });
 
   /* ——— Yapay zekâ asistanı: düğme burada, pencere ilk tıklamada yüklenen a/asistan.js içinde ———
      Gemini'nin ücretsiz sürümü Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılara sunulamaz (Google şartı); saat dilimi orayı gösteriyorsa düğme çıkmaz. */

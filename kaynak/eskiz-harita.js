@@ -9,7 +9,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const D = require("./data.js"), K = __dirname, CIKTI = path.join(K, "..", "onizleme"), JSN = path.join(K, "eskiz.json"), oku = (f) => fs.readFileSync(path.join(K, f), "utf8");
 // en, boy (CSS pikseli), çözünürlük katı, kenar payı (üst, sağ, alt, sol), genişlikler
-const BOY = { "": [760, 720, 3, [116, 84, 88, 84], [760, 1140, 1520, 2280]], "-y": [560, 315, 4, [62, 46, 40, 46], [640, 960, 1600, 2240]] };
+const BOY = { "": [760, 720, 3, [116, 84, 88, 84], [760, 1140, 1520, 2280]], "-y": [560, 315, 4, [62, 46, 40, 46], [640, 960, 1120, 1600, 2240]] };
 const KAGIT = "#FBFAF6", MUREKKEP = "#2B3038", SU_YAZI = "#1F5D8C", SU_HALE = "#D3E5F1";
 function bicim({ kagit, murekkep, kat, noktalar }) {
   const L = [], ad = ["coalesce", ["get", "name:tr"], ["get", "name"]], sinif = (...l) => ["match", ["get", "class"], l, true, false], cizgi = ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false];
