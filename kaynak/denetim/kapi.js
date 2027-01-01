@@ -27,12 +27,13 @@ function sayfalar() {
 }
 
 function dosyaDenetimi() {
-  const S = sayfalar(), kirik = [], bas = {}, acik = {}, eksik = [], cift = [], kimlik = {}, hedef = [];
+  const S = sayfalar(), kirik = [], bas = {}, acik = {}, eksik = [], bos = [], cift = [], kimlik = {}, hedef = [];
   for (const f of S) {
     const h = oku(f), y = "/" + f.replace(/index\.html$/, ""), g = h.replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/g, "");
     const ids = [...g.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]); kimlik[y] = new Set(ids); ids.forEach((x, i) => { if (ids.indexOf(x) !== i) cift.push(`${y} #${x}`); });
     const tasinan = /http-equiv="refresh"/i.test(h), kapali = /name="robots" content="[^"]*noindex/.test(h);
     const t = (/<title>([^<]*)</.exec(h) || [])[1], d = (/name="description" content="([^"]*)"/.exec(h) || [])[1];
+    if (/>\s*(undefined|null|NaN)\s*<|="(undefined|null|NaN)"|\[object Object\]/.test(g)) bos.push(y);
     if (!t) eksik.push(y + " başlık"); if (!tasinan && !kapali) { if (!d) eksik.push(y + " açıklama"); (bas[t] = bas[t] || []).push(y); if (d) (acik[d] = acik[d] || []).push(y); }
     const bag = [...g.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)].map((m) => m[1]).concat([...g.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((x) => x.trim().split(/\s+/)[0])));
     for (let b of bag) {
@@ -43,7 +44,7 @@ function dosyaDenetimi() {
     }
   }
   for (const [y, p, h] of hedef) if (kimlik[p] && !kimlik[p].has(h)) kirik.push(`${y} → ${p}#${h} (hedef yok)`);
-  say("Kırık bağlantı ve eksik dosya", kirik, S.length + " sayfa"); say("Başlık ve açıklama var", eksik);
+  say("Kırık bağlantı ve eksik dosya", kirik, S.length + " sayfa"); say("Başlık ve açıklama var", eksik); say("Boş kalmış değer (undefined)", bos);
   say("Yinelenen başlık", Object.entries(bas).filter((x) => x[1].length > 1).map((x) => `“${x[0]}” ${x[1].join(" ")}`)); say("Yinelenen açıklama", Object.entries(acik).filter((x) => x[1].length > 1).map((x) => x[1].join(" ")));
   say("Yinelenen kimlik (id)", cift);
   // Ölçüler: yazı boyutu ve köşe yalnızca ortak değişkenlerle yazılır. Ekran içinde ekran olan Seyr-i odası, film üstü yazıları ve baskı ayrı ölçer.

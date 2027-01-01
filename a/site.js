@@ -577,7 +577,7 @@ const ZR_FORM = (() => {
   /* ——— Üst şerit ve telefon menüsü ——— */
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
   // Aşağı okurken telefonda yuvarlak "Rehbere sor" düğmesi çekilir (fiyat ve saatleri örtüyordu); yukarı kaydırınca ve sayfanın sonunda döner (site.css, as-cekik)
-  let kayik = null, cekik = false, oncekiY = scrollY; const kaydi = () => { const y = scrollY, k = y > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k));
+  let kayik = null, cekik = document.body.dataset.sayfa === "ucretler" && innerWidth < 900, oncekiY = scrollY; if (cekik) document.documentElement.classList.add("as-cekik"); const kaydi = () => { const y = scrollY, k = y > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k));
     if (Math.abs(y - oncekiY) < 12) return; const c = y > oncekiY && y > 200 && y + innerHeight < document.documentElement.scrollHeight - 120; oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
   addEventListener("scroll", kaydi, { passive: true }); kaydi();
   function menuAc(a) {

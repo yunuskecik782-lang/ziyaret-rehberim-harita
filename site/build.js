@@ -52,6 +52,7 @@ const ICON = {
   spark: '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   loc: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  cami: '<path d="M5.5 20v-6.2a6.5 6.5 0 0 1 13 0V20"/><path d="M3.5 20h17M12 7.3V4.5M10 20v-2.8a2 2 0 0 1 4 0V20"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   walk: '<circle cx="13" cy="4.6" r="1.7"/><path d="M10 21l1.8-5.5-2.3-3 1-4.5 3 1 1.8 3 3 1M10.5 8L7.3 9.6 6.5 13M12.3 15.5L15 21"/>',
   fwd: '<path d="M9.5 6l6 6-6 6"/>',
@@ -67,7 +68,7 @@ const ICON = {
   basla: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/>',
   dunya: '<circle cx="12" cy="12" r="8.5"/><path d="M3.8 9.4h16.4M3.8 14.6h16.4"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z"/>',
 };
-const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const ic = (n) => { if (!ICON[n]) throw new Error("Simge yok: " + n); return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`; };
 // Sayfa betiğinin (site.js) çalışırken ürettiği parçalarda kullandığı simgeler
 const JS_SIMGE = ["paylas", "indir", "geri2", "fwd", "down", "x", "ext", "trash", "rota", "mark", "user", "loc", "pin", "clock", "walk", "tram", "bilgi", "sag", "sol", "duz", "geri", "basla", "buyut", "kucult", "check", "spark", "plus"];
 ICON.soru = '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.1.9-1.1 1.8M12 16.6v.01"/>';
