@@ -1268,7 +1268,7 @@ body[data-sayfa="rota-olustur"]::after { height: 100%; }
 .alan textarea:focus { outline: none; border-color: rgba(16,36,66,.5); box-shadow: 0 0 0 4px rgba(16,36,66,.08); }
 .alan label i { font: 500 var(--y13)/1 var(--ft); color: var(--soluk); margin-left: 4px; }
 #iletisim-form { gap: 20px; }
-.alan-iki { display: grid; gap: 20px 14px; align-items: start; } .alan-iki > .alan { min-width: 0; } .alan-iki > .alan > :is(input, select) { width: 100%; min-width: 0; }
+.alan-iki { display: grid; gap: 20px 14px; align-items: start; } .alan-iki > .alan { min-width: 0; } .ek-grup > .alan-iki { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); } .alan-iki > .alan > :is(input, select) { width: 100%; min-width: 0; }
 @media (min-width: 640px) { .alan-iki { grid-template-columns: 1fr 1fr; } }
 .konu { margin: 0; padding: 0; border: 0; min-width: 0; }
 .konu legend { padding: 0; margin-bottom: 10px; font: 750 var(--y14)/1 var(--fd); color: var(--ink); }

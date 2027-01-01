@@ -263,7 +263,7 @@
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
   // Aşağı okurken telefonda yuvarlak "Rehbere sor" düğmesi çekilir (fiyat ve saatleri örtüyordu); yukarı kaydırınca ve sayfanın sonunda döner (site.css, as-cekik)
   let kayik = null, cekik = document.body.dataset.sayfa === "ucretler" && innerWidth < 900, oncekiY = scrollY; if (cekik) document.documentElement.classList.add("as-cekik"); const kaydi = () => { const y = scrollY, k = y > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k));
-    if (Math.abs(y - oncekiY) < 12) return; const c = (y < 200 ? cekik && (y > oncekiY || document.body.dataset.sayfa === "ucretler") : y > oncekiY && y + innerHeight < document.documentElement.scrollHeight - 120); oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
+    if (Math.abs(y - oncekiY) < 12) return; const c = (y < 200 ? document.body.dataset.sayfa === "ucretler" || (cekik && y > oncekiY) : y > oncekiY && y + innerHeight < document.documentElement.scrollHeight - 120); oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
   addEventListener("scroll", kaydi, { passive: true }); kaydi();
   function menuAc(a) {
     document.body.classList.toggle("menu-acik", a); mb.setAttribute("aria-expanded", a); mb.setAttribute("aria-label", a ? "Menüyü kapat" : "Menü");

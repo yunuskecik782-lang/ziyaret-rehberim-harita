@@ -79,6 +79,8 @@ function tasan() {
   for (const k of document.querySelectorAll(".durak, .rkart, .kart, .gidis-k, .ipucu, .bgn-k > article, .kapak-kart, .alt-sutun, .uyari, .kutu")) { const r = k.getBoundingClientRect(); if (r.width < 2) continue; for (const e of k.querySelectorAll("button, a, p, b, h3, span")) { const q = e.getBoundingClientRect(); if (q.width > 1 && q.right > r.right + 1 && !e.closest("svg, .gizli, [hidden]")) { let u = e.parentElement, kes = false; for (; u && u !== k.parentElement; u = u.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(u).overflowX)) kes = true; if (!kes) { l.push(`${ad(e)} ${Math.round(q.right - r.right)} piksel`); break; } } } }
   return [...new Set(l)].slice(0, 4);
 }
+// Okunan yazı durmadan süren bir canlandırmanın içinde olmaz (bir kez "uc" adı kuş çizimiyle çakışıp saat tablosunu siliyordu). Hareket açıkken bakılır.
+const oynayan = () => [...new Set(document.getAnimations().filter((x) => x.effect.getTiming().iterations === Infinity && x.effect.target && !x.effect.pseudoElement).map((x) => x.effect.target))].filter((e) => !e.closest("svg, [aria-hidden=true]") && e.textContent.trim().length > 3).map((e) => `${e.className || e.tagName} “${e.textContent.trim().slice(0, 30)}”`);
 const olcum = ({ tel, S, T }) => {
   const f = (v) => ((v /= 255), v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), L = (c) => 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
   const renk = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const a = m[1].split(/[ ,/]+/).map(Number); return [a[0], a[1], a[2], a[3] === undefined ? 1 : a[3]]; }, ust = (a, z) => [0, 1, 2].map((i) => a[i] * a[3] + z[i] * (1 - a[3]));
@@ -91,13 +93,11 @@ const olcum = ({ tel, S, T }) => {
     const z = zemin(e), c = renk(s.color); if (!z || !c) continue; c[3] *= sd; const a = L(ust(c, z)), d = L(z), o = (Math.max(a, d) + 0.05) / (Math.min(a, d) + 0.05); if (o < (b >= 24 || (b >= 18.66 && +s.fontWeight >= 700) ? S.kontrastBuyuk : S.kontrast)) oku[yol(e)] = `${o.toFixed(2)} “${m.slice(0, 30)}”`;
   }
   if (tel) for (const e of document.querySelectorAll("a[href], button, input, select, summary")) {
-    if (e.closest("[hidden], .gizli, dialog, p, .haplar")) continue; const q = e.getBoundingClientRect(), s = getComputedStyle(e); if (q.width < 2 || q.height < 2 || s.visibility === "hidden" || s.display === "inline") continue;
+    if (e.closest("[hidden], .gizli, dialog, p, .haplar")) continue; const q = e.getBoundingClientRect(), s = getComputedStyle(e); if (q.width < 2 || q.height < 2 || s.visibility === "hidden" || s.pointerEvents === "none" || s.display === "inline") continue;
     const a = getComputedStyle(e, "::after"), h = a.position === "absolute" && a.content !== "none" ? Math.max(q.height, parseFloat(a.height) || 0) : q.height; if (h < S.dokunma || (q.width < S.dokunmaEn && !e.closest(".uc-ray"))) dok[yol(e)] = `${Math.round(q.width)}×${Math.round(h)} “${(e.textContent.trim() || e.getAttribute("aria-label") || "").slice(0, 24)}”`;
   }
-  // Okunan yazı durmadan süren bir canlandırmanın içinde olmaz (bir kez "uc" adı kuş çizimiyle çakışıp saat tablosunu siliyordu)
-  const canli = [...new Set(document.getAnimations().filter((x) => x.effect.getTiming().iterations === Infinity && x.effect.target && !x.effect.pseudoElement).map((x) => x.effect.target))].filter((e) => !e.closest("svg, [aria-hidden=true]") && e.textContent.trim().length > 3).map(yol);
   const d = document.querySelector(".kapak-ic .btn"), c = document.querySelector(".sekme"), dg = tel && d && c ? Math.round(c.getBoundingClientRect().top - d.getBoundingClientRect().bottom) : null;
-  return { yazi, oku, dok, canli, tasma: tasan(), dg, resim: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(T)).map((i) => i.currentSrc.split("/").pop()) };
+  return { yazi, oku, dok, tasma: tasan(), dg, resim: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(T)).map((i) => i.currentSrc.split("/").pop()) };
 };
 
 async function tarayiciDenetimi() {
@@ -108,18 +108,20 @@ async function tarayiciDenetimi() {
     const [y, tel] = x, c = await b.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...(tel ? TEL : { viewport: { width: 1440, height: 900 } }) }), p = await c.newPage(), yer = `${tel ? "telefon" : "bilgisayar"} ${y}`; await yerel(c); await p.addInitScript({ content: "window.tasan = " + tasan });
     p.on("pageerror", (e) => hata.push(`${yer} ${e.message}`)); p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|ERR_BLOCKED/.test(m.text())) hata.push(`${yer} ${m.text().slice(0, 160)}`); }); p.on("response", (r) => { if (r.status() >= 400) hata.push(`${yer} ${r.status()} ${r.url().replace(T, "")}`); });
     await p.goto(T + y, { waitUntil: "load" }); await p.waitForTimeout(400); await p.evaluate(async () => { for (let i = 0; i < document.body.scrollHeight; i += 800) { scrollTo(0, i); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); }); await p.waitForTimeout(150);
-    const o = await p.evaluate(olcum, { tel, S: SINIR, T }); o.tasma.forEach((x) => tasma.push(`${yer} ${x}`)); o.canli.forEach((x) => canli.push(`${yer} ${x}`)); for (const k in o.oku) oku.push(`${o.oku[k]} ${k} (${y})`); for (const k in o.dok) dok.push(`${o.dok[k]} ${k}`); o.resim.forEach((r) => resim.push(`${yer} ${r}`)); Object.assign(yazi, o.yazi); if (y === "/" && tel && o.dg < SINIR.dugmePayi) dugme.push(`düğme ile çubuk arası ${o.dg} piksel`);
+    const o = await p.evaluate(olcum, { tel, S: SINIR, T }); o.tasma.forEach((x) => tasma.push(`${yer} ${x}`)); for (const k in o.oku) oku.push(`${o.oku[k]} ${k} (${y})`); for (const k in o.dok) dok.push(`${o.dok[k]} ${k}`); o.resim.forEach((r) => resim.push(`${yer} ${r}`)); Object.assign(yazi, o.yazi); if (y === "/" && tel && o.dg < SINIR.dugmePayi) dugme.push(`düğme ile çubuk arası ${o.dg} piksel`);
     await c.close();
   } }));
   { const c = await b.newContext({ serviceWorkers: "block", reducedMotion: "reduce", isMobile: true, hasTouch: true, viewport: { width: 360, height: 740 } }), dar = [...DAR]; await yerel(c); await c.addInitScript({ content: "window.tasan = " + tasan });
     await Promise.all([0, 1, 2].map(async () => { const p = await c.newPage(); p.on("pageerror", (e) => hata.push("dar " + e.message)); for (let y; (y = dar.shift()); ) { await p.goto(T + y, { waitUntil: "load" }); for (const w of DAR_EN) { await p.setViewportSize({ width: w, height: w > 700 ? 1180 : 740 }); await p.waitForTimeout(250); (await p.evaluate(() => tasan())).forEach((x) => tasma.push(`${w} ${y} ${x}`)); } } })); await c.close(); }
+  { const c = await b.newContext({ serviceWorkers: "block" }), l = [...ORNEK]; await yerel(c);
+    await Promise.all([0, 1, 2, 3].map(async () => { const p = await c.newPage(); for (let y; (y = l.shift()); ) { await p.goto(T + y, { waitUntil: "load" }); await p.waitForTimeout(300); (await p.evaluate(oynayan)).forEach((x) => canli.push(`${y} ${x}`)); } })); await c.close(); }
   say("Hata, uyarı ve 404", hata, `${ORNEK.length} sayfa, telefon ve bilgisayar`); say("Yana taşma", tasma, `telefon ${DAR_EN[0]}, ${DAR_EN[1]} ve 390, tablet, bilgisayar`); say("Açılmayan resim", resim); say("Durmadan oynayan yazı", canli); say("Okunurluk", oku); say("Telefonda dokunma alanı", dok); say("Telefonda ana düğme çubuğun üstünde", dugme);
   const Y = Object.keys(yazi).map(Number).sort((a, c) => a - c); say("Yazı boyutu çeşidi", Y.length > SINIR.yaziCesidi ? [Y.join(" ")] : Y[0] < 12 ? [`en küçük yazı ${Y[0]} piksel: ${yazi[Y[0]]}`] : [], `${Y.length} boyut, en küçüğü ${Y[0]}`);
-  // Hız: yavaş telefon, sayfa sayfa (aynı anda değil). Süreler makinenin o anki yüküyle oynar: sınırı aşan sayfa iki kez daha ölçülür. Yük süreyi yalnızca uzatabilir, kısaltamaz; bu yüzden sürelerin en kısasına, kayma ve ağırlığın en büyüğüne bakılır.
+  // Hız: yavaş telefon, sayfa sayfa (aynı anda değil). Süreler makinenin o anki yüküyle oynar: sınırı aşan sayfa, sınırın içinde bir ölçüm çıkana kadar en çok beş kez ölçülür. Yük süreyi yalnızca uzatabilir, kısaltamaz; bu yüzden sürelerin en kısasına, kayma ve ağırlığın en büyüğüne bakılır.
   for (const y of ["/", "/guzergahlar/", "/guzergahlar/fatih-eyup-camileri/", "/durak/ayasofya/"]) {
     const K = [], sk = SINIR.sayfaKB[y === "/" ? "telAna" : "tel"], asan = (o) => [o.lcp > SINIR.lcp && "ilk görünüm sınırı " + SINIR.lcp, o.cls > SINIR.cls && "kayma sınırı " + SINIR.cls, o.tbt > SINIR.tbt && "takılma sınırı " + SINIR.tbt, o.uzun > SINIR.uzunIs && "en uzun iş sınırı " + SINIR.uzunIs, o.kb > sk && `ağırlık sınırı ${sk} KB`].filter(Boolean);
-    while (K.length < 1 || (K.length < 3 && asan(K[0]).length)) K.push(await yavasOlc(y));
-    const o = Object.fromEntries(Object.keys(K[0]).map((k) => [k, (k === "cls" || k === "kb" ? Math.max : Math.min)(...K.map((x) => x[k]))]));
+    const en = () => Object.fromEntries(Object.keys(K[0]).map((k) => [k, (k === "cls" || k === "kb" ? Math.max : Math.min)(...K.map((x) => x[k]))]));
+    do K.push(await yavasOlc(y)); while (K.length < 5 && asan(en()).length); const o = en();
     say(`Yavaş telefon ${y}`, asan(o), `ilk görünüm ${Math.round(o.lcp)} ms, kayma ${o.cls.toFixed(3)}, takılma ${Math.round(o.tbt)} ms (en uzun ${Math.round(o.uzun)}), ${Math.round(o.kb)} KB${K.length > 1 ? `, ${K.length} ölçüm (en uzun işler ${K.map((x) => Math.round(x.uzun)).join(", ")})` : ""}`);
   }
   async function yavasOlc(y) {
