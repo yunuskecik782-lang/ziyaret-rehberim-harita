@@ -2,7 +2,7 @@
 //  EKRAN KARTINI ISITMA
 //  Ekran kartı, bir gölgelendiriciyi bir köşe düzeniyle ve bir hedef biçimiyle ilk kez çizerken durup hazırlık yapar; sayfa o an donar.
 //  Her birleşim perde arkasında, aynı düzendeki tek üçgenle 4 × 4 piksellik hedeflere bir kez çizilir. Gerçek parçalar yollanmaz, bellek dolmaz.
-//  Yetişmeyenler film ve giriş ekranı sürerken, sonra da üç karede bir teker teker çizilir. ?isit=0 kapatır (ölçüm için)
+//  Yetişmeyenler film ve giriş ekranı sürerken, sonra da gezide on iki karede bir teker teker çizilir. ?isit=0 kapatır (ölçüm için)
 // ─────────────────────────────────────────────────────────────
 const ISIT = { L: [], g: new Set(), ad: new Map(), H: null, S: null, n: 0, kapali: QS.get('isit') === '0' };
 const isitNo = s => { let n = ISIT.ad.get(s); if (n === undefined) ISIT.ad.set(s, n = ISIT.ad.size); return n; };
@@ -26,14 +26,15 @@ function isitTara(kok) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m.vertexShader) continue; let d = o.type + kat + (g.index ? 'd' : ''); for (const k in g.attributes) { const a = g.attributes[k], q = a.isInterleavedBufferAttribute ? a.data : a; d += `,${k}${a.itemSize}${a.normalized ? 'n' : ''}${(q.array?.constructor || q.tur || Float32Array).name}${a.isInterleavedBufferAttribute ? a.offset + '/' + q.stride : ''}${q.meshPerAttribute || ''}`; }
       const k = [isitNo(m.vertexShader), isitNo(m.fragmentShader), isitNo(JSON.stringify(m.defines || 0)), m.side, m.transparent, m.blending, m.blendSrc, m.blendDst, m.blendEquation, m.blendSrcAlpha, m.blendDstAlpha, m.premultipliedAlpha, m.colorWrite, m.alphaToCoverage, m.forceSinglePass, d].join('|');
-      if (ISIT.g.has(k)) continue; ISIT.g.add(k); ISIT.L.push({ o, m, g, kat });
+      if (ISIT.g.has(k)) continue; ISIT.g.add(k); if (kat & 1) ISIT.L.push({ o, m, g, h: 0 }); if (kat & 2) ISIT.L.push({ o, m, g, h: 1 }); if (kat & 4) ISIT.L.push({ o, m, g, h: 2 }); if (kat & 1) ISIT.L.push({ o, m, g, h: 3 });
     }
   }); return ISIT.L.length - say;
 }
-function isitCiz({ o, m, g, kat }) {
+// h: 0 ana görüntü, 1 gölge, 2 su yansıması, 3 konma yoklaması (gölgeyle aynı biçim, gölgelendirici bütünüyle çalışır)
+function isitCiz({ o, m, g, h }) {
   if (ISIT.o !== SON.ana.samples) isitHedef(); const q = isitAg(g), S = ISIT.S ??= new THREE.Scene(), w = ISIT.k ??= new THREE.PerspectiveCamera(60, 1, 1, 100), e = o.isInstancedMesh ? new THREE.InstancedMesh(q, m, 1) : new (o.isPoints ? THREE.Points : o.isLineSegments ? THREE.LineSegments : o.isLineLoop ? THREE.LineLoop : o.isLine ? THREE.Line : THREE.Mesh)(q, m);
-  S.matrixWorldAutoUpdate = false; w.layers.enableAll(); e.layers.enableAll(); e.frustumCulled = false; S.add(e); const rt = R.getRenderTarget(), ge = U.uGecis.value, go = U.tShadow.value, [ana, golge, yans] = ISIT.H, ciz = (h, gecis, t) => { U.uGecis.value = gecis; U.tShadow.value = t; R.setRenderTarget(h); R.render(S, w); };
-  const gor = m.visible; m.visible = true; if (kat & 1) { ciz(ana, 0, ISIK.dt); ciz(golge, 0, ISIK.dt); /* konma yoklaması da bu biçime çizer */ } else if (kat & 2) ciz(golge, 1, ISIK.bos); if (kat & 4) ciz(yans, 2, ISIK.dt); m.visible = gor;
+  S.matrixWorldAutoUpdate = false; w.layers.enableAll(); e.layers.enableAll(); e.frustumCulled = false; S.add(e); const rt = R.getRenderTarget(), ge = U.uGecis.value, go = U.tShadow.value, [ana, golge, yans] = ISIT.H, ciz = (r, gecis, t) => { U.uGecis.value = gecis; U.tShadow.value = t; R.setRenderTarget(r); R.render(S, w); };
+  const gor = m.visible; m.visible = true; if (h === 0) ciz(ana, 0, ISIK.dt); else if (h === 2) ciz(yans, 2, ISIK.dt); else ciz(golge, h === 1 ? 1 : 0, h === 1 ? ISIK.bos : ISIK.dt); m.visible = gor;
   U.uGecis.value = ge; U.tShadow.value = go; R.setRenderTarget(rt); S.remove(e); q.dispose(); ISIT.n++;
 }
 const isitBir = () => { const i = ISIT.L.shift(); if (i) isitCiz(i); };
@@ -43,11 +44,11 @@ async function isitBekle(enCok = 2500) {
   do await new Promise(r => setTimeout(r, 4)); while (gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t0 < enCok); gl.deleteSync(f);
 }
 // Açılışta: ilk karede görünenler önce; süre dolunca kalanlar arkada sürer
-async function isit(sure = TEL ? 1500 : 2200) {
-  if (ISIT.kapali) return; const t0 = performance.now(); isitTara(SAHNE); ISIT.L.sort((a, b) => b.o.visible - a.o.visible);
-  while (ISIT.L.length && performance.now() - t0 < sure) { const t1 = performance.now(); while (ISIT.L.length && performance.now() - t1 < 24) isitBir(); await isitBekle(); } konYuzey(D.p.x, D.p.z, D.p.y + .8); ISIT.sn = performance.now() - t0;
+async function isit(sure = TEL ? 1800 : 2500) {
+  if (ISIT.kapali) return; const t0 = performance.now(); for (const h of [ISIK.rt, SON.ana, SON.yans]) R.initRenderTarget(h); /* gölge dokusu kartta kurulu değilse tarayıcı hazırlık çizimlerini geri çevirir */ isitTara(SAHNE); const on = q => (q.o.visible ? 2 : 0) + (q.h < 3 ? 1 : 0); ISIT.L.sort((a, b) => on(b) - on(a)); ISIT.top = ISIT.L.length;
+  while (ISIT.L.length && performance.now() - t0 < sure) { const t1 = performance.now(); while (ISIT.L.length && performance.now() - t1 < 24) isitBir(); await isitBekle(); } konYuzey(D.p.x, D.p.z, D.p.y + .8); ISIT.on = ISIT.n; ISIT.sn = performance.now() - t0;
 }
-function isitArka() { const f = () => { if (DILIM.acik || !ISIT.L.length) return; isitBir(); setTimeout(f, 40); }; f(); }
+function isitArka() { if (ISIT.ark) return; ISIT.ark = true; const f = () => { if (DILIM.acik || !ISIT.L.length) { ISIT.ark = false; return; } isitBir(); setTimeout(f, O.durum === 'giris' ? 90 : 40); }; f(); }
 // Sonradan kurulan parçalar (ilin tamamı, hatlar, kuzey) görünmeden önce ısıtılır
 async function isitYeni() { if (!ISIT.kapali && isitTara(SAHNE) && !DILIM.acik) isitArka(); }
 // Gezi sürerken sahneye eklenen yeni türde parçalar: hazırlığı arka planda bitene kadar görünmez, böylece ilk çizimi beklenmez

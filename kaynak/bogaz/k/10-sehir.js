@@ -205,7 +205,7 @@ function agacMalzemesi() {
 }
 // En yakın gölge haritası birkaç on metreyi kapsar ama alçak güneşte uzun bir koridora bakar: gölgesi oraya yetişmeyen mahalleler o geçişte çizilmez
 function golgeKis(o, kis) {
-  for (const q of PARCA) { if (kis && hip(Math.max(0, Math.abs(q.x - o.x) - 300), Math.max(0, Math.abs(q.z - o.z) - 300)) < 330) { q._gk = 0; continue; } if (!kis && !q._gk) continue; q._gk = kis; for (const m of [q.eU, q.eY, q.aU, q.aY, q.aO, q.cati]) if (m?.layers) { if (kis) { m._g2 = m.layers.mask & 2; m.layers.mask &= ~2; } else m.layers.mask |= m._g2; } }
+  for (const q of PARCA) { if (kis && hip(Math.max(0, Math.abs(q.x - o.x) - 300), Math.max(0, Math.abs(q.z - o.z) - 300)) < Math.max(330, ISIK.r[0] * 1.1)) { q._gk = 0; continue; } if (!kis && !q._gk) continue; q._gk = kis; for (const m of [q.eU, q.eY, q.aU, q.aY, q.aO, q.cati]) if (m?.layers) { if (kis) { m._g2 = m.layers.mask & 2; m.layers.mask &= ~2; } else m.layers.mask |= m._g2; } }
 }
 function sehirLod(k) {
   const M = Q.evMenzil * (1 - .3 * HAVA.sis - .1 * Math.max(HAVA.yag, HAVA.kar)), y = k.y * .6, yu = !!O.tarih?.yu; // siste ve yağışta uzak evler zaten seçilmez; avluda yürürken çevre ilçeler görünmez
