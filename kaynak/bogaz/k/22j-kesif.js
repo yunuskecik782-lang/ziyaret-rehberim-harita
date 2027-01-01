@@ -53,5 +53,5 @@ function kesifCiz() {
 }
 let kesifS = 0;
 function kesifAdim(dt) {
-  gorevAdim(); if ((kesifS -= dt) > 0) return; kesifS = 1.5; for (const m of MEKAN) if (O.gor['y' + m.ad] && !KESIF.y[m.ad]) { const d = Math.hypot(m.x - (D.harita ? D.h.x : D.p.x), m.z - (D.harita ? D.h.z : D.p.z)); if (d < Math.max(m.tani || 0, 420) * 1.6) kesifEkle('y', m.ad, kesifGun(), m.ad); }
+  gorevAdim(); if (ISN.faz === 2 || O.t < (ISN.sus || 0) || (kesifS -= dt) > 0) return; kesifS = 1.5; for (const m of MEKAN) if (O.gor['y' + m.ad] && !KESIF.y[m.ad]) { const d = Math.hypot(m.x - (D.harita ? D.h.x : D.p.x), m.z - (D.harita ? D.h.z : D.p.z)); if (d < Math.max(m.tani || 0, 420) * 1.6) kesifEkle('y', m.ad, kesifGun(), m.ad); }
 }

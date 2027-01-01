@@ -7,7 +7,7 @@
 - `eski-sayfa.js [kaç kez]`: tarayıcıda kalan eski sayfanın yeni kodla karşılaşmasını taklit eder; gezi kendini yenileyip açılmalıdır.
 - `esc.js ADRES 0|1`: gerçek pencerede, gerçek klavye tuşuyla Esc, tam ekran, M ve N denemesi (1: Seyr-i sayfasındaki çerçeve). Önce `Xvfb :77 -screen 0 1100x700x24` ve `DISPLAY=:77 openbox` açılır, `xdotool` kurulu olmalıdır. Başsız tarayıcı Esc'i tam ekrandan çıkmak için kullanmadığından öteki denemeler bunu yakalayamaz. `KILITSIZ=1` eski tarayıcıyı taklit eder, `FARE=1` fare kilidini açar, `EKR` ekran numarasıdır.
 - `harita.js ADRES [tel] [resim klasörü]`: bütün ekranı kaplayan haritanın gerçek fare, tuş ve parmakla denemesi, on ekran boyunda (ADRES gezinin kendisi, `/bogaz/`). Şehrin çizimi boşa alınır, yarım dakikada açılır.
-- `bulut-gecis.js`: haritadan seçilen yere bulutların arasından geçişi dener (`node bulut-gecis.js ADRES/bogaz/ [tel] [k|g|s]`; k kuş, uzak ilçe ve kuş bakışı, g gemi ve yarıda kesme, s azaltılmış hareket).
+- `isinla.js`: haritadan seçilen yere ışınlanmayı dener (`node isinla.js ADRES/bogaz/ [tel] [k|g|s]`; k kuş, uzak ilçe ve kuş bakışı, g gemi ve yarıda kesme, s azaltılmış hareket). Haritanın geri parlamadan saydamlaştığına, kuşun ilk andan başlayarak ekranın ortasında durduğuna ve geçiş sürerken yeni iş açılmadığına bakar.
 - `kumanda.js`: klavye, fare, makine kolu, harita ve gezi düğmelerini dener.
 
 ## Ana sayfadaki tanıtım filmi

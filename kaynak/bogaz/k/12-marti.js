@@ -65,13 +65,15 @@ function telekler(o) {
 }
 const TU = kaliteNo > 1 ? 5 : 3, TV = kaliteNo > 1 ? 11 : 9, KS = 40, KR = 14, KT = 12; // telek örgüsü, kol kesitleri, kuyruk telekleri
 const KAP = [.76, 1.46, 1.28, 0, -.16]; // kapanış: omuz, dirsek, bilek, burulma, sarkma
+const VARIS_ISIK = { value: 0 }; // haritadan ışınlanan kuşun üstündeki, üç dört saniyede sönen yumuşak ışık: açık renkli yapıların önünde de hemen seçilir
+const VARIS_GL = 'c+=(al*.85+.1)*(ambient(V)*1.15+uKeyCol*.11+uGece*.12)*uVar*(.45+.9*pow(1.-abs(dot(N,V)),2.));';
 const FLAS = { value: 0 }; // hatıra kartında kuşa vuran yumuşak ışık; yalnızca gece görünür
 class Marti {
   constructor(T) {
     this.T = T; const KEM = this.KEM = kemikler(T), TELEK = T.TELEK ??= telekler(T.telek); this.mo = new V3(T.olcek, T.olcek, T.olcek); this.kok = new THREE.Object3D(); this.kok.matrixAutoUpdate = false; this.b = KEM.map(k => { const o = new THREE.Object3D(); const u = k.u < 0 ? [0, 0, 0] : KEM[k.u].p; o.position.set(k.p[0] - u[0], k.p[1] - u[1], k.p[2] - u[2]); return o; }); KEM.forEach((k, i) => (k.u < 0 ? this.kok : this.b[k.u]).add(this.b[i]));
-    this.mat = new Float32Array(KEM.length * 16); this.inv = KEM.map(k => new M4().makeTranslation(-k.p[0], -k.p[1], -k.p[2])); this.kor = { value: 0 }; this.agiz = { value: 0 }; const u = { uB: { value: this.mat }, uSirt: { value: new V3(...T.sirt) }, uKor: this.kor, uAgiz: this.agiz, uFlas: FLAS };
+    this.mat = new Float32Array(KEM.length * 16); this.inv = KEM.map(k => new M4().makeTranslation(-k.p[0], -k.p[1], -k.p[2])); this.kor = { value: 0 }; this.agiz = { value: 0 }; const u = { uB: { value: this.mat }, uSirt: { value: new V3(...T.sirt) }, uKor: this.kor, uAgiz: this.agiz, uFlas: FLAS, uVar: VARIS_ISIK };
     this.gm = malzeme({ uniforms: u, side: THREE.DoubleSide, vertexShader: `uniform mat4 uB[${KEM.length}];in vec4 aR,aC,aI,aW;out vec3 vP,vN,vNR;out vec4 vR,vC;out mat3 vM;void main(){mat4 B=uB[int(aI.x)]*aW.x+uB[int(aI.y)]*aW.y;mat4 M=modelMatrix*B;vec4 w=M*vec4(position,1.);vP=w.xyz;vM=mat3(M);vN=vM*normal;vNR=normal;vR=aR;vC=aC;gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vNR;in vec4 vR,vC;in mat3 vM;uniform vec3 uSirt;uniform float uKor,uAgiz,uFlas;
+      fragmentShader: GL.fragBas + /* glsl */`in vec3 vN,vNR;in vec4 vR,vC;in mat3 vM;uniform vec3 uSirt;uniform float uKor,uAgiz,uFlas,uVar;
       #define KORG (uKor*mix(1.,.16,uGece))
       // üst üste binen küçük tüyler: x,y eğim, z kenar gölgesi
       vec3 tuy(vec2 q){float s=floor(q.y);vec2 f=vec2(fract(q.x+.5*mod(s,2.))-.5,fract(q.y));float d=length(vec2(f.x*1.25,f.y*.95));return vec3(f.x,f.y-.4,smoothstep(.98,.70,d));}
@@ -84,7 +86,7 @@ class Marti {
        else if(t==2){float d=length(r.zy);float ga=atan(r.y,r.z);al=mix(vec3(.006),vec3(${T.iris})*(.78+.34*texture(tNoise,vec2(ga*1.6,d*.35)).b)*mix(.72,1.12,smoothstep(.52,.80,d)),smoothstep(.50,.55,d));al=mix(al,vec3(.05,.025,.01),smoothstep(.80,.88,d));em+=vec3(1.)*(ambient(vec3(0.,1.,0.))*.5+uKeyCol*.10)*smoothstep(.17,.09,length(r.zy-vec2(-.24,.36)));al=mix(al,vec3(.42,.06,.02),smoothstep(.92,.95,d));ro=.05;F0=vec3(.05);ao=1.;}
        else if(t==3){al=vec3(.50,.10,.045);ro=.4;ao=.7;em=vec3(1.,.72,.34)*uAgiz*5.;}
        else{ro=.48;ao=1.;vec2 pu=fract(r.xz*vec2(16.,14.)+vec2(.5*floor(r.z*14.),0.))-.5;al*=(.80+.3*texture(tNoise,r.xz*2.).b)*mix(.72,1.05,smoothstep(.52,.34,length(pu)));}
-       float sh=golge(vP,normalize(vN),gl_FragCoord.xy)*bulutGolge(vP);karPay=-1.;vec3 c=isikla(vP,N,V,al,ro,F0,ao,sh)+em+al*vec3(1.,.90,.74)*uFlas*uGece*(.25+.75*sat(dot(N,V)));if(t==0){float hv=pow(1.-sat(dot(N,V)),2.5);c+=al*(ambient(N)*.13+uKeyCol*sh*.09*sat(dot(-V,uKeyDir)+.45))*hv;}
+       float sh=golge(vP,normalize(vN),gl_FragCoord.xy)*bulutGolge(vP);karPay=-1.;vec3 c=isikla(vP,N,V,al,ro,F0,ao,sh)+em+al*vec3(1.,.90,.74)*uFlas*uGece*(.25+.75*sat(dot(N,V)));if(t==0){float hv=pow(1.-sat(dot(N,V)),2.5);c+=al*(ambient(N)*.13+uKeyCol*sh*.09*sat(dot(-V,uKeyDir)+.45))*hv;}${VARIS_GL}
        oC=vec4(min(c,vec3(70.)),0.);}` });
     this.govde = katman(new THREE.Mesh(kusGeo(T), this.gm), 0, 1, 2); this.govde.frustumCulled = false;
     // telekler ve kol örtüsü. aU: x enine −1..1 (kolda 0..1 ön kenardan arkaya), y boyuna 0..1, z tür (telek no; 60 kol), w kol üstünde +1 altında −1
@@ -93,7 +95,7 @@ class Marti {
     for (let s = 0; s < 2; s++) { TELEK.forEach((q, i) => ag(TV, TU, (a, b) => [b / (TU - 1) * 2 - 1, a / (TV - 1), q.no, i * .137])); ag(KS, KR, (i, j) => { const a = j / (KR - 1); return [Math.abs(a * 2 - 1), i / (KS - 1), 60, a < .5 ? 1 : -1]; }); } for (let i = 0; i < KT; i++) ag(TV, TU, (a, b) => [b / (TU - 1) * 2 - 1, a / (TV - 1), 40, i * .21]);
     const zg = new THREE.BufferGeometry(); zg.setAttribute('position', new THREE.BufferAttribute(this.zp, 3).setUsage(THREE.DynamicDrawUsage)); zg.setAttribute('normal', new THREE.BufferAttribute(this.zn, 3).setUsage(THREE.DynamicDrawUsage)); zg.setAttribute('aU', new THREE.BufferAttribute(zu, 4)); zg.setIndex(ix); this.zg = zg;
     this.zm = malzeme({ uniforms: u, side: THREE.DoubleSide, vertexShader: `in vec4 aU;out vec3 vP,vN;out vec4 vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*normal;vU=aU;gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader: GL.fragBas + /* glsl */`in vec3 vN;in vec4 vU;uniform vec3 uSirt;uniform float uKor,uFlas;
+      fragmentShader: GL.fragBas + /* glsl */`in vec3 vN;in vec4 vU;uniform vec3 uSirt;uniform float uKor,uFlas,uVar;
       void main(){if(uGecis==0.&&distance(vP,uCam)<.05)discard;float u=vU.x,v=vU.y;int no=int(vU.z+.5);bool kol=no==60;
        if(!kol){float b=no<10?.70:no>20&&no<24?.62:.80,q=max(0.,(v-b)/(1.-b));float en=sqrt(max(0.,1.-q*q));float yr=texture(tNoise,vec2(v*1.7+vU.w*3.,vU.w*7.+step(0.,u)*.5)).r;en*=1.-.16*smoothstep(.60,.72,yr)*smoothstep(.25,.6,v);if(abs(u)>en||v>.995)discard;}
        GOLGE_CIK vec3 V=normalize(uCam-vP),N=normalize(vN);float yz=dot(N,V);bool ust=kol?vU.w>0.:yz>0.;if(yz<0.)N=-N;float uz=distance(vP,uCam)*8.,ince=smoothstep(70.,16.,uz);
@@ -104,7 +106,7 @@ class Marti {
        float sh=golge(vP,N,gl_FragCoord.xy)*bulutGolge(vP);karPay=-1.;vec3 c=isikla(vP,N,V,al,.90,vec3(.018),kol?1.:mix(.78,1.,smoothstep(.0,.5,v)),sh);
        // arkadan gelen güneş telekleri aydınlatır
        if(!kol){float ar=sat(dot(-N,uKeyDir));vec3 tr=al*vec3(1.,.93,.80);c+=uKeyCol*sh*tr*gec*(ar*.13+pow(sat(dot(-V,uKeyDir)),6.)*.05);c+=ambient(-N)*tr*.10;}
-       {float hv=pow(1.-abs(yz),3.);c+=al*(ambient(N)*.10+uKeyCol*sh*.05*sat(dot(-V,uKeyDir)+.35))*hv;}c+=al*vec3(1.,.90,.74)*uFlas*uGece*(.25+.75*abs(dot(N,V)));oC=vec4(min(c,vec3(60.)),0.);}` });
+       {float hv=pow(1.-abs(yz),3.);c+=al*(ambient(N)*.10+uKeyCol*sh*.05*sat(dot(-V,uKeyDir)+.35))*hv;}c+=al*vec3(1.,.90,.74)*uFlas*uGece*(.25+.75*abs(dot(N,V)));${VARIS_GL}oC=vec4(min(c,vec3(60.)),0.);}` });
     this.zar = katman(new THREE.Mesh(zg, this.zm), 0, 1, 2); this.zar.frustumCulled = false; SAHNE.add(this.govde, this.zar); for (const m of [this.govde, this.zar]) m.matrixAutoUpdate = false;
     this.poz = new V3(); this.yon = new Quat(); this.M = new M4(); this.atIlk = true; this.s = { fold: 0, yuk: 1, cene: 0, bakY: 0, bakX: 0, ayak: 0, donus: 0, dikme: 0, yay: 0 }; this.ucR = new V3(); this.ucL = new V3(); this.agizP = new V3(); this.agizD = new V3(0, 0, -1); this.kuyP = new V3(); this.ayakP = new V3(); this.zaman = Math.random() * 9;
   }

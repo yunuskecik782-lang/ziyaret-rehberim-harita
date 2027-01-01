@@ -187,7 +187,7 @@ function cikmaKaresi(p) {
 const yakinSil = l => { for (const m of l) { SAHNE.remove(m); const a = m.geometry.attributes; for (const k of ['iA', 'iB', 'iC', 'iD']) if (a[k]) a[k].array = null; m.geometry.dispose(); } };
 let _yk = 0;
 function yakinGuncelle(k) {
-  if (!YAKIN.seg) return; const R0 = YAKIN.R, T = YAKIN.T, yer = Math.max(0, k.y - yuk(k.x, k.z)), kat = yer > R0 * 1.5 ? 0 : 1; let is = 1; _yk++;
+  if (!YAKIN.seg) return; const R0 = YAKIN.R, T = YAKIN.T, yer = Math.max(0, k.y - yuk(k.x, k.z)), kat = yer > R0 * 1.5 ? 0 : 1; let is = ISN.faz === 3 ? 0 : 1; /* geçiş sürerken iş açılmaz */ _yk++;
   if (kat) { const n = Math.ceil(R0 / T), ci = Math.floor((k.x - G.x0) / T), cj = Math.floor((k.z - G.z0) / T); let en = 1e9, ek = -1; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const a = ci + i, b = cj + j; if (a < 0 || b < 0 || b > 99) continue; const d = Math.hypot(G.x0 + (a + .5) * T - k.x, G.z0 + (b + .5) * T - k.z), kk = a * 100 + b; if (d > R0 + 120) continue; const q = YAKIN.kare.get(kk); if (q) q.t = _yk; else if (d < en && YAKIN.bas.has(kk)) { en = d; ek = kk; } } if (ek >= 0) { const q = sokakKaresi(ek); q.t = _yk; YAKIN.kare.set(ek, q); is = 0; } if (disSokak(k, R0, is)) is = 0; }
   for (const [kk, q] of YAKIN.kare) { const d = Math.hypot(q.x - k.x, q.z - k.z, yer); if (_yk - (q.t || 0) > 240) { yakinSil(q.m); YAKIN.kare.delete(kk); continue; } if (q.a_) q.a_.visible = !O.eski && d < R0 + [30, 60, 100, 100][kaliteNo]; if (q.y_) q.y_.visible = !O.eski && d < YAKIN.Ry; if (q.k_) q.k_.visible = d < R0 + 60; if (q.a_) q.a_.layers.mask = kaliteNo && d < 420 ? 3 : 1; }
   uzakTrafik(k, yer, is); yakindaGuncelle(k, yer);

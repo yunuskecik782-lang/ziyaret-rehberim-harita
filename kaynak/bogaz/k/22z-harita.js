@@ -66,6 +66,6 @@ function uzCiz(g, X, Z, W, H) {
 }
 // Haritada boş bir nokta: karada mahallenin, kıyıya yakın denizde semtin adını alır
 function noktaYap(x, z) { const su = kiyi(x, z) < 0, s = semtAdi(x, z, su ? 620 : 1500), l = su ? null : ilYer(x, z), h = 12, m = { ad: su ? s ? s + ' açıkları' : 'Deniz' : l?.mah ? l.mah + ' Mahallesi' : s ? s + ' çevresi' : 'Seçtiğiniz nokta', soz: '', x, z, h, y: Math.max(0, yuk(x, z)) + h, smg: 'nokta', on: 0, nokta: true, dgm: { title: '' } }; if (O.mod === 'gemi') m.dgm.title = gemiGitmez(m); m.soz = m.dgm.title || l?.ilce || (s || su ? 'Seçtiğiniz nokta' : ''); return m; }
-// Seçilen yere bulutların arasından gidilir (22zi-bulutgec.js). Teknenin varamadığı yere kuşla gidilir
-function haritaGit(m) { bulutGit(m); }
+// Seçilen yere uçmadan, ışınlanarak varılır (22zi-isinla.js). Teknenin varamadığı yere kuşla gidilir
+function haritaGit(m) { isinGit(m); }
 const mekanBul = (ex, ey, u = 22) => { let b = null; for (const q of HRT.K || []) { const d = Math.hypot(q.x - ex, q.y - ey) - (q.r ? 4 : 0); if (d < u) { u = d; b = q.m; } } return b; };
