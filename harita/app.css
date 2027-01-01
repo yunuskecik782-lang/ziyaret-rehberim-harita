@@ -702,6 +702,7 @@ a.btn { text-decoration: none; }
 .add { width: 44px; height: 44px; }
 .sheet-x { display: none; }
 @media (max-width: 899px) {
+  #p-kesfet { gap: 10px; } .uyari:not(:has(.uyari-tx)) + .kutu > .bas:not(.acik) { display: none; }
   .app[data-sheet="full"] .sheet-x { display: block; position: absolute; right: var(--gut-r); top: 0; height: 30px; padding: 0 4px; color: var(--accent); font: 700 12.5px/1 var(--f-display); }
   .app[data-sheet="full"] .sheet-head { padding-top: 6px; }
   .sheet-body { padding-bottom: calc(var(--pad, 0px) + var(--klavye, 0px) + 28px + env(safe-area-inset-bottom, 0px)); }

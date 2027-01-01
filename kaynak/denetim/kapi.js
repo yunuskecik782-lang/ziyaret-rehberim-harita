@@ -28,11 +28,13 @@ function sayfalar() {
   return l;
 }
 
-// Kaynak değişip üretim unutulmuş mu: üretim yeniden çalıştırılır, dosyalar değişiyorsa eskiymiş (yenilenmiş hâlleri yerinde kalır)
+// Kaynak değişip üretim unutulmuş mu? Üretim bellekte yinelenir, diske yazılmaz: eskimiş sayfa kaç koşu yapılırsa yapılsın görünür. "Son güncelleme" tarihi her gün değiştiği için sayılmaz.
 function uretimDenetimi() {
-  const { execFileSync } = require("child_process"), L = ["index.html", "404.html", "a/site.css", "a/site.js", "a/ara.json", "harita/app.js", "harita/app.css", "guzergahlar/index.html", "guzergahlar/fatih-eyup-camileri/index.html", "durak/ayasofya/index.html", "en/index.html"], once = L.map(oku);
-  for (const b of ["kaynak/build.js", "site/build.js"]) execFileSync("node", [path.join(KOK, b)], { cwd: KOK, stdio: "ignore" });
-  say("Üretilen dosyalar kaynakla güncel", L.filter((f, i) => oku(f) !== once[i]));
+  const gercek = require("../../site/io.js"), yeni = new Map(), bayt = (f) => yeni.get(f) ?? fs.readFileSync(path.join(KOK, f));
+  const io = { ...gercek, oku: (f) => bayt(f).toString("utf8"), var: (f) => yeni.has(f) || gercek.var(f), yaz: (f, x) => void yeni.set(f, Buffer.from(x)), sil: () => {}, kopya: (a, b) => void yeni.set(b, bayt(a)) };
+  require("../build.js")(io); require("../../site/build.js")(io);
+  const gunsuz = (x) => x.toString("latin1").replace(/<time datetime="[^"]*">[^<]*<\/time>/g, "").replace(/<lastmod>[^<]*<\/lastmod>/g, "");
+  say("Üretilen dosyalar kaynakla güncel", [...yeni].filter(([f, x]) => !f.startsWith("kaynak/dist/") && (!gercek.var(f) || (!x.equals(fs.readFileSync(path.join(KOK, f))) && gunsuz(x) !== gunsuz(fs.readFileSync(path.join(KOK, f)))))).map((x) => x[0]), yeni.size + " dosya");
 }
 
 function dosyaDenetimi() {
@@ -92,31 +94,33 @@ const olcum = ({ tel, S, T }) => {
     if (e.closest("[hidden], .gizli, dialog, p, .haplar")) continue; const q = e.getBoundingClientRect(), s = getComputedStyle(e); if (q.width < 2 || q.height < 2 || s.visibility === "hidden" || s.display === "inline") continue;
     const a = getComputedStyle(e, "::after"), h = a.position === "absolute" && a.content !== "none" ? Math.max(q.height, parseFloat(a.height) || 0) : q.height; if (h < S.dokunma || (q.width < S.dokunmaEn && !e.closest(".uc-ray"))) dok[yol(e)] = `${Math.round(q.width)}×${Math.round(h)} “${(e.textContent.trim() || e.getAttribute("aria-label") || "").slice(0, 24)}”`;
   }
+  // Okunan yazı durmadan süren bir canlandırmanın içinde olmaz (bir kez "uc" adı kuş çizimiyle çakışıp saat tablosunu siliyordu)
+  const canli = [...new Set(document.getAnimations().filter((x) => x.effect.getTiming().iterations === Infinity && x.effect.target && !x.effect.pseudoElement).map((x) => x.effect.target))].filter((e) => !e.closest("svg, [aria-hidden=true]") && e.textContent.trim().length > 3).map(yol);
   const d = document.querySelector(".kapak-ic .btn"), c = document.querySelector(".sekme"), dg = tel && d && c ? Math.round(c.getBoundingClientRect().top - d.getBoundingClientRect().bottom) : null;
-  return { yazi, oku, dok, tasma: tasan(), dg, resim: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(T)).map((i) => i.currentSrc.split("/").pop()) };
+  return { yazi, oku, dok, canli, tasma: tasan(), dg, resim: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(T)).map((i) => i.currentSrc.split("/").pop()) };
 };
 
 async function tarayiciDenetimi() {
   const { chromium } = require("playwright"), [s, T] = await sunucu(), b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const yerel = (c) => c.route("**/*", (t) => (t.request().url().startsWith(T) ? t.continue() : t.abort())), TEL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
-  const hata = [], tasma = [], oku = [], dok = [], resim = [], dugme = [], yazi = {}, is = ORNEK.flatMap((y) => [[y, 1], [y, 0]]);
+  const hata = [], tasma = [], canli = [], oku = [], dok = [], resim = [], dugme = [], yazi = {}, is = ORNEK.flatMap((y) => [[y, 1], [y, 0]]);
   await Promise.all([0, 1, 2, 3].map(async () => { for (let x; (x = is.shift()); ) {
     const [y, tel] = x, c = await b.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...(tel ? TEL : { viewport: { width: 1440, height: 900 } }) }), p = await c.newPage(), yer = `${tel ? "telefon" : "bilgisayar"} ${y}`; await yerel(c); await p.addInitScript({ content: "window.tasan = " + tasan });
     p.on("pageerror", (e) => hata.push(`${yer} ${e.message}`)); p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|ERR_BLOCKED/.test(m.text())) hata.push(`${yer} ${m.text().slice(0, 160)}`); }); p.on("response", (r) => { if (r.status() >= 400) hata.push(`${yer} ${r.status()} ${r.url().replace(T, "")}`); });
     await p.goto(T + y, { waitUntil: "load" }); await p.waitForTimeout(400); await p.evaluate(async () => { for (let i = 0; i < document.body.scrollHeight; i += 800) { scrollTo(0, i); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); }); await p.waitForTimeout(150);
-    const o = await p.evaluate(olcum, { tel, S: SINIR, T }); o.tasma.forEach((x) => tasma.push(`${yer} ${x}`)); for (const k in o.oku) oku.push(`${o.oku[k]} ${k} (${y})`); for (const k in o.dok) dok.push(`${o.dok[k]} ${k}`); o.resim.forEach((r) => resim.push(`${yer} ${r}`)); Object.assign(yazi, o.yazi); if (y === "/" && tel && o.dg < SINIR.dugmePayi) dugme.push(`düğme ile çubuk arası ${o.dg} piksel`);
+    const o = await p.evaluate(olcum, { tel, S: SINIR, T }); o.tasma.forEach((x) => tasma.push(`${yer} ${x}`)); o.canli.forEach((x) => canli.push(`${yer} ${x}`)); for (const k in o.oku) oku.push(`${o.oku[k]} ${k} (${y})`); for (const k in o.dok) dok.push(`${o.dok[k]} ${k}`); o.resim.forEach((r) => resim.push(`${yer} ${r}`)); Object.assign(yazi, o.yazi); if (y === "/" && tel && o.dg < SINIR.dugmePayi) dugme.push(`düğme ile çubuk arası ${o.dg} piksel`);
     await c.close();
   } }));
   { const c = await b.newContext({ serviceWorkers: "block", reducedMotion: "reduce", isMobile: true, hasTouch: true, viewport: { width: 360, height: 740 } }), dar = [...DAR]; await yerel(c); await c.addInitScript({ content: "window.tasan = " + tasan });
     await Promise.all([0, 1, 2].map(async () => { const p = await c.newPage(); p.on("pageerror", (e) => hata.push("dar " + e.message)); for (let y; (y = dar.shift()); ) { await p.goto(T + y, { waitUntil: "load" }); for (const w of DAR_EN) { await p.setViewportSize({ width: w, height: w > 700 ? 1180 : 740 }); await p.waitForTimeout(250); (await p.evaluate(() => tasan())).forEach((x) => tasma.push(`${w} ${y} ${x}`)); } } })); await c.close(); }
-  say("Hata, uyarı ve 404", hata, `${ORNEK.length} sayfa, telefon ve bilgisayar`); say("Yana taşma", tasma, `telefon ${DAR_EN[0]}, ${DAR_EN[1]} ve 390, tablet, bilgisayar`); say("Açılmayan resim", resim); say("Okunurluk", oku); say("Telefonda dokunma alanı", dok); say("Telefonda ana düğme çubuğun üstünde", dugme);
+  say("Hata, uyarı ve 404", hata, `${ORNEK.length} sayfa, telefon ve bilgisayar`); say("Yana taşma", tasma, `telefon ${DAR_EN[0]}, ${DAR_EN[1]} ve 390, tablet, bilgisayar`); say("Açılmayan resim", resim); say("Durmadan oynayan yazı", canli); say("Okunurluk", oku); say("Telefonda dokunma alanı", dok); say("Telefonda ana düğme çubuğun üstünde", dugme);
   const Y = Object.keys(yazi).map(Number).sort((a, c) => a - c); say("Yazı boyutu çeşidi", Y.length > SINIR.yaziCesidi ? [Y.join(" ")] : Y[0] < 12 ? [`en küçük yazı ${Y[0]} piksel: ${yazi[Y[0]]}`] : [], `${Y.length} boyut, en küçüğü ${Y[0]}`);
-  // Hız: yavaş telefon, sayfa sayfa (aynı anda değil). Süreler makinenin o anki yüküyle oynar: sınırı aşan sayfa iki kez daha ölçülür, ortanca değere bakılır.
+  // Hız: yavaş telefon, sayfa sayfa (aynı anda değil). Süreler makinenin o anki yüküyle oynar: sınırı aşan sayfa iki kez daha ölçülür. Yük süreyi yalnızca uzatabilir, kısaltamaz; bu yüzden sürelerin en kısasına, kayma ve ağırlığın en büyüğüne bakılır.
   for (const y of ["/", "/guzergahlar/", "/guzergahlar/fatih-eyup-camileri/", "/durak/ayasofya/"]) {
     const K = [], sk = SINIR.sayfaKB[y === "/" ? "telAna" : "tel"], asan = (o) => [o.lcp > SINIR.lcp && "ilk görünüm sınırı " + SINIR.lcp, o.cls > SINIR.cls && "kayma sınırı " + SINIR.cls, o.tbt > SINIR.tbt && "takılma sınırı " + SINIR.tbt, o.uzun > SINIR.uzunIs && "en uzun iş sınırı " + SINIR.uzunIs, o.kb > sk && `ağırlık sınırı ${sk} KB`].filter(Boolean);
     while (K.length < 1 || (K.length < 3 && asan(K[0]).length)) K.push(await yavasOlc(y));
-    const o = Object.fromEntries(Object.keys(K[0]).map((k) => [k, K.map((x) => x[k]).sort((a, c) => a - c)[K.length >> 1]]));
-    say(`Yavaş telefon ${y}`, asan(o), `ilk görünüm ${Math.round(o.lcp)} ms, kayma ${o.cls.toFixed(3)}, takılma ${Math.round(o.tbt)} ms (en uzun ${Math.round(o.uzun)}), ${Math.round(o.kb)} KB${K.length > 1 ? ", üç ölçümün ortancası" : ""}`);
+    const o = Object.fromEntries(Object.keys(K[0]).map((k) => [k, (k === "cls" || k === "kb" ? Math.max : Math.min)(...K.map((x) => x[k]))]));
+    say(`Yavaş telefon ${y}`, asan(o), `ilk görünüm ${Math.round(o.lcp)} ms, kayma ${o.cls.toFixed(3)}, takılma ${Math.round(o.tbt)} ms (en uzun ${Math.round(o.uzun)}), ${Math.round(o.kb)} KB${K.length > 1 ? `, ${K.length} ölçüm (en uzun işler ${K.map((x) => Math.round(x.uzun)).join(", ")})` : ""}`);
   }
   async function yavasOlc(y) {
     const c = await b.newContext({ serviceWorkers: "block", ...TEL, deviceScaleFactor: 3 }), p = await c.newPage(); await yerel(c); const cd = await c.newCDPSession(p); let kb = 0; const mp4 = new Set();

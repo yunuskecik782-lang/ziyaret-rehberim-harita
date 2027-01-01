@@ -472,7 +472,7 @@ const ZR_FORM = (() => {
      Görünmeyince durur, dönünce kaldığı yerden sürer; bölüm düğmeleri o ana atlar. */
   const film = $("[data-film]");
   if (film && !tutumlu && !azH) {
-    const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn), kaynak = () => window.ZR_FILM?.(); let acik = null, sayac = 0, son = -1;
+    const v = $("video", film), bol = $(".film-bol", film), B = $$("button", bol), S = B.map((b) => +b.dataset.sn), kaynak = () => window.ZR_FILM?.(); let acik = null, sayac = 0, son = -1, istek = false;
     v.addEventListener("timeupdate", () => { if (v.currentTime > .25 && !v.paused) v.classList.add("oynuyor"); });
     v.addEventListener("error", () => { if (!yerelden(v)) { const u = v.src.replace(/-2k|-av/, ""); if (u === v.src) return; v.src = u; } if (acik) v.play().catch(() => {}); });
     const ciz = () => {
@@ -482,8 +482,8 @@ const ZR_FORM = (() => {
       B[su].firstElementChild.style.transform = `scaleX(${Math.min(1, (t - S[su]) / (bit - S[su])).toFixed(3)})`; sayac = setTimeout(ciz, 90);
     };
     const oynat = () => { Promise.resolve(kaynak()).then(() => { if (acik && !document.hidden) v.play().catch(() => {}); }); ciz(); };
-    B.forEach((b, i) => b.addEventListener("click", () => Promise.resolve(kaynak()).then(() => { v.currentTime = S[i] + .05; oynat(); }))); bol.hidden = false;
-    const gozcu = new IntersectionObserver((l) => { const g = l[l.length - 1].isIntersecting; if (g === acik) return; acik = g; if (g) oynat(); else v.pause(); }, { threshold: .4 });
+    B.forEach((b, i) => b.addEventListener("click", () => Promise.resolve(kaynak()).then(() => { v.currentTime = S[i] + .05; acik = istek = true; oynat(); }))); bol.hidden = false;
+    const gozcu = new IntersectionObserver((l) => { const e = l[l.length - 1]; if (!e.isIntersecting) istek = false; const g = istek || e.intersectionRatio >= .4; if (g === acik) return; acik = g; if (g) oynat(); else v.pause(); }, { threshold: [0, .4] });
     gozcu.observe(film);
     document.addEventListener("visibilitychange", () => { if (!acik) return; if (document.hidden) v.pause(); else oynat(); });
   }
@@ -578,7 +578,7 @@ const ZR_FORM = (() => {
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
   // Aşağı okurken telefonda yuvarlak "Rehbere sor" düğmesi çekilir (fiyat ve saatleri örtüyordu); yukarı kaydırınca ve sayfanın sonunda döner (site.css, as-cekik)
   let kayik = null, cekik = document.body.dataset.sayfa === "ucretler" && innerWidth < 900, oncekiY = scrollY; if (cekik) document.documentElement.classList.add("as-cekik"); const kaydi = () => { const y = scrollY, k = y > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k));
-    if (Math.abs(y - oncekiY) < 12) return; const c = y > oncekiY && (y < 200 ? cekik : y + innerHeight < document.documentElement.scrollHeight - 120); oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
+    if (Math.abs(y - oncekiY) < 12) return; const c = (y < 200 ? cekik && (y > oncekiY || document.body.dataset.sayfa === "ucretler") : y > oncekiY && y + innerHeight < document.documentElement.scrollHeight - 120); oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
   addEventListener("scroll", kaydi, { passive: true }); kaydi();
   function menuAc(a) {
     document.body.classList.toggle("menu-acik", a); mb.setAttribute("aria-expanded", a); mb.setAttribute("aria-label", a ? "Menüyü kapat" : "Menü");
@@ -1872,7 +1872,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     // Telefonda ana sayfanın ilk ekranındaki düğmeleri örtmez: kapak ekrandan çıkana kadar bekler.
     const kapakVar = () => { const k = !genis.matches && $(".kapak-ser"); return !!k && k.getBoundingClientRect().bottom > 120; };
     const selam = () => {
-      if (kapakVar()) return void addEventListener("scroll", () => setTimeout(selam, 1200), { once: true, passive: true });
+      if (kapakVar() || (!genis.matches && document.documentElement.classList.contains("as-cekik"))) return void addEventListener("scroll", () => setTimeout(selam, 1200), { once: true, passive: true });
       if (document.hidden || document.documentElement.classList.contains("as-acik")) return;
       try { sessionStorage.setItem("zr.asistan.selam", "1"); } catch (e) {}
       const k = document.createElement("div"); k.className = "as-selam";

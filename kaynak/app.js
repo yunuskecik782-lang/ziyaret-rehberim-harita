@@ -421,7 +421,7 @@
   }
   // Panelin ve üst şeridin kapatmadığı harita alanı.
   // Yarım açık panelin payı: kurulan rotanın durakları görünsün diye Rotam sekmesinde büyür (telefon)
-  const yari = () => (S.tab === "rota" && S.route.length > 1 ? 0.62 : 0.46);
+  const yari = () => (S.tab === "rota" && S.route.length > 1 ? 0.62 : DESK.matches ? 0.46 : 0.54);
   function pad() {
     const e = EMBED ? 52 : 0;
     if (DESK.matches) return { l: 440, t: 92 - e, r: 84, b: 40 };
@@ -518,7 +518,7 @@
   const panelPay = (px) => { for (const el of payEl) el.style.setProperty("--sheet-vis", px + "px"); };
   function setSheet(st) {
     S.sheet = st; app.dataset.sheet = st; if (st !== "peek") miniKapat(); geriEsle();
-    cancelAnimationFrame(sRaf); sRaf = 0; app.classList.toggle("dar-harita", !DESK.matches && st === "half" && yari() > 0.5);
+    cancelAnimationFrame(sRaf); sRaf = 0; app.classList.toggle("dar-harita", !DESK.matches && st === "half" && yari() > 0.6);
     if (DESK.matches) { sheet.style.removeProperty("--ty"); sheet.style.removeProperty("--pad"); panelPay(0); return; }
     const g = sheetGeom();
     sheet.style.setProperty("--ty", g[st] + "px"); sheet.style.setProperty("--pad", g[st] + "px");
@@ -1083,6 +1083,7 @@
     const dv = S.route.length || N.on ? null : devamAl();
     P.kesfet.innerHTML = `
       ${dv ? `<div class="devam"><span><b>Kaldığın yerden devam et</b><small>${esc(dv.n || "Rotan")} · sırada ${dv.i + 1}. durak: ${esc(STOPS[dv.ids[dv.i]].name)}</small></span><button class="btn sm dark" type="button" data-act="devam">Devam et</button><button class="uyari-x" type="button" data-act="devam-x" aria-label="Kapat">${ic("x")}</button></div>` : ""}
+      <div class="k-ara">${ic("ara")}<input id="k-ara" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Haritada durak ara" placeholder="Durak ya da semt ara" value="${esc(S.q)}"></div>
       ${w ? `<div class="uyari" role="status">
         <span class="uyari-ic">${ic("loc")}</span>
         <b>${esc(w.b)}</b>
@@ -1104,7 +1105,6 @@
         </div>` : ""}
       </div>
       </div>
-      <div class="k-ara">${ic("ara")}<input id="k-ara" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Haritada durak ara" placeholder="Durak ya da semt ara" value="${esc(S.q)}"></div>
       <div class="k-suz" role="group" aria-label="Ne görmek istersin?">${D.CONCEPTS.map((c) => `<button class="pill" type="button" data-suz="${c.id}" aria-pressed="${S.concepts.has(c.id)}">${esc(c.label)}</button>`).join("")}</div>
       <div id="k-liste">${listeHtml()}</div>
       <section class="k-rota" id="k-rota" aria-label="Oluşturduğun rota">${rotaKisaHtml()}</section>

@@ -640,6 +640,26 @@ Rota sayfası açılınca kamera Seyr-i İstanbul'un şehrinde duraktan durağa 
 - **Üç kat:** `#hrtZ` zemin, `#hrtA` hareketli kat (dalga, kendi rotasındaki gemiler, yollarda araçlar, bulut ve gölgesi, martılar), `#hrtT` adlar ve simgeler. Zemin parça parça, karede 12 milisaniyelik (ağır cihazda en çok 70) dilimlerle çizilir (`zeminAdim`); sürüklerken eldeki zemin gösterilir. Camiler, hanlar ve surlar ayrıca çizilmez: şehirdeki üç boyutlu modelin kendisi tepeden boyanır (`anitUst`), model değişince harita da değişir. Araçlar gerçek trafik değildir. Harita açıkken şehir durur, kapanınca burada hiçbir şey çalışmaz; "hareketi azalt" açıksa hareketli kat durur.
 - **Denetim:** `kaynak/bogaz/deneme/esc.js`, gerçek pencerede gerçek tuşla (Xvfb, openbox, xdotool ister). Chrome'da denendi; Safari ve Firefox'ta denenmedi, yalnızca belgelerine göre yazıldı.
 
+## Yayın kapısı (1 Ocak 2027)
+
+Arayüz işi yayına gitmeden önce `node kaynak/denetim/kapi.js` çalışır (yaklaşık bir dakika; `NODE_PATH=$(npm root -g)` ile Playwright ister). Bir sınır aşılırsa 1 ile çıkar ve o iş yayınlanmaz. `dosya` yalnız tarayıcısız denetimi,
+`canli` yayındaki sitenin depoyla bayt bayt aynı olup olmadığını yapar. Seyr-i'nin kendi denetimi ayrıdır (`kaynak/bogaz/deneme/`).
+
+- **Dosya:** kırık bağlantı ve çapa, başlık ve açıklama, "undefined", yinelenen kimlik, elle yazılmış yazı boyutu ve köşe, CSS ile JS ağırlığı, film ağırlığı, üretilen dosyaların kaynakla güncelliği (üretim bellekte yinelenir, diske yazılmaz).
+- **Tarayıcı:** örnek sayfalar telefon ve bilgisayar boyunda; 320, 360 ve 820 pikselde yana taşma; okunurluk; dokunma alanı; durmadan oynayan canlandırmanın içinde kalan yazı; yavaş telefonda ilk görünüm, kayma ve takılma; ana sayfa boştayken işlemci.
+- **Sınırlar** dosyanın başındaki `SINIR` içindedir; gevşetilirse nedeni buraya yazılır. Makinenin yükü süreyi yalnızca uzatır: sınırı aşan sayfa üç kez ölçülür, en kısa süreye bakılır (aynı kod 165 ile 253 milisaniye arasında ölçüldü).
+- **İki ayrı göz:** yapan denetlemez. Kapı açıldıktan sonra kod ve tasarım ayrı ayrı, işi yapmamış biri tarafından incelenir; bulgu varsa yayın durur. Kapının kaçırdığı her hata kapıya yeni bir denetim olarak eklenir.
+- **Ölçemediği:** Safari, gerçek iPhone, gerçek ekran kartı.
+
+## Arayüz düzeni (1 Ocak 2027)
+
+- **Ölçüler (`site/site.css`, `:root`):** yazı `--y12 … --y22`, köşe `--k1 6`, `--k2 10`, `--k3 14`, gölge `--golge`, `--golge-ust`, `--golge-yuz`. Yeni kural bu adları kullanır; kapı elle yazılanı geri çevirir.
+- **Durak kartı:** düğmeler kartın altında tek sırada; telefonda "Ziyaret ettim" yuvarlak işarettir, büyük yazı ayarında yazısıyla durur. Kontrol tarihi ve "Bu bilgi yanlış mı?" yalnız durak sayfasındadır. Üç ve daha çok camide aynı olan genel kural listenin başında bir kez yazar.
+- **Dokunma alanı:** telefonda düğme ve bağlantılar en az 44 piksel yüksektir. "Rehbere sor" düğmesi aşağı okurken çekilir, yukarı kaydırınca döner; daveti de onunla birlikte gizlenir.
+- **Ana sayfa filmi:** tarayıcının AV1 yanıtı en çok 300 milisaniye beklenir; film en az onda dördü görünürken oynar, görünmeyince durur.
+- **İnternetsiz:** ilk açılan sayfa da saklanır (`zr-1`).
+- **Harita uygulaması, telefon:** panel ekranın %54'ü, rota varken Rotam sekmesinde %62'si. Arama en üsttedir; "Konumun kapalı" kutusu dururken başlangıç satırı gizlenir, kutu kapanınca ya da konum alınamayınca çıkar.
+
 ## Aylık kontrol
 
 Her ayın ilk haftası yapılır. Amaç "Gittim, kapalıydı" sözünü duymadan düzeltmek ve gelen sözleri işe çevirmektir.
