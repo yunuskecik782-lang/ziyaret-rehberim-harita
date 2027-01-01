@@ -19,7 +19,7 @@
   --golge-yuz: 0 2px 6px rgba(16,36,66,.1), 0 28px 56px -28px rgba(16,36,66,.5);
   /* Yazı boyutları: bütün sitede yalnızca bunlar kullanılır (adı pikseldir). Yeni boyut eklenmez; yayın kapısı (kaynak/denetim/kapi.js) "font-size: 1.07rem" gibi elle yazılmış boyutu geçirmez. */
   --y12: .75rem; --y13: .8125rem; --y14: .875rem; --y15: .9375rem; --y16: 1rem; --y18: 1.125rem; --y22: 1.375rem;
-  --h1: clamp(1.95rem, 4vw, 3.125rem); --h2: clamp(1.5rem, 2.4vw, 2rem); --h3: clamp(1.125rem, 1.8vw, 1.375rem); --y-oz: clamp(1rem, 1.25vw, 1.125rem);
+  --h1: clamp(1.95rem, 4vw, 3.125rem); --h1k: clamp(1.95rem, 3vw, 2.5rem); --h2: clamp(1.5rem, 2.4vw, 2rem); --h3: clamp(1.125rem, 1.8vw, 1.375rem); --y-oz: clamp(1rem, 1.25vw, 1.125rem);
   --fd: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --ft: "Inter", "Segoe UI", system-ui, sans-serif;
   --yay: cubic-bezier(.22,1,.36,1); --zip: cubic-bezier(.34,1.56,.64,1);
   --ust-h: 72px; --sekme-h: 0px; --gen: 1240px;
@@ -1344,7 +1344,7 @@ html:not(.js) .kapak-kon { display: none; }
 .kapak-ray > .film-sahne { flex-basis: calc(100% + 1px); margin-left: -1px; scroll-margin-left: -1px; }
 .kapak-ic.film-sahne { padding: clamp(16px, 2.4vw, 32px); background: #D9E2EA; } .kapak-ic.film-sahne::after { background: linear-gradient(0deg, rgba(14,28,48,.55), rgba(14,28,48,.18) 13%, rgba(14,28,48,0) 26%); }
 .film-gor { position: absolute; inset: 0 0 0 -2px; z-index: -2; overflow: hidden; } .film-gor > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; } .film-v { opacity: 0; transition: opacity .8s linear; } .film-v.oynuyor { opacity: 1; }
-.film-kart { flex: none; width: min(22.5rem, 44%); padding: clamp(18px, 1.7vw, 26px); } .film-kart h2 { font-size: clamp(1.95rem, 3vw, 2.5rem); }
+.film-kart { flex: none; width: min(22.5rem, 44%); padding: clamp(18px, 1.7vw, 26px); } .film-kart h2 { font-size: var(--h1k); }
 .film-bol { flex: 1; display: flex; justify-content: flex-end; gap: 4px; min-width: 0; margin-left: clamp(16px, 3vw, 48px); } .film-bol[hidden] { display: none; }
 .film-bol button { position: relative; flex: 0 1 8rem; min-width: 0; min-height: 44px; padding: 14px 4px 6px 0; border: 0; background: none; color: rgba(255,255,255,.86); font: 600 var(--y15)/1.25 var(--fd); text-align: left; text-shadow: 0 1px 3px rgba(10,20,36,.6); cursor: pointer; } .film-bol button:is(:hover, [aria-current]) { color: #fff; } .film-bol :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .film-bol button::before, .film-bol i { content: ""; position: absolute; left: 0; right: 4px; top: 4px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.42); } .film-bol i { background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
@@ -1932,11 +1932,11 @@ html:not(.js) :is(.bgn-2, .bgn-3), .bgn.yok .bgn-3 { display: none; } :is(html:n
 @media (max-width: 460px) { .en-gezin a:nth-child(2) { display: none; } }
 /* Türkçe sayfalarda, yalnızca tarayıcısı Türkçe olmayan ziyaretçiye: İngilizce sayfaya küçük bir bağlantı */
 .en-ac { display: none; }
-.yabanci .en-ac { position: fixed; z-index: 56; left: calc(var(--yan) + max(18px, env(safe-area-inset-left, 0px))); bottom: calc(var(--sekme-h) + 18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; border: 1px solid var(--cizgi2); border-radius: 20px; background: rgba(255,255,255,.97); box-shadow: var(--golge-ust); }
-.en-ac a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding-left: 13px; font: 700 var(--y14)/1 var(--fd); color: var(--ink); text-decoration: none; }
+.yabanci .en-ac { position: fixed; z-index: 56; left: calc(var(--yan) + max(18px, env(safe-area-inset-left, 0px))); bottom: calc(var(--sekme-h) + 18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; border: 1px solid var(--cizgi2); border-radius: 999px; background: #fff; box-shadow: var(--golge-ust); }
+.en-ac a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-left: 13px; font: 700 var(--y14)/1 var(--fd); color: var(--ink); text-decoration: none; }
 .en-ac a:hover { text-decoration: underline; text-decoration-color: var(--altin); text-underline-offset: 4px; }
 .en-ac a .ic { width: 17px; height: 17px; }
-.en-ac button { display: grid; place-items: center; width: 38px; height: 40px; border: 0; background: none; color: var(--soluk); cursor: pointer; }
+.en-ac button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--soluk); cursor: pointer; }
 .en-ac button .ic { width: 14px; height: 14px; }
 @media (max-width: 899px) { .yabanci .en-ac { bottom: calc(var(--sekme-h) + 10px); left: max(12px, env(safe-area-inset-left, 0px)); }
   /* Ana sayfada ilk ekranın düğmesini örtmesin diye görüntünün üstünde durur ve sayfayla kayar. */
