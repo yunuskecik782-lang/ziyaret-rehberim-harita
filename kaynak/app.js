@@ -871,7 +871,7 @@
   };
   function konumUyar(kod, auto, ozel) {
     const k = ozel || KONUM[kod];
-    S.warn = { kod, b: k[0], t: k[1] }; renderKesfet();
+    S.warn = { kod, b: k[0], t: auto && kod === "izin" ? "" : k[1] }; renderKesfet();
     if (!auto) startPick(k[0] + ". Başlangıç noktana haritada dokun.");
   }
   function locate(auto) {
@@ -1088,7 +1088,7 @@
         <b>${esc(w.b)}</b>
         ${w.kod === "disarida" || w.kod === "yok" || w.kod === "https" ? `<button class="btn sm dark" type="button" data-act="pick">${ic("hand")}Haritadan seç</button>` : `<button class="btn sm dark" type="button" data-act="locate">${ic("loc")}Konumu aç</button>`}
         <button class="uyari-x" type="button" data-act="warn-x" aria-label="Uyarıyı kapat">${ic("x")}</button>
-        <span class="uyari-tx">${esc(w.t)}</span>
+        ${w.t ? `<span class="uyari-tx">${esc(w.t)}</span>` : ""}
       </div>` : ""}
       <div class="kutu">
       <div class="oz${S.route.length ? "" : " bos"}" id="k-ozet">${ozetHtml()}</div>
@@ -1595,7 +1595,7 @@
     if ((m = /^durak=([\w.-]{1,1600})(?:&gun=(\d{4}-\d{2}-\d{2})&cikis=(\d{1,4}))?$/.exec(h))) {
       const { ids, eksik } = durakBul(m[1].split(".")); if (!ids.length) { eksikSor(eksik); return false; }
       const geri = rotaHatirla();
-      if (m[2] && m[2] >= bugun()) {
+      if (m[2] && m[2] >= bugun() && new Date(m[2]).getUTCDate() === +m[2].slice(8)) {
         const d = STOPS[ids[0]]; S.gun = m[2]; S.cikis = clamp(+m[3], 0, 1439); S.ziy = {}; S.gecis = {}; S.don = false; setMe(d.lat, d.lng, "secim", d.name, false, true);
         setRoute(ids, { name: "Vaktine göre rota", eksik }); toast(`${ids.length} durak, ${gunAd(S.gun)} ${PLAN.saat(S.cikis)} çıkışla açıldı.`, geri); return true;
       }

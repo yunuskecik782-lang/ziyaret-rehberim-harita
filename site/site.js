@@ -166,8 +166,8 @@
       if (su !== son) { son = su; B.forEach((b, i) => { if (i === su) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); b.firstElementChild.style.transform = `scaleX(${i < su ? 1 : 0})`; }); }
       B[su].firstElementChild.style.transform = `scaleX(${Math.min(1, (t - S[su]) / (bit - S[su])).toFixed(3)})`; sayac = setTimeout(ciz, 90);
     };
-    const oynat = () => { kaynak(); v.play().catch(() => {}); ciz(); };
-    B.forEach((b, i) => b.addEventListener("click", () => { kaynak(); v.currentTime = S[i] + .05; oynat(); })); bol.hidden = false;
+    const oynat = () => { Promise.resolve(kaynak()).then(() => { if (acik && !document.hidden) v.play().catch(() => {}); }); ciz(); };
+    B.forEach((b, i) => b.addEventListener("click", () => Promise.resolve(kaynak()).then(() => { v.currentTime = S[i] + .05; oynat(); }))); bol.hidden = false;
     const gozcu = new IntersectionObserver((l) => { const g = l[l.length - 1].isIntersecting; if (g === acik) return; acik = g; if (g) oynat(); else v.pause(); }, { threshold: .4 });
     gozcu.observe(film);
     document.addEventListener("visibilitychange", () => { if (!acik) return; if (document.hidden) v.pause(); else oynat(); });
@@ -263,7 +263,7 @@
   const ust = $(".ust"), mb = $(".menu-btn"), menu = $("#menu");
   // Aşağı okurken telefonda yuvarlak "Rehbere sor" düğmesi çekilir (fiyat ve saatleri örtüyordu); yukarı kaydırınca ve sayfanın sonunda döner (site.css, as-cekik)
   let kayik = null, cekik = document.body.dataset.sayfa === "ucretler" && innerWidth < 900, oncekiY = scrollY; if (cekik) document.documentElement.classList.add("as-cekik"); const kaydi = () => { const y = scrollY, k = y > 8; if (k !== kayik) ust.classList.toggle("kaydi", (kayik = k));
-    if (Math.abs(y - oncekiY) < 12) return; const c = y > oncekiY && y > 200 && y + innerHeight < document.documentElement.scrollHeight - 120; oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
+    if (Math.abs(y - oncekiY) < 12) return; const c = y > oncekiY && (y < 200 ? cekik : y + innerHeight < document.documentElement.scrollHeight - 120); oncekiY = y; if (c !== cekik) document.documentElement.classList.toggle("as-cekik", (cekik = c)); };
   addEventListener("scroll", kaydi, { passive: true }); kaydi();
   function menuAc(a) {
     document.body.classList.toggle("menu-acik", a); mb.setAttribute("aria-expanded", a); mb.setAttribute("aria-label", a ? "Menüyü kapat" : "Menü");
@@ -525,7 +525,7 @@
     const ba = $$("a", capa), he = ba.map((a) => $(a.getAttribute("href")));
     // Konumlar kaydırma sırasında karede en çok bir kez okunur; sınıf yalnızca seçim değişince yazılır.
     let sira = -1, bekleyen = 0;
-    const sec = () => { bekleyen = 0; let s = 0; he.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.45) s = i; }); if (s !== sira) { sira = s; ba.forEach((a, i) => a.classList.toggle("secili", i === s)); } };
+    const sec = () => { bekleyen = 0; let s = 0; he.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.45) s = i; }); if (s !== sira) { sira = s; ba.forEach((a, i) => a.classList.toggle("secili", i === s)); capa.scrollTo({ left: ba[s].offsetLeft - (capa.clientWidth - ba[s].offsetWidth) / 2, behavior: "smooth" }); } };
     const iste = () => { if (!bekleyen) bekleyen = requestAnimationFrame(sec); };
     addEventListener("scroll", iste, { passive: true }); addEventListener("resize", iste, { passive: true }); iste();
   }
@@ -1205,7 +1205,7 @@
   function kayitListesi(el) {
     function ciz() {
       const l = HESAP.rotalar();
-      if (!l.length) { el.innerHTML = `<div class="bos"><span class="menu-sim">${ic("mark")}</span><b>Henüz kayıtlı rotan yok</b><p>Haritada bir rota kur, “Kaydet”e dokun; burada görünür.</p><a class="btn altin" href="${ZR_YER.olustur}">${ic("rota")}Rota oluştur</a></div>`; return; }
+      if (!l.length) { el.innerHTML = `<div class="bos"><span class="menu-sim">${ic("mark")}</span><b>Henüz kayıtlı rotan yok</b><p>Haritada bir rota kur, “Kaydet”e dokun; burada görünür. Kaydetmek için giriş gerekmez.</p><div class="dugmeler"><a class="btn altin" href="${ZR_YER.olustur}">${ic("rota")}Rota oluştur</a><a class="btn" href="${ZR_YER.guz}">Hazır rotalar</a></div></div>`; return; }
       el.innerHTML = `<div class="kayitlar">${l.map((r, i) => {
         const t = r.t ? new Date(r.t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) : "";
         const eksik = r.keys.filter((k) => ZR_KALKAN[k]).map((k) => ZR_KALKAN[k]); // rehberden kaldırılmış duraklar adıyla söylenir
@@ -1528,7 +1528,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
   /* ——— Rotalarım ——— */
   function rotalarim() {
     const mis = $("#misafir");
-    const yaz = () => { const a = HESAP.aktif(), n = HESAP.rotalar().length; mis.innerHTML = a ? `<p class="ince" style="margin-bottom:14px"><b>${esc(a.ad)}</b> hesabına kayıtlı rotalar.</p>${a.tur === "fb" ? esitSatir() : ""}` : `<div class="uyari-serit"><span>${n ? "Bu rotalar giriş yapmadan kaydedilmiş. Giriş yapınca hesabına taşıyabilirsin." : "Henüz kayıtlı rotan yok. Kaydetmek için giriş gerekmez; giriş yaparsan rotaların hesabında toplanır."}</span><a class="btn kucuk koyu" href="${ZR_YER.hesap}">Giriş yap ya da hesap oluştur</a></div>`; };
+    const yaz = () => { const a = HESAP.aktif(), n = HESAP.rotalar().length; mis.innerHTML = a ? `<p class="ince" style="margin-bottom:14px"><b>${esc(a.ad)}</b> hesabına kayıtlı rotalar.</p>${a.tur === "fb" ? esitSatir() : ""}` : n ? `<div class="uyari-serit"><span>Bu rotalar giriş yapmadan kaydedilmiş. Giriş yapınca hesabına taşıyabilirsin.</span><a class="btn kucuk" href="${ZR_YER.hesap}">Giriş yap ya da hesap oluştur</a></div>` : ""; $("#kayitlar").nextElementSibling.hidden = !n; };
     HESAP.dinle(yaz); yaz(); kayitListesi($("#kayitlar"));
   }
 
@@ -1553,7 +1553,7 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     asistanSor = ac;
     asD.addEventListener("click", () => ac());
     // Oturumda bir kez, sayfa yerleştikten sonra kısa bir davet çıkar; kendiliğinden kaybolur, odağı almaz.
-    let selamVar = asD.hidden; try { selamVar = selamVar || !!sessionStorage.getItem("zr.asistan.selam"); } catch (e) { selamVar = true; }
+    let selamVar = asD.hidden || document.body.dataset.sayfa === "ucretler"; try { selamVar = selamVar || !!sessionStorage.getItem("zr.asistan.selam"); } catch (e) { selamVar = true; }
     // Telefonda ana sayfanın ilk ekranındaki düğmeleri örtmez: kapak ekrandan çıkana kadar bekler.
     const kapakVar = () => { const k = !genis.matches && $(".kapak-ser"); return !!k && k.getBoundingClientRect().bottom > 120; };
     const selam = () => {
