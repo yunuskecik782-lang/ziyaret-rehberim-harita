@@ -14,9 +14,16 @@ function fatihMi(x, z) { if (x > -880 || x < -4330 || z > 2100 || z < -1420) ret
 // Her satır: x, z, yarıçap, renkli ev payı, ahşap ev payı. Sonuç _es'e yazılır: 0..1 eskilik, renk payı, ahşap payı
 const SAKIN = [0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23]; // büyük ve resmî binaların sade renkleri
 const ESKI = [[-2990, -900, 260, .55, .06], [-2830, -560, 250, .55, .08], [-2560, -330, 170, .30, .14], [-2460, 60, 150, .22, .26], [-2230, 270, 170, .16, .28], [-1210, 1130, 210, .32, .20], [-1640, 1180, 190, .26, .16], [-2100, 1130, 190, .26, .10], [-3700, 1470, 240, .24, .12], [-4060, 1820, 240, .24, .10], [-3340, -640, 190, .30, .14]], _es = [0, 0, 0];
-function eskiSemt(x, z) { _es[0] = _es[1] = _es[2] = 0; for (const [a, b, r, k, h] of ESKI) { const e = sat(1.35 - Math.hypot(x - a, z - b) / r); if (e > _es[0]) { _es[0] = e; _es[1] = e * k; _es[2] = e * h; } } return _es[0]; }
-// Uzun işler ekranı dondurmasın: ara ara tarayıcıya soluk verir
-let sonSoluk = 0, solukMs = 12; const soluk = async (ms = solukMs) => { const t = performance.now(); if (t - sonSoluk > ms) { await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); sonSoluk = performance.now(); } };
+function eskiSemt(x, z) { _es[0] = _es[1] = _es[2] = 0; for (const [a, b, r, k, h] of ESKI) { const e = sat(1.35 - hip(x - a, z - b) / r); if (e > _es[0]) { _es[0] = e; _es[1] = e * k; _es[2] = e * h; } } return _es[0]; }
+// Uzun işler ekranı dondurmasın: ara ara tarayıcıya soluk verir. Gezi sürerken arka plandaki bütün işler tek sıraya girer: kare çizildikten sonra yalnız bir dilim çalışır, boyu o karede kalan süre kadardır
+let sonSoluk = 0, solukMs = 12; const DILIM = { S: [], is: 6, kal: 8, atla: 0, acik: false }; // is: karenin işlemcideki süresi (yumuşatılmış); kal: bu karede işe ayrılabilecek süre, bütün işler buradan harcar; acik: döngü çalışıyor, sıra kare başına bir iş bırakır
+const dilimde = () => DILIM.acik && !document.hidden && !O.dur && !(ISN.faz === 1 || ISN.faz === 2);
+const dilimMs = () => O.durum === 'uc' ? clamp(DILIM.kal, 2.5, 7) : 9;
+const soluk = async (ms = solukMs) => {
+  const d = dilimde(); if (performance.now() - sonSoluk <= (d ? dilimMs() : ms)) return;
+  await new Promise(r => { if (!d) { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); return; } const i = { r, z: setTimeout(() => { const k = DILIM.S.indexOf(i); if (k >= 0) DILIM.S.splice(k, 1); r(); }, 300) }; DILIM.S.push(i); }); sonSoluk = performance.now();
+};
+function dilimVer() { const d = DILIM, dolu = d.kal < 1.5 && d.atla++ < 2; d.kal = clamp(hedefMs() - d.is - 3, 3, 8); if (dolu) return; d.atla = 0; const i = d.S.shift(); if (i) { clearTimeout(i.z); i.r(); } }
 // Bir bölgenin binalarını tek geçişte açar. Köşeler binanın kendi ekseninde, çeyrek birim. i0: bölgeden önceki bina sayısı (renk ve biçim sıra numarasından türer)
 const BINA = []; const ortaBina = () => BINA[0] || (BINA[0] = binaCoz(VERI.orta));
 function binaCoz({ A: P, n, np, i0 }, K) { // K: karonun köşesi (bütün il)
@@ -31,13 +38,13 @@ function binaCoz({ A: P, n, np, i0 }, K) { // K: karonun köşesi (bütün il)
 const _ek = [0, 0, 1, 0, 0, 0];
 function eksenBul(K, o, n) {
   if (n === 4 && K[o] === -K[o + 4] && K[o + 1] === K[o + 3] && K[o] === K[o + 6]) { const w = Math.abs(K[o + 2]) * 2, d = Math.abs(K[o + 5]) * 2; _ek[0] = _ek[1] = 0; if (w >= d) { _ek[2] = 1; _ek[3] = 0; _ek[4] = w; _ek[5] = d; } else { _ek[2] = 0; _ek[3] = 1; _ek[4] = d; _ek[5] = w; } return _ek; }
-  let en = 1e18; for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = K[o + j * 2] - K[o + i * 2], dy = K[o + j * 2 + 1] - K[o + i * 2 + 1], l = Math.hypot(dx, dy); if (l < 1.6) continue; const c = dx / l, s = dy / l; let a = 1e9, b = -1e9, e = 1e9, f = -1e9; for (let q = 0; q < n; q++) { const x = K[o + q * 2], y = K[o + q * 2 + 1], u = x * c + y * s, v = -x * s + y * c; if (u < a) a = u; if (u > b) b = u; if (v < e) e = v; if (v > f) f = v; } const w = b - a, d = f - e; if (w * d < en) { en = w * d; const um = (a + b) / 2, vm = (e + f) / 2; _ek[0] = um * c - vm * s; _ek[1] = um * s + vm * c; if (w >= d) { _ek[2] = c; _ek[3] = s; _ek[4] = w; _ek[5] = d; } else { _ek[2] = -s; _ek[3] = c; _ek[4] = d; _ek[5] = w; } } } return _ek;
+  let en = 1e18; for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = K[o + j * 2] - K[o + i * 2], dy = K[o + j * 2 + 1] - K[o + i * 2 + 1], l = hip(dx, dy); if (l < 1.6) continue; const c = dx / l, s = dy / l; let a = 1e9, b = -1e9, e = 1e9, f = -1e9; for (let q = 0; q < n; q++) { const x = K[o + q * 2], y = K[o + q * 2 + 1], u = x * c + y * s, v = -x * s + y * c; if (u < a) a = u; if (u > b) b = u; if (v < e) e = v; if (v > f) f = v; } const w = b - a, d = f - e; if (w * d < en) { en = w * d; const um = (a + b) / 2, vm = (e + f) / 2; _ek[0] = um * c - vm * s; _ek[1] = um * s + vm * c; if (w >= d) { _ek[2] = c; _ek[3] = s; _ek[4] = w; _ek[5] = d; } else { _ek[2] = -s; _ek[3] = c; _ek[4] = d; _ek[5] = w; } } } return _ek;
 }
 // Aynı binanın iki parçası arasındaki kenara duvar çizilmez. Karşısında gerçekten parça yoksa kenar dış duvardır: üç noktadan biri bile açıktaysa duvar çizilir
 function icKenar(B, i, p) {
   const K = B.k, n = B.pn[p], o = B.po[p]; let m = B.pm[p];
   const dolu = (x, y) => { for (let q = B.ilk[i]; q < B.ilk[i + 1]; q++) { if (q === p) continue; const a = B.po[q], c = B.pn[q]; let ic = false; for (let j = 0, r = c - 1; j < c; r = j++) { const u = K[a + j * 2], v = K[a + j * 2 + 1], s = K[a + r * 2], t = K[a + r * 2 + 1]; if (v > y !== t > y && x < (s - u) * (y - v) / (t - v) + u) ic = !ic; } if (ic) return true; } return false; };
-  for (let j = 0; j < n; j++) if (m >> j & 1) { const r = (j + 1) % n, x = K[o + j * 2], y = K[o + j * 2 + 1], dx = K[o + r * 2] - x, dy = K[o + r * 2 + 1] - y, l = Math.hypot(dx, dy) || 1; for (const t of [.12, .5, .88]) if (!dolu(x + dx * t + dy / l * 2.3, y + dy * t - dx / l * 2.3)) { m &= ~(1 << j); break; } }
+  for (let j = 0; j < n; j++) if (m >> j & 1) { const r = (j + 1) % n, x = K[o + j * 2], y = K[o + j * 2 + 1], dx = K[o + r * 2] - x, dy = K[o + r * 2 + 1] - y, l = hip(dx, dy) || 1; for (const t of [.12, .5, .88]) if (!dolu(x + dx * t + dy / l * 2.3, y + dy * t - dx / l * 2.3)) { m &= ~(1 << j); break; } }
   return m;
 }
 // Bir duvar kenarının örneklenen parçaları. z: 0 duvar, 1 çatı yaması, 2 saçak altı ya da korkuluk üstü, 3 alın ya da korkuluk içi
@@ -66,7 +73,7 @@ async function bolgeKur(B, T) { // T: bütün ilin karosu (10d-il.js); verilmezs
   // simge yapıların boş bıraktığı yer için kaba arama ızgarası
   const bz = new Map(); BOSLUK.forEach(b => { for (let i = Math.floor((b[0] - b[2] - 14) / 80); i <= Math.floor((b[0] + b[2] + 14) / 80); i++) for (let j = Math.floor((b[1] - b[2] - 14) / 80); j <= Math.floor((b[1] + b[2] + 14) / 80); j++) { const k = i * 4096 + j; let l = bz.get(k); if (!l) bz.set(k, l = []); l.push(b); } }); const bos = (x, z, p) => { const l = bz.get(Math.floor(x / 80) * 4096 + Math.floor(z / 80)); if (l) for (const b of l) if ((x - b[0]) ** 2 + (z - b[1]) ** 2 < (b[2] + p) ** 2) return false; return true; };
   // 1. geçiş: hangi bina hangi karede, kaç kenar, ne kadar büyük
-  const al = new Float32Array(B.n); for (let i = 0; i < B.n; i++) { let k = B.kat[i]; if (!T && (k > 127 && Math.round((k - 128) * 2.5 / 3.1) > 17 || yapiSilik(B.x[i], B.z[i]))) continue; let a = 0, e = 0, r = 0; for (let p = B.ilk[i]; p < B.ilk[i + 1]; p++) { const o = B.po[p], n = B.pn[p]; e += n; for (let j = 0; j < n; j++) { const q = (j + 1) % n; a += B.k[o + j * 2] * B.k[o + q * 2 + 1] - B.k[o + q * 2] * B.k[o + j * 2 + 1]; } } a /= 32; if (!bos(B.x[i], B.z[i], Math.min(6, Math.sqrt(a) * .35)) || SUR_KAPI.some(q => Math.hypot(q[0] - B.x[i], q[1] - B.z[i]) < 21)) continue; al[i] = a; const pi = Math.floor((B.x[i] - G.x0) / PB), pj = Math.floor((B.z[i] - G.z0) / PB), c = pi * 1000 + pj; let q = L.get(c); if (!q) L.set(c, q = { i: pi, j: pj, b: [], e: 0 }); q.b.push(i); q.e += e; if (!(i & 4095)) await soluk(); }
+  const al = new Float32Array(B.n); for (let i = 0; i < B.n; i++) { let k = B.kat[i]; if (!T && (k > 127 && Math.round((k - 128) * 2.5 / 3.1) > 17 || yapiSilik(B.x[i], B.z[i]))) continue; let a = 0, e = 0, r = 0; for (let p = B.ilk[i]; p < B.ilk[i + 1]; p++) { const o = B.po[p], n = B.pn[p]; e += n; for (let j = 0; j < n; j++) { const q = (j + 1) % n; a += B.k[o + j * 2] * B.k[o + q * 2 + 1] - B.k[o + q * 2] * B.k[o + j * 2 + 1]; } } a /= 32; if (!bos(B.x[i], B.z[i], Math.min(6, Math.sqrt(a) * .35)) || SUR_KAPI.some(q => hip(q[0] - B.x[i], q[1] - B.z[i]) < 21)) continue; al[i] = a; const pi = Math.floor((B.x[i] - G.x0) / PB), pj = Math.floor((B.z[i] - G.z0) / PB), c = pi * 1000 + pj; let q = L.get(c); if (!q) L.set(c, q = { i: pi, j: pj, b: [], e: 0 }); q.b.push(i); q.e += e; if (!(i & 4095)) await soluk(); }
   const cad = (x, z) => T ? T.cad[clamp(Math.round((z - T.kz) / 12), 0, 200) * 201 + clamp(Math.round((x - T.kx) / 12), 0, 200)] : YOL.cad[clamp(Math.round((z - G.z0) / 12), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / 12), 0, G.nx - 1)], U4 = new Float32Array(64), duv = [], K = B.k;
   const { gY, gU } = SEHIR;
   for (const c of L.values()) {
@@ -100,7 +107,7 @@ const _ag = new Float32Array(12);
 function agacYaz(a, b, r, k, x0, z0) { const o = _ag, f = k * 4; a[f] = Math.round((o[0] - x0) * 32); a[f + 1] = Math.round((yuk(o[0], o[1]) - .3) * 64); a[f + 2] = Math.round((o[1] - z0) * 32); a[f + 3] = o[2] * 5000; b[f] = o[3] * 40; b[f + 1] = Math.min(255, o[4] * 16); b[f + 2] = Math.min(255, o[5] * 16); b[f + 3] = o[6]; r[f] = Math.sqrt(o[7]) * 340; r[f + 1] = Math.sqrt(o[8]) * 340; r[f + 2] = Math.sqrt(o[9]) * 340; r[f + 3] = o[10] * 255; }
 let agacTaban;
 async function agacKur(J0, J1, A = AG) {
-  agacAyikla(A); await soluk();
+  await agacAyikla(A);
   const AG = A, D = A.D || VERI.agac, sey = [.5, .22, 0, 0][kaliteNo], [g0, g1, gu] = agacTaban ||= [agacGeo(0), kaliteNo ? agacGeo(1) : null, agacGeo(-1)], nb = PB / 8; let top = 0;
   for (let I = 0; I < Math.ceil(AG.w / nb); I++) for (let J = J0; J < Math.min(J1, Math.ceil(AG.h / nb)); J++) {
     const L = []; for (let j = J * nb; j < Math.min(AG.h, (J + 1) * nb); j++) for (let i = I * nb; i < Math.min(AG.w, (I + 1) * nb); i++) if (D[j * AG.w + i] && hash2(i + 333, j + 77) >= sey) L.push(j * AG.w + i); if (!L.length) continue;
@@ -198,14 +205,14 @@ function agacMalzemesi() {
 }
 // En yakın gölge haritası birkaç on metreyi kapsar ama alçak güneşte uzun bir koridora bakar: gölgesi oraya yetişmeyen mahalleler o geçişte çizilmez
 function golgeKis(o, kis) {
-  for (const q of PARCA) { if (kis && Math.hypot(Math.max(0, Math.abs(q.x - o.x) - 300), Math.max(0, Math.abs(q.z - o.z) - 300)) < 330) { q._gk = 0; continue; } if (!kis && !q._gk) continue; q._gk = kis; for (const m of [q.eU, q.eY, q.aU, q.aY, q.aO, q.cati]) if (m?.layers) { if (kis) { m._g2 = m.layers.mask & 2; m.layers.mask &= ~2; } else m.layers.mask |= m._g2; } }
+  for (const q of PARCA) { if (kis && hip(Math.max(0, Math.abs(q.x - o.x) - 300), Math.max(0, Math.abs(q.z - o.z) - 300)) < 330) { q._gk = 0; continue; } if (!kis && !q._gk) continue; q._gk = kis; for (const m of [q.eU, q.eY, q.aU, q.aY, q.aO, q.cati]) if (m?.layers) { if (kis) { m._g2 = m.layers.mask & 2; m.layers.mask &= ~2; } else m.layers.mask |= m._g2; } }
 }
 function sehirLod(k) {
   const M = Q.evMenzil * (1 - .3 * HAVA.sis - .1 * Math.max(HAVA.yag, HAVA.kar)), y = k.y * .6, yu = !!O.tarih?.yu; // siste ve yağışta uzak evler zaten seçilmez; avluda yürürken çevre ilçeler görünmez
-  if (SEHIR.byr) SEHIR.byr.visible = !O.tarih && IL.bat < 1 && Math.hypot(SEHIR.byr.position.x - k.x, SEHIR.byr.position.z - k.z) < [2400, 3600, 5200, 5200][kaliteNo];
+  if (SEHIR.byr) SEHIR.byr.visible = !O.tarih && IL.bat < 1 && hip(SEHIR.byr.position.x - k.x, SEHIR.byr.position.z - k.z) < [2400, 3600, 5200, 5200][kaliteNo];
   for (const q of PARCA) {
     if (q.gizli || IL.bat > 69 || yu && q.T) { for (const m of [q.eY, q.eU, q.aY, q.aO, q.aU]) if (m) m.visible = false; continue; } // karonun zemini daha kurulmadı
-    const m = q.T ? M * .85 : M, d = Math.hypot(Math.max(0, Math.abs(q.x - k.x) - 300), Math.max(0, Math.abs(q.z - k.z) - 300), y);
+    const m = q.T ? M * .85 : M, d = hip(Math.max(0, Math.abs(q.x - k.x) - 300), Math.max(0, Math.abs(q.z - k.z) - 300), y);
     if (q.eU) { const yk = d < 330 * m + 60; q.eY.visible = yk; q.eU.visible = d < Math.max(4000, 9000 * m); q.eU.layers.mask = yk ? 6 : d < 2400 * m ? 7 : 3; q.eU.geometry.instanceCount = Math.ceil(q.ne * lerp(1, kaliteNo ? .42 : .34, smooth(2400 * m, 6500 * m, d))); }
     if (q.aY) { const yk = d < 700 * m; const o = q.aO && d < 210 * m; q.aY.visible = yk; q.aY.layers.mask = o ? 6 : d < 500 * m ? 7 : 5; if (q.aO) q.aO.visible = o; q.aU.visible = !yk && d < 7000 * m; if (q.aU.visible) { const s = lerp(1, .20, smooth(700 * m, 3000 * m, d)), n = Math.ceil(q.na * s), b = Math.pow(s, -.42); q.aU.geometry.instanceCount = n; if (Math.abs((q.bk || 0) - b) > .02) { q.bk = b; yerlestir(q.aU, q.x, 0, q.z, b); } q.aU.layers.mask = d < 1500 ? 7 : d < 3200 * m ? 5 : 1; /* çok uzaktaki ağacın sudaki yansıması bir pikselden küçüktür */ } }
   }

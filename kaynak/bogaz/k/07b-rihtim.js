@@ -3,14 +3,14 @@
 // ─────────────────────────────────────────────────────────────
 const RIH = { H: 2.35, W: 7.5, L: [] }; // L: zincirler, her biri [{ x, z, gx, gz, s }…]; g karaya bakan yön, s kıyı boyunca yol
 function rihtimZincir() {
-  const { nx, nz, c, x0, z0 } = G, S = [], an = q => Math.round(q[0] * 16) + ',' + Math.round(q[1] * 16), gr = (x, z) => { const e = 10, a = kiyi(x + e, z) - kiyi(x - e, z), b = kiyi(x, z + e) - kiyi(x, z - e), L = 1 / (Math.hypot(a, b) || 1); return [a * L, b * L]; };
+  const { nx, nz, c, x0, z0 } = G, S = [], an = q => Math.round(q[0] * 16) + ',' + Math.round(q[1] * 16), gr = (x, z) => { const e = 10, a = kiyi(x + e, z) - kiyi(x - e, z), b = kiyi(x, z + e) - kiyi(x, z - e), L = 1 / (hip(a, b) || 1); return [a * L, b * L]; };
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
     const q = j * nx + i, a = SD[q], b = SD[q + 1], d = SD[q + nx], e = SD[q + nx + 1], m = (a > 0) + (b > 0) + (d > 0) + (e > 0); if (m === 0 || m === 4) continue; const x = x0 + i * c, z = z0 + j * c, P = [];
     if ((a > 0) !== (b > 0)) P.push([x + c * a / (a - b), z]); if ((d > 0) !== (e > 0)) P.push([x + c * d / (d - e), z + c]); if ((a > 0) !== (d > 0)) P.push([x, z + c * a / (a - d)]); if ((b > 0) !== (e > 0)) P.push([x + c, z + c * b / (b - e)]);
-    for (let k = 0; k + 1 < P.length; k += 2) { let A = P[k], B = P[k + 1]; const g = gr((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); if ((B[0] - A[0]) * g[1] - (B[1] - A[1]) * g[0] < 0) [A, B] = [B, A]; if (Math.hypot(B[0] - A[0], B[1] - A[1]) > .02) S.push([A, B]); }
+    for (let k = 0; k + 1 < P.length; k += 2) { let A = P[k], B = P[k + 1]; const g = gr((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); if ((B[0] - A[0]) * g[1] - (B[1] - A[1]) * g[0] < 0) [A, B] = [B, A]; if (hip(B[0] - A[0], B[1] - A[1]) > .02) S.push([A, B]); }
   }
   const bas = new Map(S.map((s, i) => [an(s[0]), i])), son = new Set(S.map(s => an(s[1]))), gec = new Uint8Array(S.length);
-  const yuru = i => { const Z = []; let s = 0; for (; i !== undefined && !gec[i]; i = bas.get(an(S[i][1]))) { gec[i] = 1; const [A, B] = S[i]; if (!Z.length) { const g = gr(...A); Z.push({ x: A[0], z: A[1], gx: g[0], gz: g[1], s }); } s += Math.hypot(B[0] - A[0], B[1] - A[1]); const g = gr(...B); Z.push({ x: B[0], z: B[1], gx: g[0], gz: g[1], s }); } if (Z.length > 1) RIH.L.push(Z); };
+  const yuru = i => { const Z = []; let s = 0; for (; i !== undefined && !gec[i]; i = bas.get(an(S[i][1]))) { gec[i] = 1; const [A, B] = S[i]; if (!Z.length) { const g = gr(...A); Z.push({ x: A[0], z: A[1], gx: g[0], gz: g[1], s }); } s += hip(B[0] - A[0], B[1] - A[1]); const g = gr(...B); Z.push({ x: B[0], z: B[1], gx: g[0], gz: g[1], s }); } if (Z.length > 1) RIH.L.push(Z); };
   S.forEach((s, i) => { if (!son.has(an(s[0]))) yuru(i); }); S.forEach((s, i) => { if (!gec[i]) yuru(i); });
 }
 function rihtimKur(grup) {

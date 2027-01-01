@@ -9,7 +9,7 @@ class Isik {
     const n = Q.sh; const dt = new THREE.DepthTexture(n * 2, n * 2, THREE.UnsignedIntType); dt.compareFunction = THREE.LessEqualCompare; dt.minFilter = dt.magFilter = THREE.LinearFilter;
     this.rt = new THREE.WebGLRenderTarget(n * 2, n * 2, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthTexture: dt, depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rt.scissorTest = true; U.tShadow.value = this.dt = dt; this.n = n; this.bos = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); this.bos.compareFunction = THREE.LessEqualCompare; this.bos.needsUpdate = true;
     this.cam = [0, 1, 2].map(() => { const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 7000); c.layers.set(1); return c; }); this.r = [58, 430, 2900]; U.uShTex.value.set(...this.r.map(r => 2 * r / n));
-    this.B = new M4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); this.kare = 0; this.yc = new THREE.PerspectiveCamera(); this.yc.layers.set(2); this.ilk = true;
+    this.B = new M4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); this.kare = 0; this.yc = new THREE.PerspectiveCamera(); this.yc.layers.set(2); this.ilk = true; this.yeni = [false, false];
   }
   guncelle(zorla) {
     const { el, az } = this; yonVek(el, az, U.uSunDir.value); yonVek(this.ayEl, this.ayAz, U.uMoonDir.value);
@@ -26,19 +26,22 @@ class Isik {
     this.poz *= HAVA.poz; U.uKeyCol.value.multiplyScalar(HAVA.isik); U.uCloudCol.value.multiplyScalar(1 - .35 * HAVA.kapali);
     const im = Math.abs(el - this.son) > .03 || zorla || this.sonS !== this.sehir; if (im) { A.guncelle(); this.son = el; this.sonS = this.sehir; } return im;
   }
-  menzil(a, b) { if (this.r[0] === a && this.r[1] === b) return; this.r[0] = a; this.r[1] = b; U.uShTex.value.set(...this.r.map(r => 2 * r / this.n)); this.ilk = true; }
+  // esnek: yukarıdan bakarken alan kameranın yüksekliğini basamak basamak izler; yalnız alanı değişen gölge yenilenir, uzak gölge sırasını bekler
+  menzil(a, b, esnek) {
+    [a, b].forEach((e, i) => { const r = this.r[i]; if (esnek ? e <= r && e > r * .78 : e === r) return; this.r[i] = esnek && e > r ? e * 1.12 : e; this.yeni[i] = true; U.uShTex.value.setComponent(i, 2 * this.r[i] / this.n); });
+  }
   golgeler(odak, cam, goz = cam.position) {
     this.kare++; U.uGecis.value = 1; U.tShadow.value = this.bos; const d = U.uKeyDir.value, ileri = new V3(); cam.getWorldDirection(ileri); ileri.y = 0; ileri.normalize(); const n = this.n;
-    const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true; const yu = O.tarih?.yu && !this.ilk, f = this.f ??= []; const uzakta = kare % (8 * gece * (AYAR.yuk > 1 ? 3 : AYAR.yuk ? 2 : 1)) === 2; // uzak gölge en ağır geçiştir; orta gölge ve su yansıması başka karelere düşer
+    const ozSah = SAHNE.matrixWorldAutoUpdate; const gece = U.uGece.value > .5 ? 2 : 1; /* ay gölgesi soluktur, gece yarı sıklıkta yenilenir */ const ac = R.autoClear; R.autoClear = true; const yu = O.tarih?.yu && !this.ilk && !this.yeni[0] && !this.yeni[1], f = this.f ??= [], ye = this.yeni; const uzakta = kare % (8 * gece * (AYAR.yuk > 1 ? 3 : AYAR.yuk ? 2 : 1)) === 2; // uzak gölge en ağır geçiştir; orta gölge ve su yansıması başka karelere düşer
     for (let i = 0; i < 3; i++) {
       if (yu) { if (i ? !(this.kare & 1) || f.k === this.kare || f[i]?.dot(ileri) > .97 - i * .03 && this.kare % (i * 24) !== i * 12 - 11 : this.kare & 1) continue; if (i) f.k = this.kare; } // yürürken kamera yavaştır: yakın gölge iki karede bir, uzaktakiler dönünce ya da arada bir yenilenir
-      else if (i === 2 && !this.ilk && !uzakta) continue; else if (i === 1 && !this.ilk && (kaliteNo === 1 ? kare - this.orta < 3 * gece * (AYAR.yuk ? 2 : 1) || uzakta : kare % ([4, 3, 2, 2][kaliteNo] * gece * (AYAR.yuk ? 2 : 1)))) continue; else if (!i && (gece > 1 || AYAR.yuk > 2) && !this.ilk && this.kare & 1) continue;
+      else if (i === 2 && !this.ilk && !uzakta) continue; else if (i === 1 && !this.ilk && !ye[1] && (kaliteNo === 1 ? kare - this.orta < 3 * gece * (AYAR.yuk ? 2 : 1) || uzakta : uzakta || kare % ([4, 3, 2, 2][kaliteNo] * gece * (AYAR.yuk ? 2 : 1)))) continue; else if (!i && (gece > 1 || AYAR.yuk > 2) && !this.ilk && !ye[0] && this.kare & 1) continue;
       if (i === 1) this.orta = kare; const c = this.cam[i], r = this.r[i], m = i === 0 ? odak.clone() : goz.clone().addScaledVector(ileri, r * .72); if (i) m.y = i === 1 ? clamp(m.y, 0, 400) : 60;
       c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(d); c.up.set(0, Math.abs(d.y) > .98 ? 0 : 1, Math.abs(d.y) > .98 ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld();
       const q = c.quaternion.clone().invert(), p = m.applyQuaternion(q), t = 2 * r / n; p.x = Math.round(p.x / t) * t; p.y = Math.round(p.y / t) * t; p.applyQuaternion(c.quaternion); c.position.copy(p).addScaledVector(d, 3200); c.updateProjectionMatrix(); c.updateMatrixWorld();
       const ox = i === 1 ? n : 0, oy = i === 2 ? n : 0; this.rt.viewport.set(ox, oy, n, n); this.rt.scissor.set(ox, oy, n, n); R.setRenderTarget(this.rt); if (!i) golgeKis(odak, 1); R.render(SAHNE, c); if (!i) golgeKis(odak, 0); f[i] = ileri.clone();
       U.uShM.value[i].copy(this.B).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-    } this.ilk = false; U.uGecis.value = 0; U.tShadow.value = this.dt; R.autoClear = ac;
+    } this.ilk = ye[0] = ye[1] = false; U.uGecis.value = 0; U.tShadow.value = this.dt; R.autoClear = ac;
   }
   // Yansımada suyun altı, yakın kesme düzlemi su yüzeyine yatırılarak atılır (Lengyel, eğik yakın düzlem); gölgelendiricide piksel atmak ekran kartının gizli yüzey elemesini kapatır
   suKes(y) {

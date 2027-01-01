@@ -9,7 +9,7 @@ class Okyanus {
     for (let c = 0; c < 3; c++) {
       const L = this.L[c], dk = TAU / L, h = new Float32Array(N * N * 2);
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-        const kx = (i < N / 2 ? i : i - N) * dk, kz = (j < N / 2 ? j : j - N) * dk, k = Math.hypot(kx, kz), id = (j * N + i) * 2; if (k < sinir[c] || k >= sinir[c + 1] || k < 1e-6) continue;
+        const kx = (i < N / 2 ? i : i - N) * dk, kz = (j < N / 2 ? j : j - N) * dk, k = hip(kx, kz), id = (j * N + i) * 2; if (k < sinir[c] || k >= sinir[c + 1] || k < 1e-6) continue;
         const w = Math.sqrt(g * k), s = w <= wp ? .07 : .09, r = Math.exp(-((w - wp) ** 2) / (2 * s * s * wp * wp));
         const S = .0081 * g * g / w ** 5 * Math.exp(-1.25 * (wp / w) ** 4) * 3.3 ** r; const th = Math.atan2(kz, kx) - yon, cs = Math.cos(th);
         const D = .72 * (cs > 0 ? cs * cs * cs * cs * .85 : 0) + .055 + .10 * cs * cs, A = Math.sqrt(S * D * (.5 * g / w) / k * 2) * dk * Math.exp(-k * k * .0004) / Math.SQRT2;

@@ -5,7 +5,7 @@
 const CIB = { x0: -2536, z0: -512, x1: -2092, z1: 52, u: { tCib: { value: null }, uCibR: { value: new V4(-2536, -512, 1 / 444, 1 / 564) }, uCibG: { value: 0 } }, hal: 0, yat: null, gecit: null };
 const cibIc = (x, z, p = 0) => x > CIB.x0 - p && x < CIB.x1 + p && z > CIB.z0 - p && z < CIB.z1 + p;
 // Çizgiye uzaklık (ek: çizgi boyunca nerede)
-function cibUzak(P, x, z, o) { let en = 1e9, s = 0; for (let i = 2; i < P.length; i += 2) { const ax = P[i - 2], az = P[i - 1], ux = P[i] - ax, uz = P[i + 1] - az, l = Math.hypot(ux, uz) || 1, t = sat(((x - ax) * ux + (z - az) * uz) / (l * l)), d = Math.hypot(ax + ux * t - x, az + uz * t - z); if (d < en) { en = d; if (o) o.s = s + t * l; } s += l; } return en; }
+function cibUzak(P, x, z, o) { let en = 1e9, s = 0; for (let i = 2; i < P.length; i += 2) { const ax = P[i - 2], az = P[i - 1], ux = P[i] - ax, uz = P[i + 1] - az, l = hip(ux, uz) || 1, t = sat(((x - ax) * ux + (z - az) * uz) / (l * l)), d = hip(ax + ux * t - x, az + uz * t - z); if (d < en) { en = d; if (o) o.s = s + t * l; } s += l; } return en; }
 // Unkapanı'nda bulvar kıyı caddesinin üstünden geçer: iki yandaki dolgu yükselir, alttaki cadde alçalır. Zemin kurulmadan önce çağrılır
 const CIB_BULVAR = [-2150, -136, -2176, -119.5, -2206, -98.7, -2229, -81.7, -2257, -60], CIB_ALT = [-2262, -177, -2238, -146, -2234, -124, -2225, -103, -2214, -86, -2198, -72, -2180, -52, -2164, -30];
 function cibZemin() {
@@ -13,7 +13,7 @@ function cibZemin() {
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const k = j * G.nx + i, x = G.x0 + i * G.c, z = G.z0 + j * G.c, d = kiyi(x, z); if (d < 4) continue; let h = HM[k];
     const a = cibUzak(CIB_BULVAR, x, z, o); if (o.s < 84) h = Math.max(h, lerp(h, 7.3, smooth(34, 9, a) * smooth(6, 17, d)));
-    const b = cibUzak(CIB_ALT, x, z), m = Math.hypot(x + 2217, z + 90); h = Math.min(h, lerp(h, 2.9, smooth(23, 9, b) * smooth(80, 34, m))); HM[k] = OBS[k] = h;
+    const b = cibUzak(CIB_ALT, x, z), m = hip(x + 2217, z + 90); h = Math.min(h, lerp(h, 2.9, smooth(23, 9, b) * smooth(80, 34, m))); HM[k] = OBS[k] = h;
   }
 }
 // Haritadaki ana cadde çizgisi bölgenin tek yönlü caddelerinden biriyse dar çizilir; araçları cibSerit yürütür
@@ -21,7 +21,7 @@ const cibDar = P => { const m = P.length >> 2 << 1, x = (P[m] + P[Math.max(0, m 
 // Tek yönlü şeritlerin araç karelerine dağılımı: 10b-yakin.js okur
 function cibSerit(T) {
   const M = new Map(); CIB_V.s.forEach(([t, P], n) => {
-    const N = [], y = (x, z) => { if (t === 3) for (const k of KOPRULER) { const q = k.y.bul(x, z); if (q) return q.y; } return yuk(x, z); }; let L = 0; for (let i = 2; i < P.length; i += 2) { const l = Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]), m = Math.max(1, Math.round(l / 9)); for (let j = i > 2 ? 1 : 0; j <= m; j++) { const x = lerp(P[i - 2], P[i], j / m), z = lerp(P[i - 1], P[i + 1], j / m); N.push({ x, z, y: y(x, z), d: L + l * j / m }); } L += l; }
+    const N = [], y = (x, z) => { if (t === 3) for (const k of KOPRULER) { const q = k.y.bul(x, z); if (q) return q.y; } return yuk(x, z); }; let L = 0; for (let i = 2; i < P.length; i += 2) { const l = hip(P[i] - P[i - 2], P[i + 1] - P[i - 1]), m = Math.max(1, Math.round(l / 9)); for (let j = i > 2 ? 1 : 0; j <= m; j++) { const x = lerp(P[i - 2], P[i], j / m), z = lerp(P[i - 1], P[i + 1], j / m); N.push({ x, z, y: y(x, z), d: L + l * j / m }); } L += l; }
     for (let i = 1; i < N.length; i++) { const a = N[i - 1], b = N[i], k = Math.floor(((a.x + b.x) / 2 - G.x0) / T) * 100 + Math.floor(((a.z + b.z) / 2 - G.z0) / T); let l = M.get(k); if (!l) M.set(k, l = []); l.push({ a, b, L, t, id: 9100 + n }); }
   }); return M;
 }
@@ -54,7 +54,7 @@ async function cibIndir(b = CIB.b || BOLGE[0]) {
     CIB.u.tCib.value = t; CIB.u.uCibR.value.set(j.b[0], j.b[1], 1 / (j.b[2] - j.b[0]), 1 / (j.b[3] - j.b[1])); CIB.hal = 2;
   } catch (e) { CIB.hal = 0; CIB.bek = 20; console.warn(b.ad + ' zemini inemedi', e); }
 }
-const bolgeUzak = b => Math.hypot(BAKAN.x - b.x, BAKAN.z - b.z, Math.max(0, BAKAN.y - 300));
+const bolgeUzak = b => hip(BAKAN.x - b.x, BAKAN.z - b.z, Math.max(0, BAKAN.y - 300));
 function cibAdim(dt) {
   const b = BOLGE.find(b => bolgeUzak(b) < b.u), G = CIB.u.uCibG, birak = b && b !== CIB.b && CIB.hal === 2; if (CIB.bek > 0) CIB.bek -= dt; else if (!CIB.hal && b) cibIndir(b); if (birak && !G.value) { CIB.u.tCib.value.dispose(); CIB.u.tCib.value = null; CIB.hal = 0; }
   if (CIB.hal === 2) G.value = O.eski ? 0 : clamp(G.value + dt * (birak ? -3 : 1.4), 0, 1); if (CIB.yat) { const u = bolgeUzak(BOLGE[0]); for (const m of CIB.yat) m.visible = u < 1900 && !O.eski; }
@@ -97,7 +97,7 @@ function cibYatlar() {
     l.forEach(([x, z, y, boy, c], i) => { a.set([x, -.05, z, y / 1000], i * 4); b.set([boy / 13 * AO, c / 90, .8, 0], i * 4); CARP.push([x, z, boy * AO * .34, -99, 2.6, 1]); }); g.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(b, 4)); g.instanceCount = l.length; g.boundingSphere = new THREE.Sphere(new V3(-2335, 0, -330), 175); const e = katman(new THREE.Mesh(g, m), ...kaliteNo > 1 ? [0, 1, 2] : [0]); e.matrixAutoUpdate = false; SAHNE.add(e); return e;
   });
 }
-const cibYatta = (x, z) => cibIc(x, z) && CIB_V.yat.some(y => Math.hypot(y[0] - x, y[1] - z) < y[3] * AO * .5 + 3);
+const cibYatta = (x, z) => cibIc(x, z) && CIB_V.yat.some(y => hip(y[0] - x, y[1] - z) < y[3] * AO * .5 + 3);
 function cibYerlestir() {
   for (const [x, z, r = 1.5] of CIB_V.bos) BOSLUK.push([x, z, r]); const C = { u: cibFabrika, t: cibGecitCam, l: cibLokanta, k: cibKulube, c: cibCesme, p: cibPeron, d: cibDurak }, BOY = { u: 15.5, t: 11, l: 5, k: 3.5, c: 3, d: 2.6 }, ADIM = t => t === 'u' ? 5 : 7;
   CIB_V.y.forEach(([t, x, z, w, d, r, g = ''], n) => { r /= 1000; const c = Math.cos(r), s = Math.sin(r), nk = (a, b) => [x + (a * c + b * s) * AO, z + (-a * s + b * c) * AO], Y = [[0, 0], [-.45, -.45], [.45, -.45], [.45, .45], [-.45, .45]].map(([a, b]) => yuk(...nk(a * w, b * d))), y = t === 'p' || t === 'd' ? Math.max(...Y.slice(0, 1)) : t === 'u' || t === 't' ? 3.4 : Math.max(...Y); const Y0 = t === 'u' || t === 't' ? Math.max(y, Math.max(...Y) - 1.2) : y; basEkle(C[t], x, Y0 + .05, z, r, 1, { o: { w, d, g, n } });

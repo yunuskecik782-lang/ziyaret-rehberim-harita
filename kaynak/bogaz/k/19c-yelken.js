@@ -6,7 +6,7 @@ const YK = { dar: .60, direk: 14.6, bumba: 5.5, W: 1.72, L: 12.4 }; // dar: rüz
 const ykEn = t => YK.W * Math.min(lerp(.66, 1, smooth(0, .42, t)), Math.pow(Math.max(0, 1 - Math.pow(sat((t - .42) / .58), 2.1)), .92)), ykSer = t => 1.02 + .52 * Math.pow(sat((t - .45) / .55), 1.8) + .16 * Math.pow(sat((.3 - t) / .3), 2), ykZ = t => lerp(YK.L / 2, -YK.L / 2, t);
 // yelken yüzeyi: ön kenar A→B, arka alt köşe C. bom: karnının derinliği
 function yelkenYuz(B, a, b, c, bom, renk, n = 14, m = 8) {
-  const P = []; for (let i = 0; i <= n; i++) { const v = i / n, on = [0, 1, 2].map(k => lerp(a[k], b[k], v)), ar = [0, 1, 2].map(k => lerp(c[k], b[k], v)), r = [], roc = .42 * Math.sin(PI * v) * (1 - v * .3); for (let j = 0; j <= m; j++) { const u = j / m, d = Math.hypot(ar[1] - on[1], ar[2] - on[2]); r.push([bom * d * Math.sin(PI * Math.pow(u, .72)) * (1 - .25 * v) + lerp(on[0], ar[0], u), lerp(on[1], ar[1], u), lerp(on[2], ar[2] + roc, u)]); } P.push(r); }
+  const P = []; for (let i = 0; i <= n; i++) { const v = i / n, on = [0, 1, 2].map(k => lerp(a[k], b[k], v)), ar = [0, 1, 2].map(k => lerp(c[k], b[k], v)), r = [], roc = .42 * Math.sin(PI * v) * (1 - v * .3); for (let j = 0; j <= m; j++) { const u = j / m, d = hip(ar[1] - on[1], ar[2] - on[2]); r.push([bom * d * Math.sin(PI * Math.pow(u, .72)) * (1 - .25 * v) + lerp(on[0], ar[0], u), lerp(on[1], ar[1], u), lerp(on[2], ar[2] + roc, u)]); } P.push(r); }
   yuzeyOr(B, P, renk, MZ.YELKEN, (i, j) => [P[i][j][2], P[i][j][1]]);
 }
 function yelkenliKur(ham, uR, kurek) {

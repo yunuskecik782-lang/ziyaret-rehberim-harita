@@ -89,7 +89,7 @@ function hatPencere() {
   const q = CER.q; if (!HTR.ac || !q) return; const [x, y, w, h] = q.o.p, s = $('tuval').style, k = QS.get('w') ? 1 : Math.min(devicePixelRatio || 1, TEL ? 2.5 : 2), c = v => Math.round(v) & ~1; s.left = q.x + x * q.s + 'px'; s.top = q.y + y * q.s + 'px'; s.width = w * q.s + 'px'; s.height = h * q.s + 'px'; O.hatB = [c(w * q.s * k), c(h * q.s * k)]; boyutla();
 }
 function hatKamera(c) { // kare kartın penceresidir; kuş ortada değil, üçte bir çizgisinde durur
-  c.fov = HTR.fov; if (c.view?.enabled) c.clearViewOffset(); const tv = Math.tan(c.fov * RAD / 2), p = c.position, d = _ht.subVectors(D.poz, p), y = Math.atan2(-d.x, -d.z) + Math.atan(HTR.kx * tv * c.aspect), e = Math.atan2(d.y, Math.hypot(d.x, d.z)) - Math.atan(HTR.ky * tv);
+  c.fov = HTR.fov; if (c.view?.enabled) c.clearViewOffset(); const tv = Math.tan(c.fov * RAD / 2), p = c.position, d = _ht.subVectors(D.poz, p), y = Math.atan2(-d.x, -d.z) + Math.atan(HTR.kx * tv * c.aspect), e = Math.atan2(d.y, hip(d.x, d.z)) - Math.atan(HTR.ky * tv);
   c.lookAt(p.x - Math.sin(y) * Math.cos(e), p.y + Math.sin(e), p.z - Math.cos(y) * Math.cos(e)); c.updateProjectionMatrix(); c.updateMatrixWorld(true); // karttaki yer adı bu bakışa göre seçilir
 }
 // ── Çekim ──

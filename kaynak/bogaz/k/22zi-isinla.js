@@ -29,7 +29,7 @@ function isinKon(m) {
     if (ISN.no !== no) return; requestAnimationFrame(bak); AYAR.bek = Math.max(AYAR.bek, 12); AYAR.L = []; if (ISN.faz === 3) return; const t = performance.now(), dur = O.dur || O.durum !== 'uc';
     if (D.harita) { const h = D.h; Object.assign(D.y, { x: h.x, z: h.z, d: Math.min(h.d * 1.5, D.enUzak()), a: h.a - .28, e: Math.min(1.4, h.e + .2) }); D.zy = Math.max(0, yuk(h.x, h.z)); D.yk = 2.6; D.yaz(); }
     if (IL.varis && !dur) { t0 = t; k0 = kare; ISN.p = null; } else if (!D.harita) { ISN.p ? D.p.copy(ISN.p) : ISN.p = D.p.clone(); } /* görünmeden yol almaz */ if (t - ISN.tk > 1100) ISN.e.classList.add('bek');
-    const n = kare - k0, yk = !D.harita && YAKIN.seg, aq = ANIT.is?.q, an = aq && Math.min(Math.hypot(aq.cx - D.p.x, aq.cz - D.p.z), Math.hypot(aq.cx - m.x, aq.cz - m.z)) < 260; ANIT.acele = true; if (n > 0 && yk) { for (let i = 0; i < 6 && SERIT.is; i++) seritGuncelle(BAKAN); while (YAKIN.bos < 3 && performance.now() - t < 18) yakinGuncelle(BAKAN); }
+    const n = kare - k0, yk = !D.harita && YAKIN.seg, aq = ANIT.is?.q, an = aq && Math.min(hip(aq.cx - D.p.x, aq.cz - D.p.z), hip(aq.cx - m.x, aq.cz - m.z)) < 260; ANIT.acele = true; if (n > 0 && yk) { for (let i = 0; i < 6 && SERIT.is; i++) seritGuncelle(BAKAN); while (YAKIN.bos < 3 && performance.now() - t < 18) yakinGuncelle(BAKAN); }
     if (dur || t - t0 > ISN_SURE.enCok || n > 4 && t - ISN.tk > ISN_SURE.enAz && !(yk && (YAKIN.bos < 3 || SERIT.is)) && !an) isinAc();
   }; requestAnimationFrame(bak);
 }

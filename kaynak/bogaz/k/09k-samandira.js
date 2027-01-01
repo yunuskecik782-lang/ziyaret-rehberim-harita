@@ -35,7 +35,7 @@ function samKur() {
 function samAdim(k, dt) {
   if (!SAM.D) { if (!GEMI || !YER.kiz) return; samKur(); if (!SAM.D) return; } const gor = !O.eski && !(O.tarih && O.tarih.K === KONULAR.kiz), t = U.uTime.value;
   for (const s of SAM.D) {
-    const d = Math.hypot(s.x - k.x, s.z - k.z); s.G.visible = gor && d < 5200; if (!s.G.visible) continue; s.G.children[0].visible = d < 1900; s.sm.visible = d < 900 && U.uGece.value > .15;
+    const d = hip(s.x - k.x, s.z - k.z); s.G.visible = gor && d < 5200; if (!s.G.visible) continue; s.G.children[0].visible = d < 1900; s.sm.visible = d < 900 && U.uGece.value > .15;
     const e = (t + s.z) % s.a; let w = 0; for (const [b, u] of s.y) if (e >= b - .06 && e < b + u + .25) w = Math.max(w, e < b ? (e - b) / .06 + 1 : e < b + u ? 1 : 1 - (e - b - u) / .25); s.uI.value.w = w;
     if (d < 1200 && dt > 0) { // dalgaya geç ve ağır uyar
       const D0 = GEMI.dalga; D0.zaman(t); const y = D0.y(s.x, s.z), a = D0.y(s.x + 2.2, s.z) - y, b = D0.y(s.x, s.z + 2.2) - y; s.G.position.y = damp(s.G.position.y, y * .9 + .08, 4.2, dt); s.yaw += dt * .02; s.G.rotation.set(damp(s.G.rotation.x, clamp(b * .62, -.32, .32) + .035 * Math.sin(t * 1.7), 2.6, dt), s.yaw, damp(s.G.rotation.z, clamp(-a * .62, -.32, .32) + .035 * Math.sin(t * 1.35 + 1), 2.6, dt));

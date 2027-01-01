@@ -30,11 +30,11 @@ function tanYol(R, dik = false) {
   S.forEach((s, i) => {
     let a = i ? yn(ex, ez, s.x, s.z) : a0; const r = s.r * gr; if (i) { const b = acikYon(s, r * Math.cos(s.e), s.zy + s.h * .5 + Math.sin(s.e) * r, a), f = angDiff(a, b); a += clamp(f, -.7, .7) * (Math.abs(f) < 1.6 ? 1 : 0); }
     const n = S[i + 1], q = n ? angDiff(a, yn(s.x, s.z, n.x, n.z)) : .6, y = Math.sign(q) || 1, sp = clamp(Math.abs(q), .35, .8) * y, dur = (s.D[0].M ? 1.7 : 1.35) + .45 * (s.D.length - 1), A = goz(s, a, r * 1.04), B = goz(s, a + sp, r * .92);
-    if (i) { const o = S[i - 1], d = Math.hypot(A[0] - ex, A[2] - ez), dn = Math.abs(angDiff(yn(ex, ez, o.x, o.z), a)), T = .75 + .85 * Math.log2(1 + d / 230) + .42 * dn, e0 = K.at(-1).p; if (d > 420) ek(t + T / 2, (A[0] + ex) / 2, Math.max(A[1], e0[1]) + clamp(d * .13, 40, 330), (A[2] + ez) / 2); s.t0 = t + T * .62; t += T; }
+    if (i) { const o = S[i - 1], d = hip(A[0] - ex, A[2] - ez), dn = Math.abs(angDiff(yn(ex, ez, o.x, o.z), a)), T = .75 + .85 * Math.log2(1 + d / 230) + .42 * dn, e0 = K.at(-1).p; if (d > 420) ek(t + T / 2, (A[0] + ex) / 2, Math.max(A[1], e0[1]) + clamp(d * .13, 40, 330), (A[2] + ez) / 2); s.t0 = t + T * .62; t += T; }
     else s.t0 = 2.1; ek(t, ...A); s.ta = t; t += dur; ek(t, ...B); s.t1 = t; [ex, , ez] = B;
   });
   // bitiş: geri ve yukarı çekilip bütün rotayı gösterir
-  const l = S.at(-1), ac = Math.hypot(ex - cx, ez - cz) > 60 ? yn(ex, ez, cx, cz) : l ? yn(ex, ez, l.x, l.z) : 0, ru = clamp(cap * (dik ? 3 : 1.7) + 260, 460, dik ? 7400 : 5200), us = clamp(cap * (dik ? .9 : .62) + 200, 300, 860), son = t; // bulutların altında kalır
+  const l = S.at(-1), ac = hip(ex - cx, ez - cz) > 60 ? yn(ex, ez, cx, cz) : l ? yn(ex, ez, l.x, l.z) : 0, ru = clamp(cap * (dik ? 3 : 1.7) + 260, 460, dik ? 7400 : 5200), us = clamp(cap * (dik ? .9 : .62) + 200, 300, 860), son = t; // bulutların altında kalır
   t += 3.6; ek(t, cx + Math.sin(ac) * ru * .8, us, cz + Math.cos(ac) * ru * .8); const bit = t; t += 1.6; ek(t, cx + Math.sin(ac + .05) * ru * .83, us + 14, cz + Math.cos(ac + .05) * ru * .83);
   const n = Math.round(t * TAN.hz) + 1, P = tanEgri(K, 1 / TAN.hz, n);
   // çatıların ve tepelerin üstünde kalır: engel iki yana yayılır, sonra bütün eksenler yumuşar
@@ -43,7 +43,7 @@ function tanYol(R, dik = false) {
   // bakış: iki durağın arasında açı açı döner; hedefin tam üstünden geçerken savrulmasın diye ayrıca yumuşatılır
   const H = S.map(s => ({ x: s.x, y: s.zy + s.h * .5, z: s.z, r: s.r })), M = { x: cx, y: Math.max(0, yuk(cx, cz)), z: cz, r: ru }, y_ = [], e_ = [], hx = [], hy = [], hz = [], hr = []; let on = null, kk = -1, dd = 0;
   for (let i = 0; i < n; i++) {
-    const s = i / TAN.hz; let k = 0; while (k < S.length - 1 && s > S[k + 1].ta) k++; const A = H[k], B = s < S[0].ta ? A : k < S.length - 1 ? H[k + 1] : M, b0 = S[k].t1 - .25, b1 = k < S.length - 1 ? S[k + 1].ta - .15 : bit, u = s < S[0].ta ? 0 : smooth(b0, Math.max(b0 + .5, b1), s), ac_ = q => { const x = q.x - px[i], z = q.z - pz[i], g = Math.hypot(x, z); return [Math.atan2(-x, -z), Math.atan2(q.y - py[i], Math.max(g, 30))]; }, [ya, ea] = ac_(A), [yb, eb] = ac_(B);
+    const s = i / TAN.hz; let k = 0; while (k < S.length - 1 && s > S[k + 1].ta) k++; const A = H[k], B = s < S[0].ta ? A : k < S.length - 1 ? H[k + 1] : M, b0 = S[k].t1 - .25, b1 = k < S.length - 1 ? S[k + 1].ta - .15 : bit, u = s < S[0].ta ? 0 : smooth(b0, Math.max(b0 + .5, b1), s), ac_ = q => { const x = q.x - px[i], z = q.z - pz[i], g = hip(x, z); return [Math.atan2(-x, -z), Math.atan2(q.y - py[i], Math.max(g, 30))]; }, [ya, ea] = ac_(A), [yb, eb] = ac_(B);
     let f = angDiff(ya, yb); if (kk === k && B !== A) f = dd + angDiff(dd, f); kk = B === A ? -1 : k; dd = f; let y = ya + f * u; // dönüşün yönü geçiş boyunca değişmez
     if (on !== null) y = on + angDiff(on, y); on = y; y_.push(y); e_.push(lerp(ea, eb, u)); hx.push(lerp(A.x, B.x, u)); hy.push(lerp(A.y, B.y, u)); hz.push(lerp(A.z, B.z, u)); hr.push(lerp(A.r, B.r, u));
   }
@@ -51,11 +51,11 @@ function tanYol(R, dik = false) {
 }
 // Boğaz köprülerinin kulelerinin üstünden sıyırmadan, yüksekten geçer
 function tanKule(Y) {
-  const E = tanYumusat(Y.x.map((x, i) => ASMA_KULE.reduce((q, c) => Math.max(q, (c[2] + 85 - Y.y[i]) * smooth(230, 60, Math.hypot(x - c[0], Y.z[i] - c[1]))), 0)), 10); return { ...Y, y: Y.y.map((y, i) => y + E[i]) };
+  const E = tanYumusat(Y.x.map((x, i) => ASMA_KULE.reduce((q, c) => Math.max(q, (c[2] + 85 - Y.y[i]) * smooth(230, 60, hip(x - c[0], Y.z[i] - c[1]))), 0)), 10); return { ...Y, y: Y.y.map((y, i) => y + E[i]) };
 }
 // Dönüşün ya da yere göre akışın hızlandığı yerde zaman uzar: göz hiçbir yerde savrulmaz
 function tanSakin(Y) {
-  const h = 1 / TAN.hz, A = ['x', 'y', 'z', 'yon', 'eg', 'hx', 'hy', 'hz', 'hr'], F = Y.x.map((_, i) => { if (!i) return 1; const j = i - 1, w = Math.hypot(Y.yon[i] - Y.yon[j], Y.eg[i] - Y.eg[j]) / h, v = Math.hypot(Y.x[i] - Y.x[j], Y.y[i] - Y.y[j], Y.z[i] - Y.z[j]) / h, g = Math.max(45, Y.y[i] - Math.max(0, yuk(Y.x[i], Y.z[i]))); return Math.max(1, w / .66, v / g / 1.9); });
+  const h = 1 / TAN.hz, A = ['x', 'y', 'z', 'yon', 'eg', 'hx', 'hy', 'hz', 'hr'], F = Y.x.map((_, i) => { if (!i) return 1; const j = i - 1, w = hip(Y.yon[i] - Y.yon[j], Y.eg[i] - Y.eg[j]) / h, v = hip(Y.x[i] - Y.x[j], Y.y[i] - Y.y[j], Y.z[i] - Y.z[j]) / h, g = Math.max(45, Y.y[i] - Math.max(0, yuk(Y.x[i], Y.z[i]))); return Math.max(1, w / .66, v / g / 1.9); });
   const G_ = tanYumusat(F.map((_, i) => { let q = 1; for (let j = -8; j <= 8; j++) q = Math.max(q, F[clamp(i + j, 0, Y.n - 1)]); return q; }), 8), T = [0]; for (let i = 1; i < Y.n; i++) T.push(T[i - 1] + h * G_[i]);
   const yeni = t => { const f = clamp(t / h, 0, Y.n - 1), i = Math.min(f | 0, Y.n - 2); return lerp(T[i], T[i + 1], f - i); }, n = Math.round(T.at(-1) / h) + 1, C = Object.fromEntries(A.map(k => [k, []])); let i = 0;
   for (let j = 0; j < n; j++) { const t = j * h; while (i < Y.n - 2 && T[i + 1] < t) i++; const u = sat((t - T[i]) / (T[i + 1] - T[i])); for (const k of A) C[k].push(lerp(Y[k][i], Y[k][i + 1], u)); }
@@ -98,7 +98,7 @@ function tanAdim(dt) {
     if (AZ < 1 || SKN.ac) { T.az = (T.az ?? 99) + dt; if (T.az > 4.2) { T.az = 0; T.ai = (T.ai ?? -1) + 1; if (T.ai < Y.S.length) { T.t = (Y.S[T.ai].ta + Y.S[T.ai].t1) / 2; O.kara = 1; O.kesme = true; } else { T.t = Y.sure; T.son = true; O.kara = 1; O.kesme = true; } } } else { T.t += dt * TAN.hiz; if (T.t >= Y.sure) { T.t = Y.sure; T.son = true; } }
     if (T.son) setTimeout(() => { if (O.seyir?.tan?.son) $('tanG').focus({ preventScroll: true }); }, 700);
   } else if (T.son && AZ === 1 && !SKN.ac) T.ek = (T.ek || 0) + dt; tanYaz();
-  const q = tanYer(Y, T.t), u = IYOL.material.uniforms, s = Y.S[clamp(T.k, 0, Y.S.length - 1)]; S.d = Math.max(60, Math.hypot(q.x - q.hx, q.y - q.hy, q.z - q.hz)); S.odak.set(q.hx, q.hy, q.hz); S.m = { x: s.x, z: s.z, y: s.zy + s.h, h: s.h }; u.uGuc3.value = damp(u.uGuc3.value, T.t > Y.son ? 1 : .8, 1.4, dt); u.uSu.value = T.t > Y.son ? 0 : GEZILER[Y.R.id].N[GEZILER[Y.R.id].D[s.n0 - 1].s]?.u ?? 0; u.uYon.value = 1;
+  const q = tanYer(Y, T.t), u = IYOL.material.uniforms, s = Y.S[clamp(T.k, 0, Y.S.length - 1)]; S.d = Math.max(60, hip(q.x - q.hx, q.y - q.hy, q.z - q.hz)); S.odak.set(q.hx, q.hy, q.hz); S.m = { x: s.x, z: s.z, y: s.zy + s.h, h: s.h }; u.uGuc3.value = damp(u.uGuc3.value, T.t > Y.son ? 1 : .8, 1.4, dt); u.uSu.value = T.t > Y.son ? 0 : GEZILER[Y.R.id].N[GEZILER[Y.R.id].D[s.n0 - 1].s]?.u ?? 0; u.uYon.value = 1;
   const w = tanIsaret().material.uniforms, var_ = T.t < Y.son + .8 && T.t > s.t0 - .4; w.uGuc3.value = damp(w.uGuc3.value, var_ ? .95 : 0, 5, dt); if (w.k !== s && (w.uGuc3.value < .06 || T.t > s.t0)) { w.k = s; w.uGuc3.value = 0; w.uYer.value.set(s.x, s.zy + 1.2, s.z); w.uYon.value = s.h + 34; } // uYon burada direğin boyudur
 }
 function tanKamera(c, q = null) {

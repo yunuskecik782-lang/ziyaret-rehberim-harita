@@ -62,7 +62,7 @@ function cocukKamera(c, dt) {
 }
 function cocukAdim(dt) {
   const v = COCUK.ac && cocukBos(); if (v && COCUK.gm !== D.gemi) { COCUK.gm = D.gemi; cocukYaz(); } if (v !== COCUK.gor) { COCUK.gor = v; $('coc').hidden = !v; if (!v && COCUK.s && !O.dur && !O.foto) cocukBirak(); } if (!v || COCUK.s || (COCUK.sy -= dt) > 0 || O.t < COCUK.bek) return; COCUK.sy = .4;
-  let b = null, d0 = 1e9; for (const q of SORU) { if (COCUK.Y.has(q.ad) || COCUK.gec[q.ad] > O.t) continue; const m = mekanAl(q.ad), d = Math.hypot(m.x - D.p.x, m.z - D.p.z); if (d < (q === COCUK.son ? 520 : Math.max(m.tani, 200) * 1.1) && d < d0) { d0 = d; b = q; } } if (b) cocukSor(b);
+  let b = null, d0 = 1e9; for (const q of SORU) { if (COCUK.Y.has(q.ad) || COCUK.gec[q.ad] > O.t) continue; const m = mekanAl(q.ad), d = hip(m.x - D.p.x, m.z - D.p.z); if (d < (q === COCUK.son ? 520 : Math.max(m.tani, 200) * 1.1) && d < d0) { d0 = d; b = q; } } if (b) cocukSor(b);
 }
 // ── Sesli okuma: cihazın kendi Türkçe sesi varsa. Uzaktaki ses hizmetleri kullanılmaz ──
 const okuSes = () => { try { return speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang) && v.localService); } catch (e) { return null; } };

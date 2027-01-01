@@ -39,7 +39,7 @@ class Atmosfer {
   }
   gecirgen(h, mu) { // işlemci tarafında güneş rengi
     const RG = 6360, RT = 6460, r = RG + h, s = Math.sqrt(Math.max(0, 1 - mu * mu)); const b = r * mu, T = -b + Math.sqrt(b * b - r * r + RT * RT); const od = [0, 0, 0]; let t0 = 0;
-    for (let i = 0; i < 60; i++) { const t1 = T * ((i + 1) / 60) ** 2, t = (t0 + t1) / 2, dt = t1 - t0, H = Math.max(0, Math.hypot(s * t, r + mu * t) - RG); const dR = Math.exp(-H / 8), dM = Math.exp(-H / 1.2) * this.uPus.value, dO = Math.max(0, 1 - Math.abs(H - 25) / 15); od[0] += (.005802 * dR + .00444 * dM + .00065 * dO) * dt; od[1] += (.013558 * dR + .00444 * dM + .001881 * dO) * dt; od[2] += (.0331 * dR + .00444 * dM + .000085 * dO) * dt; t0 = t1; }
+    for (let i = 0; i < 60; i++) { const t1 = T * ((i + 1) / 60) ** 2, t = (t0 + t1) / 2, dt = t1 - t0, H = Math.max(0, hip(s * t, r + mu * t) - RG); const dR = Math.exp(-H / 8), dM = Math.exp(-H / 1.2) * this.uPus.value, dO = Math.max(0, 1 - Math.abs(H - 25) / 15); od[0] += (.005802 * dR + .00444 * dM + .00065 * dO) * dt; od[1] += (.013558 * dR + .00444 * dM + .001881 * dO) * dt; od[2] += (.0331 * dR + .00444 * dM + .000085 * dO) * dt; t0 = t1; }
     return od.map(x => Math.exp(-x));
   }
   guncelle() { fsCiz(this.sm, this.tS); fsCiz(this.am, this.tA); }

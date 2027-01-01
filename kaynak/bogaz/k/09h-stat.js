@@ -8,14 +8,14 @@ const STAT_YER = [
   { ad: 'seyrantepe', x: -682, z: -5661, r: .92, w: 150, d: 133, c: [[.34, .028, .035], [.70, .40, .035], [.46, .47, .49]], kol: [.20, .03, .035], on: [[.62, .07, .05], [.75, .75, .73]] },
 ];
 // Statların oturduğu yer düzdür: yamaç sahanın içine girmesin
-function statDuz() { for (const S of STAT_YER) { const y = yuk(S.x, S.z), R = 104, n = Math.ceil(R / G.c), ci = Math.round((S.x - G.x0) / G.c), cj = Math.round((S.z - G.z0) / G.c); for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { const k = j * G.nx + i, u = Math.hypot(G.x0 + i * G.c - S.x, G.z0 + j * G.c - S.z); if (u < R) HM[k] = OBS[k] = lerp(y - .3, HM[k], smooth(70, R, u)); } } }
+function statDuz() { for (const S of STAT_YER) { const y = yuk(S.x, S.z), R = 104, n = Math.ceil(R / G.c), ci = Math.round((S.x - G.x0) / G.c), cj = Math.round((S.z - G.z0) / G.c); for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { const k = j * G.nx + i, u = hip(G.x0 + i * G.c - S.x, G.z0 + j * G.c - S.z); if (u < R) HM[k] = OBS[k] = lerp(y - .3, HM[k], smooth(70, R, u)); } } }
 // çanağın basamakları: [en payı, boy payı, yükseklik]
 const STAT_KAT = [[[.665, .605, 1.7], [.80, .775, 8.6]], [[.80, .775, 11.2], [.955, .95, 20.2]]], STAT_SAHA = [36.7, 23.8];
 const statNok = (S, t, k) => { const u = Math.cos(t), v = Math.sin(t), g = Math.pow(Math.pow(Math.abs(u), 3.4) + Math.pow(Math.abs(v), 3.4), -1 / 3.4); return [u * g * k[0] * S.w / 2, k[2], v * g * k[1] * S.d / 2]; };
 const STAT = { L: [], cos: { value: 0 }, ses: null };
 function statCanak(S) {
   const p = [], n = [], q = [], k = [], N = 88, ek = (a, b, c, d, no, Q, t) => { for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...[a, b, c, d][i]); n.push(...no); q.push(...Q[i]); k.push(t); } };
-  STAT_KAT.forEach(([a, b], t) => { let u = 0; const m = [lerp(a[0], b[0], .4), lerp(a[1], b[1], .4), 0]; for (let i = 0; i < N; i++) { const t0 = i / N * TAU, t1 = (i + 1) / N * TAU, A = statNok(S, t0, a), B = statNok(S, t1, a), C = statNok(S, t1, b), E = statNok(S, t0, b), g = Math.hypot(C[0] - B[0], C[1] - B[1], C[2] - B[2]), M0 = statNok(S, t0, m), M1 = statNok(S, t1, m), l = Math.hypot(M1[0] - M0[0], M1[2] - M0[2]), nv = new V3().crossVectors(new V3(E[0] - A[0], E[1] - A[1], E[2] - A[2]), new V3(B[0] - A[0], B[1] - A[1], B[2] - A[2])).normalize(); if (nv.y < 0) nv.negate(); ek(A, B, C, E, nv.toArray(), [[u, 0], [u + l, 0], [u + l, g], [u, g]], t);
+  STAT_KAT.forEach(([a, b], t) => { let u = 0; const m = [lerp(a[0], b[0], .4), lerp(a[1], b[1], .4), 0]; for (let i = 0; i < N; i++) { const t0 = i / N * TAU, t1 = (i + 1) / N * TAU, A = statNok(S, t0, a), B = statNok(S, t1, a), C = statNok(S, t1, b), E = statNok(S, t0, b), g = hip(C[0] - B[0], C[1] - B[1], C[2] - B[2]), M0 = statNok(S, t0, m), M1 = statNok(S, t1, m), l = hip(M1[0] - M0[0], M1[2] - M0[2]), nv = new V3().crossVectors(new V3(E[0] - A[0], E[1] - A[1], E[2] - A[2]), new V3(B[0] - A[0], B[1] - A[1], B[2] - A[2])).normalize(); if (nv.y < 0) nv.negate(); ek(A, B, C, E, nv.toArray(), [[u, 0], [u + l, 0], [u + l, g], [u, g]], t);
       // alt tribünün arkasındaki geçit ve üst tribünün altındaki duvar; saha kenarında ışıklı pano
       if (t) { const F = statNok(S, t0, [.80, .775, 8.6]), H = statNok(S, t1, [.80, .775, 8.6]); ek(F, H, B, A, [-Math.cos(t0), 0, -Math.sin(t0)], [[u, 0], [u + l, 0], [u + l, 2.6], [u, 2.6]], 3); } else { const F = statNok(S, t0, [.65, .588, .9]), H = statNok(S, t1, [.65, .588, .9]), J = statNok(S, t1, [.65, .588, 1.75]), I = statNok(S, t0, [.65, .588, 1.75]); ek(F, H, J, I, [-Math.cos(t0), 0, -Math.sin(t0)], [[u, 0], [u + l, 0], [u + l, 1], [u, 1]], 4); ek(I, J, B, A, [0, 1, 0], [[u, 0], [u + l, 0], [u + l, 1], [u, 1]], 5); }
       u += l; } S['u' + t] = u; });
@@ -48,7 +48,7 @@ function statInsan() {
   kt(-.075, 0, 0, .11, .56, .13, 2); kt(.075, 0, 0, .11, .56, .13, 2); kt(0, .54, 0, .30, .43, .18, 0, 1.12); kt(0, 1.0, 0, .155, .21, .17, 1); for (const s of [-1, 1]) kt(s * .215, .56, 0, .08, .42, .09, 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 1)); return g;
 }
 function statKalabalik(S, g0, mlz) {
-  const r = mulberry(S.w * 31), A = [], B = [], adet = [0, 1500, 3200, 4600][kaliteNo]; if (!adet) return null; const son = [S.u0, S.u1].map((u, t) => { const [a, b] = STAT_KAT[t]; return Math.floor(Math.hypot((b[0] - a[0]) * S.w / 2, b[2] - a[2]) / .72); });
+  const r = mulberry(S.w * 31), A = [], B = [], adet = [0, 1500, 3200, 4600][kaliteNo]; if (!adet) return null; const son = [S.u0, S.u1].map((u, t) => { const [a, b] = STAT_KAT[t]; return Math.floor(hip((b[0] - a[0]) * S.w / 2, b[2] - a[2]) / .72); });
   const renk = () => { const h = r(); return h < .44 ? S.c[0] : h < .86 ? S.c[1] : h < .95 ? S.c[2] : [.3 * r() + .05, .1, .1 + .2 * r()]; };
   for (let i = 0; i < adet; i++) { const t = r() < .72 ? 0 : 1, sr = Math.floor(Math.pow(r(), 1.5) * son[t]), v = (sr + .5) / son[t], [a, b] = STAT_KAT[t], q = statNok(S, r() * TAU, [lerp(a[0], b[0], v), lerp(a[1], b[1], v), lerp(a[2], b[2], v) - .12]), c = renk(); A.push(q[0], q[1], q[2], Math.atan2(-q[0], -q[2]) + (r() - .5) * .3); B.push(...c, r()); }
   // sahadakiler: iki takım, hakem ve top. y < 0 işareti hareketli demektir
@@ -68,8 +68,8 @@ function statKur() {
 }
 // Tepelerinden geçilince ya da seslenilince tribünler ayağa kalkar
 function statAdim(dt) {
-  STAT.cos.value = damp(STAT.cos.value, 0, .28, dt); let yk = 1e9; const P = BAKAN; for (const S of STAT.L) { const u = Math.hypot(P.x - S.x, P.z - S.z, (P.y - S.y) * .8), m = [900, 1500, 2600, 4200][kaliteNo]; S.K.visible = u < m && !O.eski; if (S.k) S.k.visible = u < [0, 190, 300, 420][kaliteNo]; for (const q of S.ince) q.visible = u < 420; if (u < yk) { yk = u; STAT.en = S; } }
-  STAT.u = yk; if (O.eski || O.durum !== 'uc' || D.harita || !STAT.en) return; const S = STAT.en, u = Math.hypot(D.poz.x - S.x, D.poz.z - S.z); if (u < 92 && D.poz.y < S.y + 150 && !(O.t < (STAT.bek || 0))) { STAT.bek = O.t + 50; statCos(!STAT.gor); STAT.gor = 1; }
+  STAT.cos.value = damp(STAT.cos.value, 0, .28, dt); let yk = 1e9; const P = BAKAN; for (const S of STAT.L) { const u = hip(P.x - S.x, P.z - S.z, (P.y - S.y) * .8), m = [900, 1500, 2600, 4200][kaliteNo]; S.K.visible = u < m && !O.eski; if (S.k) S.k.visible = u < [0, 190, 300, 420][kaliteNo]; for (const q of S.ince) q.visible = u < 420; if (u < yk) { yk = u; STAT.en = S; } }
+  STAT.u = yk; if (O.eski || O.durum !== 'uc' || D.harita || !STAT.en) return; const S = STAT.en, u = hip(D.poz.x - S.x, D.poz.z - S.z); if (u < 92 && D.poz.y < S.y + 150 && !(O.t < (STAT.bek || 0))) { STAT.bek = O.t + 50; statCos(!STAT.gor); STAT.gor = 1; }
 }
 function statCos(yazi) { STAT.cos.value = 1; if (yazi && !O.gezi && !O.tarih && !O.seyir && !O.sefer) altyazi('Tribünler ayakta', 'Sizi selamlıyorlar', 3.5); }
 // Tribün uğultusu: süzülmüş gürültü, coşunca yükselir (17b-semt.js her karede çağırır)

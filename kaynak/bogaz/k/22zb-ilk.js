@@ -32,7 +32,7 @@ const BAK = (() => {
   if (la < 40.75 || la > 41.65 || lo < 27.9 || lo > 30) return null; const [x, z] = LL(la, lo); return { bak: true, ad: QS.get('ozel') === 'ramazan' ? 'Ramazan akşamı' : 'Size gönderilen bakış', soz: '', x, z, y: 0, h: 10, yu: clamp(y, 2, 26000), yaw: -(((yn % 360) + 360) % 360) * RAD, saat: ((st % 24) + 24) % 24 };
 })();
 if (BAK) { O.saat = O.saatH = BAK.saat; O.akan = false; }
-const yakinYer = (x, z) => { let b = null, u = 1e9; for (const m of MEKAN) { const d = Math.hypot(m.x - x, m.z - z); if (d < u) { u = d; b = m; } } if (u > 560) { let v = 1e9; for (const m of SEMT) { const d = Math.hypot(m.x - x, m.z - z); if (d < v) { v = d; if (d < 1900) b = m; } } if (v > 1900 && u > 1500) b = null; } return b ? b.ad + ' yakını' : 'İstanbul'; };
+const yakinYer = (x, z) => { let b = null, u = 1e9; for (const m of MEKAN) { const d = hip(m.x - x, m.z - z); if (d < u) { u = d; b = m; } } if (u > 560) { let v = 1e9; for (const m of SEMT) { const d = hip(m.x - x, m.z - z); if (d < v) { v = d; if (d < 1900) b = m; } } if (v > 1900 && u > 1500) b = null; } return b ? b.ad + ' yakını' : 'İstanbul'; };
 function bakBag() {
   const h = D.harita, [la, lo] = LLt(h ? D.y.x : D.p.x, h ? D.y.z : D.p.z), yn = ((-(h ? D.y.a : D.yaw) / RAD) % 360 + 360) % 360, q = [];
   if (O.mod !== 'marti') q.push('mod=' + O.mod); if (O.stil) q.push('stil=' + O.stil); if (HAVA.sec !== 'acik') q.push('hava=' + HAVA.sec); if (HAVA.mev !== 'oto') q.push('mevsim=' + HAVA.mev); if (GEL.sec === 'ramazan') q.push('ozel=ramazan');
@@ -68,7 +68,7 @@ const DERS_KUS = '<path class="drk" d="M9 21c5.500-6.500 12-6 15 1.500 3-7.500 9
   `<g class="drs">${DERS_KUS}</g><path class="dro" d="M9 33c7 8.500 21 9 30-1"/><path d="M39.500 23.500v8.700h-8.700"/>`, `<g class="dra">${DERS_KUS}</g><path class="dro" d="M24 28v14"/><path d="M17.500 36l6.500 6.500 6.500-6.500"/>`, '<g id="drO"><path d="M24 5.500l12.500 35L24 33.500l-12.500 7z"/></g>', '<circle cx="24" cy="24" r="18"/><path class="drt" pathLength="1" d="M15.500 24.500l6 6 11.500-12.500"/>',
 ];
 // Rıhtımda kuşun konacağı boş yerler (adanın ortasına göre; şemsiyeli masaların, saksıların ve sıraların dışında) ve kulenin kendisi; yaklaşılan yana en yakını seçilir
-const DERS_ZUM = 2.4, DERS_YER = [[16, 12], [-4, -18], [-23, 10], [20, -15]], DERS_KULE = [5.4, -2.9], dersUz = () => Math.hypot(KIZ.q.x - D.p.x, KIZ.q.z - D.p.z), dersKonuk = () => D.kon === 2 && dersUz() < 34;
+const DERS_ZUM = 2.4, DERS_YER = [[16, 12], [-4, -18], [-23, 10], [20, -15]], DERS_KULE = [5.4, -2.9], dersUz = () => hip(KIZ.q.x - D.p.x, KIZ.q.z - D.p.z), dersKonuk = () => D.kon === 2 && dersUz() < 34;
 // İlk "Serbest uç" ile başlar. Bir yer seçilmişse, çocuk ve sınıf düzeninde ve bir kez görüldüyse açılmaz
 function dersBak(ilk, m) { if (ilk && !m && !DERS.yok && O.mod === 'marti' && O.arac.marti !== 'yelkovan' && !COCUK.ac && !SINIF.ac && kayit.al('ders') !== '1' && (!QS.get('w') || QS.get('ders'))) dersAc(AZ === 1 && !SKN.ac ? 2.7 : 1.2); }
 function dersAc(bek) { O.son.forEach(clearTimeout); O.son = []; clearTimeout(O.ayT); $('altyazi').classList.remove('gor'); Object.assign(DERS, { ac: true, i: -1, don: 0, oldu: 0, bos: 0, oto: 0, gel: O.t + bek, son: 0, p: null, yk: null }); document.body.classList.add('ders'); HUD.pn = null; }
@@ -107,8 +107,8 @@ function dersGudum(dt, g) {
 }
 function dersKondur() {
   const u = D, K = KIZ.q, p = u.p, dur = { x: 0, y: 0, kanat: false, dal: false, fren: true }; O.aski = O.konIst = 0; if (u.kon === 2 && !dersKonuk()) { u.kon = 3; u.kt = 0; u.hiz = 2; }
-  if (u.kon === 1 && u.kx !== undefined && Math.hypot(u.kx - p.x, u.kz - p.z) > 3) p.y = Math.max(p.y, u.ky + 2.8); /* taşlığın üstüne varmadan alçalıp suya inmesin */ if (u.kon) return dur;
-  const q = DERS.p ??= DERS_YER.map(a => [K.x + a[0], K.z + a[1]]).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z))[0], dx = q[0] - p.x, dz = q[1] - p.z, l = Math.hypot(dx, dz);
+  if (u.kon === 1 && u.kx !== undefined && hip(u.kx - p.x, u.kz - p.z) > 3) p.y = Math.max(p.y, u.ky + 2.8); /* taşlığın üstüne varmadan alçalıp suya inmesin */ if (u.kon) return dur;
+  const q = DERS.p ??= DERS_YER.map(a => [K.x + a[0], K.z + a[1]]).sort((a, b) => hip(a[0] - p.x, a[1] - p.z) - hip(b[0] - p.x, b[1] - p.z))[0], dx = q[0] - p.x, dz = q[1] - p.z, l = hip(dx, dz);
   if (l < 25 && u.hiz < 11 && p.y < 26) { u.kx = q[0]; u.kz = q[1]; u.ky = konYuzey(q[0], q[1], 20); u.kbz = 1; konBasla(u); return dur; }
   if (l < 46) return { ...dur, x: clamp(-angDiff(u.yaw, Math.atan2(-dx, -dz)) * 1.5, -1, 1), y: clamp((9 - p.y) * .12, -.9, .9) };
   return otopilot(u, _q.set(q[0], l > 190 ? clamp(p.y, 20, 44) : 11, q[1]), { hiz: l > 190 ? 48 : 27 });

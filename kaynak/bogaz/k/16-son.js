@@ -68,11 +68,11 @@ class SonIslem {
     // Oda ışığı: karenin 32 × 20 piksellik özeti; ekran kartı bitirince okunur, kimse beklemez
     this.odM = fsMat(GL.temel + `in vec2 vUv;out vec4 o;uniform sampler2D tMain;void main(){vec3 c=vec3(0.);for(int i=0;i<25;i++)c+=texture(tMain,vUv+(vec2(i%5,i/5)-2.)/vec2(160.,100.)).rgb;o=vec4(c/25.,1.);}`, { tMain: { value: null } });
   }
-  // w × h: çizilen boy · W × H: ekrana verilen boy
+  // w × h: çizilen boy · W × H: ekrana verilen boy. Kenar yumuşatma ekrana verilen boya göre seçilir: oran değişince örnek sayısı da değişirse ekran kartı bütün malzemeleri yeniden hazırlar
   boyut(w, h, W = w, H = h) {
     this.W = W; this.H = H; this.F.uTane.value = W === w ? 1 : 0;
     for (const k of ['ana', 'comp', 'mb', 'ldr', 'ara', 'fog', 'yans']) this[k]?.dispose(); this.ana?.depthTexture?.dispose(); this.bl?.forEach(b => b.dispose());
-    const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.ana = hedef(w, h, { depthBuffer: true, samples: h > 1700 ? Math.min(2, Q.msaa) : Q.msaa, depthTexture: dt, ...(HAFIF ? { format: 1022, type: 35899 } : {}) }); this.comp = hedef(w, h); this.mb = HAFIF ? null : hedef(w, h); /* 1022, 35899: R11F_G11F_B10F, piksel başına yarı bellek */ this.ldr = hedef(w, h, { type: THREE.UnsignedByteType }); this.ara = W === w ? null : hedef(w, h, { type: THREE.UnsignedByteType });
+    const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.ana = hedef(w, h, { depthBuffer: true, samples: H > 1700 ? Math.min(2, Q.msaa) : Q.msaa, depthTexture: dt, ...(HAFIF ? { format: 1022, type: 35899 } : {}) }); this.comp = hedef(w, h); this.mb = HAFIF ? null : hedef(w, h); /* 1022, 35899: R11F_G11F_B10F, piksel başına yarı bellek */ this.ldr = hedef(w, h, { type: THREE.UnsignedByteType }); this.ara = W === w ? null : hedef(w, h, { type: THREE.UnsignedByteType });
     const fb = HAFIF ? 3 : 2, fw = Math.ceil(w / fb), fh = Math.ceil(h / fb); this.fog = hedef(fw, fh, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.yans = hedef(Math.round(w * Q.yans), Math.round(h * Q.yans), { depthBuffer: true, samples: kaliteNo > 1 ? 2 : 0 });
     this.bl = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 7 && b > 4; i++) { this.bl.push(hedef(a, b)); a >>= 1; b >>= 1; }
     this.w = w; this.h = h; this.K.uFR.value.set(fw, fh); this.F.uAsp.value = w / h; this.bulut.boyut(w, h);

@@ -13,8 +13,8 @@ const HAM = { hiz: 48000, ad: ['gr', 'kb', 'y0', 'y1'],
 async function sesHazirla() { for (const k of HAM.ad) { await new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 250)))(r)); if (SES) return; HAM[k] = HAM.yap(k, HAM.hiz); } }
 class Ses {
   constructor() {
-    const C = this.C = new (window.AudioContext || window.webkitAudioContext)(); const g = this.g = C.createGain(); g.gain.value = .85; const k = C.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 4; g.connect(k).connect(C.destination); this.acik = true;
-    const b = this.gr = HAM.al(C, ['gr']), kb = this.kb = HAM.al(C, ['kb']), ir = HAM.al(C, ['y0', 'y1']); const rv = this.rv = C.createConvolver(); rv.buffer = ir; const rg = C.createGain(); rg.gain.value = .9; rv.connect(rg).connect(g);
+    const AC = window.AudioContext || window.webkitAudioContext; let C; try { C = new AC({ sampleRate: HAM.hiz }); } catch (e) { C = new AC(); } this.C = C; /* hazır sesler bu hızdadır; aygıtınki farklıysa dönüşümü tarayıcı yapar */ const g = this.g = C.createGain(); g.gain.value = .85; const k = C.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 4; g.connect(k).connect(C.destination); this.acik = true;
+    const b = this.gr = HAM.al(C, ['gr']), kb = this.kb = HAM.al(C, ['kb']), ir = HAM.al(C, ['y0', 'y1']); const rv = this.rv = C.createConvolver(); setTimeout(() => { rv.buffer = ir; }, 700); /* yankı hesabı başlangıç düğmesinin karesine düşmesin */ const rg = C.createGain(); rg.gain.value = .9; rv.connect(rg).connect(g);
     // rüzgâr
     const w = C.createBufferSource(); w.buffer = b; w.loop = true; const f = this.rf = C.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = .6; const wg = this.rg = C.createGain(); wg.gain.value = 0; const wp = this.rp = C.createStereoPanner(); w.connect(f).connect(wg).connect(wp).connect(g); w.start(); const w2 = C.createBufferSource(); w2.buffer = kb; w2.loop = true; const g2 = this.rg2 = C.createGain(); g2.gain.value = 0; w2.connect(g2).connect(g); w2.start();
     // deniz

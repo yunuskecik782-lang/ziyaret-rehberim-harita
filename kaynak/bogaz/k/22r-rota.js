@@ -56,19 +56,19 @@ function rotaBekle(K, yap) {
   const p = yap('p', 'Güzergâhlar yükleniyor…', 'rbos'); K.append(p); yerBilgiAl().then(() => { if (!p.isConnected) return; if (REHBER.R.length) { hrtRotaYaz(); return haritaCiz(); } p.textContent = 'Güzergâhlar yüklenemedi. İnternet bağlantınızı denetleyip yeniden deneyin.'; const A = yap('div', '', 'ract'), b = yap('button', 'Yeniden dene'); b.onclick = () => hrtRotaYaz(); A.append(b); K.append(A); });
 }
 // Havadan gezinin yaklaşık süresi: yol ile duraklarda okumaya ayrılan zaman (22f-rehber.js, geziVar)
-function rotaSure(R) { let s = 0; R.D.forEach((d, i) => { s += clamp(8 + (d.m + saatNot(d) + yakNot(d)).length / 12, 11, 40); if (i) s += Math.hypot(d.x - R.D[i - 1].x, d.z - R.D[i - 1].z) / 50 + 2; }); return Math.max(1, Math.round(s / 60)); }
+function rotaSure(R) { let s = 0; R.D.forEach((d, i) => { s += clamp(8 + (d.m + saatNot(d) + yakNot(d)).length / 12, 11, 40); if (i) s += hip(d.x - R.D[i - 1].x, d.z - R.D[i - 1].z) / 50 + 2; }); return Math.max(1, Math.round(s / 60)); }
 // Haritada çizgiler: bütün güzergâhlar ince, seçilen kalın ve durakları numaralı
 const rotaEgri = R => geziYol(R.egri ||= { D: R.D.map(d => ({ yer: [d.x, d.z], h: 10 })) }).N;
 function rotaKutu() { if (HRT.sek === 'mekan') return null; const L = (HRT.r ? [HRT.r] : HRT.sek === 'benim' ? rotalarim() : REHBER.R).flatMap(r => r.D); if (!L.length) return null; const X = L.map(d => d.x), Z = L.map(d => d.z); return [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)]; }
 // Üst üste gelen durak numaraları birbirini iter; yerinden ayrılan numarayı ince bir çizgi yerine bağlar
 function rotaYay(D, X, Z, r) {
   const P = D.map((d, i) => { const a = i * 2.4; return d.hp = [X(d.x) + Math.cos(a) * .01, Z(d.z) + Math.sin(a) * .01]; });
-  for (let t = 0; t < 60; t++) { let v = 0; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], x = b[0] - a[0], y = b[1] - a[1], u = Math.hypot(x, y) || .01, e = r * 2 + 3 - u; if (e <= .05) continue; v = 1; const k = e / u / 2; a[0] -= x * k; a[1] -= y * k; b[0] += x * k; b[1] += y * k; } if (!v) break; }
+  for (let t = 0; t < 60; t++) { let v = 0; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], x = b[0] - a[0], y = b[1] - a[1], u = hip(x, y) || .01, e = r * 2 + 3 - u; if (e <= .05) continue; v = 1; const k = e / u / 2; a[0] -= x * k; a[1] -= y * k; b[0] += x * k; b[1] += y * k; } if (!v) break; }
 }
 function rotaCiz(g, X, Z, W, H) {
   if (HRT.r) rotaYay(HRT.r.D, X, Z, 11.5); const L = HRT.r ? [HRT.r] : HRT.sek === 'benim' ? rotalarim() : REHBER.R; g.lineCap = g.lineJoin = 'round';
   for (const R of L) { if (R.D.length < 2) continue; const N = rotaEgri(R).map(p => [X(p.x), Z(p.z)]), kl = HRT.r ? 1 : .62, ciz = (r, en) => { g.strokeStyle = r; g.lineWidth = en * kl; g.beginPath(); N.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); }; g.save(); g.shadowColor = 'rgba(18,36,64,.35)'; g.shadowBlur = 7; g.shadowOffsetY = 2; ciz('#fff', 8.5); g.restore(); ciz(koyult(R.renk, .78), 5.4); ciz(R.renk, 3.8); if (HRT.r) rotaOk(g, N); }
-  if (HRT.r) for (const d of HRT.r.D) { const x = X(d.x), y = Z(d.z); if (Math.hypot(d.hp[0] - x, d.hp[1] - y) < 5) continue; g.strokeStyle = g.fillStyle = koyult(HRT.r.renk, .62); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(...d.hp); g.stroke(); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  if (HRT.r) for (const d of HRT.r.D) { const x = X(d.x), y = Z(d.z); if (hip(d.hp[0] - x, d.hp[1] - y) < 5) continue; g.strokeStyle = g.fillStyle = koyult(HRT.r.renk, .62); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(...d.hp); g.stroke(); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; for (const R of L) for (const [i, d] of [...R.D.entries()].reverse()) {
     const [x, y] = HRT.r ? d.hp : [X(d.x), Z(d.z)]; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
     if (!HRT.r) { g.fillStyle = '#fff'; g.strokeStyle = koyult(R.renk, .78); g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, 3.3, 0, 7); g.fill(); g.stroke(); continue; }
@@ -76,10 +76,10 @@ function rotaCiz(g, X, Z, W, H) {
   }
 }
 // Çizginin üstünde yürüyüş yönünü gösteren küçük beyaz oklar
-function rotaOk(g, N) { let u = 34; g.strokeStyle = '#fff'; g.lineWidth = 1.7; for (let i = 1; i < N.length; i++) { const [a, b] = N[i - 1], [c, d] = N[i], l = Math.hypot(c - a, d - b); if (!l) continue; const ex = (c - a) / l, ey = (d - b) / l; for (; u < l; u += 62) { const x = a + ex * u, y = b + ey * u; g.beginPath(); g.moveTo(x - ex * 2.6 - ey * 2.6, y - ey * 2.6 + ex * 2.6); g.lineTo(x + ex * 1.4, y + ey * 1.4); g.lineTo(x - ex * 2.6 + ey * 2.6, y - ey * 2.6 - ex * 2.6); g.stroke(); } u -= l; } }
+function rotaOk(g, N) { let u = 34; g.strokeStyle = '#fff'; g.lineWidth = 1.7; for (let i = 1; i < N.length; i++) { const [a, b] = N[i - 1], [c, d] = N[i], l = hip(c - a, d - b); if (!l) continue; const ex = (c - a) / l, ey = (d - b) / l; for (; u < l; u += 62) { const x = a + ex * u, y = b + ey * u; g.beginPath(); g.moveTo(x - ex * 2.6 - ey * 2.6, y - ey * 2.6 + ex * 2.6); g.lineTo(x + ex * 1.4, y + ey * 1.4); g.lineTo(x - ex * 2.6 + ey * 2.6, y - ey * 2.6 - ex * 2.6); g.stroke(); } u -= l; } }
 function rotaTikla(x, z, k) {
-  let b = null, u = 26 / k; if (HRT.r) { for (const d of HRT.r.D) { const q = d.hp ? Math.hypot(d.hp[0] - (x - HUD.hk.x) * k, d.hp[1] - (z - HUD.hk.z) * k) / k : Math.hypot(d.x - x, d.z - z); if (q < u) { u = q; b = d; } } if (b) rehberGit(b); return; }
-  for (const R of HRT.sek === 'benim' ? rotalarim() : REHBER.R) for (const p of R.D.length > 1 ? rotaEgri(R) : R.D) { const q = Math.hypot(p.x - x, p.z - z); if (q < u) { u = q; b = R; } } if (b) hrtSek(HRT.sek, b.id);
+  let b = null, u = 26 / k; if (HRT.r) { for (const d of HRT.r.D) { const q = d.hp ? hip(d.hp[0] - (x - HUD.hk.x) * k, d.hp[1] - (z - HUD.hk.z) * k) / k : hip(d.x - x, d.z - z); if (q < u) { u = q; b = d; } } if (b) rehberGit(b); return; }
+  for (const R of HRT.sek === 'benim' ? rotalarim() : REHBER.R) for (const p of R.D.length > 1 ? rotaEgri(R) : R.D) { const q = hip(p.x - x, p.z - z); if (q < u) { u = q; b = R; } } if (b) hrtSek(HRT.sek, b.id);
 }
 function rotaDugme() { for (const b of $$('#hrtB2 button')) b.onclick = e => { if (e.detail) b.blur(); hrtSek(b.dataset.sek); }; $('bulR').onclick = () => { kesfetPanel(false); haritaAc('rota'); }; }
 
@@ -87,9 +87,9 @@ function rotaDugme() { for (const b of $$('#hrtB2 button')) b.onclick = e => { i
 function adDokun(ex, ey) { for (const q of HUD.ad) if (q.m && !q.m.semt && !q.m.anit && +q.e.style.opacity) { const r = q.e.querySelector('span').getBoundingClientRect(); if (r.width && ex > r.left - 10 && ex < r.right + 10 && ey > r.top - 10 && ey < r.bottom + 22) { bilgiAc(q.m, 18, 1); return true; } } return false; }
 function adDinle() {
   const cv = $('tuval'); let b = null; cv.addEventListener('pointerdown', e => { b = b === null && e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
-  cv.addEventListener('pointerup', e => { const q = b; b = null; if (q && performance.now() - q.t < 330 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12 && O.durum === 'uc' && !D.harita && !O.dur && !O.foto && !O.tarih && !O.seyir && !O.gezi && !O.sefer && !O.oda && !COCUK.ac && !FARE.kilit && adDokun(q.x, q.y)) TIK.b = null; /* ada dokunmak kuşu kondurmaz */ }); cv.addEventListener('pointercancel', () => { b = null; });
+  cv.addEventListener('pointerup', e => { const q = b; b = null; if (q && performance.now() - q.t < 330 && hip(e.clientX - q.x, e.clientY - q.y) < 12 && O.durum === 'uc' && !D.harita && !O.dur && !O.foto && !O.tarih && !O.seyir && !O.gezi && !O.sefer && !O.oda && !COCUK.ac && !FARE.kilit && adDokun(q.x, q.y)) TIK.b = null; /* ada dokunmak kuşu kondurmaz */ }); cv.addEventListener('pointercancel', () => { b = null; });
 }
 // Rehberdeki bir durağın çok yakınından geçilirse kartı bir kez, sık olmamak üzere kendiliğinden açılır
-function rehberYakin() { if (O.bilT || O.t < (O.rhT || 0) || D.p.y > 230 || gosterge() === 2 || COCUK.ac) return; for (const m of REHBER.ad) { const k = 'r' + m.rhb.dk; if (O.gor[k] || Math.hypot(m.x - D.p.x, m.z - D.p.z) > m.tani) continue; O.gor[k] = 1; O.rhT = O.t + 40; O.yb = O.t + 9; bilgiAc(m, 8); break; } }
+function rehberYakin() { if (O.bilT || O.t < (O.rhT || 0) || D.p.y > 230 || gosterge() === 2 || COCUK.ac) return; for (const m of REHBER.ad) { const k = 'r' + m.rhb.dk; if (O.gor[k] || hip(m.x - D.p.x, m.z - D.p.z) > m.tani) continue; O.gor[k] = 1; O.rhT = O.t + 40; O.yb = O.t + 9; bilgiAc(m, 8); break; } }
 // Kartta: bu yer hangi güzergâhın kaçıncı durağı
 function rotaSatiri(dk, S) { const d = REHBER.d.get(dk); if (!d) return; const b = document.createElement('button'), i = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; b.className = 'rst'; b.style.setProperty('--rk', d.R.renk); i.textContent = `${rotaAdi(d.R.ad)}, ${d.no}. durak`; s.textContent = 'güzergâhı haritada aç'; b.append(i, s); b.onclick = () => { bilgiKapat(); kartKapat(); haritaAc('rota', d.R.id); }; S.append(b); }

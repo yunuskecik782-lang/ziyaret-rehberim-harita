@@ -11,7 +11,7 @@ function olay(k) { if (OLAY[k]) kesifEkle('o', k, kesifGun(), OLAY[k]); }
 // ── Fotoğraf görevleri ── K: koşullar [yazı, sağlandı mı]; yer: "Oraya götür" düğmesinin kurduğu başlangıç
 const mekanAl = ad => MEKAN.find(m => m.ad === ad), _kv = new V3();
 function karede(ad, en) { // yapı karenin içinde, yeterince büyük ve önü açık mı
-  const m = mekanAl(ad), c = KAM.position, d = Math.hypot(m.x - c.x, m.z - c.z), t = Math.tan(KAM.fov * RAD / 2); _kv.set(m.x, m.y - m.h * .45, m.z).project(KAM); const b = cerPay(_kv); return _kv.z < 1 && Math.abs(_kv.x) < .92 && Math.abs(_kv.y) < .92 && m.h / Math.max(d, 1) / (2 * t) * b > en && !ardinda({ x: m.x, y: m.y - 2, z: m.z }, c, clamp(d / 7 | 0, 16, 220));
+  const m = mekanAl(ad), c = KAM.position, d = hip(m.x - c.x, m.z - c.z), t = Math.tan(KAM.fov * RAD / 2); _kv.set(m.x, m.y - m.h * .45, m.z).project(KAM); const b = cerPay(_kv); return _kv.z < 1 && Math.abs(_kv.x) < .92 && Math.abs(_kv.y) < .92 && m.h / Math.max(d, 1) / (2 * t) * b > en && !ardinda({ x: m.x, y: m.y - 2, z: m.z }, c, clamp(d / 7 | 0, 16, 220));
 }
 const GOREV = [
   { id: 'kiz', ad: 'Kız Kulesi’nde gün batımı', soz: 'Güneş batarken Kız Kulesi ile Topkapı Sarayı aynı karede olsun.', K: [['Kız Kulesi karede', () => karede('Kız Kulesi', .05)], ['Topkapı Sarayı karede', () => karede('Topkapı Sarayı', .012)], ['Güneş batıyor', () => O.saatH > 17.9 && O.saatH < 19.7]], yer: { a: 'Kız Kulesi', b: 'Topkapı Sarayı', u: 120, yan: -30, y: 24, saat: 18.62 } },
@@ -22,7 +22,7 @@ const GOREV = [
 ];
 const gorevTamam = g => !D.harita && g.K.every(k => k[1]());
 function gorevGit(g) { // kuşla uygun yere: iki yapı arka arkaya görünecek biçimde
-  const q = g.yer, A = q.a && mekanAl(q.a), B = q.b && mekanAl(q.b); let x, z, h = B || A; if (q.ll) [x, z] = LL(...q.ll); else if (q.deniz) { const y = kiyiYon(A.x, A.z), k = kiyi(A.x, A.z) + q.deniz; x = A.x - Math.cos(y) * k; z = A.z - Math.sin(y) * k; } else { const d = Math.hypot(A.x - B.x, A.z - B.z); const k = innerWidth < innerHeight ? 1.7 : 1, n = (q.yan || 0) * (k > 1 ? .5 : 1); x = A.x + ((A.x - B.x) * q.u - (A.z - B.z) * n) / d * k; z = A.z + ((A.z - B.z) * q.u + (A.x - B.x) * n) / d * k; }
+  const q = g.yer, A = q.a && mekanAl(q.a), B = q.b && mekanAl(q.b); let x, z, h = B || A; if (q.ll) [x, z] = LL(...q.ll); else if (q.deniz) { const y = kiyiYon(A.x, A.z), k = kiyi(A.x, A.z) + q.deniz; x = A.x - Math.cos(y) * k; z = A.z - Math.sin(y) * k; } else { const d = hip(A.x - B.x, A.z - B.z); const k = innerWidth < innerHeight ? 1.7 : 1, n = (q.yan || 0) * (k > 1 ? .5 : 1); x = A.x + ((A.x - B.x) * q.u - (A.z - B.z) * n) / d * k; z = A.z + ((A.z - B.z) * q.u + (A.x - B.x) * n) / d * k; }
   kesifKapat(); geziKapat(); if (O.mod !== 'marti') basla('marti', { ad: '', soz: '', h: 20, x: A?.x ?? h.x, z: A?.z ?? h.z, y: 30 }); O.asili = 0; O.gorev = g; O.gorevE ??= { hava: HAVA.sec, mev: HAVA.mev, akan: O.akan, saat: O.saat, stil: O.stil }; O.son.forEach(clearTimeout); O.son = []; O.tarihIste = 0; if (O.stil) stilSec(0); havaSec(q.hava || 'acik', true, true); if (q.mev) mevsimSec(q.mev, true, true); else if (mevsim() === 'kis' && HAVA.mev !== 'oto') mevsimSec('oto', true, true); O.akan = false; O.saat = O.saatH = q.saat; saatYaz(); havaAdim(60);
   const y = Math.max(q.y, engel(x, z) + 12), y0 = Math.atan2(-(h.x - x), -(h.z - z)), yaw = q.yan ? y0 + angDiff(y0, Math.atan2(-(A.x - x), -(A.z - z))) / 2 : y0; MARTI.koy(x, y, z, yaw); MARTI.hiz = 16; const k = O.kam; k.yaw = yaw; k.pitch = k.roll = k.bx = k.by = 0; k.bq = null; k.gec = 1; O.kara = 1; O.kesme = true; O.yb = O.t + 12; altyazi(g.ad, DOK.var ? 'Zaman durdu. Kaydırarak kareyi kurun, Kaydet’e basın' : 'Zaman durdu. Fareyle kareyi kurun, Kaydet’e basın', 6); O.gorevT = O.t + 1.2;
 }
@@ -53,5 +53,5 @@ function kesifCiz() {
 }
 let kesifS = 0;
 function kesifAdim(dt) {
-  gorevAdim(); if (ISN.faz === 2 || O.t < (ISN.sus || 0) || (kesifS -= dt) > 0) return; kesifS = 1.5; for (const m of MEKAN) if (O.gor['y' + m.ad] && !KESIF.y[m.ad]) { const d = Math.hypot(m.x - (D.harita ? D.h.x : D.p.x), m.z - (D.harita ? D.h.z : D.p.z)); if (d < Math.max(m.tani || 0, 420) * 1.6) kesifEkle('y', m.ad, kesifGun(), m.ad); }
+  gorevAdim(); if (ISN.faz === 2 || O.t < (ISN.sus || 0) || (kesifS -= dt) > 0) return; kesifS = 1.5; for (const m of MEKAN) if (O.gor['y' + m.ad] && !KESIF.y[m.ad]) { const d = hip(m.x - (D.harita ? D.h.x : D.p.x), m.z - (D.harita ? D.h.z : D.p.z)); if (d < Math.max(m.tani || 0, 420) * 1.6) kesifEkle('y', m.ad, kesifGun(), m.ad); }
 }

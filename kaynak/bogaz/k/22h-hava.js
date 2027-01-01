@@ -62,7 +62,7 @@ function yagisAdim(dt) {
   gelenekAdim(dt); semtAdim(dt);
   if (!$('hvP').hidden && (O.durum !== 'uc' || O.foto || O.tarih || O.seyir)) havaPanel(false);
   const st = U.uStil.value, us = D.harita && O.durum === 'uc' && !O.tarih; const g = st || us ? 0 : Math.max(HAVA.yag, HAVA.kar); if (g > .02) HAVA.M ||= new Yagis(); if (!HAVA.M) return; HAVA.M.adim(dt, g, HAVA.kar > HAVA.yag); yurCati(HAVA.M.m.uniforms);
-  const v = HAVA.kv, p = KAM.position; if (dt > 0) { const x = (p.x - HAVA.kp.x) / dt, y = (p.y - HAVA.kp.y) / dt, z = (p.z - HAVA.kp.z) / dt, l = Math.hypot(x, y, z); if (l < 260) v.set(damp(v.x, x, 8, dt), damp(v.y, y, 8, dt), damp(v.z, z, 8, dt)); } HAVA.kp.copy(p); HAVA.M.m.uniforms.uKv.value.copy(v);
+  const v = HAVA.kv, p = KAM.position; if (dt > 0) { const x = (p.x - HAVA.kp.x) / dt, y = (p.y - HAVA.kp.y) / dt, z = (p.z - HAVA.kp.z) / dt, l = hip(x, y, z); if (l < 260) v.set(damp(v.x, x, 8, dt), damp(v.y, y, 8, dt), damp(v.z, z, 8, dt)); } HAVA.kp.copy(p); HAVA.M.m.uniforms.uKv.value.copy(v);
   // suya düşen damlalar: kameranın önündeki suda küçük halkalar
   if (HAVA.yag > .3 && p.y < 40) for (let i = 0; i < 2; i++) { const a = Math.random() * TAU, r = 4 + Math.random() * 26, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; if (kiyi(x, z) < -2) DAL.ekle(x, z, .8, .9); }
   havaSesi(st || us ? 0 : HAVA.yag);

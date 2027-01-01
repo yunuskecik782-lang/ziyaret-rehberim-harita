@@ -7,18 +7,18 @@ function leylekGovde(x, y, z) {
   x = Math.abs(x); let d = elip(x, y, z, [0, -.08, -.25], [1.02, 1.02, 2.25]); d = smin(d, elip(x, y, z, [0, .04, 1.35], [.72, .60, 1.75]), .6); d = smin(d, elip(x, y, z, [0, .08, 2.45], [.42, .22, 1.05]), .45);
   d = smin(d, kaps(x, y, z, [0, .02, -1.7], [0, -.06, -3.7], .74, .40), .5); d = smin(d, kaps(x, y, z, [0, -.06, -3.7], [0, .04, -6.0], .40, .31), .3); d = smin(d, elip(x, y, z, [0, -.34, -3.3], [.30, .30, 1.15]), .3);
   d = smin(d, elip(x, y, z, [0, .10, -6.55], [.43, .44, .72]), .22); d = smin(d, elip(x, y, z, [0, .03, -7.12], [.24, .24, .34]), .22); d = smin(d, elip(x, y, z, [.80, .44, -.45], [.52, .42, 1.40]), .5); d = smin(d, elip(x, y, z, [.36, -.66, 1.0], [.34, .34, .74]), .3);
-  return smax(d, -(Math.hypot(x - .42, y - .20, z + 6.78) - .085), .05);
+  return smax(d, -(hip(x - .42, y - .20, z + 6.78) - .085), .05);
 }
 const lyG = [-7.18, 2.95], lyA = z => .03 + .02 * sat((lyG[0] - z) / lyG[1]);
-const gagaKoni = (G0, L, a, sx0, sx1, sy0, sy1, yn) => (x, y, z) => { const t = (G0 - z) / L, q = sat(t), u = Math.sqrt(Math.max(.0001, 1 - Math.pow(q, 9))), sx = lerp(sx0, sx1, q) * u, sy = lerp(sy0, sy1, q) * u, m = a(z); let d = (Math.hypot(x / sx, (y - m) / sy) - 1) * Math.min(sx, sy); d = smax(d, yn > 0 ? m - y : y - m + .010, .02); return Math.max(d, (t - 1) * L, z - G0 - .30); };
+const gagaKoni = (G0, L, a, sx0, sx1, sy0, sy1, yn) => (x, y, z) => { const t = (G0 - z) / L, q = sat(t), u = Math.sqrt(Math.max(.0001, 1 - Math.pow(q, 9))), sx = lerp(sx0, sx1, q) * u, sy = lerp(sy0, sy1, q) * u, m = a(z); let d = (hip(x / sx, (y - m) / sy) - 1) * Math.min(sx, sy); d = smax(d, yn > 0 ? m - y : y - m + .010, .02); return Math.max(d, (t - 1) * L, z - G0 - .30); };
 // yelkovan: puro biçimli gövde, kısa boyun, ucu çengelli ince gaga
 function yelkovanGovde(x, y, z) {
   x = Math.abs(x); let d = elip(x, y, z, [0, -.04, -.55], [.98, .90, 2.55]); d = smin(d, elip(x, y, z, [0, .02, 1.35], [.68, .54, 1.95]), .7); d = smin(d, elip(x, y, z, [0, .08, 2.5], [.42, .24, 1.1]), .45);
   d = smin(d, kaps(x, y, z, [0, .08, -1.8], [0, .20, -3.2], .84, .62), .5); d = smin(d, elip(x, y, z, [0, .26, -3.62], [.58, .58, .86]), .22); d = smin(d, elip(x, y, z, [0, .20, -4.25], [.24, .24, .36]), .26); d = smin(d, elip(x, y, z, [.68, .34, -.75], [.46, .36, 1.4]), .45);
-  return smax(d, -(Math.hypot(x - .50, y - .36, z + 3.98) - .085), .05);
+  return smax(d, -(hip(x - .50, y - .36, z + 3.98) - .085), .05);
 }
 const yvG = [-4.28, 1.30], yvA = z => .17 - .10 * Math.pow(sat((yvG[0] - z) / yvG[1]), 7);
-function yelkovanUst(x, y, z) { const t = (yvG[0] - z) / yvG[1], q = sat(t), u = Math.sqrt(Math.max(.0001, 1 - Math.pow(q, 8))), sx = lerp(.17, .085, q) * u, sy = (lerp(.19, .12, q) + .07 * Math.exp(-Math.pow((q - .85) / .13, 2))) * u, cy = .19 - .06 * Math.pow(q, 6); let d = (Math.hypot(x / sx, (y - cy) / sy) - 1) * Math.min(sx, sy); d = smin(d, kaps(x, y, z, [0, .36, -4.35], [0, .31, -4.66], .085, .075), .06); d = smax(d, yvA(z) - .10 * Math.pow(q, 9) - y, .02); return Math.max(d, (t - 1) * yvG[1], z - yvG[0] - .28); }
+function yelkovanUst(x, y, z) { const t = (yvG[0] - z) / yvG[1], q = sat(t), u = Math.sqrt(Math.max(.0001, 1 - Math.pow(q, 8))), sx = lerp(.17, .085, q) * u, sy = (lerp(.19, .12, q) + .07 * Math.exp(-Math.pow((q - .85) / .13, 2))) * u, cy = .19 - .06 * Math.pow(q, 6); let d = (hip(x / sx, (y - cy) / sy) - 1) * Math.min(sx, sy); d = smin(d, kaps(x, y, z, [0, .36, -4.35], [0, .31, -4.66], .085, .075), .06); d = smax(d, yvA(z) - .10 * Math.pow(q, 9) - y, .02); return Math.max(d, (t - 1) * yvG[1], z - yvG[0] - .28); }
 const icten = (a, z1) => r => Math.abs(r[1] - a(r[2])) < .03 && r[2] > z1 ? 3 : 1;
 const KUS = {
   marti: {

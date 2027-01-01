@@ -33,11 +33,11 @@ function mahyaKur() {
 }
 // ── Ramazan ── şerefe ışıkları Sultanahmet'ten dalga dalga yayılır; meydanda iftar sofraları
 function ramazanKur() {
-  const L = new Isiklar(), g = new THREE.Group(), [mx, mz] = [YER.sultanahmet.x, YER.sultanahmet.z]; for (const [x, y, z, r] of MINARE) { const n = r > 2 ? 9 : r > 1.3 ? 7 : 4, gec = .6 + Math.min(13, Math.hypot(x - mx, z - mz) / 420) + hash2(x | 0, z | 0) * .8; for (let i = 0; i < n; i++) { const a = i / n * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; L.ekle([X, y, Z], [3.4, 2.15, .82], .30, { b: [X + gec, y, Z] }); } }
+  const L = new Isiklar(), g = new THREE.Group(), [mx, mz] = [YER.sultanahmet.x, YER.sultanahmet.z]; for (const [x, y, z, r] of MINARE) { const n = r > 2 ? 9 : r > 1.3 ? 7 : 4, gec = .6 + Math.min(13, hip(x - mx, z - mz) / 420) + hash2(x | 0, z | 0) * .8; for (let i = 0; i < n; i++) { const a = i / n * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; L.ekle([X, y, Z], [3.4, 2.15, .82], .30, { b: [X + gec, y, Z] }); } }
   const lm = L.mesh({ sira: GEL.sira, en: .62 }); lm.frustumCulled = false; g.add(lm, mahyaKur(), sofraKur()); SAHNE.add(g); return g;
 }
 function sofraKur() {
-  const B = new Yapici(), L = new Isiklar(), a = LL(41.0050, 28.97455), b = LL(41.00705, 28.97645), h = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / h, uz = (b[1] - a[1]) / h, yw = Math.atan2(-uz, ux), bez = [.26, .055, .05], sN = kaliteNo ? 8 : 5, ah = [.36, .24, .14]; let n = 0;
+  const B = new Yapici(), L = new Isiklar(), a = LL(41.0050, 28.97455), b = LL(41.00705, 28.97645), h = hip(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / h, uz = (b[1] - a[1]) / h, yw = Math.atan2(-uz, ux), bez = [.26, .055, .05], sN = kaliteNo ? 8 : 5, ah = [.36, .24, .14]; let n = 0;
   for (let i = 0; i * 6.6 < h - 6; i++) for (const s of [-21, -16, -11, -6, 6, 11, 16, 21]) { if (n > 71) break;
     const x = a[0] + ux * (3 + i * 6.6) - uz * s, z = a[1] + uz * (3 + i * 6.6) + ux * s, y = yuk(x, z); if ([[0, 0], [2.6, 0], [-2.6, 0], [0, 1.2], [0, -1.2]].some(([p, q]) => engel(x + ux * p - uz * q, z + uz * p + ux * q) > y + .9)) continue; n++;
     B.yer(x, y, z, yw); B.f = .5; B.kutu(0, .70, 0, 5.8, .08, .82, bez, MZ.SOFRA); for (const t of [-1, 1]) { B.kutu(0, .42, t * .42, 5.8, .3, .02, bez, MZ.SOFRA); B.kutu(0, .38, t * .95, 5.6, .07, .32, ah, MZ.SOFRA); for (const e of [-2.4, 2.4]) { B.kutu(e, 0, t * .3, .07, .7, .07, ah, MZ.SOFRA); B.kutu(e, 0, t * .95, .06, .4, .26, ah, MZ.SOFRA); } }
@@ -57,13 +57,13 @@ function gelenekKur() {
   for (const e of $$('.ozN button')) e.onclick = () => { if (OZEL[GEL.sec].git) mahyaGit(); }; gunYaz();
 }
 // Yazı yanarken önündeki caminin adı yazılmaz, yazı okunur kalır
-const mahyaYanik = () => GEL.ram?.visible && ISIK.el < 0, mahyaOnu = m => mahyaYanik() && GEL.mah.some(q => Math.hypot(q.a.x - m.x, q.a.z - m.z) < 90);
+const mahyaYanik = () => GEL.ram?.visible && ISIK.el < 0, mahyaOnu = m => mahyaYanik() && GEL.mah.some(q => hip(q.a.x - m.x, q.a.z - m.z) < 90);
 // Yazının ekranda kapladığı yer: başka adlar da üstüne binmez
 const _mk = new V3();
 function mahyaKutu() { if (!mahyaYanik()) return []; const L = []; for (const q of GEL.mah) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of [q.a, q.b]) for (const d of [3, -22]) { _mk.copy(p); _mk.y += d; _mk.project(KAM); if (_mk.z > 1) return L; const x = (_mk.x * .5 + .5) * innerWidth, y = (-_mk.y * .5 + .5) * innerHeight; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } L.push({ left: x0, right: x1, top: y0, bottom: y1 }); } return L; }
 // Mahyanın karşısına, yazının düz okunduğu yana götürür; ışıklar yolda yanar
 function mahyaGit() {
-  const m = MEKAN.find(q => q.ad === OZEL.ramazan.git[0]), { a, b, n } = GEL.mah[0]; havaPanel(false); if (O.dur) duraklat(false); if (O.stil) stilSec(0); basla('marti', m); const s = n.x < 0 ? 1 : -1, l = Math.hypot(n.x, n.z), u = DOK.var && innerWidth < innerHeight ? 175 : 140, cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, x = cx + n.x / l * s * u, z = cz + n.z / l * s * u, w = Math.atan2(-(cx - x), -(cz - z));
+  const m = MEKAN.find(q => q.ad === OZEL.ramazan.git[0]), { a, b, n } = GEL.mah[0]; havaPanel(false); if (O.dur) duraklat(false); if (O.stil) stilSec(0); basla('marti', m); const s = n.x < 0 ? 1 : -1, l = hip(n.x, n.z), u = DOK.var && innerWidth < innerHeight ? 175 : 140, cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, x = cx + n.x / l * s * u, z = cz + n.z / l * s * u, w = Math.atan2(-(cx - x), -(cz - z));
   MARTI.koy(x, Math.max(a.y - 20, engel(x, z) + 10), z, w); MARTI.hiz = 15; Object.assign(O.kam, { yaw: w, pitch: 0, roll: 0, bx: 0, by: 0, bq: null, gec: 1 }); O.kara = 1; O.kesme = true; O.yavas = .2; O.yb = O.t + 14; bilgiKapat(); if ((h => h > 5.5 && h < 19.4)(((O.saat % 24) + 24) % 24)) { GEL.eski ??= { akan: O.akan, saat: O.saat }; O.akan = false; O.saat = OZEL.ramazan.sa; saatYaz(); } O.saatH = O.saat; GEL.t = 0; GEL.once = 6.6; O.asili = O.t + 16;
   O.son.forEach(clearTimeout); O.son = []; O.tarihIste = 0; altyazi(OZEL.ramazan.soz, OZEL.ramazan.alt, 12); sonra(() => document.body.classList.add('ysol'), 20000);
 }
@@ -73,5 +73,5 @@ function asiliGudum(g) { if (!(O.asili > O.t)) return g; if (Math.abs(g.x) + Mat
 function gelenekAc() { if (QS.get('ozel') === 'ramazan') { gunSec('ramazan', { sessiz: 1 }); if (BAK) O.saat = O.saatH = BAK.saat; return; } const q = bugunOzel(); GEL.oto = q; if (q !== 'yok') gunSec(q, { oto: 1, sessiz: 1 }); }
 function gelenekAdim(dt) {
   const k = GEL.sec, gece = U.uGece.value; if (k === 'ramazan' && gece > .12) { GEL.t = Math.max(GEL.t + dt, GEL.once); GEL.once = 0; } else if (gece < .05 && GEL.t < 900) GEL.t = 0; GEL.sira.value = k === 'ramazan' ? GEL.t : 1e9;
-  if (k === 'ramazan') { const s = GEL.sofra, p = KAM.position; for (const m of GEL.mah) { const o = (p.x - m.a.x) * m.n.x + (p.z - m.a.z) * m.n.z > 0; m.y[0].visible = !o; m.y[1].visible = o; } s.visible = ISIK.el < 0 && (O.saatH > 17 || O.saatH < 1) && Math.hypot(p.x - s.orta[0], p.z - s.orta[1]) < 480; }
+  if (k === 'ramazan') { const s = GEL.sofra, p = KAM.position; for (const m of GEL.mah) { const o = (p.x - m.a.x) * m.n.x + (p.z - m.a.z) * m.n.z > 0; m.y[0].visible = !o; m.y[1].visible = o; } s.visible = ISIK.el < 0 && (O.saatH > 17 || O.saatH < 1) && hip(p.x - s.orta[0], p.z - s.orta[1]) < 480; }
 }

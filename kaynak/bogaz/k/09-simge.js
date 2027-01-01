@@ -33,7 +33,7 @@ function camilerKur() {
   return tam;
 }
 function camiDiz(l) { // l: x, y, z, ölçek…
-  const g0 = CAMI_G; { const g = new THREE.InstancedBufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(l), 4)); g.instanceCount = l.length / 4; let a = 1e9, b = -1e9, e = 1e9, f = -1e9; for (let i = 0; i < l.length; i += 4) { a = Math.min(a, l[i]); b = Math.max(b, l[i]); e = Math.min(e, l[i + 2]); f = Math.max(f, l[i + 2]); } g.boundingSphere = new THREE.Sphere(new V3((a + b) / 2, 90, (e + f) / 2), Math.hypot(b - a, f - e) / 2 + 160); const m = katman(new THREE.Mesh(g, yapiMalzemesi(1)), 0, 1, 2); SAHNE.add(m); return m; }
+  const g0 = CAMI_G; { const g = new THREE.InstancedBufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(l), 4)); g.instanceCount = l.length / 4; let a = 1e9, b = -1e9, e = 1e9, f = -1e9; for (let i = 0; i < l.length; i += 4) { a = Math.min(a, l[i]); b = Math.max(b, l[i]); e = Math.min(e, l[i + 2]); f = Math.max(f, l[i + 2]); } g.boundingSphere = new THREE.Sphere(new V3((a + b) / 2, 90, (e + f) / 2), hip(b - a, f - e) / 2 + 160); const m = katman(new THREE.Mesh(g, yapiMalzemesi(1)), 0, 1, 2); SAHNE.add(m); return m; }
 }
 // Haritada yüksekliği yazan 40 metreden yüksek binalar: gerçek yerinde, gerçek boyunda cam kuleler
 function gokdelenler(B, T, L, gr, CR) {
