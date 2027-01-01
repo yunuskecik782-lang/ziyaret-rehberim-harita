@@ -1037,12 +1037,12 @@
   }
   function syncOzet() { const kr = $("#k-rota"); if (kr) kr.innerHTML = rotaKisaHtml(); const el = $("#k-ozet"); if (el) { el.classList.toggle("bos", !S.route.length); el.innerHTML = ozetHtml(); } }
   // Durak araması sitedekiyle aynı motoru kullanır (site/ara.js): yazım hatası, eş anlamlı ve ekli sözcük de bulunur. Yazılan bu tarayıcıdan çıkmaz.
-  const katla = ZR_ARA.katla, durakAra = ZR_ARA.kur(STOPS.map((t) => ({ t, ad: t.name, ek: [t.hon, t.tag, t.addr, t.r.name].join(" "), metin: t.desc })), [["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"]]);
+  const katla = ZR_ARA.katla, durakAra = ZR_ARA.kur(STOPS.map((t) => ({ t, ad: t.name, bil: t.ek && t.ek[4], ek: [t.hon, t.tag, t.addr, t.r.name].join(" "), metin: t.desc })), [["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"]]);
   function bulunan() {
     const me = S.me, yakin = (l) => l.sort((a, b) => dist(me, a) - dist(me, b));
     if (!katla(S.q)) return yakin(active().slice());
     // Adında ya da semtinde geçenler önce ve yakından uzağa; yalnızca açıklamasında geçenler arkada.
-    const s = durakAra(S.q), l = s.tam.map((o) => o.t), on = (t) => { const k = " " + katla([t.name, t.hon, t.tag, t.addr, t.r.name].join(" ")); return s.bic.every((b) => b.some((w) => k.includes(w))); };
+    const s = durakAra(S.q), l = s.tam.map((o) => o.t), on = (t) => { const k = " " + katla([t.name, t.ek && t.ek[4], t.hon, t.tag, t.addr, t.r.name].join(" ")); return s.bic.every((b) => b.some((w) => k.includes(w))); };
     return [...yakin(l.filter(on)), ...yakin(l.filter((t) => !on(t)))];
   }
   const LISTE_KISA = 5; // liste kısa açılır; altında oluşturulan rota durur
@@ -1588,9 +1588,15 @@
     if (h === "hazir") { setTab("hazir"); return true; }
     if ((m = /^kayit=([0-9]+)$/.exec(h))) { loadSaved(); const r = S.saved[+m[1]]; if (!r) return false; openSaved(r); return true; }
     // Paylaşılan rota: yalnızca durak anahtarları (#durak=r1-1.r1-4). Aynı durak bir kez alınır; rehberden kaldırılmış durak “Rotam”da adıyla söylenir.
-    if ((m = /^durak=([\w.-]{1,1600})$/.exec(h))) {
+    // "Kaç saatin var?" önerisi gününü ve çıkış saatini de getirir (&gun=2027-01-02&cikis=600): plan o saatte ilk duraktan başlar, böylece harita karttaki saatleri gösterir.
+    if ((m = /^durak=([\w.-]{1,1600})(?:&gun=(\d{4}-\d{2}-\d{2})&cikis=(\d{1,4}))?$/.exec(h))) {
       const { ids, eksik } = durakBul(m[1].split(".")); if (!ids.length) { eksikSor(eksik); return false; }
-      const geri = rotaHatirla(); setRoute(ids, { name: "Paylaşılan rota", eksik }); toast(eksik ? `Paylaşılan rota ${ids.length} durakla açıldı; ${SAYI[eksik.n] ? SAYI[eksik.n].toLocaleLowerCase("tr") : eksik.n} durak artık rehberde yok.` : `${ids.length} duraklı paylaşılan rota açıldı.`, geri); return true;
+      const geri = rotaHatirla();
+      if (m[2] && m[2] >= bugun()) {
+        const d = STOPS[ids[0]]; S.gun = m[2]; S.cikis = clamp(+m[3], 0, 1439); S.ziy = {}; S.gecis = {}; S.don = false; setMe(d.lat, d.lng, "secim", d.name, false, true);
+        setRoute(ids, { name: "Vaktine göre rota", eksik }); toast(`${ids.length} durak, ${gunAd(S.gun)} ${PLAN.saat(S.cikis)} çıkışla açıldı.`, geri); return true;
+      }
+      setRoute(ids, { name: "Paylaşılan rota", eksik }); toast(eksik ? `Paylaşılan rota ${ids.length} durakla açıldı; ${SAYI[eksik.n] ? SAYI[eksik.n].toLocaleLowerCase("tr") : eksik.n} durak artık rehberde yok.` : `${ids.length} duraklı paylaşılan rota açıldı.`, geri); return true;
     }
     if (h === "rotam") { setTab("rota"); return true; }
     return false;
@@ -2248,7 +2254,7 @@
       const h = fromHash(), t = h ? false : taslakAc() || cevrimdisiAc();
       if (!h && !t) fitNear(1700);
       // Kayıtlı bir rota ya da başlangıcı elle seçilmiş bir taslak açıldıysa başlangıç noktasına dokunulmaz; yoksa konum kendiliğinden istenir.
-      if (!/^#kayit=/.test(location.hash) && t !== "baslangic") autoLocate();
+      if (!/^#kayit=|&gun=/.test(location.hash) && t !== "baslangic") autoLocate();
     }, 750);
   }
   init();

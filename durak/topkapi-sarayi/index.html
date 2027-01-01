@@ -15,6 +15,7 @@ var sakin = function () { return H.dataset.hareket === "az" || matchMedia("(pref
 var hepsi = function (s, k) { return [].slice.call((k || d).querySelectorAll(s)); };
 var ekranda = function (el) { var r = el.getBoundingClientRect(), a = Math.min(r.bottom, innerHeight) - Math.max(r.top, 60); return r.width > 0 && a > r.height * 0.3; };
 var kutusu = function (s) { return hepsi('[data-ck="' + s + '"]').filter(ekranda)[0]; };
+var sessiz = function (g) { if (g) [g.ready, g.finished].forEach(function (s) { if (s) s.catch(function () {}); }); };
 var temizle = function () { adli.forEach(function (el) { el.style.viewTransitionName = ""; }); adli = []; };
 var adla = function (el, ad) { if (el) { el.style.viewTransitionName = ad; adli.push(el); } };
 var adlandir = function (k) {
@@ -29,7 +30,7 @@ if (tam[s] === undefined) { tam[s] = ""; fetch(k.dataset.c).then(function (y) { 
 };
 ["pointerover", "pointerdown", "focusin", "click"].forEach(function (o) { d.addEventListener(o, hazirla, { passive: true, capture: true }); });
 addEventListener("pageswap", function (e) {
-temizle(); if (!e.viewTransition || sakin()) return;
+temizle(); sessiz(e.viewTransition); if (!e.viewTransition || sakin()) return;
 var a = e.activation, g = a && a.entry, y = g && g.url ? new URL(g.url).pathname : son && Date.now() - son.t < 9000 ? son.y : "", bu = durak(location.pathname), o = durak(y);
 var once = a && (a.from || (w.navigation && navigation.currentEntry)), geri = !!(a && a.navigationType === "traverse" && once && g.index < once.index), k = null, buyu = false;
 if (o && !(geri && bu)) { k = son && son.s === o && son.k && ekranda(son.k) ? son.k : kutusu(o); buyu = !!k; }
@@ -46,7 +47,7 @@ h: k.tagName === "IMG" ? '<img class="bgn-svg" alt="" width="224" height="150" s
 var oku = function () { try { var v = JSON.parse(sessionStorage.getItem(AD)); return v && v.y === location.pathname && Date.now() - v.t < 15000 ? v : null; } catch (x) { return null; } };
 if ((G.veri = oku())) G.son = new Promise(function (coz) { bitti = coz; });
 addEventListener("pagereveal", function (e) {
-var v = oku(), k; temizle(); try { sessionStorage.removeItem(AD); } catch (x) {}
+var v = oku(), k; temizle(); sessiz(e.viewTransition); try { sessionStorage.removeItem(AD); } catch (x) {}
 if (!v || !e.viewTransition || sakin()) return bitti();
 k = v.b ? d.querySelector(".dk-gk") : kutusu(v.s);
 if (!k && v.geri) try {
@@ -73,10 +74,10 @@ e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bi
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 <link rel="stylesheet" href="/a/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/a/site.css?v=9207c605">
+<link rel="stylesheet" href="/a/site.css?v=1b7883e0">
 <script defer src="/a/leaflet.js?v=1.9.4"></script>
-<script defer src="/a/hesap.js?v=9207c605"></script>
-<script defer src="/a/site.js?v=9207c605"></script>
+<script defer src="/a/hesap.js?v=1b7883e0"></script>
+<script defer src="/a/site.js?v=1b7883e0"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/yonetim/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-sayfa="durak">
@@ -123,6 +124,7 @@ e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bi
 <nav class="kirinti kap" aria-label="Sayfa yolu"><ol><li><a href="/">Ana Sayfa</a></li><li><a href="/guzergahlar/tarihi-mekanlar-gezi/">Topkapı’dan Vefa’ya</a></li><li><span aria-current="page">Topkapı Sarayı</span></li></ol></nav>
 <div class="kap durak-s-sayfa">
 <header class="rota-bas dk-res"><div class="dk-yz"><span class="goz">Rota 04 · 1. durak</span><h1>Topkapı Sarayı</h1>
+
 <div class="durak-m"><span>Sultanahmet</span><span class="dk-simdi" aria-hidden="true" hidden></span></div><p class="ozet">Yaklaşık 400 yıl imparatorluğun yönetim merkezi; Kutsal Emanetler, Harem ve Aya İrini.</p>
 <div class="dugmeler"><button class="btn kucuk ziyaret" type="button" data-ziyaret="r5-1" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><button class="btn kucuk" type="button" data-durak-paylas><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="12" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7"/></svg>Paylaş</button><a class="btn kucuk" href="#hikaye"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>Yakından tanı</a><a class="btn kucuk" href="/bogaz/?s=81b81a2b&amp;yer=Topkap%C4%B1%20Saray%C4%B1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg>Üç boyutlu gör</a><a class="btn kucuk" href="/guzergahlar/tarihi-mekanlar-gezi/#durak-1">Rotanın sayfası<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></div></div><div class="dk-cz" id="dk-cz"><div class="dk-gk"><div class="dk-is" role="group" aria-label="Çizimin ışığı"><button type="button" data-is="sabah" aria-pressed="false">Sabah</button><button type="button" data-is="gunduz" aria-pressed="false">Gündüz</button><button type="button" data-is="aksam" aria-pressed="false">Akşam</button><button type="button" data-is="gece" aria-pressed="false">Gece</button></div><div class="dk-ciz bgn-c" data-ciz="/a/cizim/topkapi.svg?v=2ab3c11f" role="img" aria-label="Topkapı Sarayı, temsilî çizim"><noscript><img src="/a/cizim/topkapi.svg?v=2ab3c11f" alt=""></noscript></div></div>
 <div class="dk-bl"><div class="dk-bd" role="group" aria-label="Çizimin bölümleri"><button type="button" aria-pressed="false" data-y="M169-601h5v6l-5 6 1 4 8 6 6-2 4-7-5-8v-5h5l5 6 1 12-2 3-3 4-8 3v5l4 4-1 8 3 5-1 7-3 3 73 185 1 3 6-1 7 12 2-8h5l1 2 2 1 1 2 2 1 1 71-14 16v75l24 1v28h-26v131l7 4v41l-7 8-2 1-70 5-78-4-34-10v-40l9-4v-202h3l1-3h-30v-30h18v-3l-13-15v-61l2-7 2-1 2-4h5l4 9 4-12h6l77-191-3-3v-7l2-5-1-8 4-4v-5l-8-3-4-7v-11zm-336 36h5v5l-3 4-1 4 6 7 6-2 4-6-4-6v-6h5l3 3 2 3-1 14-3 3-8 3v5l4 3-1 8 2 3v6l-2 6 45 114 23 56 3 3 1 7 3-5h5l2 8 2-5 6 1 2 7v21h1v37l-10 11 22 1v28l-69 1v2l7 1v191l8 4v39l-57 4-73-3-20-10v-36l7-4v-215l-13-15v-57l2-10 6 1 1-3h5l1 2 1-5h5l2 4 71-175-2-12 2-3-1-8 4-3v-5l-7-2-4-8v-9z" data-n="30.1 -10.3">Kuleler</button><button type="button" aria-pressed="false" data-y="M78-267h5l6 5 5 6v5h-26v-5zm-37 0h5l10 12 4 1v23h42v13l-4 1v201l-9 4v35l-34-1-7 4h-12l-122-7-1-4h-1l-19-1-1-33-7-5v-191l-8-1v-12l80-1 1-24 10-12h5l11 11 3 1v24l6-1 1-24 10-12h5l11 11 3 1v24h7v-25zm-108 3h5l9 10v6h-24v-6zm-35 0h5l9 10v7h-24l1-6z" data-n="-1 -20.7">Orta Kapı</button><button type="button" aria-pressed="false" data-y="M669-182h21v25l2 1 11-1 1-25h35v26l13-1v-25h36l1 26h13l1-26h37v26h13l1-26h38v26l8 1v208l-372-18-3-27 1-49 14-20 8-7h6l4-2 36 1 18-9 23-31 1-13-9-9 2-15-14-21-6-3v-11l33-1v25h14v-24zm-363 0h28l1 24h11l1-24h28l1 24h12l1-24 28 1v15l-14 7 2 8-2 12 7 10 3 9v8l6 15 32 24 5 1 11-1h15l3-3 6 1 21 45-6 64-236-11v-36l-7-4v-141l42-1zm125 0h8l1 7-3 2h-6zm-1099 1h200v16l-8 33-4 32 3 25v20l2 12 10 24v6l-435-21v-146zm219 0h8v19v-19h27v19l4 1-2 13v10l-3 14 1 13 4 19v39l16 37 3 1v6l-61-3v-6l5-12 3-14 3-31 5-28-3-13v-16l-7-24v-5l-1-1zm36 0h7l-2 16h-6zm45 0h9v19h2v-19h26v19h2l1-19h26l1 20h1l1-20h26l1 20h2v-20h27v20l3 1v130l-6 4-1 23-140-6v-6l5-1 15-38 3-29 2-9-1-35-6-38zm862 105h6l16 6-3 23h-5l-1-2-13-21zm37 9h7v6l-7 7h-5v-12z" data-n="-93.4 -16.9">Saray duvarı</button></div>

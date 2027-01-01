@@ -20,13 +20,13 @@ const KURAL = {
 const HARF = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u", "’": "", "'": "" };
 const slugla = (ad) => String(ad).toLocaleLowerCase("tr").replace(/[çğıöşüâîû’']/g, (c) => HARF[c]).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "durak";
 
-/* duraklar: [{ k, ad, saat }] · EK: durak-ek.json → Map(k → { s, u, kural, kisa, kontrol, kaynak, ek, tel, rivayet, uyari, olanak, sure }) */
+/* duraklar: [{ k, ad, saat }] · EK: durak-ek.json → Map(k → { s, bil (halkın bildiği öteki ad), u, kural, kisa, kontrol, kaynak, ek, tel, rivayet, uyari, olanak, sure }) */
 function bilgi(duraklar, EK, kok = "/") {
   const m = new Map(), var_ = new Set(Object.values(EK.durak).map((x) => x.s).filter(Boolean));
   for (const d of duraklar) {
     const e = EK.durak[d.k] || {}, kural = KURAL[e.kural] ? e.kural : ""; let s = e.s;
     if (!s) { const t = slugla(d.ad); s = t; for (let i = 2; var_.has(s); i++) s = t + "-" + i; var_.add(s); }
-    m.set(d.k, { s, u: kok + "durak/" + s + "/", kural, kisa: d.saat || KURAL[kural][0], acik: KURAL[kural][1], kontrol: e.kontrol || EK.kontrol,
+    m.set(d.k, { s, bil: e.bil || "", u: kok + "durak/" + s + "/", kural, kisa: d.saat || KURAL[kural][0], acik: KURAL[kural][1], kontrol: e.kontrol || EK.kontrol,
       kaynak: (e.kaynak || []).map((x) => (Array.isArray(x) ? x : EK.kaynak[x])).filter(Boolean), ek: e.ek || "", tel: e.tel || "", rivayet: e.rivayet ? [e.rivayet[0], EK.kaynak[e.rivayet[1]] || null] : null, uyari: e.uyari || null, olanak: e.olanak || {}, sure: e.sure || 0 });
   }
   return m;
@@ -41,7 +41,7 @@ function ekYaz(E) {
 /* Harita uygulamasına giden küçük özet (kaynak/build.js) */
 function haritaOzeti(duraklar, EK) {
   const b = bilgi(duraklar, EK), d = {};
-  for (const [k, x] of b) d[k] = [x.s, x.kural, x.kontrol === EK.kontrol ? 0 : tarihYaz(x.kontrol), x.sure];
+  for (const [k, x] of b) d[k] = [x.s, x.kural, x.kontrol === EK.kontrol ? 0 : tarihYaz(x.kontrol), x.sure, ...(x.bil ? [x.bil] : [])];
   return { kural: Object.fromEntries(Object.entries(KURAL).map(([k, v]) => [k, v[0]])), kontrol: tarihYaz(EK.kontrol), d };
 }
 
@@ -135,6 +135,7 @@ ${rv ? `<p><strong>Farklı rivayet:</strong> ${esc(rv[0])}${rv[1] ? ` <a href="$
     const ozet = `${d.ad}${d.hon ? " " + d.hon : ""}, ${d.yer.replace(/ · /g, ", ")}. ${d.saat ? "Ziyaret: " + d.saat.split(" · ").slice(0, 2).join(", ") + ". " : ""}${d.acik}`;
     const govde = `<div class="kap durak-s-sayfa">
 <header class="rota-bas${ciz ? " dk-res" : ""}">${ciz ? '<div class="dk-yz">' : ""}<span class="goz">Rota ${r.no} · ${d.n}. durak</span><h1>${esc(d.ad)}${d.hon ? ` <em>${esc(d.hon)}</em>` : ""}</h1>
+${b.bil ? `<p class="dk-bil">${esc(b.bil)}</p>` : ""}
 <div class="durak-m">${d.tur ? `<span class="etiket">${esc(d.tur)}</span>` : ""}<span>${esc(d.yer)}</span>${d.yak ? '<span class="etiket yak">Konum yaklaşık</span>' : ""}${ciz ? '<span class="dk-simdi" aria-hidden="true" hidden></span>' : ""}</div><p class="ozet">${esc(d.acik)}</p>
 <div class="dugmeler"><button class="btn kucuk ziyaret" type="button" data-ziyaret="${d.k}" aria-pressed="false">${ic("check")}<span>Ziyaret ettim</span></button><button class="btn kucuk" type="button" data-durak-paylas>${ic("paylas")}Paylaş</button>${YAZILAR.durak[d.k] ? `<a class="btn kucuk" href="#hikaye">${ic("kitap")}Yakından tanı</a>` : ""}${ad3 ? `<a class="btn kucuk" href="${GEZI}&amp;yer=${encodeURIComponent(ad3)}">${ic("oynat")}Üç boyutlu gör</a>` : ""}<a class="btn kucuk" href="${r.yol}#durak-${d.n}">Rotanın sayfası${ic("fwd")}</a></div>${ciz ? "</div>" + ciz : ""}</header>
 <div class="dk-iki"><div class="dk-sol">${saatKart(x)}
@@ -146,8 +147,8 @@ ${kolaylikKart(x)}</div>
 <section class="dk-yakin" aria-labelledby="dk-yb"><h2 id="dk-yb">Yakındaki duraklar</h2><ul>${yakin.map((y) => `<li><a href="${y.d.b.u}">${BUGUN.kucuk(y.d)}<span class="dk-yk"><b>${esc(y.d.ad)}</b><small>${y.m < 35 ? "hemen yanında" : "yaklaşık " + mt(y.m * 1.3)} · ${esc(y.r.name)}</small></span>${ic("fwd")}</a></li>`).join("")}</ul></section></div>
 ${hikayeKart(x)}${altKart(x)}</div>
 <nav class="rota-gec dk-gec" aria-label="Rotadaki öteki duraklar">${komsu(r, d, -1)}${komsu(r, d, 1)}</nav></div>`;
-    return sayfa({ dosya: `durak/${b.s}/index.html`, s: "guz", id: "durak", grup: S.grupBul(r).id, ust2: [r.name, r.yol], gorsel: `rota-${r.id}.jpg`, aramaDisi: true, harita: true, gecis: ciz ? "dk-cz" : true, baslik: d.ad, ozet: ozet.length > 300 ? ozet.slice(0, 297).replace(/\s\S*$/, "") + "…" : ozet, govde,
-      ld2: { "@context": "https://schema.org", "@type": "TouristAttraction", name: d.ad, description: d.acik, url: S.TAM + b.u, inLanguage: "tr", address: { "@type": "PostalAddress", streetAddress: d.yer, addressLocality: "İstanbul", addressCountry: "TR" }, geo: { "@type": "GeoCoordinates", latitude: d.lat, longitude: d.lng } },
+    return sayfa({ dosya: `durak/${b.s}/index.html`, s: "guz", id: "durak", grup: S.grupBul(r).id, ust2: [r.name, r.yol], gorsel: `rota-${r.id}.jpg`, aramaDisi: true, harita: true, gecis: ciz ? "dk-cz" : true, baslik: b.bil && /^r1-/.test(d.k) ? `${b.bil}: ${d.ad}` : d.ad, ozet: ozet.length > 300 ? ozet.slice(0, 297).replace(/\s\S*$/, "") + "…" : ozet, govde,
+      ld2: { "@context": "https://schema.org", "@type": "TouristAttraction", name: d.ad, ...(b.bil ? { alternateName: b.bil } : {}), description: d.acik, url: S.TAM + b.u, inLanguage: "tr", address: { "@type": "PostalAddress", streetAddress: d.yer, addressLocality: "İstanbul", addressCountry: "TR" }, geo: { "@type": "GeoCoordinates", latitude: d.lat, longitude: d.lng } },
       veri: { k: d.k, ad: d.ad, n: d.n, lat: d.lat, lng: d.lng, yak: d.yak, yakin: yakin.map((y) => ({ ad: y.d.ad, u: y.d.b.u, n: y.d.n, lat: y.d.lat, lng: y.d.lng })) } });
   });
 }

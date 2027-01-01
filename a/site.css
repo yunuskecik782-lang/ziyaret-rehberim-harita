@@ -99,6 +99,8 @@ body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; rig
 @keyframes yukle { 0%, 70%, 100% { opacity: .2; } 30% { opacity: 1; } }
 .bekle-gor { display: grid; place-content: center; justify-items: center; gap: 16px; min-height: 240px; border-radius: 14px; background: #FBFAF6; } .bekle-gor .sim { --sb: 112px; --cz: 1.1; } .bekle-gor .yukleniyor { font: 600 1.1rem/1 var(--fd); color: var(--ink); } .bekle-gor .yukleniyor i { width: 4px; height: 4px; }
 .rkart.hazirlik .bekle-gor { aspect-ratio: 16 / 9; min-height: 0; border-radius: 0; }
+/* Kapalı menünün içindekiler hareket etmez: görünmeyen canlandırma da her karede işlemciyi uyandırıyordu. Sol sütunda yalnızca üstüne gelinen simge oynar. */
+.acilir:not(:hover, .acik) .acilir-kutu :is(.sim *, .yukleniyor i), html:not(.menu-acik) .menu :is(.sim *, .yukleniyor i), .yan a:not(:hover, :focus-visible) :is(.sim *, .yukleniyor i), .yan-ray :is(.sim *, .yukleniyor i) { animation: none; }
 [data-hareket="az"] .yukleniyor i { animation: none; } @media (prefers-reduced-motion: reduce) { .yukleniyor i { animation: none; } }
 /* Düğmeden kutuya inen köprü yalnızca düğmenin altındadır: kutu boyunca uzanırsa yandaki başlıkların alt yarısını örter, liste kapanmaz ve tıklama geçmez. */
 .acilir::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc((var(--ust-h) - 100%) / 2); min-height: 18px; visibility: hidden; } .acilir:hover::after { visibility: visible; }
@@ -470,7 +472,7 @@ html.h-uydu .harita:not(.leaflet-container), .harita.uydu { background: #2C3530;
 #o-durum:empty { display: none; }
 .oneri-c { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "c h" "d h"; border-top: 1px solid var(--cizgi); scroll-margin-top: calc(var(--ust-h) + 8px); }
 .oneri-sonuc { grid-area: c; min-width: 0; padding: 22px 24px 14px; } .oneri-d { grid-area: d; min-width: 0; padding: 0 24px 22px; }
-.oneri-h { grid-area: h; position: relative; min-width: 0; padding: 10px; }
+.oneri-h { grid-area: h; position: relative; isolation: isolate; min-width: 0; padding: 10px; } /* kendi katmanı: haritanın düğmeleri üst şeridin ve arama listesinin üstüne çıkmaz */
 .oneri .harita { height: 100%; min-height: clamp(460px, 62vh, 680px); }
 .oneri-h .h-dugme { right: 22px; top: 22px; }
 .ov-perde { position: absolute; z-index: 500; left: 50%; top: 50%; transform: translate(-50%, 34px); padding: 11px 18px; border-radius: 10px; background: rgba(255,255,255,.95); color: var(--ink); font: 700 .95rem/1.3 var(--fd); text-align: center; box-shadow: var(--golge-ust); pointer-events: none; }
@@ -1087,7 +1089,7 @@ body::after { height: 920px; background: radial-gradient(58% 430px at 90% 0, rgb
 .kisi-menu { box-shadow: 0 0 0 1px var(--cizgi), 0 30px 60px -30px rgba(20,50,110,.5); }
 /* Harita yüklenene kadar gri kutu yerine açık, hafif hareketli bir zemin. */
 .cerceve { background: linear-gradient(110deg, #EAF1FE 30%, #F8FBFF 50%, #EAF1FE 70%); background-size: 220% 100%; animation: cerceve-isik 2.4s linear infinite; }
-.cerceve.yuklendi { animation: none; }
+.cerceve.yuklendi, .js .cerceve:not(.gorunur) { animation: none; } html.js :is(.cerceve, .tam):not(.gorunur) .zlogo.surekli * { animation: none !important; } /* bekleme yalnızca ekrandayken oynar (site.js, cerceveBekle) */
 @media (max-width: 899px) { .cerceve { animation: none; } }
 @keyframes cerceve-isik { to { background-position: -220% 0; } }
 [data-hareket="az"] .cerceve { animation: none; }
@@ -1332,7 +1334,15 @@ html:not(.js) .kapak-kon { display: none; }
 @media (max-width: 1080px) { .film-bol button { flex-basis: 3.4rem; padding: 12px 0 0; } .film-bol span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .film-bol.foto-bol { margin: 0; } .foto-bol button { flex: 1 1 0; } .foto-bol i { transition: transform .5s var(--yay); } .foto-bol [aria-current] i { transform: none; }
 @media (prefers-reduced-motion: reduce) { .foto-gor > img, .foto-bol i { transition: none; } }
-@media (max-width: 781px) { .kapak-ic.film-sahne { display: flex; flex-direction: column; align-items: stretch; padding: 0; background: #fff; } .film-gor { position: relative; inset: auto; z-index: 0; flex: 1 1 auto; min-height: 58vw; } .film-gor > img { object-position: 53% 50%; } .film-kart { width: auto; background: #fff; } .film-bol { display: none; } }
+@media (max-width: 781px) { .kapak-ic.film-sahne { display: flex; flex-direction: column; align-items: stretch; padding: 0; background: #fff; } .film-gor { position: relative; inset: auto; z-index: 0; flex: 1 1 auto; min-height: clamp(150px, 30svh, 300px); } .film-gor > img { object-position: 53% 50%; } .film-kart { width: auto; background: #fff; } .film-bol { display: none; } }
+/* Telefonda bütün slaytlar en uzunun boyunu alır. Ana düğme alt menünün üstünde kalsın diye görüntüler ekranın boyuna göre kısalır (sınır: 390 × 664, düğme ile menü arası en az 12 piksel). */
+@media (max-width: 781px) {
+  .foto-gor { aspect-ratio: auto; height: clamp(110px, 21svh, 300px); } .kapak-foto > .kapak-kart > .goz { display: none; }
+  .kapak-kart { gap: 12px; } .kapak-foto .kapak-ara { margin: 4px 0 2px; }
+}
+@media (max-width: 781px) and (max-height: 759px) { .kapak-foto .acilis-yol { display: none; } }
+@media (max-width: 781px) and (max-height: 650px) { .foto-gor { height: 108px; } .kapak-ry > p { display: none; } }
+@media (max-width: 374px) { .kapak-ser .kapak-ic .btn { padding-inline: 12px; } .kapak-ser .dugmeler { gap: 6px; } }
 
 /* Duyurular: sayfanın sonunda sade liste */
 .duyurular h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; } .duyurular ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi2); } .duyurular li { border-bottom: 1px solid var(--cizgi); }
@@ -1359,9 +1369,9 @@ html:not(.js) .kapak-kon { display: none; }
 .kapak-dz { list-style: none; margin: 0; padding: 14px 0 0; width: 100%; max-width: 30rem; display: grid; gap: 7px; border-top: 1px solid var(--cizgi2); } .kapak-dz li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); font: 600 .96rem/1.35 var(--fd); color: var(--ink); } .kapak-dz b { font-weight: 600; color: var(--soluk); } .kapak-dz .son span { grid-column: 2; font-weight: 500; color: var(--soluk); }
 .kapak-ry > .kapak-bas { font-size: .94rem; } .kapak-bas b { color: var(--ink); }
 @media (max-width: 781px) {
-  .kapak-ic.kapak-rota { flex-direction: column; } .kapak-rh { position: relative; flex: none; width: 100%; max-width: none; aspect-ratio: 16 / 9; } .kapak-rh .eskiz-yol { display: none; } .kapak-rh .eskiz-yol.y { display: block; }
+  .kapak-ic.kapak-rota { flex-direction: column; } .kapak-rh { position: relative; flex: 1000000 0 auto; width: 100%; max-width: none; aspect-ratio: auto; height: clamp(84px, 13.5svh, 210px); max-height: calc((100vw - 2 * var(--kl)) * .5625); } .kapak-rh :is(img, .eskiz-yol) { inset: 50% 0 auto; height: auto; aspect-ratio: 16 / 9; translate: 0 -50%; } .kapak-rh .eskiz-yol { display: none; } .kapak-rh .eskiz-yol.y { display: block; }
   .kapak-rh picture::after { background: linear-gradient(0deg, #FBFAF6, rgba(251,250,246,0) 22%); } .kapak-rh > i { right: 5px; top: 5px; padding: 2px 5px; font-size: .58rem; }
-  .kapak-ry { width: 100%; flex: 1; align-content: start; gap: 13px; padding: 12px 18px 22px; } .kapak-bas { display: none; } .kapak-ry .dugmeler { width: 100%; } .kapak-ry .btn { flex: 1 1 auto; justify-content: center; }
+  .kapak-ry { width: 100%; flex: 1000 0 auto; align-content: start; gap: 11px; padding: 10px 18px 18px; } .kapak-ry .grup-r a { padding-block: 8px; } .kapak-ry > .kapak-et { display: none; } .kapak-bas { display: none; } .kapak-ry .btn { padding-inline: 16px; }
 }
 @media (min-width: 782px) and (max-width: 1039px) {
   .kapak-rh { top: 50%; bottom: auto; width: 58%; aspect-ratio: 19 / 18; transform: translateY(-50%); } .kapak-ry { width: 41%; } .kapak-bas { display: none; }
@@ -1535,7 +1545,7 @@ body[data-sayfa="seyir"] .sekme { background: #0B111C; border-color: rgba(150,19
 .durak h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .durak-s.yok { color: var(--soluk); }
 .durak-s-sayfa h1 em { font: 700 .42em/1 var(--fd); font-style: normal; color: var(--soluk); vertical-align: super; }
-.durak-s-sayfa .rota-bas .durak-m { font-size: .95rem; }
+.durak-s-sayfa .rota-bas .durak-m { font-size: .95rem; } .dk-bil { margin: -2px 0 2px; font: 650 1.15rem/1.35 var(--fd); color: var(--soluk); }
 .dk-iki { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(16px, 2vw, 26px); align-items: start; margin-top: clamp(18px, 2.6vw, 30px); }
 .dk-sol, .dk-sag { display: grid; gap: clamp(14px, 1.6vw, 20px); min-width: 0; }
 .dk-sag { position: sticky; top: calc(var(--ust-h) + 16px); }
@@ -1907,7 +1917,9 @@ html:not(.js) :is(.bgn-2, .bgn-3), .bgn.yok .bgn-3 { display: none; } :is(html:n
 .en-ac a .ic { width: 17px; height: 17px; }
 .en-ac button { display: grid; place-items: center; width: 38px; height: 40px; border: 0; background: none; color: var(--soluk); cursor: pointer; }
 .en-ac button .ic { width: 14px; height: 14px; }
-@media (max-width: 899px) { .yabanci .en-ac { bottom: calc(var(--sekme-h) + 10px); left: max(12px, env(safe-area-inset-left, 0px)); } }
+@media (max-width: 899px) { .yabanci .en-ac { bottom: calc(var(--sekme-h) + 10px); left: max(12px, env(safe-area-inset-left, 0px)); }
+  /* Ana sayfada ilk ekranın düğmesini örtmesin diye görüntünün üstünde durur ve sayfayla kayar. */
+  .yabanci [data-sayfa="ana"] .en-ac { position: absolute; bottom: auto; top: calc(var(--ust-h) + 76px); left: calc(var(--kl) + 12px); } }
 @media print { .en-ac, .en .h-dugme { display: none !important; } }
 
 /* ——— Uçarak rota tanıtımı (rota sayfaları) ——— */

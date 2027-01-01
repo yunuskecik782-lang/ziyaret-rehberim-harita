@@ -15,6 +15,7 @@ var sakin = function () { return H.dataset.hareket === "az" || matchMedia("(pref
 var hepsi = function (s, k) { return [].slice.call((k || d).querySelectorAll(s)); };
 var ekranda = function (el) { var r = el.getBoundingClientRect(), a = Math.min(r.bottom, innerHeight) - Math.max(r.top, 60); return r.width > 0 && a > r.height * 0.3; };
 var kutusu = function (s) { return hepsi('[data-ck="' + s + '"]').filter(ekranda)[0]; };
+var sessiz = function (g) { if (g) [g.ready, g.finished].forEach(function (s) { if (s) s.catch(function () {}); }); };
 var temizle = function () { adli.forEach(function (el) { el.style.viewTransitionName = ""; }); adli = []; };
 var adla = function (el, ad) { if (el) { el.style.viewTransitionName = ad; adli.push(el); } };
 var adlandir = function (k) {
@@ -29,7 +30,7 @@ if (tam[s] === undefined) { tam[s] = ""; fetch(k.dataset.c).then(function (y) { 
 };
 ["pointerover", "pointerdown", "focusin", "click"].forEach(function (o) { d.addEventListener(o, hazirla, { passive: true, capture: true }); });
 addEventListener("pageswap", function (e) {
-temizle(); if (!e.viewTransition || sakin()) return;
+temizle(); sessiz(e.viewTransition); if (!e.viewTransition || sakin()) return;
 var a = e.activation, g = a && a.entry, y = g && g.url ? new URL(g.url).pathname : son && Date.now() - son.t < 9000 ? son.y : "", bu = durak(location.pathname), o = durak(y);
 var once = a && (a.from || (w.navigation && navigation.currentEntry)), geri = !!(a && a.navigationType === "traverse" && once && g.index < once.index), k = null, buyu = false;
 if (o && !(geri && bu)) { k = son && son.s === o && son.k && ekranda(son.k) ? son.k : kutusu(o); buyu = !!k; }
@@ -46,7 +47,7 @@ h: k.tagName === "IMG" ? '<img class="bgn-svg" alt="" width="224" height="150" s
 var oku = function () { try { var v = JSON.parse(sessionStorage.getItem(AD)); return v && v.y === location.pathname && Date.now() - v.t < 15000 ? v : null; } catch (x) { return null; } };
 if ((G.veri = oku())) G.son = new Promise(function (coz) { bitti = coz; });
 addEventListener("pagereveal", function (e) {
-var v = oku(), k; temizle(); try { sessionStorage.removeItem(AD); } catch (x) {}
+var v = oku(), k; temizle(); sessiz(e.viewTransition); try { sessionStorage.removeItem(AD); } catch (x) {}
 if (!v || !e.viewTransition || sakin()) return bitti();
 k = v.b ? d.querySelector(".dk-gk") : kutusu(v.s);
 if (!k && v.geri) try {
@@ -73,10 +74,10 @@ e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bi
 <link rel="icon" href="/onizleme/zr-z.svg?s=2" type="image/svg+xml"><link rel="icon" href="/onizleme/zr-z-192.png?s=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/onizleme/zr-z-180.png?s=2">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Ziyaret Rehberim">
 <link rel="stylesheet" href="/a/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/a/site.css?v=9207c605">
+<link rel="stylesheet" href="/a/site.css?v=1b7883e0">
 <script defer src="/a/leaflet.js?v=1.9.4"></script>
-<script defer src="/a/hesap.js?v=9207c605"></script>
-<script defer src="/a/site.js?v=9207c605"></script>
+<script defer src="/a/hesap.js?v=1b7883e0"></script>
+<script defer src="/a/site.js?v=1b7883e0"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/yonetim/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-sayfa="durak">
@@ -123,6 +124,7 @@ e.viewTransition.finished.catch(function () {}).then(function () { temizle(); bi
 <nav class="kirinti kap" aria-label="Sayfa yolu"><ol><li><a href="/">Ana Sayfa</a></li><li><a href="/guzergahlar/tarihi-mekanlar-gezi/">Topkapı’dan Vefa’ya</a></li><li><span aria-current="page">Gülhane Parkı</span></li></ol></nav>
 <div class="kap durak-s-sayfa">
 <header class="rota-bas dk-res"><div class="dk-yz"><span class="goz">Rota 04 · 3. durak</span><h1>Gülhane Parkı</h1>
+
 <div class="durak-m"><span>Sarayburnu</span><span class="dk-simdi" aria-hidden="true" hidden></span></div><p class="ozet">Sarayın dış bahçesi niteliğindeki tarihî park; Haliç ve Boğaz manzarası.</p>
 <div class="dugmeler"><button class="btn kucuk ziyaret" type="button" data-ziyaret="r5-3" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ziyaret ettim</span></button><button class="btn kucuk" type="button" data-durak-paylas><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="12" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M8.6 10.9l6.3-3.7M8.6 13.1l6.3 3.7"/></svg>Paylaş</button><a class="btn kucuk" href="#hikaye"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg>Yakından tanı</a><a class="btn kucuk" href="/guzergahlar/tarihi-mekanlar-gezi/#durak-3">Rotanın sayfası<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></div></div><div class="dk-cz" id="dk-cz"><div class="dk-gk"><div class="dk-is" role="group" aria-label="Çizimin ışığı"><button type="button" data-is="sabah" aria-pressed="false">Sabah</button><button type="button" data-is="gunduz" aria-pressed="false">Gündüz</button><button type="button" data-is="aksam" aria-pressed="false">Akşam</button><button type="button" data-is="gece" aria-pressed="false">Gece</button></div><div class="dk-ciz bgn-c" data-ciz="/a/cizim/gulhane.svg?v=2ab3c11f" role="img" aria-label="Gülhane Parkı, temsilî çizim"><noscript><img src="/a/cizim/gulhane.svg?v=2ab3c11f" alt=""></noscript></div></div>
 <div class="dk-bl"><div class="dk-bd" role="group" aria-label="Çizimin bölümleri"><button type="button" aria-pressed="false" data-y="M242-622h6v6l-5 7 4 6 5 3 5-2 5-7-5-7v-6h6l4 7v14l-5 5-7 2v5l4 4-1 8 3 4-1 9 4 17 13 29 22 22 35 19 39 29 24 33 7 30-1 13 50 23-1 12-5 9-48 7v77h7v6l-2 1v14l65 2v24l-57 1-1 12h-2l-102 1-2-5v5h-21v-5h-8v5h-17l-1-5h-3v-14l-6-1v19l-17 1-1-19-2-1-1 15h-4v4l-3 1h-18v-5h-2l-1 5h-10l-91-2v-17l-5-1v-14l5-1v-8l3-1-1-14 5-1v-75l-29-3-18-7-2-3v-10l51-26-2-13 7-29 22-33 38-32 33-19 22-25 12-28 5-20v-9l2-3-1-8 4-4v-5l-8-3-5-8 1-10zm-169 395l17 1v32h-34v-32z" data-n="42.9 -53.8">Alay Köşkü</button><button type="button" aria-pressed="false" data-y="M-200-298l15 1 1 24 38 3v16l9 1v14h-9v14l6 1v29h-34v181l-24 3-157-13-1-171-4-1v-27h4v-15h-9v-14l9-1v-38l82-3 1 1v22l1-24h28v23l1-24h28v24l1-25z" data-n="-44.1 -19.2">Park kapısı</button><button type="button" aria-pressed="false" data-y="M15-226h34v26l55 1 1 9h1l67 1h3v-5h6v5h13l1-4h12l1 5 10-1v-4h4l1-2h12l1 7h6l1-7h16v2h4v5h7v-7h8v-4h7v6h3v5h11v-11h8l1 6h2l1 5h15v-5h5l1 4 6 1 65-1 2-1 1-11 57-1v-19l42 1v18h7v-18h24v18h8v-18h24l1 18h7l1-18h24v18h9v-18l24-1 1 19h9v-19h25l1 19h9v-19h25v19h10l1-19h24l1 19h11v-19h25v19h11l1-19h26v19h12v-19l27-1v20l12 1v-21h27v20l7 1v153l-408-18-97 41 2 55-39 9-67 3-95-3-61-9-25-12-1-9-287-23-1-186h43v-25h31v25h5v-25h32v25h5v-25l27-1 6 1v25h5l1-26h32l1 26h6zm-403 3h28v22l9 1v171l-549-44v-146z" data-n="45.4 -12.9">Sur duvarı</button></div>

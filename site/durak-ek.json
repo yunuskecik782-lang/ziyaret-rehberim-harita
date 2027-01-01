@@ -24,7 +24,7 @@
  "islamihsan": ["İslam ve İhsan, İstanbul’daki sahâbe kabirleri listesi","https://www.islamveihsan.com/istanbuldaki-sahabe-kabirleri-nerede.html"]
 },
 "durak": {
- "r1-1": {"s":"eyup-sultan-turbesi","kaynak":["kultur-kis","kultur-yaz"]},
+ "r1-1": {"s":"eyup-sultan-turbesi","bil":"Eyüp Sultan Türbesi","kaynak":["kultur-kis","kultur-yaz"]},
  "r1-2": {"s":"cabir-oglu-muhammed-el-ensari-kabri","kural":"avlu","rivayet":["İslam ve İhsan listesinde Düğmeciler’deki zatın adı “Câbir bin Abdullah” diye geçer.","islamihsan"]},
  "r1-3": {"s":"ebud-derda-makami","kural":"dis"},
  "r1-4": {"s":"edhem-kabri","kural":"dis"},
@@ -76,7 +76,7 @@
  "r4-7": {"s":"rustem-pasa-camii","kural":"cami","kaynak":["diyanet"]},
  "r4-8": {"s":"yeni-cami","kural":"cami","kaynak":["diyanet"]},
  "r4-9": {"s":"nuruosmaniye-camii","kural":"cami","kaynak":["diyanet"]},
- "r4-10": {"s":"beyazit-camii","kural":"cami","kaynak":["diyanet"]},
+ "r4-10": {"s":"beyazit-camii","bil":"Beyazıt Camii","kural":"cami","kaynak":["diyanet"]},
  "r5-4": {"s":"ayasofya","kaynak":["ayasofya"],"sure":30},
  "r4-11": {"s":"sultanahmet-camii","kural":"cami","kaynak":["diyanet"]},
  "r4-12": {"s":"sokollu-mehmed-pasa-camii-kadirga","kural":"cami","kaynak":["diyanet"]},

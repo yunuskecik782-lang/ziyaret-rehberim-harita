@@ -449,7 +449,7 @@ const rkart = (r, i) => `<article class="rkart ${r.id}" data-g style="--i:${i % 
 <div class="dugmeler"><a class="btn kucuk koyu" href="${r.yol}">Rotayı aç${ic("fwd")}</a><a class="btn kucuk yumusak" href="${yol.olustur}#rota=${r.id}" data-hash="rota=${r.id}">${ic("rota")}Haritada gör</a></div></div></article>`;
 
 const grupSatir = (g) => `<div class="grup-r">${g.rotalar.map((r, q) => `<a href="${r.yol}"><i class="${ISARET[q]}"></i><span><b>${esc(r.name)}</b><small>${r.duraklar.length} durak · ${r.km} · ${r.sure.replace("≈ ", "")}</small></span>${ic("fwd")}</a>`).join("")}</div>`;
-const grupDugme = (g, sinif) => `<a class="btn ${sinif}" href="${g.yol}">Rotaları gör${ic("fwd")}</a><a class="btn ${sinif.replace("koyu", "yumusak")}" ${grupAc(g)}>${ic("rota")}Durakları haritada gör</a>`;
+const grupDugme = (g, sinif) => `<a class="btn ${sinif}" href="${g.yol}">Rotaları gör${ic("fwd")}</a><a class="btn ${sinif.replace("koyu", "yumusak")}" ${grupAc(g)}>${ic("rota")}Haritada gör</a>`;
 // Hazırlanan başlık: harita yerine sakin bir çizim ve "Yükleniyor" yazısı
 const bekleGor = (g) => `<div class="bekle-gor">${ks(g.simge)}${YUKLENIYOR}</div>`;
 const gkart = (g, i) => (g.bekle ? `<article class="rkart grup hazirlik" data-g style="--i:${i % 2}">${bekleGor(g)}
@@ -579,7 +579,7 @@ ${EKLER.simdiBolum()}
 /* ——— Başlık sayfası: altındaki rotalar kategori kategori ——— */
 const grupSayfa = (g) => sayfa({ ust2: ["Güzergâhlar", yol.guz], dosya: g.yol.slice(KOK.length) + "index.html", s: "guz", id: "guzergahlar", grup: g.id, baslik: g.ad, ozet: g.soz, gizli: g.bekle,
   govde: `<div class="kap"><header class="sayfa-bas"><span class="goz">${g.bekle ? "Hazırlanıyor" : `${g.rotalar.length} rota · ${grupSay(g)} durak`}</span><h1>${esc(g.ad)}</h1><p class="ozet">${esc(g.soz)}</p></header>
-<section class="bolum" style="padding-top:clamp(20px,3vw,34px)">${g.bekle ? bekleGor(g) + `<div class="dugmeler" style="margin-top:18px"><a class="btn" href="${yol.guz}">Öteki ziyaretlere bak</a></div>` : `<div class="rkartlar">${g.rotalar.map(rkart).join("\n")}</div><div class="dugmeler" style="margin-top:22px"><a class="btn koyu" ${grupAc(g)}>${ic("rota")}Durakları haritada gör</a></div>`}</section></div>` });
+<section class="bolum" style="padding-top:clamp(20px,3vw,34px)">${g.bekle ? bekleGor(g) + `<div class="dugmeler" style="margin-top:18px"><a class="btn" href="${yol.guz}">Öteki ziyaretlere bak</a></div>` : `<div class="rkartlar">${g.rotalar.map(rkart).join("\n")}</div><div class="dugmeler" style="margin-top:22px"><a class="btn koyu" ${grupAc(g)}>${ic("rota")}Haritada gör</a></div>`}</section></div>` });
 
 /* ——— Rota sayfası ——— */
 // Sayfanın sonunda bir önceki ve bir sonraki rotaya geçiş; ilk rotada "önceki", son rotada "sonraki" boş kalır.
@@ -1085,11 +1085,11 @@ io.yaz("yonetim/index.html", `<!doctype html>
 const boy = [anaSayfa(), olusturSayfa(), guzSayfa(), ...GRUPLAR.map(grupSayfa), ...ROTALAR.map(rotaSayfa), ...durakSayfalari(), seyirSayfa(), ulasimSayfa(), ucretSayfa(), adabSayfa(), EKLER.hakkimizdaSayfa(), RAMAZAN.ramazanSayfa(), BUGUNDE.tarihteSayfa(), ...INGILIZCE.sayfalar(), ...ROTALAR.map(EKLER.ogretmenSayfa), gizlilikSayfa(), erisimSayfa(), haklarSayfa(), yardimSayfa(), iletisimSayfa(), alindiSayfa(), hesapSayfa(), rotalarimSayfa(), yokSayfa()];
 io.yaz("a/simdi.json", JSON.stringify(EKLER.simdiVeri()));
 io.yaz("a/bugun.json", BUGUNDE.veri); for (const k of BUGUNDE.cizimler) for (const f of [k, "k/" + k]) io.kopya(`kaynak/cizim/svg/${f}.svg`, `a/cizim/${f}.svg`);
-ARA_S.push(["Kaç saatin var?", "Bugün açık duraklardan, vaktine göre kısa rota", yol.guz + "#kac-saat"]);
+ARA_S.push(["Kaç saatin var?", "Bugün açık duraklardan 1 saat, 2 saat, 3 saat ya da yarım gün (5 saat) süren kısa rotalar", yol.guz + "#kac-saat"]);
 // Arama dizini: rotalar, duraklar, sayfa ve bölüm adları (s), konu konu sayfa metinleri (p) ve eş anlamlılar (es).
 io.yaz("a/ara.json", JSON.stringify({
   r: ROTALAR.map((r) => [r.id, r.no, r.name, r.yol, r.kicker, r.duraklar.length, rotaMetni(r)]),
-  d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || "", [d.acik, d.b.kisa, d.b.ek, DURAK.yaziMetni(YAZILAR.durak[d.k])].filter(Boolean).join(" "), d.b.s])),
+  d: ROTALAR.flatMap((r, ri) => r.duraklar.map((d) => [ri, d.n, d.ad, d.hon || "", d.tur || "", d.yer || "", [d.acik, d.b.kisa, d.b.ek, DURAK.yaziMetni(YAZILAR.durak[d.k])].filter(Boolean).join(" "), d.b.s, ...(d.b.bil ? [d.b.bil] : [])])),
   s: ARA_S, p: BILGI.filter((b) => b.aramada).map((b) => [b.ad, b.u, b.metin]), es: IC.araEs }));
 io.yaz("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${HARITA_SAYFALARI.map((u) => `<url><loc>${u}</loc><lastmod>${BUGUN}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 /* İnternetsiz kullanım: açılan sayfalar ve sitenin kendi betikleri tarayıcıda bir kopya bırakır. Sayfalarda her zaman önce internete bakılır,

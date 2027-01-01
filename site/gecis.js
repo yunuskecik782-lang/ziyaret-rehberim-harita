@@ -12,6 +12,8 @@
   var hepsi = function (s, k) { return [].slice.call((k || d).querySelectorAll(s)); };
   var ekranda = function (el) { var r = el.getBoundingClientRect(), a = Math.min(r.bottom, innerHeight) - Math.max(r.top, 60); return r.width > 0 && a > r.height * 0.3; };
   var kutusu = function (s) { return hepsi('[data-ck="' + s + '"]').filter(ekranda)[0]; };
+  // Geçişi istemeyen sayfaya (Seyr-i gezisi) gidince tarayıcı geçişi bırakır; bu bir hata değildir, kayda düşmesin
+  var sessiz = function (g) { if (g) [g.ready, g.finished].forEach(function (s) { if (s) s.catch(function () {}); }); };
   var temizle = function () { adli.forEach(function (el) { el.style.viewTransitionName = ""; }); adli = []; };
   var adla = function (el, ad) { if (el) { el.style.viewTransitionName = ad; adli.push(el); } };
   /* Kutu: durak sayfasında .dk-gk, listelerde .dk-kz, ana sayfada .bgn-c; /tarihte-bugun/ listesinde düz resimdir */
@@ -30,7 +32,7 @@
   ["pointerover", "pointerdown", "focusin", "click"].forEach(function (o) { d.addEventListener(o, hazirla, { passive: true, capture: true }); });
 
   addEventListener("pageswap", function (e) {
-    temizle(); if (!e.viewTransition || sakin()) return;
+    temizle(); sessiz(e.viewTransition); if (!e.viewTransition || sakin()) return;
     var a = e.activation, g = a && a.entry, y = g && g.url ? new URL(g.url).pathname : son && Date.now() - son.t < 9000 ? son.y : "", bu = durak(location.pathname), o = durak(y);
     var once = a && (a.from || (w.navigation && navigation.currentEntry)), geri = !!(a && a.navigationType === "traverse" && once && g.index < once.index), k = null, buyu = false;
     if (o && !(geri && bu)) { k = son && son.s === o && son.k && ekranda(son.k) ? son.k : kutusu(o); buyu = !!k; }
@@ -49,7 +51,7 @@
   if ((G.veri = oku())) G.son = new Promise(function (coz) { bitti = coz; });
 
   addEventListener("pagereveal", function (e) {
-    var v = oku(), k; temizle(); try { sessionStorage.removeItem(AD); } catch (x) {}
+    var v = oku(), k; temizle(); sessiz(e.viewTransition); try { sessionStorage.removeItem(AD); } catch (x) {}
     if (!v || !e.viewTransition || sakin()) return bitti();
     k = v.b ? d.querySelector(".dk-gk") : kutusu(v.s);
     if (!k && v.geri) try { // geri dönüşte liste kaldığı yere henüz inmemiş olabilir

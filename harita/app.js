@@ -506,7 +506,7 @@ globalThis.ZR_DATA = (() => {
 if (typeof module !== "undefined") module.exports = globalThis.ZR_DATA;
 
 ;
-globalThis.ZR_DURAK = {"kural":{"":"Saat bilgisi yok, gitmeden sor","cami":"Genel kural: öğleden en geç bir saat önce açılır, yatsıdan sonra kapanır","avlu":"Saat bilgisi yok, gitmeden sor","dis":"Dışarıdan görülür","acik":"Açık alan, her saat görülür","yok":"Kapalı olabilir, gitmeden sor"},"kontrol":"27 Aralık 2026","d":{"r1-1":["eyup-sultan-turbesi","",0,0],"r1-2":["cabir-oglu-muhammed-el-ensari-kabri","avlu",0,0],"r1-3":["ebud-derda-makami","dis",0,0],"r1-4":["edhem-kabri","dis",0,0],"r1-5":["kab-makami","",0,0],"r1-6":["ebu-seybe-el-hudri-turbesi","",0,0],"r1-7":["hamdullah-el-ensari-turbesi","",0,0],"r1-8":["ahmed-el-ensari-kabri","",0,0],"r1-9":["muhammed-el-ensari-turbesi","",0,0],"r1-10":["cabir-bin-abdullah-makami","cami",0,0],"r1-11":["ebu-zerr-i-gifari-makami","dis",0,0],"r1-12":["abdullah-el-hudri-kabri","",0,0],"r1-13":["sube-kabri","",0,0],"r1-14":["hafir-kabri","",0,0],"r1-15":["abdussadik-amir-bin-same-kabri","",0,0],"r2-1":["abdurrahman-pasa-ve-refiki-kabri","",0,0],"r2-2":["ebu-said-el-hudri-makami","",0,0],"r2-3":["husam-bin-abdullah-kabri","",0,0],"r2-4":["cafer-bin-abdullah-el-ensari-kabri","avlu",0,0],"r2-5":["hasan-ve-huseyin-kardesler-kabri","",0,0],"r2-6":["abdullah-el-ensari-kabri","",0,0],"r2-7":["baba-cafer-makami","",0,0],"r2-8":["vehb-bin-huseyre-makami","cami",0,0],"r2-9":["amr-ibnul-as-makami","cami",0,0],"r2-10":["sufyan-bin-uyeyne-makami","cami",0,0],"r2-11":["abdurrahman-i-sami-makami","",0,0],"r2-12":["ali-tabli-kabri","",0,0],"r2-13":["daye-hatun-kabri","avlu",0,0],"r2-14":["cifte-sultanlar-kabri","avlu",0,0],"r3-1":["mihrisah-valide-sultan-turbesi","",0,0],"r3-2":["sultan-resad-turbesi","yok",0,0],"r3-3":["yavuz-sultan-selim-turbesi","",0,0],"r3-4":["fatih-sultan-mehmed-turbesi","",0,0],"r3-5":["naksidil-valide-sultan-turbesi","yok",0,0],"r3-6":["sehzade-mehmed-turbesi","",0,0],"r3-7":["kanuni-sultan-suleyman-turbesi","",0,0],"r3-8":["hurrem-sultan-turbesi","",0,0],"r3-9":["sultan-ikinci-bayezid-turbesi","",0,0],"r3-10":["sultan-ikinci-mahmud-turbesi","",0,0],"r3-11":["sultan-birinci-ahmed-turbesi","",0,0],"r3-12":["ayasofya-padisah-turbeleri","",0,0],"r3-13":["hatice-turhan-sultan-turbesi","",0,0],"r4-1":["eyup-sultan-camii","cami",0,0],"r4-2":["mihrimah-sultan-camii-edirnekapi","cami",0,0],"r6-6":["kariye-camii","",0,30],"r4-3":["yavuz-sultan-selim-camii","cami",0,0],"r4-4":["fatih-camii","cami",0,0],"r4-5":["sehzade-camii","cami",0,0],"r4-6":["suleymaniye-camii","cami",0,0],"r4-7":["rustem-pasa-camii","cami",0,0],"r4-8":["yeni-cami","cami",0,0],"r4-9":["nuruosmaniye-camii","cami",0,0],"r4-10":["beyazit-camii","cami",0,0],"r5-4":["ayasofya","",0,30],"r4-11":["sultanahmet-camii","cami",0,0],"r4-12":["sokollu-mehmed-pasa-camii-kadirga","cami",0,0],"r4-13":["kucuk-ayasofya-camii","cami",0,0],"r5-1":["topkapi-sarayi","",0,120],"r5-2":["istanbul-arkeoloji-muzeleri","",0,60],"r5-3":["gulhane-parki","",0,25],"r5-5":["yerebatan-sarnici","",0,30],"r5-6":["sultanahmet-meydani","acik",0,15],"r5-7":["turk-ve-islam-eserleri-muzesi","",0,45],"r5-14":["serefiye-sarnici","",0,25],"r5-8":["cemberlitas","acik",0,10],"r5-9":["kapalicarsi","",0,40],"r5-15":["sahaflar-carsisi","",0,15],"r5-16":["bozdogan-kemeri","acik",0,10],"r5-17":["vefa-bozacisi","",0,20],"r5-10":["misir-carsisi","",0,20],"r5-18":["sirkeci-gari","dis",0,15],"r7-1":["sokollu-mehmed-pasa-camii-azapkapi","cami",0,0],"r7-2":["arap-camii","cami",0,0],"r7-3":["kilic-ali-pasa-camii","cami",0,0],"r7-4":["nusretiye-camii","cami",0,0],"r7-5":["cihangir-camii","cami",0,0],"r7-6":["dolmabahce-camii","cami",0,0],"r7-7":["sinan-pasa-camii","cami",0,0],"r7-8":["yildiz-hamidiye-camii","cami",0,0],"r7-9":["ortakoy-camii","cami",0,0],"r8-1":["mihrimah-sultan-camii-uskudar","cami",0,0],"r8-2":["yeni-valide-camii","cami",0,0],"r8-3":["semsi-pasa-camii","cami",0,0],"r8-4":["rum-mehmed-pasa-camii","cami",0,0],"r8-5":["ayazma-camii","cami",0,0],"r8-6":["selimiye-camii","cami",0,0],"r8-7":["atik-valide-camii","cami",0,0],"r8-8":["cinili-camii","cami",0,0],"r8-9":["beylerbeyi-camii","cami",0,0],"r8-10":["buyuk-camlica-camii","cami",0,0],"r5-11":["galata-kulesi","",0,40],"r5-12":["istiklal-caddesi-ve-tunel","acik",0,30],"r5-13":["dolmabahce-sarayi","",0,75],"r9-1":["deniz-muzesi","",0,45],"r9-2":["yildiz-sarayi","",0,60],"r9-3":["rumeli-hisari","",0,45],"r9-4":["beylerbeyi-sarayi","",0,45],"r9-5":["kiz-kulesi","",0,45]}};
+globalThis.ZR_DURAK = {"kural":{"":"Saat bilgisi yok, gitmeden sor","cami":"Genel kural: öğleden en geç bir saat önce açılır, yatsıdan sonra kapanır","avlu":"Saat bilgisi yok, gitmeden sor","dis":"Dışarıdan görülür","acik":"Açık alan, her saat görülür","yok":"Kapalı olabilir, gitmeden sor"},"kontrol":"27 Aralık 2026","d":{"r1-1":["eyup-sultan-turbesi","",0,0,"Eyüp Sultan Türbesi"],"r1-2":["cabir-oglu-muhammed-el-ensari-kabri","avlu",0,0],"r1-3":["ebud-derda-makami","dis",0,0],"r1-4":["edhem-kabri","dis",0,0],"r1-5":["kab-makami","",0,0],"r1-6":["ebu-seybe-el-hudri-turbesi","",0,0],"r1-7":["hamdullah-el-ensari-turbesi","",0,0],"r1-8":["ahmed-el-ensari-kabri","",0,0],"r1-9":["muhammed-el-ensari-turbesi","",0,0],"r1-10":["cabir-bin-abdullah-makami","cami",0,0],"r1-11":["ebu-zerr-i-gifari-makami","dis",0,0],"r1-12":["abdullah-el-hudri-kabri","",0,0],"r1-13":["sube-kabri","",0,0],"r1-14":["hafir-kabri","",0,0],"r1-15":["abdussadik-amir-bin-same-kabri","",0,0],"r2-1":["abdurrahman-pasa-ve-refiki-kabri","",0,0],"r2-2":["ebu-said-el-hudri-makami","",0,0],"r2-3":["husam-bin-abdullah-kabri","",0,0],"r2-4":["cafer-bin-abdullah-el-ensari-kabri","avlu",0,0],"r2-5":["hasan-ve-huseyin-kardesler-kabri","",0,0],"r2-6":["abdullah-el-ensari-kabri","",0,0],"r2-7":["baba-cafer-makami","",0,0],"r2-8":["vehb-bin-huseyre-makami","cami",0,0],"r2-9":["amr-ibnul-as-makami","cami",0,0],"r2-10":["sufyan-bin-uyeyne-makami","cami",0,0],"r2-11":["abdurrahman-i-sami-makami","",0,0],"r2-12":["ali-tabli-kabri","",0,0],"r2-13":["daye-hatun-kabri","avlu",0,0],"r2-14":["cifte-sultanlar-kabri","avlu",0,0],"r3-1":["mihrisah-valide-sultan-turbesi","",0,0],"r3-2":["sultan-resad-turbesi","yok",0,0],"r3-3":["yavuz-sultan-selim-turbesi","",0,0],"r3-4":["fatih-sultan-mehmed-turbesi","",0,0],"r3-5":["naksidil-valide-sultan-turbesi","yok",0,0],"r3-6":["sehzade-mehmed-turbesi","",0,0],"r3-7":["kanuni-sultan-suleyman-turbesi","",0,0],"r3-8":["hurrem-sultan-turbesi","",0,0],"r3-9":["sultan-ikinci-bayezid-turbesi","",0,0],"r3-10":["sultan-ikinci-mahmud-turbesi","",0,0],"r3-11":["sultan-birinci-ahmed-turbesi","",0,0],"r3-12":["ayasofya-padisah-turbeleri","",0,0],"r3-13":["hatice-turhan-sultan-turbesi","",0,0],"r4-1":["eyup-sultan-camii","cami",0,0],"r4-2":["mihrimah-sultan-camii-edirnekapi","cami",0,0],"r6-6":["kariye-camii","",0,30],"r4-3":["yavuz-sultan-selim-camii","cami",0,0],"r4-4":["fatih-camii","cami",0,0],"r4-5":["sehzade-camii","cami",0,0],"r4-6":["suleymaniye-camii","cami",0,0],"r4-7":["rustem-pasa-camii","cami",0,0],"r4-8":["yeni-cami","cami",0,0],"r4-9":["nuruosmaniye-camii","cami",0,0],"r4-10":["beyazit-camii","cami",0,0,"Beyazıt Camii"],"r5-4":["ayasofya","",0,30],"r4-11":["sultanahmet-camii","cami",0,0],"r4-12":["sokollu-mehmed-pasa-camii-kadirga","cami",0,0],"r4-13":["kucuk-ayasofya-camii","cami",0,0],"r5-1":["topkapi-sarayi","",0,120],"r5-2":["istanbul-arkeoloji-muzeleri","",0,60],"r5-3":["gulhane-parki","",0,25],"r5-5":["yerebatan-sarnici","",0,30],"r5-6":["sultanahmet-meydani","acik",0,15],"r5-7":["turk-ve-islam-eserleri-muzesi","",0,45],"r5-14":["serefiye-sarnici","",0,25],"r5-8":["cemberlitas","acik",0,10],"r5-9":["kapalicarsi","",0,40],"r5-15":["sahaflar-carsisi","",0,15],"r5-16":["bozdogan-kemeri","acik",0,10],"r5-17":["vefa-bozacisi","",0,20],"r5-10":["misir-carsisi","",0,20],"r5-18":["sirkeci-gari","dis",0,15],"r7-1":["sokollu-mehmed-pasa-camii-azapkapi","cami",0,0],"r7-2":["arap-camii","cami",0,0],"r7-3":["kilic-ali-pasa-camii","cami",0,0],"r7-4":["nusretiye-camii","cami",0,0],"r7-5":["cihangir-camii","cami",0,0],"r7-6":["dolmabahce-camii","cami",0,0],"r7-7":["sinan-pasa-camii","cami",0,0],"r7-8":["yildiz-hamidiye-camii","cami",0,0],"r7-9":["ortakoy-camii","cami",0,0],"r8-1":["mihrimah-sultan-camii-uskudar","cami",0,0],"r8-2":["yeni-valide-camii","cami",0,0],"r8-3":["semsi-pasa-camii","cami",0,0],"r8-4":["rum-mehmed-pasa-camii","cami",0,0],"r8-5":["ayazma-camii","cami",0,0],"r8-6":["selimiye-camii","cami",0,0],"r8-7":["atik-valide-camii","cami",0,0],"r8-8":["cinili-camii","cami",0,0],"r8-9":["beylerbeyi-camii","cami",0,0],"r8-10":["buyuk-camlica-camii","cami",0,0],"r5-11":["galata-kulesi","",0,40],"r5-12":["istiklal-caddesi-ve-tunel","acik",0,30],"r5-13":["dolmabahce-sarayi","",0,75],"r9-1":["deniz-muzesi","",0,45],"r9-2":["yildiz-sarayi","",0,60],"r9-3":["rumeli-hisari","",0,45],"r9-4":["beylerbeyi-sarayi","",0,45],"r9-5":["kiz-kulesi","",0,45]}};
 
 ;
 /* Saat notu ve gün planı: durağın saat notunu ("Pazartesi kapalı · yaz 08:30–20:00, kış 08:30–18:00") çözer, "o gün, o saatte açık mı" sorusunu
@@ -685,11 +685,11 @@ globalThis.ZR_QR = (() => {
 ;
 /* Arama motoru: hem sitenin arama penceresi (site.js) hem haritadaki durak araması (kaynak/app.js) kullanır. Tamamen tarayıcıda çalışır.
    Her sözcük için sırayla denenir: yazıldığı gibi, eş anlamlısı (wc → tuvalet), ek atılmış hâli (türbelerde → türbe), yazım düzeltmesi (sultn → sultan).
-   Kayıt: { ad, ek, metin } ; ad başlık, ek yer ve tür gibi kısa bilgi, metin sayfanın yazısıdır. Sonuç kaydın kendisidir. */
+   Kayıt: { ad, bil, ek, metin } ; ad başlık, bil halkın bildiği öteki ad ("Eyüp Sultan Türbesi"), ek yer ve tür gibi kısa bilgi, metin sayfanın yazısıdır. Sonuç kaydın kendisidir. */
 const ZR_ARA = (() => {
   // Türkçe harfler ve şapkalar eşit sayılır: "eyup" yazan "Eyüp"ü, "ebu" yazan "Ebû"yu bulur.
   const katla = (t) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[’'`.,·:;()“”"!?/–-]/g, " ").replace(/\s+/g, " ").trim();
-  const BOS = new Set("ve ile bir bu su o da de mi mu ne nerede neresi nasil hangi icin var yok en cok ya veya olan gibi acaba bana ben sen istiyorum ariyorum bul goster".split(" "));
+  const BOS = new Set("ve ile bir bu su o da de mi mu ne surer nerede neresi nasil hangi icin var yok en cok ya veya olan gibi acaba bana ben sen istiyorum ariyorum bul goster".split(" "));
   // Türkçe ekler (katlanmış hâlde), uzundan kısaya. Kökte en az dört harf kalırsa atılır.
   const EK = "lerinde larinda lerinden larindan lerine larina lerin larin leri lari lerde larda lerden lardan lere lara ler lar sinda sinde inda inde unda nda nde dan den tan ten da de ta te nin nun in un yi yu ya ye si su i u a e".split(" ");
   const kokler = (w) => EK.filter((e) => w.endsWith(e) && w.length - e.length >= 4).map((e) => w.slice(0, -e.length));
@@ -713,7 +713,7 @@ const ZR_ARA = (() => {
   /* kayitlar: aranacak liste, es: eş anlamlı öbekleri ([["tuvalet", "wc"], …]). Dönen ara(q):
      { soz: aranan sözcükler, tam: bütün sözcüklere uyanlar, yakin: hiçbiri tam uymadıysa en çok sözcüğe uyanlar, duzeltme: [[yazılan, aranan], …] } */
   function kur(kayitlar, es = []) {
-    const L = kayitlar.map((o) => ({ o, a: ` ${katla(o.ad)} `, e: ` ${katla(o.ek)} `, m: ` ${katla(o.metin)} ` }));
+    const L = kayitlar.map((o) => ({ o, a: ` ${katla(o.ad)}${o.bil ? " " + katla(o.bil) : ""} `, n: [o.ad, o.bil].filter(Boolean).map(katla), e: ` ${katla(o.ek)} `, m: ` ${katla(o.metin)} ` }));
     const tamSoz = (w) => (w.length < 4 ? w + " " : w); // kısa eş anlamlı yalnızca tek başına sözcükse sayılır ("wc", "WCAG" içinde aranmaz)
     const ES = es.map((g) => g.map(katla)), sozluk = new Map();
     for (const x of L) for (const [alan, p] of [[x.a, 3], [x.e, 2], [x.m, 1]]) for (const w of alan.split(" ")) if (w.length > 3 && (sozluk.get(w) || 0) < p) sozluk.set(w, p);
@@ -755,12 +755,14 @@ const ZR_ARA = (() => {
       return en;
     }
     return (q) => {
-      const hep = katla(q).split(" ").filter(Boolean), soz = hep.some((w) => !BOS.has(w)) ? hep.filter((w) => !BOS.has(w)) : hep, duzeltme = [];
+      // Yazılan söz bütün hâlde bir adın kendisiyse o kayıt en önde, adın başıysa ("eyüp sultan" → "Eyüp Sultan Camii") hemen ardında gelir.
+      const s = katla(q), butun = (x) => Math.max(0, ...x.n.map((n) => (n === s ? 60 : n.startsWith(s + " ") ? 30 : s.includes(" ") && ` ${n} `.includes(` ${s} `) ? 15 : 0)));
+      const hep = s.split(" ").filter(Boolean), soz = hep.some((w) => !BOS.has(w)) ? hep.filter((w) => !BOS.has(w)) : hep, duzeltme = [];
       if (!soz.length) return { soz, tam: [], yakin: [], duzeltme };
       const bic = soz.map((w) => bicimler(w, duzeltme)), tam = [], yakin = [];
       for (const x of L) {
         const p = bic.map((b) => puan(x, b)), n = p.filter(Boolean).length; if (!n) continue;
-        const t = p.reduce((a, b) => a + b, 0) + (x.o.onde || 0);
+        const t = p.reduce((a, b) => a + b, 0) + (x.o.onde || 0) + butun(x);
         if (n === soz.length) tam.push([t, x.o]); else if (p.some((v, i) => v >= 9 && soz[i].length > 2)) yakin.push([n * 100 + t, x.o]);
       }
       const sirala = (l) => l.sort((a, b) => b[0] - a[0] || a[1].ad.localeCompare(b[1].ad, "tr")).map((y) => y[1]);
@@ -2269,12 +2271,12 @@ globalThis.ZR_HESAP = (() => {
   }
   function syncOzet() { const kr = $("#k-rota"); if (kr) kr.innerHTML = rotaKisaHtml(); const el = $("#k-ozet"); if (el) { el.classList.toggle("bos", !S.route.length); el.innerHTML = ozetHtml(); } }
   // Durak araması sitedekiyle aynı motoru kullanır (site/ara.js): yazım hatası, eş anlamlı ve ekli sözcük de bulunur. Yazılan bu tarayıcıdan çıkmaz.
-  const katla = ZR_ARA.katla, durakAra = ZR_ARA.kur(STOPS.map((t) => ({ t, ad: t.name, ek: [t.hon, t.tag, t.addr, t.r.name].join(" "), metin: t.desc })), [["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"]]);
+  const katla = ZR_ARA.katla, durakAra = ZR_ARA.kur(STOPS.map((t) => ({ t, ad: t.name, bil: t.ek && t.ek[4], ek: [t.hon, t.tag, t.addr, t.r.name].join(" "), metin: t.desc })), [["türbe", "kabir", "mezar"], ["cami", "mescit", "mescid"]]);
   function bulunan() {
     const me = S.me, yakin = (l) => l.sort((a, b) => dist(me, a) - dist(me, b));
     if (!katla(S.q)) return yakin(active().slice());
     // Adında ya da semtinde geçenler önce ve yakından uzağa; yalnızca açıklamasında geçenler arkada.
-    const s = durakAra(S.q), l = s.tam.map((o) => o.t), on = (t) => { const k = " " + katla([t.name, t.hon, t.tag, t.addr, t.r.name].join(" ")); return s.bic.every((b) => b.some((w) => k.includes(w))); };
+    const s = durakAra(S.q), l = s.tam.map((o) => o.t), on = (t) => { const k = " " + katla([t.name, t.ek && t.ek[4], t.hon, t.tag, t.addr, t.r.name].join(" ")); return s.bic.every((b) => b.some((w) => k.includes(w))); };
     return [...yakin(l.filter(on)), ...yakin(l.filter((t) => !on(t)))];
   }
   const LISTE_KISA = 5; // liste kısa açılır; altında oluşturulan rota durur
@@ -2820,9 +2822,15 @@ globalThis.ZR_HESAP = (() => {
     if (h === "hazir") { setTab("hazir"); return true; }
     if ((m = /^kayit=([0-9]+)$/.exec(h))) { loadSaved(); const r = S.saved[+m[1]]; if (!r) return false; openSaved(r); return true; }
     // Paylaşılan rota: yalnızca durak anahtarları (#durak=r1-1.r1-4). Aynı durak bir kez alınır; rehberden kaldırılmış durak “Rotam”da adıyla söylenir.
-    if ((m = /^durak=([\w.-]{1,1600})$/.exec(h))) {
+    // "Kaç saatin var?" önerisi gününü ve çıkış saatini de getirir (&gun=2027-01-02&cikis=600): plan o saatte ilk duraktan başlar, böylece harita karttaki saatleri gösterir.
+    if ((m = /^durak=([\w.-]{1,1600})(?:&gun=(\d{4}-\d{2}-\d{2})&cikis=(\d{1,4}))?$/.exec(h))) {
       const { ids, eksik } = durakBul(m[1].split(".")); if (!ids.length) { eksikSor(eksik); return false; }
-      const geri = rotaHatirla(); setRoute(ids, { name: "Paylaşılan rota", eksik }); toast(eksik ? `Paylaşılan rota ${ids.length} durakla açıldı; ${SAYI[eksik.n] ? SAYI[eksik.n].toLocaleLowerCase("tr") : eksik.n} durak artık rehberde yok.` : `${ids.length} duraklı paylaşılan rota açıldı.`, geri); return true;
+      const geri = rotaHatirla();
+      if (m[2] && m[2] >= bugun()) {
+        const d = STOPS[ids[0]]; S.gun = m[2]; S.cikis = clamp(+m[3], 0, 1439); S.ziy = {}; S.gecis = {}; S.don = false; setMe(d.lat, d.lng, "secim", d.name, false, true);
+        setRoute(ids, { name: "Vaktine göre rota", eksik }); toast(`${ids.length} durak, ${gunAd(S.gun)} ${PLAN.saat(S.cikis)} çıkışla açıldı.`, geri); return true;
+      }
+      setRoute(ids, { name: "Paylaşılan rota", eksik }); toast(eksik ? `Paylaşılan rota ${ids.length} durakla açıldı; ${SAYI[eksik.n] ? SAYI[eksik.n].toLocaleLowerCase("tr") : eksik.n} durak artık rehberde yok.` : `${ids.length} duraklı paylaşılan rota açıldı.`, geri); return true;
     }
     if (h === "rotam") { setTab("rota"); return true; }
     return false;
@@ -3480,7 +3488,7 @@ globalThis.ZR_HESAP = (() => {
       const h = fromHash(), t = h ? false : taslakAc() || cevrimdisiAc();
       if (!h && !t) fitNear(1700);
       // Kayıtlı bir rota ya da başlangıcı elle seçilmiş bir taslak açıldıysa başlangıç noktasına dokunulmaz; yoksa konum kendiliğinden istenir.
-      if (!/^#kayit=/.test(location.hash) && t !== "baslangic") autoLocate();
+      if (!/^#kayit=|&gun=/.test(location.hash) && t !== "baslangic") autoLocate();
     }, 750);
   }
   init();

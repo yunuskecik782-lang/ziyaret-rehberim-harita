@@ -1,10 +1,10 @@
 /* Arama motoru: hem sitenin arama penceresi (site.js) hem haritadaki durak araması (kaynak/app.js) kullanır. Tamamen tarayıcıda çalışır.
    Her sözcük için sırayla denenir: yazıldığı gibi, eş anlamlısı (wc → tuvalet), ek atılmış hâli (türbelerde → türbe), yazım düzeltmesi (sultn → sultan).
-   Kayıt: { ad, ek, metin } ; ad başlık, ek yer ve tür gibi kısa bilgi, metin sayfanın yazısıdır. Sonuç kaydın kendisidir. */
+   Kayıt: { ad, bil, ek, metin } ; ad başlık, bil halkın bildiği öteki ad ("Eyüp Sultan Türbesi"), ek yer ve tür gibi kısa bilgi, metin sayfanın yazısıdır. Sonuç kaydın kendisidir. */
 const ZR_ARA = (() => {
   // Türkçe harfler ve şapkalar eşit sayılır: "eyup" yazan "Eyüp"ü, "ebu" yazan "Ebû"yu bulur.
   const katla = (t) => String(t || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[’'`.,·:;()“”"!?/–-]/g, " ").replace(/\s+/g, " ").trim();
-  const BOS = new Set("ve ile bir bu su o da de mi mu ne nerede neresi nasil hangi icin var yok en cok ya veya olan gibi acaba bana ben sen istiyorum ariyorum bul goster".split(" "));
+  const BOS = new Set("ve ile bir bu su o da de mi mu ne surer nerede neresi nasil hangi icin var yok en cok ya veya olan gibi acaba bana ben sen istiyorum ariyorum bul goster".split(" "));
   // Türkçe ekler (katlanmış hâlde), uzundan kısaya. Kökte en az dört harf kalırsa atılır.
   const EK = "lerinde larinda lerinden larindan lerine larina lerin larin leri lari lerde larda lerden lardan lere lara ler lar sinda sinde inda inde unda nda nde dan den tan ten da de ta te nin nun in un yi yu ya ye si su i u a e".split(" ");
   const kokler = (w) => EK.filter((e) => w.endsWith(e) && w.length - e.length >= 4).map((e) => w.slice(0, -e.length));
@@ -28,7 +28,7 @@ const ZR_ARA = (() => {
   /* kayitlar: aranacak liste, es: eş anlamlı öbekleri ([["tuvalet", "wc"], …]). Dönen ara(q):
      { soz: aranan sözcükler, tam: bütün sözcüklere uyanlar, yakin: hiçbiri tam uymadıysa en çok sözcüğe uyanlar, duzeltme: [[yazılan, aranan], …] } */
   function kur(kayitlar, es = []) {
-    const L = kayitlar.map((o) => ({ o, a: ` ${katla(o.ad)} `, e: ` ${katla(o.ek)} `, m: ` ${katla(o.metin)} ` }));
+    const L = kayitlar.map((o) => ({ o, a: ` ${katla(o.ad)}${o.bil ? " " + katla(o.bil) : ""} `, n: [o.ad, o.bil].filter(Boolean).map(katla), e: ` ${katla(o.ek)} `, m: ` ${katla(o.metin)} ` }));
     const tamSoz = (w) => (w.length < 4 ? w + " " : w); // kısa eş anlamlı yalnızca tek başına sözcükse sayılır ("wc", "WCAG" içinde aranmaz)
     const ES = es.map((g) => g.map(katla)), sozluk = new Map();
     for (const x of L) for (const [alan, p] of [[x.a, 3], [x.e, 2], [x.m, 1]]) for (const w of alan.split(" ")) if (w.length > 3 && (sozluk.get(w) || 0) < p) sozluk.set(w, p);
@@ -70,12 +70,14 @@ const ZR_ARA = (() => {
       return en;
     }
     return (q) => {
-      const hep = katla(q).split(" ").filter(Boolean), soz = hep.some((w) => !BOS.has(w)) ? hep.filter((w) => !BOS.has(w)) : hep, duzeltme = [];
+      // Yazılan söz bütün hâlde bir adın kendisiyse o kayıt en önde, adın başıysa ("eyüp sultan" → "Eyüp Sultan Camii") hemen ardında gelir.
+      const s = katla(q), butun = (x) => Math.max(0, ...x.n.map((n) => (n === s ? 60 : n.startsWith(s + " ") ? 30 : s.includes(" ") && ` ${n} `.includes(` ${s} `) ? 15 : 0)));
+      const hep = s.split(" ").filter(Boolean), soz = hep.some((w) => !BOS.has(w)) ? hep.filter((w) => !BOS.has(w)) : hep, duzeltme = [];
       if (!soz.length) return { soz, tam: [], yakin: [], duzeltme };
       const bic = soz.map((w) => bicimler(w, duzeltme)), tam = [], yakin = [];
       for (const x of L) {
         const p = bic.map((b) => puan(x, b)), n = p.filter(Boolean).length; if (!n) continue;
-        const t = p.reduce((a, b) => a + b, 0) + (x.o.onde || 0);
+        const t = p.reduce((a, b) => a + b, 0) + (x.o.onde || 0) + butun(x);
         if (n === soz.length) tam.push([t, x.o]); else if (p.some((v, i) => v >= 9 && soz[i].length > 2)) yakin.push([n * 100 + t, x.o]);
       }
       const sirala = (l) => l.sort((a, b) => b[0] - a[0] || a[1].ad.localeCompare(b[1].ad, "tr")).map((y) => y[1]);

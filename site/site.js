@@ -338,11 +338,11 @@
     const yukle = () => yukleniyor || (yukleniyor = fetch(ZR_YER.kok + "a/ara.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((v) => {
       const og = [];
       v.r.forEach((r) => og.push({ t: "rota", ad: r[2], ust: `Rota ${r[1]} · ${r[5]} durak`, alt: r[4], u: r[3], rid: r[0], no: r[1], metin: r[6], onde: 4 }));
-      v.d.forEach((d) => { const r = v.r[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], ust: `Rota ${r[1]} · ${r[2]}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: ZR_YER.kok + "durak/" + d[7] + "/", rid: r[0], no: d[1], metin: d[6], onde: 2 }); });
+      v.d.forEach((d) => { const r = v.r[d[0]]; og.push({ t: "durak", ad: d[2], hon: d[3], bil: d[8], ust: `Rota ${r[1]} · ${r[2]}`, alt: [d[4], d[5]].filter(Boolean).join(" · "), u: ZR_YER.kok + "durak/" + d[7] + "/", rid: r[0], no: d[1], metin: d[6], onde: 2 }); });
       v.s.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: x[3] || "Sayfa", alt: x[1], u: x[2], onde: 1, giris: x[2].startsWith(ZR_YER.kok + "hesabim/#") && !x[2].endsWith("#profil") })); // ayar bölümleri aramada da girişten sonra çıkar
       const sayfaAd = new Map(v.s.filter((x) => !x[3]).map((x) => [x[2], x[0]]));
       v.p.forEach((x) => og.push({ t: "sayfa", ad: x[0], ust: sayfaAd.get(x[1].split("#")[0]) || "Sayfa", alt: "", u: x[1], metin: x[2] }));
-      og.forEach((o) => { o.ek = [o.hon, o.alt, o.ust].join(" "); });
+      og.forEach((o) => { if (o.bil) o.alt = [o.bil, o.alt].join(" · "); o.ek = [o.hon, o.alt, o.ust].join(" "); });
       motor = ZR_ARA.kur(og, v.es);
       return (dizin = og);
     }).catch((e) => { yukleniyor = null; throw e; }));
@@ -494,6 +494,7 @@
   /* ——— Haritayı bekleme ekranı: çerçeve yüklenince kalkar, internet yoksa ne olduğunu söyler ——— */
   function cerceveBekle(kutu, fr) {
     const y = $(".h-bekle p", kutu);
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => kutu.classList.toggle("gorunur", es[es.length - 1].isIntersecting)).observe(kutu); else kutu.classList.add("gorunur");
     // İnternet yokken tarayıcının hata sayfası da "load" bildirir; çerçevede gerçekten bizim harita açıldıysa bekleme ekranı kalkar.
     const acildi = () => { try { return !!fr.contentDocument && !!fr.contentDocument.getElementById("app"); } catch (e) { return false; } };
     fr.addEventListener("load", () => { if (fr.getAttribute("src") && acildi()) kutu.classList.add("yuklendi"); });
@@ -727,30 +728,34 @@
      Hesap site/simdi.js'te, duraklar a/simdi.json'da. Bölüm ekrana yaklaşınca yüklenir. Konum yalnızca "Bana yakın" düğmesiyle istenir, tarayıcıdan çıkmaz. */
   function simdiKur() {
     const kok = $("#kac-saat"); if (!kok) return;
-    const durum = $(".sm-durum", kok), kutu = $(".sm-kartlar", kok), bes = (m) => Math.round(m / 5) * 5, S = (m) => ZR_PLAN.saat(bes(m)), sec = { saat: 2, yarin: false, az: false, ben: null }; let R = null, istek = null, L = [], ilk = 0;
+    const durum = $(".sm-durum", kok), kutu = $(".sm-kartlar", kok), bes = (m) => Math.round(m / 5) * 5, S = (m) => ZR_PLAN.saat(bes(m)), sec = { saat: 2, yarin: false, az: false, ben: null }; let R = null, istek = null, L = [], ilk = 0, zaman = null;
+    // Seçimler bu sayfanın geçmiş kaydında durur: haritadan geri dönünce aynı öneriler karşılar. Konum oraya yazılmaz.
+    const hatirla = () => { try { history.replaceState({ ...history.state, sm: [sec.saat, sec.yarin, sec.az, ilk] }, ""); } catch (e) {} };
+    const once = (history.state || {}).sm; if (Array.isArray(once)) { [sec.saat, sec.yarin, sec.az, ilk] = once; }
     const ertesi = (g) => new Date(Date.parse(g + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
     const gunAd = (g) => new Date(g + "T12:00:00Z").toLocaleDateString("tr-TR", { timeZone: "UTC", weekday: "long" }).toLocaleLowerCase("tr");
     const sureYaz = (m) => { const t = bes(m), s = Math.floor(t / 60), d = t % 60; return [s ? s + " saat" : "", d ? d + " dakika" : ""].filter(Boolean).join(" "); }; // tahmin olduğu için beş dakikaya yuvarlanır
     const kart = (o, i) => {
-      const k = o.sec.map((x) => x.d.k).join(".");
+      const k = `durak=${o.sec.map((x) => x.d.k).join(".")}&gun=${zaman.gun}&cikis=${zaman.dk}`;
       return `<article class="kart sm-kart" style="--i:${i}"><header><a href="${esc(o.r.yol)}">${esc(o.r.ad)}</a><h3>${o.sec.length} durak, ${sureYaz(o.sure)}</h3></header>
 <ol>${o.sec.map((x) => `<li${x.arac ? ' class="arac"' : ""}><time>${S(x.varis)}</time><span>${x.arac ? `<small>${ic("tram")}taşıtla</small>` : ""}<a href="${ZR_YER.kok}durak/${esc(x.d.s)}/">${esc(x.d.ad)}</a></span></li>`).join("")}</ol>
-<footer><p>${ic("walk")}<span>${fmtD(o.yuru)} yürüyüş, bitiş ${S(o.bitis)}${sec.ben ? `<br>İlk durak sana yaklaşık ${fmtD(o.uzak)}` : ""}</span></p><a class="btn kucuk koyu" href="${ZR_YER.olustur}#durak=${k}" data-hash="durak=${k}">Haritada aç</a></footer></article>`;
+<footer><p>${ic("walk")}<span>${fmtD(o.yuru)} yürüyüş, bitiş ${S(o.bitis)}${sec.ben ? `<br>İlk durak sana yaklaşık ${fmtD(o.uzak)}` : ""}</span></p><a class="btn kucuk koyu" href="${ZR_YER.olustur}#${esc(k)}">Haritada aç</a></footer></article>`;
     };
     function ciz(sifirla = true) {
       if (!R) return;
       const t = istanbul(), yarin = { gun: ertesi(t.gun), dk: 600 }, sabah = { gun: t.gun, dk: 600 }, hesap = (z) => ZR_SIMDI.oner(R, { ...z, saat: sec.saat, az: sec.az, ben: sec.ben });
       if (sifirla) {
-        ilk = 0; let z = sec.yarin ? yarin : { gun: t.gun, dk: Math.min(1435, Math.ceil((t.dk + 1) / 5) * 5) }; L = hesap(z); let on = "";
+        if (sifirla !== "don") ilk = 0; let z = sec.yarin ? yarin : { gun: t.gun, dk: Math.min(1435, Math.ceil((t.dk + 1) / 5) * 5) }; L = hesap(z); let on = "";
         // Gece yarısından sonra ve sabah erkenden önce aynı günün 10.00'u denenir; akşam ise ertesi gün.
         if (!L.length && !sec.yarin) for (const s of t.dk < 600 ? [sabah, yarin] : [yarin]) { const y = hesap(s); if (y.length) { L = y; z = s; on = `Bu saatte yeterince açık durak yok; ${s === yarin ? "yarın" : "bugün"} için öneriyoruz. `; break; } }
+        zaman = z; if (ilk >= L.length) ilk = 0;
         durum.textContent = L.length ? `${on}${z === yarin ? "Yarın" : "Bugün"}, ${gunAd(z.gun)} ${S(z.dk)} ile ${S(z.dk + sec.saat * 60)} arası:` : "Bu seçimle öneri çıkmadı. Süreyi uzat ya da “Az yürüyüş” seçimini kaldır.";
       }
       const g = L.slice(ilk, ilk + 3); kutu.innerHTML = g.map(kart).join(""); kutu.scrollLeft = 0; baska.hidden = L.length <= 3;
     }
     const baska = document.createElement("button"); baska.type = "button"; baska.className = "btn kucuk sm-baska"; baska.textContent = "Başka öneri"; baska.hidden = true; kutu.after(baska);
-    baska.addEventListener("click", () => { ilk = ilk + 3 >= L.length ? 0 : ilk + 3; ciz(false); });
-    const yukle = () => (istek = istek || fetch(ZR_YER.kok + "a/simdi.json", { cache: "no-cache" }).then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); }).then((v) => { R = ZR_SIMDI.hazirla(v); ciz(); })
+    baska.addEventListener("click", () => { ilk = ilk + 3 >= L.length ? 0 : ilk + 3; ciz(false); hatirla(); });
+    const yukle = () => (istek = istek || fetch(ZR_YER.kok + "a/simdi.json", { cache: "no-cache" }).then((y) => { if (!y.ok) throw new Error(y.status); return y.json(); }).then((v) => { R = ZR_SIMDI.hazirla(v); ciz("don"); })
       .catch(() => { istek = null; durum.textContent = "Öneriler yüklenemedi. İnternetini denetleyip bir süre seç."; }));
     const isaret = (b, a) => b.setAttribute("aria-pressed", a);
     kok.addEventListener("click", (e) => {
@@ -768,8 +773,9 @@
         }, (m) => { b.disabled = false; bildir(m); });
         return;
       }
-      R ? ciz() : yukle();
+      R ? ciz() : yukle(); hatirla();
     });
+    if (once) { $$("[data-sm-saat]", kok).forEach((x) => isaret(x, +x.dataset.smSaat === sec.saat)); $$("[data-sm-yarin]", kok).forEach((x) => isaret(x, sec.yarin)); $$("[data-sm-az]", kok).forEach((x) => isaret(x, sec.az)); }
     if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); yukle(); } }, { rootMargin: "300px" }); io.observe(kok); } else yukle();
   }
 
@@ -1538,7 +1544,10 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
     asD.addEventListener("click", () => ac());
     // Oturumda bir kez, sayfa yerleştikten sonra kısa bir davet çıkar; kendiliğinden kaybolur, odağı almaz.
     let selamVar = asD.hidden; try { selamVar = selamVar || !!sessionStorage.getItem("zr.asistan.selam"); } catch (e) { selamVar = true; }
-    if (!selamVar) setTimeout(() => {
+    // Telefonda ana sayfanın ilk ekranındaki düğmeleri örtmez: kapak ekrandan çıkana kadar bekler.
+    const kapakVar = () => { const k = !genis.matches && $(".kapak-ser"); return !!k && k.getBoundingClientRect().bottom > 120; };
+    const selam = () => {
+      if (kapakVar()) return void addEventListener("scroll", () => setTimeout(selam, 1200), { once: true, passive: true });
       if (document.hidden || document.documentElement.classList.contains("as-acik")) return;
       try { sessionStorage.setItem("zr.asistan.selam", "1"); } catch (e) {}
       const k = document.createElement("div"); k.className = "as-selam";
@@ -1546,7 +1555,8 @@ ${mis ? `<div class="uyari-serit" style="margin:16px 0 0"><span>Giriş yapmadan 
       const sil = () => k.remove(), t = setTimeout(sil, 9000);
       k.firstChild.addEventListener("click", () => { clearTimeout(t); sil(); ac(); }); k.lastChild.addEventListener("click", sil); asD.addEventListener("click", sil, { once: true });
       document.body.append(k);
-    }, 5000);
+    };
+    if (!selamVar) setTimeout(selam, 5000);
   }
 
   /* ——— İletişim formu ———
