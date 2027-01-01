@@ -16,7 +16,7 @@ function donmaBak(ham, ms) { // ham: önceki kareyle bu karenin arası; ms: bu k
   d.is = is; d.ms = ms;
 }
 const donmaSatir = q => `${Math.floor(q.sn / 60)}:${String(Math.floor(q.sn % 60)).padStart(2, '0')} · ${Math.round(q.ham)} ms (işlemci ${Math.round(q.ms)} ms) · ${q.is.length ? q.is.join(', ') : 'belirli bir iş yoktu'}`;
-const donmaCihaz = () => [EKRAN_KARTI || 'ekran kartı bilinmiyor', `${Q.ad} ayrıntı`, `${GOR[GORUNTU][0]} görüntü: ${SON.W} × ${SON.H}, çizilen ${SON.w} × ${SON.h}`, `ekran saniyede ${EKRAN0} kare`, `açılış hazırlığı ${((ISIT.sn || 0) / 1000).toFixed(1).replace('.', ',')} sn, ${ISIT.on || 0} birleşim; sonradan ${ISIT.n - (ISIT.on || 0)}, bekleyen ${ISIT.L.length}`];
+const donmaCihaz = () => [YAZILIM ? 'Ekran kartı yok, işlemciyle çiziliyor' : EKRAN_KARTI.replace(/^ANGLE \(|[\s,(]+$/g, '') || 'Ekran kartı bilinmiyor', `${Q.ad} ayrıntı`, `${GOR[GORUNTU][0]} görüntü: ${SON.W} × ${SON.H}, çizilen ${SON.w} × ${SON.h}`, `ekran saniyede ${EKRAN0} kare`, `açılış hazırlığı ${((ISIT.sn || 0) / 1000).toFixed(1).replace('.', ',')} sn, ${ISIT.on || 0} birleşim; sonradan ${ISIT.n - (ISIT.on || 0)}, bekleyen ${ISIT.L.length}`];
 function donmaMetin() { const d = DNM; return ['Seyr-i İstanbul donma kaydı', 'Sürüm ' + SURUM, ...donmaCihaz(), navigator.userAgent, `${Math.round(d.sure / 1000)} saniyede ${d.kare} kare, ${d.n} donma (50 ms üstü), en uzunu ${Math.round(d.en)} ms`, '', 'dakika:saniye · süre · o sırada yapılan iş', ...d.L.map(donmaSatir)].join('\n'); }
 function donmaAc() {
   const d = DNM, P = $('dnmP'), e = $('dnmL'), u = $('dnmU'); e.innerHTML = u.innerHTML = ''; const sn = Math.round(d.sure / 1000);
