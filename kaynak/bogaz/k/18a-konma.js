@@ -5,9 +5,9 @@
 const _kne = new THREE.Euler(0, 0, 0, 'YXZ'), KNM = { h: null, k: null, m: null, b: new Uint8Array(4), F: 90 };
 // Noktanın altındaki çizilmiş en yüksek yüzey: tepeden bakan küçücük bir kameranın derinliği okunur. Araç ve yaya sayılmaz; açık suda -9 döner
 function konYuzey(x, z, ust) {
-  const k = kiyi(x, z), y0 = k < 0 ? -9 : Math.max(yuk(x, z), k < RIH.W ? RIH.H : -9);
+  KNM.kare = kare; const k = kiyi(x, z), y0 = k < 0 ? -9 : Math.max(yuk(x, z), k < RIH.W ? RIH.H : -9);
   if (!KNM.h) {
-    KNM.h = hedef(4, 4, { type: THREE.UnsignedByteType, depthBuffer: true, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); KNM.o = hedef(1, 1, { type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); KNM.k = new THREE.OrthographicCamera(-.3, .3, .3, -.3, .05, KNM.F);
+    KNM.h = hedef(4, 4, { type: THREE.UnsignedByteType, format: THREE.RedFormat, /* gölge haritasıyla aynı biçim: ekran kartı hazırlığı ortak */ depthBuffer: true, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }); KNM.o = hedef(1, 1, { type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); KNM.k = new THREE.OrthographicCamera(-.3, .3, .3, -.3, .05, KNM.F);
     KNM.m = fsMat(`out vec4 o;uniform highp sampler2D tD;void main(){float c=texelFetch(tD,ivec2(2),0).r,m=c;for(int i=0;i<4;i++)for(int j=0;j<4;j++)m=min(m,texelFetch(tD,ivec2(i,j),0).r);float k=(c-m)*90.,d=k>.25&&k<.9?m:c;d*=.99999;vec3 e=fract(d*vec3(1.,255.,65025.));o=vec4(e.x-e.y/255.,e.y-e.z/255.,e.z,1.);}`, { tD: { value: KNM.h.depthTexture } });
   }
   const c = KNM.k, L = [YAKIN.mA, YAKIN.mY, SU.material, KRC.m?.[0].material].filter(Boolean), G0 = [MARTI.e.govde, MARTI.e.zar, GEMI.g], v = G0.map(m => m.visible), rt = R.getRenderTarget(); c.layers.mask = KAM.layers.mask; c.position.set(x, ust, z); c.up.set(0, 0, -1); c.lookAt(x, ust - 9, z); c.updateMatrixWorld(true);
@@ -19,8 +19,8 @@ const suda = y => y < -5;
 const konSu = (x, z) => { GEMI.dalga.zaman(U.uTime.value); return GEMI.dalga.y(x, z); };
 // S basılıyken yaklaşma: zemine yakınsa iniş başlar
 // Kuş damların arasındaki dar boşluğa girmesin: çevresindeki en yakın dam bulunur
-function konDam(u) { // karede iki nokta denenir ki telefon takılmasın; çevre bitince true: dam yoksa boşluğa inilir
-  const p = u.p; for (let n = 0; n < 2; n++) { const i = u.kdi = ((u.kdi ?? -1) + 1) % 24, s = [2, 4, 6.5][i >> 3], a = (i & 7) * TAU / 8, x = p.x + Math.sin(a) * s, z = p.z + Math.cos(a) * s, y = konYuzey(x, z, p.y + .8); if (y > p.y - 4.4 && y > 0) { u.kx = p.x + Math.sin(a) * (s + .8); u.kz = p.z + Math.cos(a) * (s + .8); u.ky = Math.max(y, konYuzey(u.kx, u.kz, p.y + .8)); u.kdi = -1; return true; } if (i === 23) return true; } return false; }
+function konDam(u) { // karede tek nokta denenir: her okuma ekran kartının elindeki işi bitirmesini bekletir; çevre bitince true: dam yoksa boşluğa inilir
+  const p = u.p; { const i = u.kdi = ((u.kdi ?? -1) + 1) % 24, s = [2, 4, 6.5][i >> 3], a = (i & 7) * TAU / 8, x = p.x + Math.sin(a) * s, z = p.z + Math.cos(a) * s, y = konYuzey(x, z, p.y + .8); if (y > p.y - 4.4 && y > 0) { u.kx = p.x + Math.sin(a) * (s + .8); u.kz = p.z + Math.cos(a) * (s + .8); u.ky = Math.max(y, konYuzey(u.kx, u.kz, p.y + .8)); u.kdi = -1; return true; } if (i === 23) return true; } return false; }
 function konmaBak(u, dt, g) {
   if (!(g.in > 0) || u.fren < .4 || u.irt > 60) { u.kb = 0; u.ky = null; return; }
   const p = u.p; if (u === MARTI && (u.vb = (u.vb || 0) - dt) <= 0) { u.vb = .3; const t = vapurBul(p); if (t && vapuraKon(u, t)) return; }

@@ -23,7 +23,7 @@ const soluk = async (ms = solukMs) => {
   const d = dilimde(); if (performance.now() - sonSoluk <= (d ? dilimMs() : ms)) return;
   await new Promise(r => { if (!d) { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); return; } const i = { r, z: setTimeout(() => { const k = DILIM.S.indexOf(i); if (k >= 0) DILIM.S.splice(k, 1); r(); }, 300) }; DILIM.S.push(i); }); sonSoluk = performance.now();
 };
-function dilimVer() { const d = DILIM, dolu = d.kal < 1.5 && d.atla++ < 2; d.kal = clamp(hedefMs() - d.is - 3, 3, 8); if (dolu) return; d.atla = 0; const i = d.S.shift(); if (i) { clearTimeout(i.z); i.r(); } }
+function dilimVer() { const d = DILIM, dolu = d.kal < 1.5 && d.atla++ < 2; d.kal = clamp(hedefMs() - d.is - 3, 3, 8); if (dolu) return; d.atla = 0; const i = d.S.shift(); if (i) { d.kare = kare; clearTimeout(i.z); i.r(); } }
 // Bir bölgenin binalarını tek geçişte açar. Köşeler binanın kendi ekseninde, çeyrek birim. i0: bölgeden önceki bina sayısı (renk ve biçim sıra numarasından türer)
 const BINA = []; const ortaBina = () => BINA[0] || (BINA[0] = binaCoz(VERI.orta));
 function binaCoz({ A: P, n, np, i0 }, K) { // K: karonun köşesi (bütün il)
@@ -60,7 +60,7 @@ function agacGeo(d) {
 }
 const inst = (taban, at, n, kure, mat, kat = [0, 1, 2]) => { const g = new THREE.InstancedBufferGeometry(); for (const k in taban.attributes) g.setAttribute(k, taban.attributes[k]); if (taban.index) g.setIndex(taban.index); for (const k in at) g.setAttribute(k, at[k]); g.instanceCount = n; g.boundingSphere = kure; const m = katman(new THREE.Mesh(g, mat), ...kat); m.matrixAutoUpdate = false; SAHNE.add(m); return m; };
 const yerlestir = (m, x, y, z, s = 1, sy = 1) => { m.matrix.makeScale(s, sy, s).setPosition(x, y, z); m.matrixWorld.copy(m.matrix); };
-const diziBirak = function () { this.array = null; }; // ekran kartına giden dizinin işlemcideki kopyası bırakılır
+const diziBirak = function () { this.tur ??= this.array?.constructor; this.array = null; }; // ekran kartına giden dizinin işlemcideki kopyası bırakılır
 const SEHIR = { eM: null, aM: null, parca: new Map(), agacN: 0 };
 async function sehirKur() { SEHIR.eM ??= evMalzemesi(); SEHIR.aM ??= agacMalzemesi(); SEHIR.gY = kenarGeo(true); SEHIR.gU = kenarGeo(false); uzaklikHaritasi(await bolgeKur(ortaBina())); await soluk(); await agacKur(KUZEY.kare, 1e9); }
 // Boğaz'ın kuzeyi: gezi açıldıktan sonra iner, kısa dilimlerle kurulur
@@ -216,4 +216,13 @@ function sehirLod(k) {
     if (q.eU) { const yk = d < 330 * m + 60; q.eY.visible = yk; q.eU.visible = d < Math.max(4000, 9000 * m); q.eU.layers.mask = yk ? 6 : d < 2400 * m ? 7 : 3; q.eU.geometry.instanceCount = Math.ceil(q.ne * lerp(1, kaliteNo ? .42 : .34, smooth(2400 * m, 6500 * m, d))); }
     if (q.aY) { const yk = d < 700 * m; const o = q.aO && d < 210 * m; q.aY.visible = yk; q.aY.layers.mask = o ? 6 : d < 500 * m ? 7 : 5; if (q.aO) q.aO.visible = o; q.aU.visible = !yk && d < 7000 * m; if (q.aU.visible) { const s = lerp(1, .20, smooth(700 * m, 3000 * m, d)), n = Math.ceil(q.na * s), b = Math.pow(s, -.42); q.aU.geometry.instanceCount = n; if (Math.abs((q.bk || 0) - b) > .02) { q.bk = b; yerlestir(q.aU, q.x, 0, q.z, b); } q.aU.layers.mask = d < 1500 ? 7 : d < 3200 * m ? 5 : 1; /* çok uzaktaki ağacın sudaki yansıması bir pikselden küçüktür */ } }
   }
+}
+// Büyük bir tuvali ekran kartına şerit şerit yollar: 10-20 MB'lık doku tek karede gidince ekran donar. Doku tamamlanınca kullanılır, tuval bırakılır
+async function dokuSerit(t, c, yuk = 128) {
+  const gl = R.getContext(), w = c.width, h = c.height, s = document.createElement('canvas'), g = s.getContext('2d'); s.width = w; s.height = yuk; t.source.dataReady = false; t.needsUpdate = true; R.initTexture(t); const no = R.properties.get(t).__webglTexture;
+  for (let y = 0; y < h; y += yuk) {
+    g.globalCompositeOperation = 'copy'; g.drawImage(c, 0, -y); const n = Math.min(yuk, h - y); R.state.activeTexture(gl.TEXTURE0); R.state.bindTexture(gl.TEXTURE_2D, no); R.state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, t.flipY); R.state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, t.premultiplyAlpha); R.state.pixelStorei(gl.UNPACK_ALIGNMENT, 4); R.state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    if (n === yuk) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, s); else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, n, gl.RGBA, gl.UNSIGNED_BYTE, s); R.state.unbindTexture(); sonSoluk = 0; await soluk();
+  }
+  if (t.generateMipmaps) { R.state.activeTexture(gl.TEXTURE0); R.state.bindTexture(gl.TEXTURE_2D, no); gl.generateMipmap(gl.TEXTURE_2D); R.state.unbindTexture(); } c.width = c.height = s.width = s.height = 1;
 }

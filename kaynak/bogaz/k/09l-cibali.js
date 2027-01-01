@@ -50,7 +50,7 @@ async function cibBoya(j, k, ara, son) { // k: birim başına piksel
 }
 async function cibIndir(b = CIB.b || BOLGE[0]) {
   CIB.b = b; CIB.hal = 1; try {
-    const j = JSON.parse(new TextDecoder().decode(await Promise.race([veri(b.ad), new Promise((r, h) => setTimeout(() => h(new Error('zaman aşımı')), 25e3))]))), c = await cibBoya(j, b.k[kaliteNo], () => new Promise(r => setTimeout(r, 0)), b.son), t = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.needsUpdate = true; t.flipY = false; t.premultiplyAlpha = true; t.colorSpace = 'srgb'; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.onUpdate = () => { c.width = c.height = 1; };
+    const j = JSON.parse(new TextDecoder().decode(await Promise.race([veri(b.ad), new Promise((r, h) => setTimeout(() => h(new Error('zaman aşımı')), 25e3))]))), c = await cibBoya(j, b.k[kaliteNo], () => new Promise(r => setTimeout(r, 0)), b.son), t = new (Object.getPrototypeOf(THREE.DataTexture))(c); t.flipY = false; t.premultiplyAlpha = true; t.colorSpace = 'srgb'; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); await dokuSerit(t, c);
     CIB.u.tCib.value = t; CIB.u.uCibR.value.set(j.b[0], j.b[1], 1 / (j.b[2] - j.b[0]), 1 / (j.b[3] - j.b[1])); CIB.hal = 2;
   } catch (e) { CIB.hal = 0; CIB.bek = 20; console.warn(b.ad + ' zemini inemedi', e); }
 }

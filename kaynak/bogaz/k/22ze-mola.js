@@ -6,7 +6,7 @@ function molaAc() { yolYaz(); $('molY').textContent = yolSoz(); $('molA').hidden
 const molaSatir = () => [...$('molL').children].filter(e => !e.hidden);
 // Listedeyken oklar satırlar arasında gezer; Ayarlar'da Esc listeye döndürür
 function molaTus(e) {
-  const c = document.body.classList; if (!c.contains('dur') || c.contains('kay') || O.durum !== 'uc') return; if (!$('molB').hidden) { if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); molaSayfa(false); } return; }
+  const c = document.body.classList; if (!c.contains('dur') || c.contains('kay') || c.contains('dnm') || O.durum !== 'uc') return; if (!$('molB').hidden) { if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); molaSayfa(false); } return; }
   const L = molaSatir(), i = L.indexOf(document.activeElement), n = { ArrowDown: i + 1, ArrowUp: i < 0 ? L.length - 1 : i - 1 + L.length, Home: 0, End: L.length - 1 }[e.code]; if (n === undefined || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); e.stopImmediatePropagation(); L[n % L.length].focus();
 }
 // Ayarlar bölümlere ayrılır; ok tuşları bölüm değiştirir. Son bakılan bölüm gezi boyunca açık kalır

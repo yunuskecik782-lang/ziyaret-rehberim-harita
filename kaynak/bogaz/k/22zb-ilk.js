@@ -38,11 +38,11 @@ function bakBag() {
   if (O.mod !== 'marti') q.push('mod=' + O.mod); if (O.stil) q.push('stil=' + O.stil); if (HAVA.sec !== 'acik') q.push('hava=' + HAVA.sec); if (HAVA.mev !== 'oto') q.push('mevsim=' + HAVA.mev); if (GEL.sec === 'ramazan') q.push('ozel=ramazan');
   return `https://ziyaretrehberim.com/bogaz/?bak=${la.toFixed(5)},${lo.toFixed(5)},${Math.round(h ? D.y.d : D.p.y)},${Math.round(yn) % 360},${(((O.saat % 24) + 24) % 24).toFixed(1)}` + q.map(s => '&' + s).join('');
 }
+async function panoya(u) { try { await navigator.clipboard.writeText(u); return true; } catch (e) { let ok = false; const t = document.createElement('textarea'), o = document.activeElement; t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (h) {} t.remove(); o?.focus?.(); return ok; } }
 async function bakPaylas() {
   if (O.durum !== 'uc' || O.oda || O.olc) return; const u = bakBag(), h = D.harita, ad = yakinYer(h ? D.y.x : D.p.x, h ? D.y.z : D.p.z); kilitBirak();
   if (DOK.var && navigator.share) { try { await navigator.share({ title: 'Seyr-i İstanbul', text: ad + ', buradan bak:', url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (h) {} t.remove(); }
-  if (ok) return altyazi('Bağlantı kopyalandı', 'Açan kişi şehre tam buradan, aynı ışıkta bakar', 5);
+  if (await panoya(u)) return altyazi('Bağlantı kopyalandı', 'Açan kişi şehre tam buradan, aynı ışıkta bakar', 5);
   if (window === top) { history.replaceState(null, '', u.replace('https://ziyaretrehberim.com', '')); altyazi('Bağlantı adres çubuğunda', 'Oradan kopyalayıp gönderebilirsiniz', 6); } else altyazi('Bağlantı kopyalanamadı', 'Tarayıcınız kopyalamaya izin vermiyor', 5);
 }
 // Aracı gönderilen yere koyar. Kuş, ziyaretçi dokunana kadar birkaç saniye havada bekler ki aynı bakış görülsün; uzak ilçede karo kurulunca yeniden konur
