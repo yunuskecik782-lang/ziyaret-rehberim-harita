@@ -24,7 +24,7 @@ function hatKur() {
   HATLAR = katman(new THREE.Mesh(g, m), 0); HATLAR.frustumCulled = false; HATLAR.renderOrder = 4; HATLAR.visible = false; SAHNE.add(HATLAR);
 }
 function stilSec(n, sessiz, once = null) { // once: katman kapanınca dönülecek görünüm
-  O.stil = n; U.uStil.value = n; if (BUL) BUL.K.uSifir.value = 1; if (ISIK) ISIK.ilk = true; /* eski görünümün bulutu ve eski güneşin gölgesi yeni resme taşmasın */ O.katOnce = null; if (n !== 1) katmanSec(0, true); O.katOnce = once; U.uBulut.value.x = n ? 0 : .57; O.saatH = [O.saat, ...STIL_SAAT][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n === 1 || n === 2; document.body.dataset.stil = n;
+  O.stil = n; U.uStil.value = n; if (BUL) BUL.K.uSifir.value = 1; if (ISIK) ISIK.ilk = true; /* eski görünümün bulutu ve eski güneşin gölgesi yeni resme taşmasın */ O.katOnce = null; if (n !== 1) katmanSec(0, true); O.katOnce = once; U.uBulut.value.x = n ? 0 : HAVA.ortu; O.saatH = [O.saat, ...STIL_SAAT][n]; O.kesme = true; O.kara = Math.max(O.kara || 0, .75); if (HATLAR) HATLAR.visible = n === 1 || n === 2; document.body.dataset.stil = n;
   for (const e of $$('[data-stil]')) if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', +e.dataset.stil === (once ?? n)); saatYaz(); if (!sessiz) altyazi(STIL_AD[n], n ? 'Karanlık şehir, parlayan yollar ve hatlar' : 'Günün saatini değiştirebilirsiniz', 3);
 }
 function katmanSec(k, sessiz) { document.body.toggleAttribute('data-lejant', k > 0);

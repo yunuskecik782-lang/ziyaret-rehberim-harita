@@ -21,6 +21,8 @@ Seyr-i açılışında film oynamaz (2 Ocak 2027); `node acilis.js SİTE [tel]` 
 
 ## Seçim için on film
 
+Bulut katmanı 2 Ocak 2027'den beri 2000-2850 metrededir; eski 600-1380 metreye göre yazılmış bulut sahneleri (`filmler.js`, `j` ve `k1`) yeniden çekilecekse kameranın yüksekliği de değişmelidir.
+
 `filmler.js` aynı sürüme yüklenir ve on filmin elli çekimini tutar (`a1` … `j5`, çekim başına 3,5 saniye, saniyede 24 kare). `FILM.bak('c2', 1)` tek kare önizler, `FILM.kare('c2', i)` sırayla çizer. Ekran kartsız makinede dört tarayıcıyla 1600 × 900 bir kare yaklaşık 4 saniyedir; on film dört buçuk saat sürer.
 `python3 filmler-kurgu.py /çekimler /çıktı [harfler]` çekimleri erimelerle birleştirir, rengi verir ve sitenin kendi müziğini ekler.
 

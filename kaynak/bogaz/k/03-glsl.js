@@ -35,7 +35,7 @@ vec3 ambient(vec3 n){vec3 s=n*n;vec3 c=s.x*texelFetch(tAmb,ivec2(n.x<0.?1:0,0),0
 float bulutOrtu(vec2 xz){vec2 p=(xz+uBulut.yz)/8200.;float a=textureLod(tNoise,p,0.).r,b=textureLod(tNoise,p*2.3+.37,0.).r;return sat((a*.7+b*.3-(1.-uBulut.x))/.30);}
 float bulutGolge(vec3 p){if(uKeyDir.y<.01)return 1.;vec3 q=p+uKeyDir*max(0.,(${BY0 + 330}.-p.y)/max(uKeyDir.y,.06));float f=exp(-length(q.xz-p.xz)/14000.);return 1.-.78*uBulut.w*f*smoothstep(.15,.75,bulutOrtu(q.xz));}
 // yükseklikle seyrelen pus: optik derinlik kapalı formda
-float pusOD(vec3 a,vec3 d,float t){float H=uSis.y,k=d.y/H;float e=abs(k*t)<1e-3?t:(1.-exp(-k*t))/k;return uSis.x*exp(-max(a.y,0.)/H)*min(e,1e6);}
+float pusOD(vec3 a,vec3 d,float t){float H=uSis.y,y=max(a.y,0.);if(d.y<0.)t=min(t,y/max(-d.y,1e-6)+1.);float z=max(y+d.y*t,0.),k=(z-y)/H;return uSis.x*t*(abs(k)<1e-3?exp(-y/H):(exp(-y/H)-exp(-z/H))/k);}
 vec3 pusRenk(vec3 d){vec3 c=gokRenk(normalize(vec3(d.x,max(d.y,.012),d.z)));return uSis.z>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(1.36,1.38,1.38),uSis.z*.78):c;}
 `;
 GL.golge = /* glsl */`

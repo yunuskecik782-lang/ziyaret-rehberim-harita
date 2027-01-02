@@ -648,7 +648,7 @@ Arayüz işi yayına gitmeden önce `node kaynak/denetim/kapi.js` çalışır (y
 
 - **Dosya:** kırık bağlantı ve çapa, başlık ve açıklama, "undefined", yinelenen kimlik, elle yazılmış yazı boyutu ve köşe, CSS ile JS ağırlığı, film ağırlığı, üretilen dosyaların kaynakla güncelliği (üretim bellekte yinelenir, diske yazılmaz).
 - **Tarayıcı:** örnek sayfalar telefon ve bilgisayar boyunda; 320, 360 ve 820 pikselde yana taşma; okunurluk; dokunma alanı; durmadan oynayan canlandırmanın içinde kalan yazı; yavaş telefonda ilk görünüm, kayma ve takılma; ana sayfa boştayken işlemci.
-- **Sınırlar** dosyanın başındaki `SINIR` içindedir; gevşetilirse nedeni buraya yazılır. Makinenin yükü süreyi yalnızca uzatır: sınırı aşan sayfa, sınırın içinde bir ölçüm çıkana kadar en çok beş kez ölçülür (aynı ana sayfa art arda 139 ile 309 milisaniye arasında ölçüldü; en uzun iş `site.js`in açılışıdır, tabanı 140).
+- **Sınırlar** dosyanın başındaki `SINIR` içindedir; gevşetilirse nedeni buraya yazılır. "Durmadan oynayan yazı" denetimi menüdeki "Seyr-i İstanbul" adını (`.seyir-ad`) saymaz: martı üstünden geçerken ad on beş saniyede bir 2 piksel esner (`site.js`, `marti`); martı yükten yarım saniye sonra başladığı için denetim 0,9 saniye bekler (2 Ocak 2027). Makinenin yükü süreyi yalnızca uzatır: sınırı aşan sayfa, sınırın içinde bir ölçüm çıkana kadar en çok beş kez ölçülür (aynı ana sayfa art arda 139 ile 309 milisaniye arasında ölçüldü; en uzun iş `site.js`in açılışıdır, tabanı 140).
 - **İki ayrı göz:** yapan denetlemez. Kapı açıldıktan sonra kod ve tasarım ayrı ayrı, işi yapmamış biri tarafından incelenir; bulgu varsa yayın durur. Kapının kaçırdığı her hata kapıya yeni bir denetim olarak eklenir.
 - **Ölçemediği:** Safari, gerçek iPhone, gerçek ekran kartı.
 

@@ -25,7 +25,7 @@ vec4 yuruyus(vec3 ro,vec3 rd,float tm,float j,int adim,float mz){
  float T=1.;vec3 S=vec3(0.);float c=dot(rd,uKeyDir);vec3 au=ambient(vec3(0.,1.,0.))/PI,ad=ambient(vec3(0.,-1.,0.))/PI;vec3 puf=pusRenk(rd);
  const float ds0=20.,SG=.105;const float KA=.013333;bool ince=ro.y>Y0&&ro.y<Y1,gb=false;float nn=ince?j:j+floor(4.*fract(j*37.13+.2)),t=(t0+1500.)*exp(KA*nn)-1500.;
  int bos=0;
- for(int i=0;i<adim;i++){t=(t0+1500.)*exp(KA*nn)-1500.;if(t>t1||T<.03)break;vec3 p=ro+rd*t;float ds=ds0*(1.+t/1500.);float d=bulYog(p,ince?(T>.3?1:2):0,t);
+ for(int i=0;i<adim;i++){t=(t0+1500.)*exp(KA*nn)-1500.;if(t>t1||T<.03)break;vec3 p=ro+rd*t;float ds=ds0*(1.+t/1500.);float d=bulYog(p,ince?(T>.3?1:2):0,t)*(1.-smoothstep(mz*.4,mz*.95,t));
   if(!ince){if(d>0.){ince=true;bos=0;if(gb)nn=max(nn-3.,j);}else{nn+=4.;gb=true;}continue;}
   if(d<=.004){if(++bos>3){ince=false;gb=false;}nn+=1.;continue;}bos=0;
   float od=0.,st=15.;vec3 q=p;for(int k=0;k<4;k++){q+=uKeyDir*st;od+=bulYog(q,k<1&&T>.5?1:2,1e4)*st;st*=2.2;}od*=SG;
@@ -33,7 +33,7 @@ vec4 yuruyus(vec3 ro,vec3 rd,float tm,float j,int adim,float mz){
   L*=mix(1.,1.-exp(-d*9.),.45)*2.7;vec3 gk=mix(ad*.75,au*1.45,sat(h*1.6+.05));gk=mix(vec3(dot(gk,vec3(.3,.5,.2))),gk,.8);L+=gk*mix(vec3(1.),vec3(.40,.47,.60),uGece*uGece*uGece)*(.35+.65*exp(-d*2.2))*.86;
   float af=exp(-pusOD(ro,rd,t)*.9-t*2.4e-5);L=mix(puf,L,af);
   float sg=d*SG*ds,tr=exp(-sg);S+=T*(1.-tr)*L;T*=tr;nn+=1.;}
- T=sat((T-.03)/.97);return vec4(S,T);}
+ T=sat((T-.03)/.97);float u=1.-smoothstep(mz*.35,mz*.9,t0);return vec4(S*u,mix(1.,T,u));}
 `;
 class Bulutlar {
   constructor(tVol) {
