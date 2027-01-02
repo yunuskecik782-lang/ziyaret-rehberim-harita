@@ -17,7 +17,7 @@
 2. `TEK=/yol/film.html node tarayici.js 9201 3 2560x1440`, ardından `film.js` sayfaya yüklenir. `FILM.bak('kiz', 2)` tek kare önizler; `FILM.kare('kiz', i)` sırayla çizer, dosya adı `kiz-000.jpg` biçimindedir. Ekran kartsız makinede dört süreçle 876 kare bir saatten biraz uzun sürer.
 3. `python3 film-kurgu.py /karelerin/klasörü`: erimeler, renk ve `onizleme/seyir-film*` dosyaları. Sitedeki dosya artık bunun devamlı hâlidir; bu betik tek başına çalıştırılırsa ikinci film kaybolur, ardından 4. adım gerekir.
 4. `python3 devam-film.py /kareler /ilk-film`: ilk filmi bulutun içinden ikinci filme (`k1` … `k8`, 2560 × 1440 kareler) bağlar; `onizleme/seyir-film*` dosyalarını ve `site/film.json`'u yazar (bölümler, süre, sürüm). Ardından `yap.py`, `kaynak/build.js` ve `site/build.js` çalıştırılır. `/ilk-film` klasöründe ilk filmin tek başına, Ortaköy sahnesi değişmiş hâli (`seyir-film-2k.mp4`, `seyir-film-k.mp4`) durmalıdır: `python3 sahne-degistir.py /eski-ilk-film /ortakoy-kareleri /ilk-film` yazar (eski ilk film depoda `93ddc7f4` sürümünde). Köprü bu açıda görünmez. `--dene` özet, `--dene --gecis` bağlantı yerlerini küçük resimle yazar.
-5. `node acilis-film.js SİTE [tel] [resim klasörü]`: Seyr-i açılışındaki filmin denemesi (başlama, Geç, Esc, ses, bir kez çıkma).
+Seyr-i açılışında film oynamaz (2 Ocak 2027); `node acilis.js SİTE [tel]` bunu, başlangıç ekranını ve "Ziyarete başla" düğmesini dener.
 
 ## Seçim için on film
 

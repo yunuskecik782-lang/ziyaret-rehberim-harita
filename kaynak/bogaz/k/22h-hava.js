@@ -3,13 +3,13 @@
 // ─────────────────────────────────────────────────────────────
 // ortu bulut örtüsü · kapali güneşin kısılması · gorus pusun yoğunluğu (1/uzaklık) · tavan pusun yüksekliği
 const HAVALAR = {
-  acik: { ad: 'Açık', soz: 'Güneş ve seyrek bulut', ortu: .57, kapali: 0, sis: 0, yag: 0, kar: 0 },
+  acik: { ad: 'Açık', soz: 'Güneş ve seyrek bulut', ortu: .52, kapali: 0, sis: 0, yag: 0, kar: 0 },
   sis: { ad: 'Sisli', soz: 'Boğaz’ın üstüne sis çöktü, kubbeler sisin üstünde kalıyor', ortu: .50, kapali: .30, sis: 1, yag: 0, kar: 0 },
   yagmur: { ad: 'Yağmurlu', soz: 'Sokaklar ıslandı, çatılar parlıyor', ortu: 1, kapali: .86, sis: 0, yag: 1, kar: 0 },
   kar: { ad: 'Karlı', soz: 'Kubbeler ve çatılar beyaza bürünüyor', ortu: .95, kapali: .58, sis: 0, yag: 0, kar: 1 },
 };
 const MEVSIMLER = { oto: { ad: 'Bugün' }, bahar: { ad: 'İlkbahar', soz: 'Erguvanlar açtı', m: [1, 0, 0] }, yaz: { ad: 'Yaz', soz: 'Korular koyu yeşil', m: [0, 0, 0] }, guz: { ad: 'Sonbahar', soz: 'Yapraklar sarardı', m: [0, 1, 0] }, kis: { ad: 'Kış', soz: 'Çınarlar yaprağını döktü', m: [0, 0, 1] } };
-const HAVA = { sec: 'acik', mev: 'oto', ortu: .57, kapali: 0, sis: 0, yag: 0, kar: 0, ortme: 0, islak: 0, m: [0, 0, 0], poz: 1, isik: 1, kv: new V3(), kp: new V3(), M: null, ses: null };
+const HAVA = { sec: 'acik', mev: 'oto', ortu: .52, kapali: 0, sis: 0, yag: 0, kar: 0, ortme: 0, islak: 0, m: [0, 0, 0], poz: 1, isik: 1, kv: new V3(), kp: new V3(), M: null, ses: null };
 // "Bugün" seçiliyken mevsimin adı aydan gelir, ağaçların rengi takvimle yavaş döner: erguvan nisan ortasında açar, yaprak ekimde sararır, aralıkta dökülür
 const bugunMevsim = (t = new Date()) => ['kis', 'kis', 'bahar', 'bahar', 'bahar', 'yaz', 'yaz', 'yaz', 'guz', 'guz', 'guz', 'kis'][t.getMonth()];
 const bugunRenk = (t = new Date()) => { const a = t.getMonth() + (t.getDate() - 1) / 31; return [smooth(3.1, 3.5, a) * (1 - smooth(4.5, 4.9, a)), smooth(9, 10, a) * (1 - smooth(10.7, 11.6, a)), Math.max(1 - smooth(2, 3.3, a), smooth(10.7, 11.6, a))]; };

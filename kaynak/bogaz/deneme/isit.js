@@ -5,7 +5,7 @@ const bak = (ad, v, ek = '') => { if (!v) kotu++; console.log(v ? 'GEÇTİ' : 'K
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext(tel ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 480, height: 300 } })).newPage(), H = []; p.setDefaultTimeout(100000);
   p.on('pageerror', e => H.push(e.message)); p.on('console', m => /error|warn/.test(m.type()) && /GL_|INVALID|Hazırlık atlandı|hazırlığı atlandı/.test(m.text()) && !/Performance/.test(m.text()) && H.push(m.text().slice(0, 200)));
-  await p.addInitScript(() => { try { localStorage.setItem('zr.bogaz.yine', '1'); localStorage.setItem('zr.bogaz.ders', '1'); sessionStorage.setItem('zr.film', '1'); } catch (e) {}
+  await p.addInitScript(() => { try { localStorage.setItem('zr.bogaz.yine', '1'); localStorage.setItem('zr.bogaz.ders', '1'); } catch (e) {}
     const P = WebGL2RenderingContext.prototype, G = window.__G = { kucuk: [0, 0], oteki: [0, 0], ad: {} }, V = P.viewport; let vp = [0, 0, 0, 0]; P.viewport = function (...a) { vp = a; V.apply(this, a); };
     for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = P[k]; P[k] = function (...a) { this.getError(); f.apply(this, a); const e = this.getError(), d = vp[2] === 4 && vp[3] === 4 ? G.kucuk : G.oteki; d[e ? 1 : 0]++; if (e) G.ad[e] = (G.ad[e] || 0) + 1; }; } });
   await p.goto(ADRES + '?w=1&q=' + q); await p.waitForFunction(() => window.__hazir === true); const a = await p.evaluate(() => ({ G: __G, ilk: __seyir.ISIT.on, sn: Math.round(__seyir.ISIT.sn), top: __seyir.ISIT.top, kal: __seyir.ISIT.L.length }));

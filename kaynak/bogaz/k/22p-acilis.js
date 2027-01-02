@@ -16,33 +16,6 @@ function acilisBit() {
 }
 // Seyr-i sayfasına gömülüyken sayfanın kapağını kaldırır, bağlantıları üst pencerede açar
 function salonAc() { if (!SALON) return; for (const a of document.links) if (a.target !== '_blank') a.target = '_top'; document.documentElement.classList.add('gomulu'); SALON.hazir(); }
-// AÇILIŞ FİLMİ: martı uçup çıkınca, karanlık açılmadan önce ana sayfadaki filmin ikinci yarısı (onizleme/seyir-film*.mp4, iki: başı ve sonu) bir oturumda bir kez gösterilir; ana sayfadan gelen dosyayı yeniden indirmez.
-// Bağlantıyla doğrudan bir yere gelen, hareketi azaltan, veri tasarrufu açık ya da ağı yavaş olan ziyaretçiye gösterilmez; görüntü zamanında gelmezse beklenmez. Filmin sesi yoktur, "Sesi aç" gezinin müziğini aynı yerinden çalar.
-const FILM = { v: null };
-function filmHazirla() {
-  const F = window.SEYIR_VERI?.film, c = navigator.connection || {}; if (!F || AZ < 1 || c.saveData || /2g|3g/.test(c.effectiveType || '') || ['w', 'bak', 'gezi', 'tanit', 'yer', 'tarih', 'tur', 'cocuk', 'sinif', 'ders', 'mod', 'stil'].some(k => QS.has(k))) return;
-  try { if (sessionStorage.getItem('zr.film')) return; } catch (e) {}
-  const v = FILM.v = document.createElement('video'), dik = innerWidth < 600 || innerHeight > innerWidth * 1.1, hevc = !dik && innerWidth > 781 && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"') === 'probably';
-  v.muted = v.defaultMuted = v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.addEventListener('loadedmetadata', () => { if (v.currentTime < F.iki[0] - .1) v.currentTime = F.iki[0]; });
-  const kur = ek => { v.src = `${F.yol}${ek}.mp4?v=${F.surum}`; v.currentTime = F.iki[0]; }, soy = dik ? '-k' : hevc ? '-2k' : ''; v.addEventListener('error', () => { const u = v.src.replace(/-2k|-av/, '').replace(/^https:\/\/[^/]+(?=\/onizleme)/, ''); if (!v.src.endsWith(u)) { v.src = u; v.currentTime = F.iki[0]; } });
-  if (hevc || !navigator.mediaCapabilities) kur(soy); else navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.08M.10"', width: dik ? 960 : 1920, height: dik ? 1200 : 1080, bitrate: 2e6, framerate: 30 } }).then(q => q.supported && q.smooth && (q.powerEfficient || navigator.hardwareConcurrency > 5), () => false).then(a => kur(soy + (a ? '-av' : '')));
-}
-async function acilisFilm() {
-  const v = FILM.v, F = window.SEYIR_VERI?.film; FILM.v = null; if (!v) return; const bekle = ms => new Promise(r => setTimeout(r, ms)), birak = () => { v.pause(); v.removeAttribute('src'); v.load(); };
-  for (let i = 0; i < 25 && (v.readyState < 4 || v.seeking); i++) await bekle(100); if (v.readyState < 3 || v.seeking) return birak();
-  const e = document.createElement('section'); e.id = 'film'; e.tabIndex = -1; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Seyr-i İstanbul tanıtım filmi'); e.innerHTML = '<div><button type="button" class="ses">Sesi aç</button><button type="button" class="gec">Geç</button></div>'; e.prepend(v);
-  const ses = e.querySelector('.ses'), gec = e.querySelector('.gec'); document.body.append(e); salonAc();
-  try { await v.play(); } catch (h) { e.remove(); return birak(); }
-  try { sessionStorage.setItem('zr.film', '1'); } catch (h) {}
-  e.classList.add('ac'); e.focus({ preventScroll: true }); let m = null;
-  await new Promise(bit => {
-    let son = -1, dur = 0, n = 0; const tus = h => { h.stopImmediatePropagation(); if (h.type === 'keydown' && (h.code === 'Escape' || (h.code === 'Space' || h.code === 'Enter') && document.activeElement !== ses)) { h.preventDefault(); kapat(); } };
-    const gor = () => { if (document.hidden) { v.pause(); m?.pause(); } else { v.play().catch(() => {}); if (ses.dataset.ac) m.play().catch(() => {}); } }, bak = setInterval(() => { if (document.hidden) return; dur = v.currentTime === son ? dur + 1 : 0; son = v.currentTime; if (SALON && n++ % 4 === 0) try { SALON.kare(v, 12, 0); } catch (h) {} if (son >= F.iki[1] - .3 || dur > 35) kapat(); }, 100);
-    const kapat = () => { clearInterval(bak); document.removeEventListener('visibilitychange', gor); for (const t of ['keydown', 'keyup']) removeEventListener(t, tus, true); bit(); }; for (const t of ['keydown', 'keyup']) addEventListener(t, tus, true); document.addEventListener('visibilitychange', gor);
-    ses.onclick = () => { if (ses.dataset.ac) { delete ses.dataset.ac; m.pause(); ses.textContent = 'Sesi aç'; return; } m ??= new Audio(window.SEYIR_VERI.muzik); m.volume = .8; m.currentTime = Math.max(0, v.currentTime - F.muzik); m.play().catch(() => {}); ses.dataset.ac = '1'; ses.textContent = 'Sesi kapat'; }; gec.onclick = kapat; v.onended = kapat;
-  });
-  e.classList.remove('ac'); if (m) for (let i = 9; i--;) { m.volume = Math.min(m.volume, i * .09); await bekle(50); } else await bekle(450); m?.pause(); e.remove(); birak();
-}
 // Üç boyutlu çizim açılamıyorsa ya da cihaz yetişemiyorsa: aynı gezinin çekilmiş görüntüsü ve düz harita
 const TUR_VIDEO = [['marti', 'Martıyla Boğaz'], ['gemi', 'Gemiyle Boğaz'], ['ortakoy', 'Ortaköy'], ['gun', 'Gün batarken'], ['gece', 'Işıklı gece'], ['harita', 'Yukarıdan İstanbul']];
 function yedekAc(neden, don, donAd = 'Üç boyutlu geziye dön') {

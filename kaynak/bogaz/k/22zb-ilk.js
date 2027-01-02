@@ -69,7 +69,7 @@ const DERS_KUS = '<path class="drk" d="M9 21c5.500-6.500 12-6 15 1.500 3-7.500 9
 ];
 // Rıhtımda kuşun konacağı boş yerler (adanın ortasına göre; şemsiyeli masaların, saksıların ve sıraların dışında) ve kulenin kendisi; yaklaşılan yana en yakını seçilir
 const DERS_ZUM = 2.4, DERS_YER = [[16, 12], [-4, -18], [-23, 10], [20, -15]], DERS_KULE = [5.4, -2.9], dersUz = () => hip(KIZ.q.x - D.p.x, KIZ.q.z - D.p.z), dersKonuk = () => D.kon === 2 && dersUz() < 34;
-// İlk "Serbest uç" ile başlar. Bir yer seçilmişse, çocuk ve sınıf düzeninde ve bir kez görüldüyse açılmaz
+// İlk "Ziyarete başla" ile başlar. Bir yer seçilmişse, çocuk ve sınıf düzeninde ve bir kez görüldüyse açılmaz
 function dersBak(ilk, m) { if (ilk && !m && !DERS.yok && O.mod === 'marti' && O.arac.marti !== 'yelkovan' && !COCUK.ac && !SINIF.ac && kayit.al('ders') !== '1' && (!QS.get('w') || QS.get('ders'))) dersAc(AZ === 1 && !SKN.ac ? 2.7 : 1.2); }
 function dersAc(bek) { O.son.forEach(clearTimeout); O.son = []; clearTimeout(O.ayT); $('altyazi').classList.remove('gor'); Object.assign(DERS, { ac: true, i: -1, don: 0, oldu: 0, bos: 0, oto: 0, gel: O.t + bek, son: 0, p: null, yk: null }); document.body.classList.add('ders'); HUD.pn = null; }
 // Yeniden açılınca kuş başlangıç yerine döner: ders Kız Kulesi'nin yanında geçer
@@ -83,7 +83,7 @@ function dersGec(i) {
 }
 function dersSon() {
   DERS.son = O.t; DERS.oto = 0; O.kam.zh = DERS_ZUM; kayit.yaz('ders', '1'); kilitBirak(); dersYaz(3, 'Kız Kulesi’ne kondunuz', DOK.var ? 'Böyle istediğiniz dama ve kıyıya konabilirsiniz. Şimdi nereye?' : '<kbd>W</kbd> yürütür, <kbd>Boşluk</kbd> havalandırır. Şimdi nereye?');
-  dersDugme('5 dakikada Suriçi', () => geziAc('surici'), 1); dersDugme('Bir rota seç', () => { dersKapat(); haritaAc('rota'); }); dersDugme('Serbest uç', () => { dersKapat(); if (D.kon === 2) { D.kon = 3; D.kt = 0; D.hiz = 2; } });
+  dersDugme('5 dakikada Suriçi', () => geziAc('surici'), 1); dersDugme('Bir rota seç', () => { dersKapat(); haritaAc('rota'); }); dersDugme('Ziyarete başla', () => { dersKapat(); if (D.kon === 2) { D.kon = 3; D.kt = 0; D.hiz = 2; } });
 }
 function dersAdim() {
   if (!DERS.ac) return; const c = document.body.classList; if (O.mod !== 'marti' || O.gezi || O.sefer || O.foto || COCUK.ac || ['bulA', 'ucA', 'gorA', 'marA', 'hrt', 'kes'].some(k => c.contains(k))) return dersKapat();

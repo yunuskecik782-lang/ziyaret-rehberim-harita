@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  ORTAK GLSL: ışık, gölge, sis, gökyüzü örnekleme
 // ─────────────────────────────────────────────────────────────
+const BY0 = 2000, BY1 = 2850; // bulut katmanının altı ve üstü
 const U = { // bütün malzemelerin paylaştığı değerler
   uTime: { value: 0 }, uGece: { value: 0 }, uGecis: { value: 0 }, uSuKes: { value: 0 },
   uCam: { value: new V3() }, uKeyDir: { value: new V3(0, 1, 0) }, uKeyCol: { value: new V3(1, 1, 1) },
@@ -32,7 +33,7 @@ vec2 domeUV(vec3 d){float a=atan(d.x,-d.z)/(2.*PI)+.5,e=asin(clamp(d.y,0.,1.));r
 vec3 kubbe(vec3 d,float lod){return textureLod(tDome,domeUV(d),lod).rgb;}
 vec3 ambient(vec3 n){vec3 s=n*n;vec3 c=s.x*texelFetch(tAmb,ivec2(n.x<0.?1:0,0),0).rgb+s.y*texelFetch(tAmb,ivec2(n.y<0.?3:2,0),0).rgb+s.z*texelFetch(tAmb,ivec2(n.z<0.?5:4,0),0).rgb;return uHava.w>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(.98,1.,1.03),uHava.w*.8):c;}
 float bulutOrtu(vec2 xz){vec2 p=(xz+uBulut.yz)/8200.;float a=textureLod(tNoise,p,0.).r,b=textureLod(tNoise,p*2.3+.37,0.).r;return sat((a*.7+b*.3-(1.-uBulut.x))/.30);}
-float bulutGolge(vec3 p){if(uKeyDir.y<.01)return 1.;vec3 q=p+uKeyDir*max(0.,(930.-p.y)/max(uKeyDir.y,.06));float f=exp(-length(q.xz-p.xz)/9000.);return 1.-.78*uBulut.w*f*smoothstep(.15,.75,bulutOrtu(q.xz));}
+float bulutGolge(vec3 p){if(uKeyDir.y<.01)return 1.;vec3 q=p+uKeyDir*max(0.,(${BY0 + 330}.-p.y)/max(uKeyDir.y,.06));float f=exp(-length(q.xz-p.xz)/14000.);return 1.-.78*uBulut.w*f*smoothstep(.15,.75,bulutOrtu(q.xz));}
 // yükseklikle seyrelen pus: optik derinlik kapalı formda
 float pusOD(vec3 a,vec3 d,float t){float H=uSis.y,k=d.y/H;float e=abs(k*t)<1e-3?t:(1.-exp(-k*t))/k;return uSis.x*exp(-max(a.y,0.)/H)*min(e,1e6);}
 vec3 pusRenk(vec3 d){vec3 c=gokRenk(normalize(vec3(d.x,max(d.y,.012),d.z)));return uSis.z>.01?mix(c,vec3(dot(c,vec3(.30,.45,.25)))*vec3(1.36,1.38,1.38),uSis.z*.78):c;}

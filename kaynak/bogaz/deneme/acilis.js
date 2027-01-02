@@ -1,0 +1,16 @@
+// Seyr-i açılışının denemesi: film oynamaz, martıdan sonra doğrudan başlangıç ekranı gelir, "Ziyarete başla" geziyi açar. node acilis.js SİTE [tel] (SİTE sitenin kökü)
+const { chromium } = require('playwright'), [, , site, tel] = process.argv; let kaldi = 0;
+const de = (ad, ok, x) => { if (!ok) kaldi++; console.log(ok ? 'GEÇTİ' : 'KALDI', ad, x === undefined ? '' : JSON.stringify(x)); }, hata = [], film = [];
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const c = await b.newContext(tel ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1440, height: 900 } }), p = await c.newPage(); p.setDefaultTimeout(150000); p.on('pageerror', e => hata.push(e.message));
+  await p.addInitScript(() => { for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {}; try { for (const [k, v] of [['kalite', '0'], ['goruntu', 'akici'], ['yine', '1']]) localStorage.setItem('zr.bogaz.' + k, v); } catch (e) {} });
+  await p.goto(site.replace(/\/$/, '') + (tel ? '/bogaz/' : '/seyr-i-istanbul/')); const f = tel ? p : await (await p.waitForSelector('.salon iframe')).contentFrame();
+  await f.evaluate(() => { window.FL = []; new MutationObserver(L => { for (const m of L) for (const e of m.addedNodes) if (e.nodeType === 1 && (e.matches('video') || e.querySelector('video'))) window.FL.push(e.id || e.tagName); }).observe(document.documentElement, { childList: true, subtree: true }); }); p.on('request', q => { if (q.frame() === (tel ? p.mainFrame() : f) && /\.mp4/.test(q.url())) film.push(q.url()); });
+  await f.waitForFunction(() => document.body.classList.contains('giris')); await p.waitForTimeout(1700);
+  de('açılışta film oynamaz', !film.length && !(await f.evaluate(() => window.FL)).length && await f.evaluate(() => !document.querySelector('video') && !sessionStorage.getItem('zr.film')), film);
+  const d = await f.evaluate(() => { const e = document.querySelector('#gBasla'), r = e.getBoundingClientRect(), g = getComputedStyle(e); return { y: e.textContent, w: r.width, h: r.height, tek: r.height < 2 * parseFloat(g.lineHeight) + parseFloat(g.paddingTop) * 2, ic: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; }); de('düğmede "Ziyarete başla" yazar, ekranda ve tek satır', d.y === 'Ziyarete başla' && d.ic && d.tek && d.h >= 44, d);
+  const sb = await f.evaluate(() => [...document.querySelectorAll('body *:not(script):not(style)')].filter(e => !e.children.length && /serbest uç/i.test(e.textContent)).map(e => `${e.id || e.className || e.tagName}: ${e.textContent.slice(0, 80)}`)); de('hiçbir yerde "Serbest uç" yazmaz', !sb.length, sb);
+  await (tel ? f.tap('#gBasla') : f.click('#gBasla')); await f.waitForFunction(() => document.body.classList.contains('uc')); de('gezi başlar', true); await f.waitForFunction(() => document.body.classList.contains('ders')); de('ilk adımlar açılır', true);
+  de('sayfada hata yok', !hata.length, hata); console.log(kaldi ? kaldi + ' KALDI' : 'HEPSİ GEÇTİ'); await b.close(); process.exit(kaldi ? 1 : 0);
+})().catch(e => { console.log('KALDI', e.message.split('\n')[0]); process.exit(1); });

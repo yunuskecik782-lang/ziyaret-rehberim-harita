@@ -23,8 +23,6 @@ ozet = hashlib.sha256((acik + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.cs
 MUZIK = ('halic', 'kanat', 'fener')  # duraklatma ekranından seçilen öteki parçalar; seçilmeden indirilmez (kaynak/bogaz/muzik/)
 for f in ('muzik.mp3', 'tekne.bin', 'istanbul.bin', 'kuzey.bin', 'il.bin', 'cibali.json', 'karaca.json', 'donati.json', *(f'muzik-{m}.mp3' for m in MUZIK)): ozet.update(open(os.path.join(D, f), 'rb').read())
 IL_OZET = hashlib.sha256(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(os.path.join(D, 'il', '*.bin'))))).hexdigest()[:8]; ozet.update(IL_OZET.encode())  # bütün ilin karoları: /bogaz/il/i-j.bin
-# Açılış filmi: ana sayfadaki filmin ikinci yarısı (site/film.json; deneme/devam-film.py yazar). Dosya yoksa gezi filmsiz açılır
-FILM_AYAR = os.path.join(D, '..', 'site', 'film.json'); FILM = json.load(open(FILM_AYAR, encoding='utf-8')) if os.path.exists(FILM_AYAR) else None; ozet.update(json.dumps(FILM).encode())
 SURUM = ozet.hexdigest()[:8]; assert acik.count('@@SURUM@@') == 1; acik = acik.replace('@@SURUM@@', SURUM)
 # Küçültme: değişken adları kısalır, davranış değişmez (yaklaşık 180 KB). Hata ararken --acik ile küçültülmemiş kopya alınır
 ARAC = os.path.join(B, 'node_modules', '.bin', 'esbuild')
@@ -60,7 +58,7 @@ META = f'''<meta name="description" content="{O}">
 '''
 govde = '<style>\n' + oku('arayuz', 'yazi.css') + oku('arayuz', 'stil.css') + ''.join(open(f, encoding='utf-8').read() for f in ek('*.css')) + '</style>\n</head>\n<body class="yukle">\n' + GOVDE
 assert '@@BETIK@@' in govde and '@@BAS@@' not in govde
-veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin'], 'il': v['il.bin'], 'ilK': f'{DEPO}/bogaz/il/@.bin?v={IL_OZET}', 'cibali': v['cibali.json'], 'karaca': v['karaca.json'], 'donati': v['donati.json'], **{m: v[f'muzik-{m}.mp3'] for m in MUZIK}, **({'film': {'yol': DEPO + '/onizleme/seyir-film', **{k: FILM[k] for k in ('surum', 'iki', 'muzik')}}} if FILM else {})})
+veri = json.dumps({'muzik': v['muzik.mp3'], 'gemi': v['tekne.bin'], 'sehir': v['istanbul.bin'], 'kuzey': v['kuzey.bin'], 'il': v['il.bin'], 'ilK': f'{DEPO}/bogaz/il/@.bin?v={IL_OZET}', 'cibali': v['cibali.json'], 'karaca': v['karaca.json'], 'donati': v['donati.json'], **{m: v[f'muzik-{m}.mp3'] for m in MUZIK}})
 if not EK: open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(BAS + META + govde.replace('@@BETIK@@', f'<script>window.SEYIR_SURUM="{SURUM}";window.SEYIR_VERI={veri}</script>\n<script src="{v["oyun.js"]}"></script>'))
 if '--tek' in sys.argv:  # internet ve sunucu istemeyen tek dosya (deneme ve yedek için)
     b = lambda f: 'b64:' + base64.b64encode(open(os.path.join(D, f), 'rb').read()).decode()

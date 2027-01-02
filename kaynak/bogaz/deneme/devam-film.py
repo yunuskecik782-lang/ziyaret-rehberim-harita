@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Ana sayfadaki filmin devamı: python3 devam-film.py /kareler /ilk-film [çıktı klasörü, yazılmazsa onizleme/] [--dene [--gecis] | --kare]
 # İlk film (Haliç … gün batımı; /ilk-film/seyir-film-2k.mp4 ve seyir-film-k.mp4) bulutun içinden ikinci filme (gecisli-film.py, k1 … k8) bağlanır; sonu yeniden Haliç'e erir, film dikişsiz döner.
-# Çıktı film-kurgu.py ile aynı beş dosya ve üç resim, bir de site/film.json (deneme klasöründe film.json): bölümlerin saniyesi, ikinci filmin yeri (Seyr-i açılışı oradan oynatır) ve sürüm. site/build.js ile kaynak/bogaz/yap.py okur.
+# Çıktı film-kurgu.py ile aynı beş dosya ve üç resim, bir de site/film.json (deneme klasöründe film.json): bölümlerin saniyesi, ikinci filmin yeri ve sürüm. site/build.js okur.
 # --dene: filmin özetini (--gecis: iki bağlantı yerini) küçük resimlerle yazar. --kare: kareler klasöründeki ara dosyaları (usta-*.mkv) yeniden kullanır
 import hashlib, json, os, subprocess, sys
 import cv2, numpy as np
