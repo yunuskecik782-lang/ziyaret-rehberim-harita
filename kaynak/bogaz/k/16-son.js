@@ -23,7 +23,7 @@ class SonIslem {
       // huzmeler
       float V=0.,W=0.,A=0.,Wa=0.;vec2 fp=vUv*uFR-.5;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec2 q=clamp(ivec2(floor(fp+.5))+ivec2(x,y),ivec2(0),ivec2(uFR)-1);vec3 f=texelFetch(tFog,q,0).rgb;float fk=abs(f.g-min(t,9000.)),w=exp(-fk/(min(t,9000.)*.12+2.))+1e-3;V+=f.r*w;W+=w;${HAFIF ? '' : 'float wa=exp(-fk/(t*.012+.25))+1e-3;A+=f.b*wa;Wa+=wa;'}}V/=W;${HAFIF ? '' : 'A/=Wa;if(!gk)c*=mix(A,1.,.30*smoothstep(.0,1.6,dot(c,vec3(.33))));'}
       float od=pusOD(uCam,d,min(t,60000.));vec3 T=exp(-od*vec3(.80,1.,1.28));float hz=mix(.42,1.08,V);float ks=smoothstep(-.03,.08,uKeyDir.y);hz=mix(1.,hz,ks*(1.-uGece*.6)*(1.-.9*uHava.w)*(1.-.6*uSis.z));
-      if(gk){c*=mix(1.,hz,1.-T.g);if(uSis.z>.01)c=mix(c,pusRenk(d),uSis.z*(1.-T.g));if(uStil<.5)c=mix(c,pusRenk(d)*hz,smoothstep(0.,.002,-d.y));}else c=c*T+pusRenk(d)*hz*(1.-T);
+      if(gk){c*=mix(1.,hz,1.-T.g);if(uSis.z>.01)c=mix(c,pusRenk(d),uSis.z*(1.-T.g));if(uStil<.5)c=mix(c,pusRenk(d)*mix(1.,hz,1.-T.g),smoothstep(0.,.002,-d.y));}else c=c*T+pusRenk(d)*hz*(1.-T);
       if(t>260.){vec4 b=texture(tBul,vUv);c=c*b.a+b.rgb;}
       else{float y=0.;for(int i=0;i<3;i++)y+=yog(uCam+d*min(t,60.)*(float(i)+.3)/3.,true,10.);if(y>0.){float a=1.-exp(-y/3.*.035*t);c=mix(c,(ambient(vec3(0.,1.,0.))*.5/PI+uCloudCol*.10)*.9,a);}}
       o=vec4(min(c,vec3(400.)),m.a);}`, K);
