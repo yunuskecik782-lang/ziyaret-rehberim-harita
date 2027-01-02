@@ -89,6 +89,7 @@ function araziKur() {
        float cl=smoothstep(.16+s1*.6,.10,abs(dA-1.15))*smoothstep(.7,.95,dA);as=mix(as,vec3(.50,.49,.46)*(.7+.4*e_),cl*.75*smoothstep(520.,160.,dist));al=mix(al,as,ro*mix(1.,.45+.55*an_,uIlce.z)); }
      CIB_ZEMIN
      al=mix(al,mix(vec3(.30,.255,.18),vec3(.36,.32,.245),e_)*(.75+.4*b),uKum*smoothstep(9.5,4.,sd)*(1.-smoothstep(-2.5,-1.,dY))); // karoların kıyısı: kumsal
+     {float yi=smoothstep(2.05,1.5,vP.y)*smoothstep(12.,9.5,sd)*(1.-uKum);al=mix(al,mix(vec3(.050,.050,.042),vec3(.030,.042,.020),e_)*(.7+.6*b),yi*.9);} // rıhtım duvarının dibi: ıslak, yosunlu taş
      al=mix(al,vec3(.016,.055,.062),gol);
      // duvar dibi koyulaşır: binalar zemine oturur
      float dip=mix(1.,mix(.58,1.,smoothstep(0.,3.4,dD)),yk*smoothstep(1800.,500.,dist));vec2 yol=vec2(smoothstep(-.4,.4,dY),smoothstep(-.4,.4,dA));vec3 stE=vec3(0.);STIL_ZEMIN
