@@ -3,7 +3,7 @@
 //  Yerler kıyı zincirinden (07b-rihtim.js) bir kez hesaplanır; yalnızca kameranın çevresindekiler çizilir
 // ─────────────────────────────────────────────────────────────
 const SAH = { K: new Map(), T: 120, R: [0, 230, 340, 440][kaliteNo], ax: 1e9, az: 1e9, m: null, tun: [], n: 0 };
-const SAH_TUR = ['baba', 'bank', 'lamba', 'cop', 'lastik', 'kork', 'sandal', 'kayik', 'olta'], SAH_EN = [170, 80, 60, 40, 130, 170, 40, 30, 150], SAH_KISI = [46, 260];
+const SAH_TUR = ['baba', 'bank', 'lamba', 'cop', 'lastik', 'kork', 'sandal', 'kayik', 'olta'], SAH_EN = [170, 80, 60, 40, 130, 170, 40, 30, 150], SAH_KISI = [46, 420];
 // İnce çubuk: ekranda bir pikselin altına inmez, uzakta kırpışmaz (aE: köşenin eksenden uzaklığı)
 function cubuk(B, a, b, r, renk) {
   const A = new V3(...a), u = new V3(...b).sub(A).normalize(), s = Math.abs(u.y) > .9 ? new V3(1, 0, 0) : new V3().crossVectors(u, new V3(0, 1, 0)).normalize(), t = new V3().crossVectors(s, u).normalize(), K = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => s.clone().multiplyScalar(i * r * .71).addScaledVector(t, j * r * .71)), n0 = B.p.length, k = (p, q) => [p[0] + q.x, p[1] + q.y, p[2] + q.z];
@@ -47,7 +47,7 @@ function sahilKur() {
   // Galata Köprüsü'nün iki yanında olta tutanlar
   { const k = KOPRULER.find(k => k.ad === 'Galata Köprüsü'); if (k) for (let d = 10, i = 0; d < k.y.L - 10; d += 2.1, i++) { const q = k.y.oku(d); if (q.k > 0) continue; for (const s of [-1, 1]) { if (hash2(i * 7 + s, 19) > .58) continue; const e = k.y.w / 2 - .62, nx = -q.uz * s, nz = q.ux * s; ek(8, q.x + nx * e, q.y + q.e * s * e, q.z + nz * e, Math.atan2(-nz, nx) + (hash2(i, s + 5) - .5) * .4, 1, hash2(i * 3 + s, 23)); } } }
   // Eminönü iskelelerinde ve teknelerinde duran (9) ve oturan (10) kişiler (09n-eminonu.js)
-  EMN.kisi.forEach(([x, y, z, w, otur, rast], i) => { if (!rast || !yol(x, z, .6) && engel(x, z) - yuk(x, z) < 1 && kiyi(x, z) > 1) ek(otur ? 10 : 9, x, y, z, w, 1, hash2(i, 61)); });
+  EMN.kisi.forEach(([x, y, z, w, otur, rast], i) => { if (!rast || emnBosMu(x, z)) ek(otur ? 10 : 9, x, y, z, w, 1, hash2(i, 61)); });
   if (kaliteNo) cibYatlar(); for (const [k, l] of SAH.K) SAH.K.set(k, new Float32Array(l)); const mlz = sahilMlz(), ag = (g0, n, b, m, kat) => { const g = new THREE.InstancedBufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); if (g0.index) g.setIndex(g0.index); for (const k of ['iA', 'iB']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * b), b).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; const e = katman(new THREE.Mesh(g, m), ...kat); e.frustumCulled = e.matrixAutoUpdate = false; SAHNE.add(e); return e; };
   SAH.m = SAH_TUR.map((t, i) => ag(inceGeo(SAH_GEO[t]), SAH_EN[i], 4, mlz, kaliteNo > 1 ? [[0, 1], [0, 1], [0, 1], [0], [0, 2], [0], [0, 1, 2], [0, 1, 2], [0]][i] : [0])); const mk = [YAKIN.yaya(1), YAKIN.yaya(1, 0)]; SAH.k = [YAKIN.gi ??= insanGeo(), YAKIN.gY].map((g, i) => ag(g, SAH_KISI[i], 4, mk[i], i || kaliteNo < 2 ? [0] : [0, 1]));
 }
